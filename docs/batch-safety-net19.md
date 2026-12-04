@@ -7,6 +7,12 @@ merge prerequisite. This linked appendix extends
 and [ADR-0006 D4/D5](https://github.com/outpostos/OutpostOS/blob/main/docs/adr/0006-time-base.md).
 It does not authorize a VM rollout, Mesh migration, or a change to per-key LWW.
 
+**Implementation blocked:** A1/D2 completion and D1.3 writer ordering need an
+architect ruling for a complete later batch whose disjoint predecessor has not
+arrived. See the [executable counterexample](batch-order-blocker-net19.md).
+The proposed publication argument below is conditional on resolving that case;
+it is not an accepted safety proof or evidence of an implemented primitive.
+
 ## State and visibility
 
 A batch needs a writer identity, a unique commit identity, its predecessor,
