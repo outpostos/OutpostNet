@@ -10,6 +10,15 @@ It incorporates the [architect ruling on #85](https://github.com/outpostos/Outpo
 there is no visibility order between batches. No predecessor or reset chain is
 required. This appendix does not approve a rollout or consumer migration.
 
+NET-23's [local migration import API](local-import-net23.md) uses the same
+single-writer manifest, receipt/publication closure and GC gates. Imported
+members keep their original HLCs, and the local receive rule raises the clock
+before generating the manifest HLC, so the record still follows every member.
+Newer received versions supersede imported members under D2, including waiting
+for an incomplete superseding batch. Live absent keys at/below the local GC
+horizon are refused; already-collected tombstones remain absent. No horizon is
+adopted or bypassed by import. The wire and durable formats are unchanged.
+
 ## State, completion, and publication
 
 `BatchStore.PutBatch` validates a nonempty, single-writer group of distinct keys,

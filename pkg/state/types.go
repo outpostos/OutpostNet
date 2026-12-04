@@ -179,6 +179,9 @@ type Store interface {
 	Policy() MergePolicy
 	Put(ctx context.Context, key string, value []byte) (Entry, error)
 	Delete(ctx context.Context, key string) (Entry, error)
+	// ImportLocal is for one-time migrations preserving the original HLC under
+	// a new local identity; it retains all normal validation and admission rules.
+	ImportLocal(ctx context.Context, key string, mutation Mutation, original Timestamp) (Entry, error)
 	CompareAndSet(ctx context.Context, key string, expected EntryIdentity, mutation Mutation) (Entry, bool, error)
 	Get(ctx context.Context, key string) (Entry, bool, error)
 	ListEntries(ctx context.Context) ([]Entry, error)
