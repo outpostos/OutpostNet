@@ -447,17 +447,22 @@ func (s *storeCore) applySnapshotPage(ctx context.Context, page []Entry) (snapsh
 		s.observeClockEntry(incoming, false)
 		eligible = append(eligible, incoming)
 	}
+	memberIndexes := make(map[ChangeID]map[string]BatchMember, len(manifests))
+	for id, b := range manifests {
+		if len(b.Members) > 0 {
+			memberIndexes[id] = indexBatchMembers(b)
+		}
+	}
 	for _, e := range eligible {
 		if e.Batch != nil {
-			if b := manifests[e.Batch.ID]; b != nil && len(b.Members) > 0 {
-				checked := e
-				checked.Batch = b
-				if err := validateBatch(checked); err != nil {
+			if members := memberIndexes[e.Batch.ID]; members != nil {
+				if err := validateBatchMember(e, manifests[e.Batch.ID], members); err != nil {
 					return result, err
 				}
 			}
 		}
 	}
+
 	// commitMu excludes every other mutation, so the decisions taken under the
 	// read lock still hold when the batch is installed.
 	accepted := make([]Entry, 0, len(page))

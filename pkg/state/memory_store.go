@@ -82,9 +82,9 @@ type storeCore struct {
 	batchManifests       map[ChangeID]*Batch
 	changeObservers      map[uint64]func(Change)
 	maxBatchBytes        int64
-	hashMu               sync.Mutex
-	hashRevision         uint64            // guarded by mu; cached snapshots are derived, never durable
-	hashCache            *intervalSnapshot // guarded by hashMu
+	intervalIndex        *btree.BTreeG[*intervalItem]
+	batchReceipts        map[ChangeID]map[string]struct{}
+	manifestMembers      map[ChangeID]map[string]BatchMember
 	byKey                *btree.BTreeG[entryRef]
 	byPosition           *btree.BTreeG[entryRef]
 	clock                localClock
@@ -150,6 +150,9 @@ func newStoreCore(nodeID string, policy MergePolicy, physical PhysicalClock, ret
 		changeObservers:   make(map[uint64]func(Change)),
 		maxBatchBytes:     defaultMaxBatchBytes,
 		byKey:             newKeyIndex(),
+		intervalIndex:     newIntervalIndex(),
+		batchReceipts:     make(map[ChangeID]map[string]struct{}),
+		manifestMembers:   make(map[ChangeID]map[string]BatchMember),
 		byPosition:        newPositionIndex(),
 		hlc:               newHLCClock(physical),
 		observers:         make(map[uint64]func(Entry)),

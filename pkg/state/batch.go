@@ -9,7 +9,6 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"reflect"
 	"sort"
 	"strings"
 )
@@ -253,6 +252,34 @@ func validateBatch(e Entry) error {
 	return nil
 }
 
+// Derived receipt/member indexes are updated with the received map, including
+// recovery and purge. They never decide completion, GC or publication.
+func indexBatchMembers(b *Batch) map[string]BatchMember {
+	members := make(map[string]BatchMember, len(b.Members))
+	for _, m := range b.Members {
+		members[m.Key] = m
+	}
+	return members
+}
+func sameBatchRef(a, b *Batch) bool {
+	return a.ID == b.ID && a.Count == b.Count && a.Hash == b.Hash && a.RecordID == b.RecordID && a.RecordHLC == b.RecordHLC
+}
+func validateBatchMember(e Entry, b *Batch, members map[string]BatchMember) error {
+	m, ok := members[e.Key]
+	if !ok || !sameBatchRef(e.Batch, b) || m.Version != e.Version || m.ChangeID != e.ChangeID {
+		return fmt.Errorf("entry does not match its batch manifest")
+	}
+	return nil
+}
+func (s *storeCore) removeBatchReceiptLocked(e Entry) {
+	if e.Batch != nil {
+		keys := s.batchReceipts[e.Batch.ID]
+		delete(keys, e.Key)
+		if len(keys) == 0 {
+			delete(s.batchReceipts, e.Batch.ID)
+		}
+	}
+}
 func (s *storeCore) validateIncoming(e Entry) error {
 	if err := s.policy.ValidateApply(e); err != nil {
 		return err
@@ -264,38 +291,30 @@ func (s *storeCore) validateIncoming(e Entry) error {
 	if e.Manifest != nil {
 		b = (*Batch)(e.Manifest)
 	}
-	if b != nil {
-		s.mu.RLock()
-		old := s.batchManifests[b.ID]
-		if e.Manifest != nil {
-			for _, m := range s.entries {
-				if m.Batch != nil && m.Batch.ID == b.ID {
-					if !reflect.DeepEqual(batchRef(m.Batch), batchRef(b)) {
-						s.mu.RUnlock()
-						return fmt.Errorf("conflicting batch reference")
-					}
-					checked := m
-					checked.Batch = b
-					if err := validateBatch(checked); err != nil {
-						s.mu.RUnlock()
-						return err
-					}
-				}
-			}
-		}
-		s.mu.RUnlock()
-		if old != nil && !reflect.DeepEqual(batchRef(old), batchRef(b)) {
-			return fmt.Errorf("conflicting batch manifest")
-		}
-		if old != nil && e.Batch != nil && len(old.Members) > 0 {
-			checked := e
-			checked.Batch = old
-			if err := validateBatch(checked); err != nil {
+	if b == nil {
+		return nil
+	}
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	old := s.batchManifests[b.ID]
+	if old != nil && !sameBatchRef(old, b) {
+		return fmt.Errorf("conflicting batch manifest")
+	}
+	if e.Manifest != nil {
+		members := indexBatchMembers(b)
+		// Visit this batch's receipts only, including unknown/malicious keys that
+		// are not in the incoming manifest. Overwritten receipts have left the index.
+		for key := range s.batchReceipts[b.ID] {
+			if err := validateBatchMember(s.entries[key], b, members); err != nil {
 				return err
 			}
 		}
 	}
-
+	if old != nil && e.Batch != nil && len(old.Members) > 0 {
+		if err := validateBatchMember(e, old, s.manifestMembers[b.ID]); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
@@ -320,6 +339,7 @@ func (s *storeCore) publishLocked(received []Entry) []Change {
 		if !s.hasBatchRecordLocked(id) && s.batchReferences[id] == 0 && !s.horizon.isZero() && b.RecordHLC.Compare(s.horizon) <= 0 {
 			delete(s.pendingBatches, id)
 			delete(s.batchManifests, id)
+			delete(s.manifestMembers, id)
 			delete(s.completedBatches, id)
 		}
 	}
@@ -419,6 +439,7 @@ func (s *storeCore) publishLocked(received []Entry) []Change {
 			delete(s.pendingBatches, id)
 			if s.batchReferences[id] == 0 && !s.hasBatchRecordLocked(id) {
 				delete(s.batchManifests, id)
+				delete(s.manifestMembers, id)
 			}
 			changes = append(changes, change)
 		}
@@ -547,6 +568,7 @@ func (s *storeCore) releaseBatchLocked(b *Batch) {
 			}
 			if s.pendingBatches[b.ID] == nil && !s.hasBatchRecordLocked(b.ID) {
 				delete(s.batchManifests, b.ID)
+				delete(s.manifestMembers, b.ID)
 			}
 		}
 	}

@@ -106,9 +106,11 @@ the cost fixture; batch/manifests are covered by correctness tests. It certifies
 neither VM timing nor full-product control percentages. VM confirmation belongs
 to V2-RANGE-7.
 
-Snapshots and local interval hashing still perform O(key count) work and retain
-O(key metadata) derived cache memory. Unchanged write identities reuse cached
-policy metadata/leaf hashes after a small write set. Many differences can descend
+[NET-PERF-1](state-replication-performance-net-perf-1.md) replaces revision-wide
+cache rebuilding with immutable received-entry tree views. Responders visit only
+the requested range; requesters still materialize O(key count) metadata once per
+peer round, and root hashing reads all commitments. Derived memory remains O(key
+metadata), with lazy policy/leaf hash reuse for unchanged entries. Many differences can descend
 to the whole keyspace; high RTT multiplies sequential probe cost. No 100× promise
 is made for a fully divergent keyspace or a request budget below 2 KiB, which
 uses full-record paging. No new storage format, product dependency, VM rollout,

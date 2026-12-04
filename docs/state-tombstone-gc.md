@@ -300,17 +300,38 @@ confirmation logic. Future writes remain missing/different and are reoffered
 every round, without backing off their forwarder. A hash never supplies batch
 completion evidence or authorizes a purge.
 
-Built-in stores cache immutable metadata/leaf hashes by a received-state revision.
-Every committed set/remove advances it, including ordinary writes, batch/page
-receipts, GC, resync purge, D5 reset and recovery. A rebuild snapshots revision
-and entry references under the same entry lock, then computes policy metadata
-after unlocking. Reuse requires the same key/version/ChangeID/deletion flag;
-new or removed identities invalidate that part. A concurrent commit can leave a
-reader with an earlier valid snapshot; the next read sees the new revision.
-The cache is derived, O(key metadata), and rebuilt after restart; it is neither
-persisted state nor a source of HLC, horizon, publication or GC decisions.
-Custom Store wrappers retain the complete metadata fallback and the same wire
-coverage, though they may rebuild more often.
+NET-PERF-1 changes the derived representation, submitted for review with this
+argument. Built-in stores maintain an ordered copy-on-write B-tree of immutable
+received entry references. Every committed set/remove updates this index under
+the same visibility lock as the received map: local writes/imports, batch/page
+receipts, recovery, GC, resync purge and D5 reset all use the same helpers. An
+O(1) tree clone freezes the exact received view for a probe; subsequent commits
+copy only modified tree paths. Metadata and the **unchanged** canonical SHA-256
+leaf commitment are computed lazily once per immutable entry, outside store locks.
+A responder walks only `[start, end)` (O(log n + range)), without rebuilding a
+whole-store array after a write. Requesters materialize their frozen view once
+per peer round to retain the same median split keys and wire commitments.
+
+This does not introduce a new hash/equality mechanism: the domain separator,
+ordered leaf concatenation, interval partition, refusal confirmation from the
+exact frozen view, horizon/410 checks and full received-state coverage above
+are unchanged. Concurrent commits remain later states covered by the next
+round. The derived index is rebuilt after restart and never supplies HLC,
+horizon, publication, GC or completion evidence. Custom Store wrappers retain
+the complete metadata fallback and identical coverage. The index and lazy
+metadata consume O(n) memory; a root hash still reads all n commitments, and a
+fully divergent round still descends throughout the keyspace.
+
+Batch validation additionally indexes received reference keys by batch identity
+and verified manifest members by key. Overwrite/removal updates the reference
+index with the received map; manifest retirement and visibility recovery update
+the member index. An incoming manifest still validates its full hash, single
+writer and member identities, then checks **all currently received references**
+of that batch (including undeclared keys). An incoming member still validates
+its reference and exact membership/version against any known full manifest.
+Page-local manifests receive the same checks before the page commits. These
+indexes narrow the lookup without weakening conflict rejection or changing
+ADR-0011 D1/D2 and the completion/GC arguments.
 
 **Batch composition.** ADR-0011 D1/D2 are unchanged. Hashes include received
 manifest records exactly as other tombstones, even when consumers see no batch

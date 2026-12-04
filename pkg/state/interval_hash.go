@@ -7,6 +7,9 @@ import (
 	"encoding/json"
 	"fmt"
 	"sort"
+	"sync"
+
+	"github.com/google/btree"
 )
 
 const (
@@ -17,9 +20,9 @@ const (
 // An immutable derived snapshot of received metadata, including hidden members
 // and manifest tombstones. It is never persisted or used for publication/GC.
 type intervalSnapshot struct {
-	revision uint64
-	digest   []KeyDigest
-	hashes   [][sha256.Size]byte
+	tree   *btree.BTreeG[*intervalItem]
+	digest []KeyDigest
+	hashes [][sha256.Size]byte
 }
 
 func newIntervalSnapshot(ctx context.Context, digest []KeyDigest) (*intervalSnapshot, error) {
@@ -56,61 +59,90 @@ func (s *intervalSnapshot) hash(ctx context.Context, lo, hi int) (string, error)
 	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
-// Cache construction snapshots immutable entry references and the revision under
-// mu, then runs policy callbacks after unlocking. Writers can commit meanwhile;
-// the next reader sees the newer revision. Every set/remove invalidates the cache,
-// including recovery, GC, resync and D5. hashMu serializes only cache readers.
+// Each immutable received entry owns its lazy metadata/hash. Copy-on-write
+// B-tree views share unchanged entries; policy callbacks run outside store mu.
+type intervalItem struct {
+	entry  Entry
+	once   sync.Once
+	digest KeyDigest
+	hash   [sha256.Size]byte
+	err    error
+}
+
+func newIntervalIndex() *btree.BTreeG[*intervalItem] {
+	return btree.NewG(32, func(a, b *intervalItem) bool { return a.entry.Key < b.entry.Key })
+}
+func (i *intervalItem) metadata(policy MergePolicy) (KeyDigest, [sha256.Size]byte, error) {
+	i.once.Do(func() {
+		i.digest = KeyDigest{i.entry.Key, newDigestRecord(i.entry, policy)}
+		raw, err := json.Marshal(i.digest)
+		i.err = err
+		if err == nil {
+			i.hash = sha256.Sum256(raw)
+		}
+	})
+	return i.digest, i.hash, i.err
+}
 func (s *storeCore) intervalSnapshot(ctx context.Context) (*intervalSnapshot, error) {
-	s.hashMu.Lock()
-	defer s.hashMu.Unlock()
 	if err := ctx.Err(); err != nil {
 		return nil, err
 	}
-	s.mu.RLock()
-	revision := s.hashRevision
-	if s.hashCache != nil && s.hashCache.revision == revision {
-		s.mu.RUnlock()
-		return s.hashCache, nil
+	// Clone changes the COW owner of the source tree, so it requires the write lock.
+	s.mu.Lock()
+	tree := s.intervalIndex.Clone()
+	s.mu.Unlock()
+	return &intervalSnapshot{tree: tree}, nil
+}
+func (s *intervalSnapshot) materialize(ctx context.Context, policy MergePolicy) error {
+	if s.tree == nil {
+		return nil
 	}
-	entries := make([]Entry, 0, s.byKey.Len())
-	s.byKey.Ascend(func(ref entryRef) bool { entries = append(entries, s.entries[ref.key]); return ctx.Err() == nil })
-	s.mu.RUnlock()
-	if err := ctx.Err(); err != nil {
-		return nil, err
-	}
-	snapshot := &intervalSnapshot{digest: make([]KeyDigest, len(entries)), hashes: make([][sha256.Size]byte, len(entries))}
-	// Merge the old and new key orders. Unchanged identities have immutable
-	// metadata, so a small write set need not rerun policy/JSON for all keys.
-	previous := s.hashCache
-	j := 0
-	for i, e := range entries {
-		if err := ctx.Err(); err != nil {
-			return nil, err
+	s.digest = make([]KeyDigest, 0, s.tree.Len())
+	s.hashes = make([][sha256.Size]byte, 0, s.tree.Len())
+	var err error
+	s.tree.Ascend(func(i *intervalItem) bool {
+		if err = ctx.Err(); err != nil {
+			return false
 		}
-		if previous != nil {
-			for j < len(previous.digest) && previous.digest[j].Key < e.Key {
-				j++
-			}
-			if j < len(previous.digest) {
-				old := previous.digest[j]
-				if old.Key == e.Key && old.Record.Version == e.Version && old.Record.ChangeID == e.ChangeID && old.Record.Deleted == e.Deleted {
-					snapshot.digest[i] = old
-					snapshot.hashes[i] = previous.hashes[j]
-					continue
-				}
-			}
-		}
-		item := KeyDigest{e.Key, newDigestRecord(e, s.policy)}
-		raw, err := json.Marshal(item)
+		var d KeyDigest
+		var h [sha256.Size]byte
+		d, h, err = i.metadata(policy)
 		if err != nil {
-			return nil, err
+			return false
 		}
-		snapshot.digest[i] = item
-		snapshot.hashes[i] = sha256.Sum256(raw)
+		s.digest = append(s.digest, d)
+		s.hashes = append(s.hashes, h)
+		return true
+	})
+	return err
+}
+func (s *intervalSnapshot) hashRange(ctx context.Context, start, end string, policy MergePolicy) (string, error) {
+	if s.tree == nil {
+		lo, hi := s.bounds(start, end)
+		return s.hash(ctx, lo, hi)
 	}
-	snapshot.revision = revision
-	s.hashCache = snapshot
-	return snapshot, nil
+	h := sha256.New()
+	_, _ = h.Write([]byte("outpostnet.interval/v1\n"))
+	var err error
+	s.tree.AscendGreaterOrEqual(&intervalItem{entry: Entry{Key: start}}, func(i *intervalItem) bool {
+		if end != "" && i.entry.Key >= end {
+			return false
+		}
+		if err = ctx.Err(); err != nil {
+			return false
+		}
+		var sum [sha256.Size]byte
+		_, sum, err = i.metadata(policy)
+		if err != nil {
+			return false
+		}
+		_, _ = h.Write(sum[:])
+		return true
+	})
+	if err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
 }
 func (g *GossipEngine) intervalSnapshot(ctx context.Context) (*intervalSnapshot, error) {
 	if s, ok := g.store.(interface {
@@ -134,6 +166,9 @@ func (g *GossipEngine) pullIntervalRound(ctx context.Context, addr string) error
 	}
 	snapshot, err := g.intervalSnapshot(ctx)
 	if err != nil {
+		return err
+	}
+	if err := snapshot.materialize(ctx, g.policy); err != nil {
 		return err
 	}
 	return g.pullHashInterval(ctx, addr, snapshot, 0, len(snapshot.digest), "", "")
@@ -194,8 +229,7 @@ func (g *GossipEngine) handleIntervalHash(ctx context.Context, req PullRequest, 
 	if err != nil {
 		return nil, err
 	}
-	lo, hi := s.bounds(*req.StartKey, req.EndKey)
-	local, err := s.hash(ctx, lo, hi)
+	local, err := s.hashRange(ctx, *req.StartKey, req.EndKey, g.policy)
 	if err != nil {
 		return nil, err
 	}
@@ -205,9 +239,18 @@ func (g *GossipEngine) handleIntervalHash(ctx context.Context, req PullRequest, 
 	// have committed while hashing. Only records in this interval can confirm.
 	if equal {
 		err = g.confirmDigestRefusalsWith(ctx, req.SourceNodeID, func(key string) (DigestRecord, bool) {
-			i := sort.Search(hi-lo, func(i int) bool { return s.digest[lo+i].Key >= key }) + lo
-			if i < hi && s.digest[i].Key == key {
-				return s.digest[i].Record, true
+			if s.tree != nil {
+				item, ok := s.tree.Get(&intervalItem{entry: Entry{Key: key}})
+				if ok && key >= *req.StartKey && (req.EndKey == "" || key < req.EndKey) {
+					d, _, _ := item.metadata(g.policy)
+					return d.Record, true
+				}
+			} else {
+				lo, hi := s.bounds(*req.StartKey, req.EndKey)
+				i := sort.Search(hi-lo, func(i int) bool { return s.digest[lo+i].Key >= key }) + lo
+				if i < hi && s.digest[i].Key == key {
+					return s.digest[i].Record, true
+				}
 			}
 			return DigestRecord{}, false
 		})
