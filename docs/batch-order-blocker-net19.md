@@ -1,8 +1,13 @@
 # V2-NET-19: completion versus writer order
 
-Status: blocked on an architect clarification. No batch primitive or protocol
-upgrade has been implemented. The [D3 appendix](batch-safety-net19.md) was posted
-for review before this counterexample was found.
+Status: resolved by the [architect ruling](https://github.com/outpostos/OutpostNet/issues/85#issuecomment-7410551707)
+and amended ADR-0011: D1.3 is removed, D1.8 starts the bound at replica completion.
+`TestBatchOrderCounterexample` now runs the real batch primitive through the
+key-ordered pager: B2 publishes before B1, and incomplete B1 stays hidden.
+The reproduction below records the original, superseded requirements; its
+zero-valid-states result explains the amendment. The revised
+[D3 appendix](batch-safety-net19.md) remains subject to architect review.
+
 
 ## Reproduction
 

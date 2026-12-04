@@ -1,134 +1,165 @@
 # ADR-0011 D3: batch safety appendix (V2-NET-19)
 
-Status: implementation proposal submitted for architect review; approval is a
+Status: implemented proposal submitted for architect review; approval is a
 merge prerequisite. This linked appendix extends
 [ADR-0011](https://github.com/outpostos/OutpostOS/blob/main/docs/adr/0011-batch-atomic-replication.md),
 [ADR-0004](https://github.com/outpostos/OutpostOS/blob/main/docs/adr/0004-paged-replication-and-reliable-delivery.md),
 and [ADR-0006 D4/D5](https://github.com/outpostos/OutpostOS/blob/main/docs/adr/0006-time-base.md).
-It does not authorize a VM rollout, Mesh migration, or a change to per-key LWW.
+It incorporates the [architect ruling on #85](https://github.com/outpostos/OutpostNet/issues/85#issuecomment-7410551707):
+there is no visibility order between batches. No predecessor or reset chain is
+required. This appendix does not approve a rollout or consumer migration.
 
-**Implementation blocked:** A1/D2 completion and D1.3 writer ordering need an
-architect ruling for a complete later batch whose disjoint predecessor has not
-arrived. See the [executable counterexample](batch-order-blocker-net19.md).
-The proposed publication argument below is conditional on resolving that case;
-it is not an accepted safety proof or evidence of an implemented primitive.
+## State, completion, and publication
 
-## State and visibility
+`BatchStore.PutBatch` validates a nonempty, single-writer group of distinct keys,
+then commits all members in one durable record and fsync. Each member carries a
+manifest of keys and required versions/ChangeIDs, without historical payloads.
+The first member's ChangeID identifies the batch. All surviving members retain
+the manifest after another member is superseded or collected. Conflicting
+manifests are refused. MaxEntryBytes includes the manifest; MaxBatchBytes bounds
+the total encoded members (default 16 MiB), independently of replication pages.
+Repeating the manifest trades additional wire/storage bytes (quadratic in member
+count) for self-contained pages and no separate manifest-fetch protocol. It is
+intended for bounded batches, not unbounded streams; callers must handle limits.
 
-A batch needs a writer identity, a unique commit identity, its predecessor,
-and a manifest of member keys and versions. Manifest information must survive
-replacement of a member's value: a count alone cannot distinguish an absent
-member from one superseded under D2. Historical payloads need not survive.
-Replication must carry this information through push, complete-interval digest
-diffs, and position snapshots, independently of page boundaries.
+The received map and its key/receipt-position indexes feed push, digest, and
+snapshot replication. Reads (`Get`, `ListEntries`, `ChangesSince`) use a separate
+published map/index. It retains the prior visible value while a newer batch is
+incomplete. These maps share immutable payloads. A pending manifest may outlive
+all its payloads until D2 is satisfied; completed identities are retained only
+while referenced by received or published entries.
 
-Received state and published state are distinct. Readers and subscriptions use
-published state. Replication can forward durable received state before it is
-published. Publication runs synchronously on every successful receive, local
-commit, and completed resync; it must not depend on a timer, another write, a
-subscriber, or a second anti-entropy round.
+Under the commit and visibility locks, every committed receive and purge runs
+completion synchronously. Each member must have its exact version or a strictly
+newer HLC LWW version in received state. An older version does not count. An
+absent member covered by the **local guarded, committed** horizon is terminally
+deleted: the existing admission rule forbids accepting its old value again.
+Batch metadata is not an HLC restoration source. A collected deletion first
+published after receipt advances the consumer floor to its publication position,
+so consumers cannot skip the deletion with a later receipt-era cursor.
 
-For each member, completion requires its exact version, a strictly newer LWW
-version, or guarded horizon evidence that the absent version can no longer be
-accepted. Older versions never satisfy completion. A replacement in a later
-batch of the same writer cannot publish ahead of its predecessor: evaluate the
-dependency closure and publish it under one visibility lock, processing batch
-notifications in writer order. Independent writers retain normal per-key LWW.
+Completion publishes this batch's surviving versions together. In particular,
+received supersession completes the original batch even if the replacing batch
+is still pending: the original surviving members publish, while that other
+batch's replacement stays hidden. This is D2 completion plus its companion,
+without cross-batch isolation or a new visibility-order dependency. A newer version
+from a different, incomplete batch remains hidden until **that** batch completes
+(D2 companion); completion is never a reason to publish that batch early. These
+are independent LWW changes, not cross-writer isolation. The entire publication
+happens under one read lock boundary, before the accepting call returns: this is
+A1's bound, measured from D2 completion, without a timer or another request.
+Fresh consumption positions prevent late completion from falling behind a
+consumer cursor; limited consumption reads never split one publication position.
+Receipt positions remain unchanged for replication and GC acknowledgements.
 
-Durable receipt must precede acknowledgement; durable publication information
-must precede notification. Recovery and compaction must preserve both pending
-state and the previously published values it hides. A partial log record cannot
-publish part of a batch. A pending member's presence in a digest is evidence of
-receipt, not of publication.
+`ObserveChanges` emits one `Change` per completed batch, with its identity and
+surviving changes. The legacy `Observe(func(Entry))` remains a per-entry adapter;
+batch-aware consumers use `ObserveChanges`. Duplicate delivery has no new
+notification. Notifications run after durability/publication and outside the
+visibility lock. As with legacy observers, callbacks must not reenter writes.
 
-## Case 1: tombstone member and collection gate
+Recovery replays committed receipts and their completion decisions before the
+constructor returns. Compaction additionally checkpoints published versions and
+completed identities, preserving old visible values hidden by newer incomplete
+receipts, and intentionally published survivors of a D5 purge. Torn batch/page
+records cannot recover half a record. Compaction's synced rename and fail-closed
+rules are unchanged. There is no new public-state exposure during recovery.
 
-The existing non-refused prefix remains necessary. It is insufficient if a
-receiver acknowledges a tombstone page while other batch members are missing.
-The batch still has to be completable after that tombstone is collected.
+Evidence: `TestBatchArrivalPublishesOnce`, `TestBatchArbitraryArrivalAndPageSplits`,
+`TestBatchD2SupersessionAndCompanion`, `TestBatchOrderCounterexample`,
+`TestBatchBytesLimitAndConsumerCursor`, `FuzzBatchArrival`, `TestBatchSnapshotReadersNeverObservePartialCommit`,
+`TestBatchSnapshotAndCompactionKeepPriorVisibleValues`,
+`TestBatchCompactionDoesNotInventConsumptionChanges`, `TestBatchLogFailuresAreAtomic`, `TestBatchDurableCommitFailureAndTornTail`.
 
-The implementation must either retain the manifest's completion evidence after
-collection, or pin collection until publication has been acknowledged. A page
-receipt must never silently stand in for a publication acknowledgement. Clock
-refusals continue to pin the safe prefix even when the push cursor skips them;
-neither staging nor a digest of staged state clears such a refusal.
+## Case 1: tombstone members and the collection gate
 
-After collection, an absent member at or below the local guarded horizon is a
-terminal deleted member, rather than an indefinitely missing payload. This uses
-the existing horizon admission rule, which already refuses every such absent
-value. It does not resurrect a value, lower a horizon, or turn an older present
-value into a newer replacement. Manifests must remain available while any
-surviving member or writer-order dependency needs them.
+The non-refused peer acknowledgement prefix remains necessary, including for
+unpublished received tombstones. Receipt is **not** proof of publication.
+A tombstone may nevertheless be collected before the receiver gets the other
+members: surviving manifests plus the guarded horizon retain completion
+information. If the receiver holds the tombstone, it satisfies D2. If it later
+collects it, local absence at/below its own horizon is terminal deletion. If it
+never received it, the lower-horizon/complete-interval checks force 410 resync;
+only final guarded horizon adoption supplies that evidence. It cannot wait
+forever for a payload the source has legitimately collected.
 
-The three existing defences remain active: lower-horizon handshake/410,
-complete-interval collected-value digest checking, and per-entry horizon
-refusal. Control metadata must not be mistaken for a user value deleted by a
-horizon. Vouching continues to require the non-refused prefix, adopted-horizon
-check, and zero-horizon guard; batch receipt cannot weaken any of them.
+Collecting an unpublished tombstone preserves any older visible value until
+the batch completes. Publication then removes that value atomically with the
+other members. Normal collection never publishes a partial delete batch.
+The existing lower-horizon/vouching, complete-interval missing-key check, and
+per-entry admission defences remain unchanged. Clock-refused member positions
+continue to pin GC even though the push receipt cursor passes them. A staged
+member is not publication or an exemption from clock refusal.
 
-Required tests: tombstone received before the other page; configured peer
-partitioned past retention; clock refusal with cursor advancement; collection
-followed by push, digest and 410 resync; no resurrection, no stuck complete
-batch, and no premature clearing of refusal evidence.
+Evidence: `TestBatchTombstoneCollectedBeforeOtherMemberArrives`,
+`TestBatchCollectedDeleteKeepsOldViewUntilCompletionAndInvalidatesCursor`,
+`TestBatchClockRefusalPinsGCWithReceiptCursorAdvanced`,
+`TestBatchForced410SnapshotPartitionAndRetry`. Existing `TestClockAheadPushSkipsAndGatesGC`,
+`TestClockAhead03bResurrectionSuite` and the full GC/vouching suites exercise
+partitioned membership, refusal persistence, and collection/resurrection defences.
 
-## Case 2: snapshot splits a batch across pages
+## Case 2: snapshot resync splits a batch
 
-Each snapshot page passes through the same receive/completion path as push and
-digest. Applying the first page cannot publish its members. A crash, page
-failure, or second partition retains an incomplete batch as hidden state.
-Receiving the final required page publishes it without an external trigger.
+Every snapshot page uses the same receipt and completion mechanism. A page is
+one durable record/fsync; page boundaries do not define batch boundaries. A
+partition, failed page or crash after page one leaves its batch hidden while
+retaining any prior published values. Receiving the remaining members completes
+and publishes the batch immediately, even before unrelated snapshot pages.
 
-Snapshot `held` records every received key before validation/admission, including
-clock-refused members. The final guarded horizon is adopted only after all
-pages succeed. An intermediate page's horizon cannot be used as evidence for
-an absent member that may appear on a later page. Final purge and publication
-must share the commit/visibility boundary so that no reader can observe an
-intermediate combination.
+`held` includes received keys before admission, including clock refusals.
+Recording a key in `held` does not satisfy D2. Intermediate page horizons are
+never adopted as completion evidence. The final horizon is checked again and
+adopted only when all pages succeed. Archive/purge persistence precedes final
+purge, horizon adoption and completion, which share the visibility boundary.
+Absent members above that horizon remain missing. A refused future member is
+not excused by a healthy horizon. Failure leaves the horizon and publication
+unchanged; earlier receipts remain available for retry.
 
-An absent member covered by that completed resync's guarded horizon is treated
-as deleted under Case 1. A member above it remains missing. A clock-refused
-member does not become complete merely because its key was recorded in `held`.
-Archive or purge persistence failure must leave the final purge, horizon and
-publication uncommitted. Earlier received pages remain hidden or fully
-published according to the ordinary completion rule.
+Evidence: `TestBatchSnapshotAndCompactionKeepPriorVisibleValues` (restart between
+pages), `TestBatchForced410SnapshotPartitionAndRetry` (actual 410 and failed
+second page), `TestBatchArbitraryArrivalAndPageSplits` (reverse/split pages),
+`TestBatchSnapshotClockRefusalIsNotCompletion`,
+`TestBatchCompletedResyncHorizonEvidence`, `TestBatchFailedFinalPurgeLeavesHorizonAndVisibility`.
+Existing `TestBatchFinalArchiveFailureRetainsPendingReceipt` and
+`TestResyncArchiveFailureLeavesStoreUnchanged` cover archive I/O
+failure before purge, and durable resync tests cover torn page records.
 
-Required tests: one member per page, reversed arrival, forced 410, restart
-between pages, failed final archive/purge, held clock-refused member, and an
-absent member on either side of the horizon.
+## Case 3: offline D5 purge
 
-## Case 3: offline D5 clock purge
+D5 explicitly permits operator data loss after correcting a bad clock. Reset
+archives/counts distinct future **received and published versions**, including
+hidden members and batch identities. It removes their payloads and live HLC
+restoration sources, then compacts away historical records/header HLCs. A
+manifest's expected versions are comparison metadata only: they never raise HLC.
 
-D5 is an explicit operator data-loss operation, rather than normal batch
-publication. It must not make surviving members of an *unpublished* batch
-visible. Deleting future entries must also remove every future HLC restoration
-source in batch bookkeeping, snapshot headers and log records. Counters and
-positions stay monotonic and the consumer floor advances past the pre-reset
-position, requiring subscriptions to snapshot.
+An unpublished batch's healthy survivors remain hidden. Purging a future member
+does not certify supersession; the old manifest still requires that version or
+a newer one. A published batch may keep its healthy members visible after D5
+removes future members: this is intentional post-publication deletion, not first
+publication of half an incomplete batch. The visibility checkpoint preserves
+this distinction through compaction and restart. No writer ordering remains to
+repair, so a new local batch can commit independently after reset.
 
-For a batch already published before reset, D5 may remove only its future
-members; retained members were already visible. This is the same deliberate
-post-commit deletion allowed for ordinary keys, not first publication of half
-an uncommitted batch. Count and archive actual removed entries, including their
-batch identities, and separately report affected published/pending batches.
-Pending survivors remain hidden unless later accepted versions complete the
-batch; a reset must not label purged versions as superseded without evidence.
+The consumer floor advances beyond the pre-reset position. Change counters stay
+monotonic. Archives retain batch identities and are never replayed. Archive or
+pre-rename compaction failure leaves original durable state recoverable; failures
+after rename retain the existing explicit fail-closed behavior. A future GC
+horizon still requires the existing full rebuild with retained identity/counters.
 
-If bookkeeping is needed to allow the writer to commit after abandoning its
-own future batches, the new chain must explicitly start after the reset;
-it cannot depend on a future predecessor healthy peers never accepted. This
-must not change user-entry HLC ordering or let a reset override another writer.
-A future horizon still requires the existing full rebuild, preserving node
-identity and counters. Reset archive/compaction failure must report failure.
+Evidence: `TestBatchClockResetKeepsPendingSurvivorHidden`,
+`TestBatchClockResetPublishedPartialAndRollback`, `TestClockResetArchivesPurgedEntries`,
+`TestClockResetArchiveFailurePreservesStore`, `TestClockResetFailureRecovery`,
+`TestClockResetFutureHorizonUpgrade`, `TestClockResetRebuildFailureRetainsArchiveAndRefusesRecovery`.
 
-Required tests: purge one member of a pending batch and one member of an
-already published batch, mixed writers, subsequent local batch and replication,
-restart/compaction, counters/floor/archive identities, failure rollback, and
-full rebuild with a future horizon.
+## Protocol and review boundary
 
-## Review boundary
+Protocol 4.0 carries batch manifests in every push/diff/snapshot member. HTTP
+request and response validation refuses protocol 3.x; there is no mixed-cluster
+fallback. Upgrade all embedding consumers together; Mesh migration/Let pins and
+VM acceptance belong to their own tickets. Existing nonbatch durable entries
+remain readable; downgrade of a directory containing batch records is unsupported.
 
-The implementation PR must map each case above to executable tests and record
-red/green evidence. Metadata layout, retention cost, notification compatibility,
-and the concrete reset-chain representation must be documented with the code.
-If implementation cannot satisfy one of these obligations under D1/D2 or D5,
-stop and report that conflict on the issue instead of weakening the contract.
+Evidence: `TestBatchProtocolFourRefusesThree` and existing HTTP protocol request
+and response refusal tests. The implementation PR maps each ticket criterion to
+these tests and local/CI gate results. Architect approval of this appendix remains
+required before merge.
