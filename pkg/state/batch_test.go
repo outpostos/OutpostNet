@@ -2,6 +2,7 @@ package state
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"math/rand"
 	"testing"
@@ -103,11 +104,11 @@ func TestBatchOrderCounterexample(t *testing.T) {
 		t.Fatal(err)
 	}
 	startKey := ""
-	page, err := source.DigestDiffPage(ctx, PullRequest{StartKey: &startKey, Limit: 2}, PullResponse{})
+	page, err := source.DigestDiffPage(ctx, PullRequest{StartKey: &startKey, Limit: 4}, PullResponse{})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !page.More || len(page.Entries) != 2 || page.Entries[0].Key != "a/1" {
+	if !page.More || len(page.Entries) != 4 || page.Entries[2].Key != "a/1" {
 		t.Fatalf("counterexample page: %+v", page)
 	}
 	start := time.Now()
@@ -150,8 +151,8 @@ func TestBatchD2SupersessionAndCompanion(t *testing.T) {
 		t.Fatal("older version counted as replacement")
 	}
 	target.Apply(ctx, b2[0])
-	if _, ok, _ := target.Get(ctx, "a"); !ok {
-		t.Fatal("superseded B1 never completed")
+	if _, ok, _ := target.Get(ctx, "a"); ok {
+		t.Fatal("B1 published beside pre-B1 b while replacement is pending")
 	}
 	if e, _, _ := target.Get(ctx, "b"); string(e.Value) == "replacement" {
 		t.Fatal("replacement batch half visible")
@@ -247,7 +248,7 @@ func TestBatchClockResetKeepsPendingSurvivorHidden(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if result.Purged != 1 || result.Archived != 1 || result.Floor <= before {
+	if result.Purged != 2 || result.Archived != 2 || result.Floor <= before {
 		t.Fatalf("reset counts/floor: %+v", result)
 	}
 	target, err = NewDurableStore(cfg)
@@ -352,4 +353,113 @@ func TestBatchD2MutualReplacementsPublishTogether(t *testing.T) {
 	if string(a.Value) != "first" || string(b.Value) != "second" {
 		t.Fatalf("wrong LWW values: %+v %+v", a, b)
 	}
+}
+
+func TestBatchD2TransitiveRepublishClosure(t *testing.T) {
+	ctx := context.Background()
+	source, _ := NewMemoryStore(MemoryStoreConfig{NodeID: "writer"})
+	target, _ := NewMemoryStore(MemoryStoreConfig{NodeID: "reader"})
+	for _, k := range []string{"a", "b", "c", "d"} {
+		target.Put(ctx, k, []byte("old"))
+	}
+	b1, _ := source.PutBatch(ctx, []BatchMutation{{Key: "a", Value: []byte("B1")}, {Key: "b"}})
+	b3, _ := source.PutBatch(ctx, []BatchMutation{{Key: "b", Value: []byte("B3")}, {Key: "c"}})
+	b5, _ := source.PutBatch(ctx, []BatchMutation{{Key: "c", Value: []byte("B5")}, {Key: "d", Value: []byte("B5")}})
+	notices := 0
+	target.ObserveChanges(func(Change) {
+		notices++
+		got, _ := target.ListEntries(ctx)
+		for _, e := range got {
+			if string(e.Value) == "old" {
+				t.Fatalf("notification saw partial closure: %+v", got)
+			}
+		}
+	})
+	for _, e := range []Entry{b5[0], b3[0], b1[0], b3[0], b5[0]} {
+		if _, err := target.Apply(ctx, e); err != nil {
+			t.Fatal(err)
+		}
+		got, _ := target.ListEntries(ctx)
+		for _, e := range got {
+			if string(e.Value) != "old" {
+				t.Fatalf("closure premature: %+v", got)
+			}
+		}
+	}
+	cursor := target.CurrentPosition()
+	if _, err := target.Apply(ctx, b5[1]); err != nil {
+		t.Fatal(err)
+	}
+	if notices != 3 {
+		t.Fatalf("complete closure stalled or duplicate notices: %d", notices)
+	}
+	got, _ := target.ChangesSince(ctx, cursor, 1)
+	if len(got) != 4 {
+		t.Fatalf("consumer split joint publication: %+v", got)
+	}
+	for _, e := range []Entry{b1[1], b3[1], b5[1]} {
+		if _, err := target.Apply(ctx, e); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if notices != 3 {
+		t.Fatalf("duplicate delivery renotified closure: %d", notices)
+	}
+}
+
+func TestBatchThousandMembersLinearWireAndDisk(t *testing.T) {
+	ctx := context.Background()
+	cfg := DurableStoreConfig{Dir: t.TempDir(), NodeID: "writer", PhysicalClock: PhysicalClockFunc(func() int64 { return 1800000000000 })}
+	source, err := NewDurableStore(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer source.Close()
+	mutations := make([]BatchMutation, 1000)
+	for i := range mutations {
+		mutations[i] = BatchMutation{Key: fmt.Sprintf("entity/%04d", i), Value: make([]byte, 1024)}
+	}
+	if _, err = source.PutBatch(ctx, mutations); err != nil {
+		t.Fatal(err)
+	}
+	target, _ := NewMemoryStore(MemoryStoreConfig{NodeID: "reader", PhysicalClock: cfg.PhysicalClock})
+	var wireBytes int
+	var cursor uint64
+	for {
+		page, err := source.ChangesSinceBytes(ctx, cursor, 768<<10)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(page) == 0 {
+			break
+		}
+		encoded, err := json.Marshal(page)
+		if err != nil {
+			t.Fatal(err)
+		}
+		wireBytes += len(encoded)
+		var decoded []Entry
+		if err = json.Unmarshal(encoded, &decoded); err != nil {
+			t.Fatal(err)
+		}
+		if _, err = target.applySnapshotPage(ctx, decoded); err != nil {
+			t.Fatal(err)
+		}
+		cursor = page[len(page)-1].Position
+	}
+	if wireBytes > 3<<20 {
+		t.Fatalf("linear batch wire exceeded 3 MiB: %d", wireBytes)
+	}
+	got, _ := target.ListEntries(ctx)
+	if len(got) != 1000 {
+		t.Fatalf("complete wire batch invisible: %d", len(got))
+	}
+	result, err := source.Compact(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.BytesAfter > 6<<20 {
+		t.Fatalf("linear compacted log exceeded 6 MiB: %d", result.BytesAfter)
+	}
+	t.Logf("1000 x 1024-byte entities: wire=%d compacted=%d", wireBytes, result.BytesAfter)
 }

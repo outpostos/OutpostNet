@@ -181,7 +181,7 @@ func ResetDurableClock(ctx context.Context, cfg ClockResetConfig) (result ClockR
 	s.pendingBatches = make(map[ChangeID]*Batch)
 	for _, e := range s.entries {
 		if e.Batch != nil && !s.completedBatches[e.Batch.ID] {
-			s.pendingBatches[e.Batch.ID] = e.Batch
+			s.pendingBatches[e.Batch.ID] = s.knownBatchLocked(e.Batch)
 		}
 	}
 	if futureHorizon {

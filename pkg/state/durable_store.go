@@ -167,6 +167,7 @@ type durableRecord struct {
 	FormatVersion int                 `json:"format_version"`
 	Sequence      uint64              `json:"sequence"`
 	Type          string              `json:"type"`
+	Pending       []*BatchManifest    `json:"pending,omitempty"`
 	Visible       []durableBatchEntry `json:"visible,omitempty"`
 	Completed     []ChangeID          `json:"completed,omitempty"`
 	Entry         *Entry              `json:"entry,omitempty"`
@@ -555,6 +556,16 @@ func (s *DurableStore) replayRecord(record durableRecord) error {
 		s.batchReferences = make(map[ChangeID]int)
 		s.batchManifests = make(map[ChangeID]*Batch)
 		for _, e := range s.entries {
+			if e.Manifest != nil {
+				s.batchManifests[e.Manifest.ID] = (*Batch)(e.Manifest)
+			}
+		}
+		for _, b := range record.Pending {
+			if len(b.Members) > 0 {
+				s.batchManifests[b.ID] = (*Batch)(b)
+			}
+		}
+		for _, e := range s.entries {
 			s.retainBatchLocked(e.Batch)
 		}
 		s.visible = make(map[string]Entry)
@@ -584,7 +595,12 @@ func (s *DurableStore) replayRecord(record durableRecord) error {
 		s.pendingBatches = make(map[ChangeID]*Batch)
 		for _, e := range s.entries {
 			if e.Batch != nil && !s.completedBatches[e.Batch.ID] {
-				s.pendingBatches[e.Batch.ID] = e.Batch
+				s.pendingBatches[e.Batch.ID] = s.knownBatchLocked(e.Batch)
+			}
+		}
+		for _, b := range record.Pending {
+			if !s.completedBatches[b.ID] {
+				s.pendingBatches[b.ID] = s.knownBatchLocked((*Batch)(b))
 			}
 		}
 		// Recovery is still private: discard positions tentatively assigned while
@@ -874,9 +890,16 @@ func (s *DurableStore) Compact(ctx context.Context) (CompactionResult, error) {
 	for _, e := range s.visibleEntriesLocked(0, 0) {
 		visible = append(visible, durableBatchEntry{Entry: e, Position: e.Position})
 	}
+	pending := make([]*BatchManifest, 0, len(s.pendingBatches))
+	for _, b := range s.pendingBatches {
+		pending = append(pending, (*BatchManifest)(copyBatch(s.knownBatchLocked(b))))
+	}
 	completed := make([]ChangeID, 0)
 	active := make(map[ChangeID]bool)
 	for _, e := range entries {
+		if e.Manifest != nil {
+			active[e.Manifest.ID] = true
+		}
 		if e.Batch != nil {
 			active[e.Batch.ID] = true
 		}
@@ -925,8 +948,8 @@ func (s *DurableStore) Compact(ctx context.Context) (CompactionResult, error) {
 		entry := entries[index]
 		records = append(records, durableRecord{Type: durableRecordEntry, Entry: &entry, Position: entry.Position})
 	}
-	if len(active) > 0 {
-		records = append(records, durableRecord{Type: "visibility", Counter: counter, Visible: visible, Completed: completed})
+	if len(active) > 0 || len(pending) > 0 {
+		records = append(records, durableRecord{Type: "visibility", Counter: counter, Visible: visible, Completed: completed, Pending: pending})
 	}
 	peers := make([]string, 0, len(s.peerProgress))
 	for peer := range s.peerProgress {

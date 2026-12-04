@@ -405,18 +405,24 @@ Batch commits (V2-NET-19, ADR-0011):
 - A replica hides incomplete received members from `Get`, `ListEntries` and
   `ChangesSince`, retaining prior visible values. Every member must arrive at its
   own version or be superseded by a newer received LWW version (D2); replacing
-  batch members themselves stay hidden until their batch completes. Completion
+  batches join the transitive publication closure. B1 cannot publish beside a
+  pre-B1 value while a received replacing batch is pending. Completion
   publishes synchronously before the accepting operation returns, with no timer
-  or follow-up request. Consumption limits do not split a batch publication.
+  or follow-up request. Consumption limits cannot split the joint publication.
 - `ObserveChanges(func(Change))` delivers one notification per completed batch;
   `Change.Batch` identifies it and `Entries` contains its surviving changes.
   Ordinary writes have a nil batch. Legacy `Observe(func(Entry))` remains a
   per-entry adapter. Callbacks may read but must not reenter writes.
 - `MaxBatchBytes` on both configs defaults to 16 MiB and bounds total encoded
-  members including their manifests. `MaxEntryBytes` still applies to each local
-  member. A batch may cross any number of replication pages; invalid, duplicate,
+  members plus one internal manifest record. `MaxEntryBytes` applies to each
+  member and the manifest record. A batch may cross any number of replication
+  pages; invalid, duplicate,
   empty or oversized batches fail before persistence/publication. Manifest bytes
-  grow quadratically with member count, so size batches within these limits.
+  are O(N): one record plus fixed-size references. A 1,000-member batch of 1 KiB
+  entities uses about 1.95 MB on the wire, including about 411 KB of batch metadata.
+  The internal `\0outpost/batch/` namespace is reserved. Manifest records stay
+  hidden from consumer reads/notifications and are GC-pinned while referenced
+  or pending; missing records keep members hidden until receipt or final resync.
 - Replication reads (`ReplicationChangesSince`, `ChangesSinceBytes`, key digests
   and diff pages) include durable hidden receipts. They are for replication,
   not consumer visibility. Custom wrappers should forward these optional seams

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -178,6 +179,9 @@ func (s *storeCore) put(ctx context.Context, key string, mutation Mutation, pers
 	s.commitMu.Lock()
 	defer s.commitMu.Unlock()
 
+	if strings.HasPrefix(key, batchRecordPrefix) {
+		return Entry{}, fmt.Errorf("reserved batch record key")
+	}
 	entry := s.newLocalEntry(key, mutation)
 	if err := s.checkEntrySize(entry); err != nil {
 		return Entry{}, err
@@ -212,6 +216,10 @@ func (s *storeCore) compareAndSet(ctx context.Context, key string, expected Entr
 	defer s.commitMu.Unlock()
 
 	s.mu.Lock()
+	if strings.HasPrefix(key, batchRecordPrefix) {
+		s.mu.Unlock()
+		return Entry{}, false, fmt.Errorf("reserved batch record key")
+	}
 	current, found := s.visible[key]
 	if !found || current.Identity() != expected {
 		s.mu.Unlock()
@@ -287,6 +295,21 @@ func (s *storeCore) apply(ctx context.Context, incoming Entry, persist func(Entr
 	if err := ctx.Err(); err != nil {
 		return false, err
 	}
+	if incoming.Batch != nil && len(incoming.Batch.Members) > 0 {
+		if err := s.validateIncoming(incoming); err != nil {
+			return false, err
+		}
+		// The in-process full-manifest adapter must preserve Apply's per-entry
+		// clock refusal error; snapshot pages report refusals in their page result.
+		if err := checkFutureTimestamp(incoming.Version.HLC, s.TimeReferenceMS()); err != nil {
+			s.observeClockEntry(incoming, true)
+			return false, fmt.Errorf("reject remote HLC for key %q from %q: %w", incoming.Key, incoming.Version.WriterNodeID, err)
+		}
+		record := manifestEntry(incoming.Batch)
+		incoming.Batch = batchRef(incoming.Batch)
+		result, err := s.applySnapshotPage(ctx, []Entry{record, incoming})
+		return result.Applied > 0, err
+	}
 	s.commitMu.Lock()
 	defer s.commitMu.Unlock()
 
@@ -313,6 +336,11 @@ func (s *storeCore) apply(ctx context.Context, incoming Entry, persist func(Entr
 	if found && s.policy.CompareEntries(incoming, existing) <= 0 {
 		s.mu.Unlock()
 		return false, nil
+	}
+	if s.missingManifestBeyondHorizonLocked(incoming) {
+		horizon := s.horizon
+		s.mu.Unlock()
+		return false, &BeyondGCHorizonError{Key: incoming.Key, EntryHLC: incoming.Version.HLC, Horizon: horizon}
 	}
 	if !found && s.beyondHorizonLocked(incoming) {
 		horizon := s.horizon
@@ -466,6 +494,7 @@ func (s *storeCore) positionEntriesLocked(since uint64, limit int) []Entry {
 func copyEntry(entry Entry) Entry {
 	entry.Value = append([]byte(nil), entry.Value...)
 	entry.Batch = copyBatch(entry.Batch)
+	entry.Manifest = (*BatchManifest)(copyBatch((*Batch)(entry.Manifest)))
 	return entry
 }
 

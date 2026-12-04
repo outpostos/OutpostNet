@@ -51,13 +51,14 @@ type EntryIdentity struct {
 // Entry is one opaque replicated state record. Position is node-local and is
 // not part of the wire representation or original write identity.
 type Entry struct {
-	Batch    *Batch       `json:"batch,omitempty"`
-	Key      string       `json:"key"`
-	Value    []byte       `json:"value,omitempty"`
-	Deleted  bool         `json:"deleted,omitempty"`
-	Version  StateVersion `json:"version"`
-	ChangeID ChangeID     `json:"change_id"`
-	Position uint64       `json:"-"`
+	Manifest *BatchManifest `json:"manifest,omitempty"`
+	Batch    *Batch         `json:"batch,omitempty"`
+	Key      string         `json:"key"`
+	Value    []byte         `json:"value,omitempty"`
+	Deleted  bool           `json:"deleted,omitempty"`
+	Version  StateVersion   `json:"version"`
+	ChangeID ChangeID       `json:"change_id"`
+	Position uint64         `json:"-"`
 }
 
 // Identity returns the atomic comparison identity for the entry.

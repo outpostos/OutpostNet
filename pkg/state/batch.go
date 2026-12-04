@@ -2,12 +2,16 @@ package state
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"log/slog"
 	"reflect"
 	"sort"
+	"strings"
 )
 
 // BatchMember records the version required by D2; it carries no historical value.
@@ -17,13 +21,54 @@ type BatchMember struct {
 	ChangeID ChangeID     `json:"change_id"`
 }
 
-// Batch describes one single-writer commit. Every surviving member carries its
-// manifest, so overwrites, key-ordered digest pages and GC cannot lose membership.
+// Batch describes one single-writer commit. Entry encodings carry a fixed-size
+// reference; a separate internal record carries Members exactly once.
 // ID is the first member's globally unique change identity. There is no ordering
 // dependency between batches, including batches from the same writer.
 type Batch struct {
-	ID      ChangeID      `json:"id"`
-	Members []BatchMember `json:"members"`
+	ID        ChangeID  `json:"id"`
+	Count     int       `json:"count"`
+	Hash      string    `json:"hash"`
+	RecordID  ChangeID  `json:"record_id"`
+	RecordHLC Timestamp `json:"record_hlc"`
+	// Members is populated in PutBatch results and Change.Batch. Encoded member
+	// entries carry only the reference; replication also carries the record.
+	Members []BatchMember `json:"members,omitempty"`
+}
+
+// Internal manifest keys participate in the existing replication/GC indexes.
+const batchRecordPrefix = "\x00outpost/batch/"
+
+func batchRecordKey(id ChangeID) string {
+	raw, _ := json.Marshal(id)
+	return batchRecordPrefix + base64.RawURLEncoding.EncodeToString(raw)
+}
+func batchHash(members []BatchMember) string {
+	raw, _ := json.Marshal(members)
+	sum := sha256.Sum256(raw)
+	return hex.EncodeToString(sum[:])
+}
+func batchRef(b *Batch) *Batch {
+	if b == nil {
+		return nil
+	}
+	ref := *b
+	ref.Members = nil
+	return &ref
+}
+func manifestEntry(b *Batch) Entry {
+	return Entry{Key: batchRecordKey(b.ID), Deleted: true, Version: StateVersion{WriterNodeID: b.ID.OriginNodeID, HLC: b.RecordHLC}, ChangeID: b.RecordID, Manifest: (*BatchManifest)(copyBatch(b))}
+}
+
+// BatchManifest is the full record encoding. Member references use Batch's
+// compact encoding; a distinct defined type keeps this list on the record.
+type BatchManifest Batch
+
+func (b Batch) MarshalJSON() ([]byte, error) {
+	type reference Batch
+	ref := reference(b)
+	ref.Members = nil
+	return json.Marshal(ref)
 }
 
 // BatchMutation is one unconditional local mutation. Duplicate keys are refused.
@@ -65,6 +110,9 @@ func (s *storeCore) PutBatch(ctx context.Context, mutations []BatchMutation) ([]
 	batch := &Batch{}
 	seen := make(map[string]bool, len(mutations))
 	for _, m := range mutations {
+		if strings.HasPrefix(m.Key, batchRecordPrefix) {
+			return nil, fmt.Errorf("reserved batch record key")
+		}
 		if seen[m.Key] {
 			return nil, fmt.Errorf("duplicate batch key %q", m.Key)
 		}
@@ -79,13 +127,22 @@ func (s *storeCore) PutBatch(ctx context.Context, mutations []BatchMutation) ([]
 		batch.Members = append(batch.Members, BatchMember{Key: e.Key, Version: e.Version, ChangeID: e.ChangeID})
 		entries = append(entries, e)
 	}
+	record := s.newLocalEntry(batchRecordKey(batch.ID), Mutation{Deleted: true})
+	batch.Count = len(batch.Members)
+	batch.Hash = batchHash(batch.Members)
+	batch.RecordID = record.ChangeID
+	batch.RecordHLC = record.Version.HLC
+	record.Manifest = (*BatchManifest)(batch)
 	var size int64
-	for i := range entries {
-		entries[i].Batch = batch
-		if err := s.checkEntrySize(entries[i]); err != nil {
+	all := append(append([]Entry(nil), entries...), record)
+	for i := range all {
+		if all[i].Manifest == nil {
+			all[i].Batch = batch
+		}
+		if err := s.checkEntrySize(all[i]); err != nil {
 			return nil, err
 		}
-		encoded, err := json.Marshal(entries[i])
+		encoded, err := json.Marshal(all[i])
 		if err != nil {
 			return nil, err
 		}
@@ -95,36 +152,63 @@ func (s *storeCore) PutBatch(ctx context.Context, mutations []BatchMutation) ([]
 		return nil, fmt.Errorf("%w: %d > %d", ErrBatchTooLarge, size, s.maxBatchBytes)
 	}
 	if s.batchHook != nil {
-		if err := s.batchHook(entries); err != nil {
+		if err := s.batchHook(all); err != nil {
 			return nil, err
 		}
 	}
 	s.mu.Lock()
-	for _, e := range entries {
+	for _, e := range all {
 		s.setEntryLocked(e)
 	}
-	changes := s.publishLocked(entries)
+	changes := s.publishLocked(all)
 	s.mu.Unlock()
 	s.notifyChanges(changes)
 	result := make([]Entry, len(entries))
+	// One caller-owned manifest preserves local Apply convenience without N
+	// private copies of the same list or aliases into store state.
+	ownedBatch := copyBatch(batch)
 	for i, e := range entries {
 		result[i] = copyEntry(e)
+		result[i].Batch = ownedBatch
 	}
 	return result, nil
 }
 
 func validateBatch(e Entry) error {
-	if e.Batch == nil {
+	b := e.Batch
+	if e.Manifest != nil {
+		if b != nil || !e.Deleted || e.Key != batchRecordKey(e.Manifest.ID) || e.ChangeID != e.Manifest.RecordID || e.Version != (StateVersion{WriterNodeID: e.Manifest.ID.OriginNodeID, HLC: e.Manifest.RecordHLC}) {
+			return fmt.Errorf("invalid batch record")
+		}
+		b = (*Batch)(e.Manifest)
+	} else if strings.HasPrefix(e.Key, batchRecordPrefix) {
+		return fmt.Errorf("reserved batch record key")
+	}
+	if b == nil {
 		return nil
 	}
-	b := e.Batch
-	if len(b.Members) == 0 || b.ID != b.Members[0].ChangeID {
+	if b.Count <= 0 || len(b.Hash) != 64 || b.ID.OriginNodeID == "" || b.ID.Counter == 0 || b.RecordID.OriginNodeID != b.ID.OriginNodeID || b.RecordID.Counter <= b.ID.Counter {
 		return fmt.Errorf("invalid batch identity")
 	}
+	if _, err := hex.DecodeString(b.Hash); err != nil {
+		return fmt.Errorf("invalid manifest hash")
+	}
+	if e.Batch != nil && (e.Version.WriterNodeID != b.ID.OriginNodeID || e.ChangeID.OriginNodeID != b.ID.OriginNodeID || e.ChangeID.Counter < b.ID.Counter || e.ChangeID.Counter >= b.RecordID.Counter || e.Version.HLC.Compare(b.RecordHLC) > 0) {
+		return fmt.Errorf("entry does not match batch reference")
+	}
+	if len(b.Members) == 0 {
+		if e.Manifest != nil {
+			return fmt.Errorf("missing manifest")
+		}
+		return nil
+	}
+	if len(b.Members) != b.Count || b.ID != b.Members[0].ChangeID || batchHash(b.Members) != b.Hash {
+		return fmt.Errorf("invalid batch manifest")
+	}
 	seen := make(map[string]bool, len(b.Members))
-	found := false
+	found := e.Manifest != nil
 	for _, m := range b.Members {
-		if seen[m.Key] || m.Version.WriterNodeID != b.ID.OriginNodeID || m.ChangeID.OriginNodeID != b.ID.OriginNodeID {
+		if seen[m.Key] || strings.HasPrefix(m.Key, batchRecordPrefix) || m.Version.WriterNodeID != b.ID.OriginNodeID || m.ChangeID.OriginNodeID != b.ID.OriginNodeID || m.ChangeID.Counter < b.ID.Counter || m.ChangeID.Counter >= b.RecordID.Counter || m.Version.HLC.Compare(b.RecordHLC) > 0 {
 			return fmt.Errorf("invalid single-writer batch manifest")
 		}
 		seen[m.Key] = true
@@ -148,29 +232,67 @@ func (s *storeCore) validateIncoming(e Entry) error {
 	if err := validateBatch(e); err != nil {
 		return err
 	}
-	if e.Batch != nil {
+	b := e.Batch
+	if e.Manifest != nil {
+		b = (*Batch)(e.Manifest)
+	}
+	if b != nil {
 		s.mu.RLock()
-		old := s.batchManifests[e.Batch.ID]
+		old := s.batchManifests[b.ID]
+		if e.Manifest != nil {
+			for _, m := range s.entries {
+				if m.Batch != nil && m.Batch.ID == b.ID {
+					if !reflect.DeepEqual(batchRef(m.Batch), batchRef(b)) {
+						s.mu.RUnlock()
+						return fmt.Errorf("conflicting batch reference")
+					}
+					checked := m
+					checked.Batch = b
+					if err := validateBatch(checked); err != nil {
+						s.mu.RUnlock()
+						return err
+					}
+				}
+			}
+		}
 		s.mu.RUnlock()
-		if old != nil && !reflect.DeepEqual(old, e.Batch) {
+		if old != nil && !reflect.DeepEqual(batchRef(old), batchRef(b)) {
 			return fmt.Errorf("conflicting batch manifest")
 		}
+		if old != nil && e.Batch != nil && len(old.Members) > 0 {
+			checked := e
+			checked.Batch = old
+			if err := validateBatch(checked); err != nil {
+				return err
+			}
+		}
 	}
+
 	return nil
 }
 
-// publishLocked runs at every committed receive/purge. Completion consults
-// received LWW versions, never an older published version. A replacement batch
-// publishes only its own members when it completes; cycles of replacements do
-// not impose a visibility-order dependency.
+// publishLocked resolves the transitive closure of received superseding batches.
+// The entire closure shares one visibility boundary and consumption position.
 func (s *storeCore) publishLocked(received []Entry) []Change {
 	var changes []Change
 	for _, e := range received {
+		if e.Manifest != nil {
+			continue
+		}
 		if e.Batch == nil {
 			s.setVisibleLocked(e)
 			changes = append(changes, Change{Entries: []Entry{e}})
 		} else if !s.completedBatches[e.Batch.ID] {
-			s.pendingBatches[e.Batch.ID] = e.Batch
+			s.pendingBatches[e.Batch.ID] = s.knownBatchLocked(e.Batch)
+		}
+	}
+	// A final guarded horizon may retire an orphan reference after snapshot
+	// reconciliation removed its last receipt. It never invents missing members.
+	for id, b := range s.pendingBatches {
+		if !s.hasBatchRecordLocked(id) && s.batchReferences[id] == 0 && !s.horizon.isZero() && b.RecordHLC.Compare(s.horizon) <= 0 {
+			delete(s.pendingBatches, id)
+			delete(s.batchManifests, id)
+			delete(s.completedBatches, id)
 		}
 	}
 	ids := make([]ChangeID, 0, len(s.pendingBatches))
@@ -183,69 +305,96 @@ func (s *storeCore) publishLocked(received []Entry) []Change {
 		}
 		return ids[i].Counter < ids[j].Counter
 	})
-	for _, id := range ids {
-		b := s.pendingBatches[id]
-		complete := true
-		for _, m := range b.Members {
-			current, ok := s.entries[m.Key]
-			expected := Entry{Key: m.Key, Version: m.Version, ChangeID: m.ChangeID}
-			if ok {
-				if NewHLCLWWPolicy().CompareEntries(current, expected) < 0 {
-					complete = false
-					break
-				}
-			} else if s.horizon.isZero() || m.Version.HLC.Compare(s.horizon) > 0 {
-				complete = false
-				break
-			}
-		}
-		if !complete {
+	var publicationPosition uint64
+	for _, root := range ids {
+		if s.pendingBatches[root] == nil {
 			continue
 		}
-		change := Change{Batch: b}
-		// A fresh consumption position ensures a member received before a consumer's
-		// cursor is still delivered when its batch finally completes. Replication
-		// retains receipt positions, so page acknowledgements keep their old meaning.
-		position := s.clock.Current()
-		if len(received) == 0 {
-			// Horizon adoption/collection can complete a batch without a receipt.
-			position = s.clock.Next()
+		closure := make(map[ChangeID]bool)
+		var ready func(ChangeID) bool
+		ready = func(id ChangeID) bool {
+			if s.completedBatches[id] || closure[id] {
+				return true
+			}
+			b := s.knownBatchLocked(s.pendingBatches[id])
+			if b == nil || len(b.Members) == 0 {
+				return false
+			}
+			closure[id] = true
+			for _, m := range b.Members {
+				current, ok := s.entries[m.Key]
+				expected := Entry{Key: m.Key, Version: m.Version, ChangeID: m.ChangeID}
+				if !ok {
+					if s.horizon.isZero() || m.Version.HLC.Compare(s.horizon) > 0 {
+						return false
+					}
+					continue
+				}
+				if NewHLCLWWPolicy().CompareEntries(current, expected) < 0 {
+					return false
+				}
+				if current.Batch != nil && current.Batch.ID != id && !ready(current.Batch.ID) {
+					return false
+				}
+			}
+			return true
 		}
-		for _, m := range b.Members {
-			e, ok := s.entries[m.Key]
-			if ok && e.Batch != nil && e.Batch.ID == id {
-				e.Position = position
-				s.setVisibleLocked(e)
-				change.Entries = append(change.Entries, e)
+		if !ready(root) {
+			continue
+		}
+		if publicationPosition == 0 {
+			publicationPosition = s.clock.Current()
+			if len(received) == 0 {
+				publicationPosition = s.clock.Next()
 			}
 		}
-		// A collected absent member is terminally deleted. Defer removing an
-		// older visible value until the whole batch completes.
-		for _, m := range b.Members {
-			if _, ok := s.entries[m.Key]; !ok {
-				if old, exists := s.visible[m.Key]; exists {
-					expected := Entry{Key: m.Key, Version: m.Version, ChangeID: m.ChangeID}
-					if NewHLCLWWPolicy().CompareEntries(old, expected) <= 0 {
-						s.removeVisibleLocked(m.Key)
-						// The collected receipt predates this visible deletion.
-						// Consumers that advanced meanwhile must take a snapshot.
-						s.floor = maxUint64(s.floor, position)
-						expected.Deleted = true
-						expected.Batch = b
-						expected.Position = position
-						change.Entries = append(change.Entries, expected)
+		position := publicationPosition
+		for _, id := range ids {
+			if !closure[id] {
+				continue
+			}
+			b := s.knownBatchLocked(s.pendingBatches[id])
+			change := Change{Batch: b}
+			// A fresh consumption position ensures a member received before a consumer's
+			// cursor is still delivered when its batch finally completes. Replication
+			// retains receipt positions, so page acknowledgements keep their old meaning.
+			for _, m := range b.Members {
+				e, ok := s.entries[m.Key]
+				if ok && e.Batch != nil && e.Batch.ID == id {
+					e.Position = position
+					s.setVisibleLocked(e)
+					change.Entries = append(change.Entries, e)
+				}
+			}
+			// A collected absent member is terminally deleted. Defer removing an
+			// older visible value until the whole batch completes.
+			for _, m := range b.Members {
+				if _, ok := s.entries[m.Key]; !ok {
+					if old, exists := s.visible[m.Key]; exists {
+						expected := Entry{Key: m.Key, Version: m.Version, ChangeID: m.ChangeID}
+						if NewHLCLWWPolicy().CompareEntries(old, expected) <= 0 {
+							s.removeVisibleLocked(m.Key)
+							// The collected receipt predates this visible deletion.
+							// Consumers that advanced meanwhile must take a snapshot.
+							s.floor = maxUint64(s.floor, position)
+							expected.Deleted = true
+							expected.Batch = b
+							expected.Position = position
+							change.Entries = append(change.Entries, expected)
+						}
 					}
 				}
 			}
+			if s.batchReferences[id] > 0 || s.hasBatchRecordLocked(id) {
+				s.completedBatches[id] = true
+			}
+			delete(s.pendingBatches, id)
+			if s.batchReferences[id] == 0 && !s.hasBatchRecordLocked(id) {
+				delete(s.batchManifests, id)
+			}
+			changes = append(changes, change)
 		}
-		if s.batchReferences[id] > 0 {
-			s.completedBatches[id] = true
-		}
-		delete(s.pendingBatches, id)
-		if s.batchReferences[id] == 0 {
-			delete(s.batchManifests, id)
-		}
-		changes = append(changes, change)
+
 	}
 	return changes
 }
@@ -355,7 +504,9 @@ func copyBatch(b *Batch) *Batch {
 func (s *storeCore) retainBatchLocked(b *Batch) {
 	if b != nil {
 		s.batchReferences[b.ID]++
-		s.batchManifests[b.ID] = b
+		if s.batchManifests[b.ID] == nil {
+			s.batchManifests[b.ID] = b
+		}
 	}
 }
 func (s *storeCore) releaseBatchLocked(b *Batch) {
@@ -363,10 +514,32 @@ func (s *storeCore) releaseBatchLocked(b *Batch) {
 		s.batchReferences[b.ID]--
 		if s.batchReferences[b.ID] == 0 {
 			delete(s.batchReferences, b.ID)
-			delete(s.completedBatches, b.ID)
-			if s.pendingBatches[b.ID] == nil {
+			if !s.hasBatchRecordLocked(b.ID) {
+				delete(s.completedBatches, b.ID)
+			}
+			if s.pendingBatches[b.ID] == nil && !s.hasBatchRecordLocked(b.ID) {
 				delete(s.batchManifests, b.ID)
 			}
 		}
 	}
+}
+
+func (s *storeCore) hasBatchRecordLocked(id ChangeID) bool {
+	_, ok := s.entries[batchRecordKey(id)]
+	return ok
+}
+func (s *storeCore) knownBatchLocked(b *Batch) *Batch {
+	if b != nil {
+		if full := s.batchManifests[b.ID]; full != nil {
+			return full
+		}
+	}
+	return b
+}
+
+// An absent manifest covered by our own committed horizon is terminally gone.
+// Reject even when the member key exists; otherwise an old ref could overwrite
+// that key and wait forever for a record admission can no longer accept.
+func (s *storeCore) missingManifestBeyondHorizonLocked(e Entry) bool {
+	return e.Batch != nil && !s.hasBatchRecordLocked(e.Batch.ID) && !s.horizon.isZero() && e.Batch.RecordHLC.Compare(s.horizon) <= 0
 }

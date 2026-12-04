@@ -210,6 +210,10 @@ func (s *storeCore) collectTombstones(ctx context.Context, safePosition uint64, 
 		if !entry.Deleted || entry.Version.HLC.WallMS > cutoff {
 			continue
 		}
+		if entry.Manifest != nil && (s.batchReferences[entry.Manifest.ID] > 0 || s.pendingBatches[entry.Manifest.ID] != nil) {
+			blocked++
+			continue
+		}
 		if checkFutureTimestamp(entry.Version.HLC, now) != nil || (gated && entry.Position > safePosition) {
 			blocked++
 			continue
@@ -393,14 +397,40 @@ func (s *storeCore) applySnapshotPage(ctx context.Context, page []Entry) (snapsh
 	s.commitMu.Lock()
 	defer s.commitMu.Unlock()
 
+	expanded := make([]Entry, 0, len(page))
+	expandedManifests := make(map[ChangeID]*Batch)
+	for _, e := range page {
+		if e.Batch != nil && len(e.Batch.Members) > 0 {
+			if err := validateBatch(e); err != nil {
+				return result, err
+			}
+			if prior := expandedManifests[e.Batch.ID]; prior != nil {
+				if !reflect.DeepEqual(prior, e.Batch) {
+					return result, fmt.Errorf("conflicting page manifests")
+				}
+			} else {
+				expanded = append(expanded, manifestEntry(e.Batch))
+				expandedManifests[e.Batch.ID] = e.Batch
+			}
+			e.Batch = batchRef(e.Batch)
+		}
+		expanded = append(expanded, e)
+	}
+	page = expanded
 	eligible := make([]Entry, 0, len(page))
 	manifests := make(map[ChangeID]*Batch)
 	for _, incoming := range page {
-		if incoming.Batch != nil {
-			if prior := manifests[incoming.Batch.ID]; prior != nil && !reflect.DeepEqual(prior, incoming.Batch) {
+		b := incoming.Batch
+		if incoming.Manifest != nil {
+			b = (*Batch)(incoming.Manifest)
+		}
+		if b != nil {
+			if prior := manifests[b.ID]; prior != nil && !reflect.DeepEqual(batchRef(prior), batchRef(b)) {
 				return result, fmt.Errorf("conflicting snapshot batch manifests")
 			}
-			manifests[incoming.Batch.ID] = incoming.Batch
+			if incoming.Manifest != nil || manifests[b.ID] == nil {
+				manifests[b.ID] = b
+			}
 		}
 		if err := s.validateIncoming(incoming); err != nil {
 			return result, fmt.Errorf("validate snapshot entry %q: %w", incoming.Key, err)
@@ -417,6 +447,17 @@ func (s *storeCore) applySnapshotPage(ctx context.Context, page []Entry) (snapsh
 		s.observeClockEntry(incoming, false)
 		eligible = append(eligible, incoming)
 	}
+	for _, e := range eligible {
+		if e.Batch != nil {
+			if b := manifests[e.Batch.ID]; b != nil && len(b.Members) > 0 {
+				checked := e
+				checked.Batch = b
+				if err := validateBatch(checked); err != nil {
+					return result, err
+				}
+			}
+		}
+	}
 	// commitMu excludes every other mutation, so the decisions taken under the
 	// read lock still hold when the batch is installed.
 	accepted := make([]Entry, 0, len(page))
@@ -428,6 +469,10 @@ func (s *storeCore) applySnapshotPage(ctx context.Context, page []Entry) (snapsh
 			existing, found = accepted[index], true
 		}
 		if found && s.policy.CompareEntries(incoming, existing) <= 0 {
+			continue
+		}
+		if s.missingManifestBeyondHorizonLocked(incoming) {
+			result.Refused++
 			continue
 		}
 		if !found && s.beyondHorizonLocked(incoming) {

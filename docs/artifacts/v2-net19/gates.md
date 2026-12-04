@@ -37,7 +37,8 @@ Each failure below was reproduced before the corresponding implementation fix.
 
 ## Gates
 
-All final local gates passed. macOS used Go 1.26.1; Linux used Go 1.26.2. Commands run from the
+The initial implementation gates passed before the architect's two-point review.
+The review-revision gates are recorded below. macOS used Go 1.26.1; Linux used Go 1.26.2. Commands run from the
 ticket worktree. On macOS use a short temporary directory for `TMPDIR`: its
 long system default exceeds Unix socket path limits in existing server tests.
 That default-path run failed; the short-directory run is the required result.
@@ -72,3 +73,56 @@ Mesh protobuf contracts are unchanged; buf/check-generated gates do not apply.
 Consumer dependency upgrades, v2-to-v3 Mesh migration, rollout, and Range VM
 acceptance belong to the downstream tickets. The PR must remain unmerged for
 architect review of D3.
+
+## Architect review revision (OutpostOS#50)
+
+The two design points in [PR #89's review](https://github.com/outpostos/OutpostNet/pull/89#issuecomment-7411813252)
+are implemented against the pulled, clarified ADR-0011 D2. The approved receipt,
+publication, horizon, GC acknowledgement, final-resync and D5 rules remain in use.
+No VM, deployment, or parallel ticket worktree was changed.
+
+| Slice | Red observation | Final regression/evidence |
+| --- | --- | --- |
+| Pending superseder closure | B1 visible beside pre-B1 `b`; three-batch callback sees old values | `TestBatchD2SupersessionAndCompanion`, `TestBatchD2TransitiveRepublishClosure` |
+| Horizon-triggered joint cursor | Different consumer positions split the closure on final horizon adoption | `TestBatchD2HorizonClosureSharesConsumerPosition` |
+| Archive JSON compatibility | Custom entry encoding dropped archive peer/position/horizon fields | Existing `TestResyncArchivesOnlyPurgedEntriesAndPersistsCounts`, `TestMemoryReplicaCanRetainResyncArchives`, `TestResyncLossAcrossProcesses`; compact encoding now belongs to `Batch`, full records/checkpoints use `BatchManifest` |
+| Churn and all-delivered liveness | Original implementation fails closure tests | `TestBatchD2RepublishChurnAcrossRestart` (eight rounds, shuffled wire records, compaction/restart in every round), `FuzzBatchSupersessionClosure` |
+| Linear manifest bytes | 1,000 × 1 KiB rejected: 161,168,563 > 16,777,216 bytes | `TestBatchThousandMembersLinearWireAndDisk`: 1,950,073 wire bytes, 3,840,029 compacted bytes; asserts <3 MiB wire / <6 MiB disk |
+| Collected manifest admission | Missing record reference admitted over an existing key below local horizon | `TestBatchManifestCollectedRefCannotReplaceExistingKey` |
+| Collected/not-received reconciliation | Final resync left a phantom pending batch | `TestBatchManifestGCPinnedThenCollectedResync`, `TestBatchManifestFinalHorizonRetiresMissingRecord` |
+| Missing record across restart | Completion must wait for the manifest record | `TestBatchManifestMissingUntilReceiptAndRestart` |
+| Manifest validation | Invalid record/member combinations must fail before commit | `TestBatchManifestConflictsFailBeforePageCommit` |
+| Direct Apply clock refusal | Full-manifest adapter swallowed `ClockOffsetError` | `TestBatchFullMemberClockRefusalReturnsError` |
+
+The manifest cost is one ~160 KB record plus 251-byte references/member for the
+fixed fixture, ~411 KB added to the underlying ordinary JSON/base64 entries.
+The record also observes `MaxEntryBytes`; its 1,000-member encoding fits 512 KiB.
+Pending checkpoints can keep one extra list copy, so disk encoding remains O(N).
+Appendix Cases 4–5 cover record retention/GC, record-not-received/collected,
+final horizon evidence, and D5 metadata/archive/count semantics.
+
+Final revision commands use the same complete build/vet/race/format/agent and
+real-chrony gates listed above, with 20-second campaigns for **both**
+`FuzzBatchArrival` and `FuzzBatchSupersessionClosure` on Mac and Linux. Linux
+source is copied without Apple metadata: the first archive included `._*.go`
+files, and boundary tests correctly refused them as invalid Go source. That
+transport-only run was stopped and replaced by a clean full run. Mac uses a
+short `TMPDIR`; Linux uses an isolated executable tmpfs removed on exit. No
+system chrony service or VM is changed.
+
+| Final review-revision gate | Result |
+| --- | --- |
+| Mac build / vet / format / diff checks | PASS |
+| Mac complete race suite | PASS; state 213.365 s, delivery 233.196 s |
+| Linux build / vet / complete race suite | PASS; state 180.273 s, delivery 174.381 s |
+| Linux real chrony/NTS race gate | PASS; 33.050 s |
+| Linux format / agent build | PASS |
+| Mac fuzz arrival / supersession closure (`-fuzztime=20s -parallel=2` each) | PASS; 26,186 / 38,118 executions |
+| Linux fuzz arrival / supersession closure (same commands) | PASS; 13,882 / 23,242 executions |
+| Source/format parity | Mac and Linux state Go source fingerprints match after all gates |
+
+The final complete race runs include the archive encoding regressions and the
+horizon-triggered closure/cursor regression, with the corrected record encoding.
+The four fuzz campaigns total 101,428 executions. Both platform gate scripts
+exited zero. Architect review/approval of the updated D3 argument remains the
+merge prerequisite; this revision does not merge or deploy the PR.

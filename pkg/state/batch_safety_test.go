@@ -83,10 +83,13 @@ func TestBatchSnapshotClockRefusalIsNotCompletion(t *testing.T) {
 	batch[1].Version.HLC.WallMS += 3600000
 	for i := range batch {
 		batch[i].Batch.Members[1].Version = batch[1].Version
+		batch[i].Batch.RecordHLC = batch[1].Version.HLC
+		batch[i].Batch.RecordHLC.Logical++
+		batch[i].Batch.Hash = batchHash(batch[i].Batch.Members)
 	}
 	target, _ := NewMemoryStore(MemoryStoreConfig{NodeID: "reader", PhysicalClock: clock})
 	got, err := target.applySnapshotPage(ctx, batch)
-	if err != nil || got.Refused != 1 {
+	if err != nil || got.Refused != 2 {
 		t.Fatalf("page: %+v %v", got, err)
 	}
 	if _, err = target.finishResync(ctx, map[string]struct{}{"a": {}, "b": {}}, Timestamp{WallMS: clock.now}); err != nil {
@@ -364,7 +367,7 @@ func TestBatchClockResetPublishedPartialAndRollback(t *testing.T) {
 			if fail && err == nil {
 				t.Fatal("reset failure hidden")
 			}
-			if !fail && (err != nil || result.Purged != 1 || result.Archived != 1) {
+			if !fail && (err != nil || result.Purged != 2 || result.Archived != 2) {
 				t.Fatalf("reset: %+v %v", result, err)
 			}
 			target, err = NewDurableStore(cfg)
@@ -463,7 +466,7 @@ func TestBatchClockRefusalPinsGCWithReceiptCursorAdvanced(t *testing.T) {
 		t.Fatal("refused member yielded half a batch")
 	}
 	senderNow += 120000
-	if gc, err := pusher.CollectTombstones(ctx); err != nil || gc.Collected != 0 || gc.Blocked != 1 {
+	if gc, err := pusher.CollectTombstones(ctx); err != nil || gc.Collected != 0 || gc.Blocked != 2 {
 		t.Fatalf("GC crossed refusal: %+v %v", gc, err)
 	}
 }
