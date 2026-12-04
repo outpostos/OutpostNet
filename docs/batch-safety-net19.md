@@ -202,6 +202,20 @@ manifest position pins the existing safe acknowledgement prefix just as a
 refused member does. A collected record raises the ordinary horizon/floor, so
 lower-horizon and complete-interval checks force stale replicas through 410.
 
+Manifest GC follows the ordinary first-horizon rule; no manifest-specific resync
+exists. In a serial two-peer exchange, a requester whose horizon is still zero
+performs exactly one first-horizon adoption resync after its peer first collects,
+just as with an ordinary tombstone; this preserves the refusal of a wiped directory
+returning under the same identity.
+With an established nonzero horizon and the ordinary acknowledgement gate met,
+staggered maintenance causes no 410, resync, or purge: the lagging peer retains its
+receipt and horizon until its own collection pass. This is covered by
+`TestStaggeredGCManifestsMatchOrdinaryTombstones` and
+`TestFirstHorizonAdoptionManifestsMatchOrdinaryTombstones`, each comparing manifests
+with ordinary tombstones over real HTTP push, complete-digest, and interval-hash
+exchanges for memory and durable stores, with more than 32 keys to exercise hash
+probes and leaf descent.
+
 D5 can explicitly remove a future manifest even with healthy surviving members.
 A pending survivor remains hidden, and its one retained manifest checkpoint is
 comparison metadata only: it never restores the future HLC. Already published
