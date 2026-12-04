@@ -555,14 +555,17 @@ func (s *DurableStore) replayRecord(record durableRecord) error {
 		s.storeCore.mu.Lock()
 		s.batchReferences = make(map[ChangeID]int)
 		s.batchManifests = make(map[ChangeID]*Batch)
+		s.manifestMembers = make(map[ChangeID]map[string]BatchMember)
 		for _, e := range s.entries {
 			if e.Manifest != nil {
 				s.batchManifests[e.Manifest.ID] = (*Batch)(e.Manifest)
+				s.manifestMembers[e.Manifest.ID] = indexBatchMembers((*Batch)(e.Manifest))
 			}
 		}
 		for _, b := range record.Pending {
 			if len(b.Members) > 0 {
 				s.batchManifests[b.ID] = (*Batch)(b)
+				s.manifestMembers[b.ID] = indexBatchMembers((*Batch)(b))
 			}
 		}
 		for _, e := range s.entries {
