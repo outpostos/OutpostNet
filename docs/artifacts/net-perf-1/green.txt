@@ -1,0 +1,16 @@
+=== RUN   TestIntervalHashProbeAfterWriteBoundedAllocation
+    replication_cost_test.go:37: allocated bytes: 992
+--- PASS: TestIntervalHashProbeAfterWriteBoundedAllocation (0.31s)
+=== RUN   TestBatchMemberValidationBoundedAllocation
+    replication_cost_test.go:69: allocated bytes: 3200
+--- PASS: TestBatchMemberValidationBoundedAllocation (0.14s)
+=== RUN   TestIntervalIndexSnapshotAndWireHash
+--- PASS: TestIntervalIndexSnapshotAndWireHash (0.01s)
+=== RUN   TestBatchValidationIndexesFollowReplacementAndRecovery
+=== RUN   TestBatchValidationIndexesFollowReplacementAndRecovery/durable=false
+=== RUN   TestBatchValidationIndexesFollowReplacementAndRecovery/durable=true
+--- PASS: TestBatchValidationIndexesFollowReplacementAndRecovery (0.12s)
+    --- PASS: TestBatchValidationIndexesFollowReplacementAndRecovery/durable=false (0.00s)
+    --- PASS: TestBatchValidationIndexesFollowReplacementAndRecovery/durable=true (0.11s)
+PASS
+ok  	github.com/outpostos/OutpostNet/pkg/state	3.923s

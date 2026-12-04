@@ -179,6 +179,7 @@ type result struct {
 	Arch             string         `json:"arch"`
 	CPUs             int            `json:"cpus"`
 	GOMAXPROCS       int            `json:"gomaxprocs"`
+	FixtureTime      string         `json:"fixture_time,omitempty"`
 	SourceRevision   string         `json:"source_revision"`
 	Protocol         string         `json:"protocol"`
 	ProbeDifferences int            `json:"probe_differences"`
@@ -215,7 +216,16 @@ func main() {
 	push := flag.Duration("push", 2*time.Second, "push period")
 	duration := flag.Duration("duration", 65*time.Second, "periodic measurement duration")
 	probeDifferences := flag.Int("probe-differences", 0, "control keys changed before each serial probe (0..9)")
+	fixtureTime := flag.String("fixture-time", "", "optional RFC3339 fixed fixture clock for exact byte comparisons")
 	flag.Parse()
+	var physical state.PhysicalClock
+	fixtureNow := func() time.Time { return time.Now().UTC() }
+	if *fixtureTime != "" {
+		fixed, err := time.Parse(time.RFC3339Nano, *fixtureTime)
+		must(err)
+		physical = state.PhysicalClockFunc(func() int64 { return fixed.UnixMilli() })
+		fixtureNow = func() time.Time { return fixed.UTC() }
+	}
 	if *probeDifferences < 0 || *probeDifferences > 9 || *keys < 12 || *pull <= 0 || *push <= 0 || *duration <= 0 {
 		panic("invalid measurement configuration")
 	}
@@ -226,7 +236,7 @@ func main() {
 	// Populate actual built-in stores, preserving each original writer and version.
 	for i := range replicas {
 		id := fmt.Sprintf("outpost-node%d", i+1)
-		store, err := state.NewMemoryStore(state.MemoryStoreConfig{NodeID: id})
+		store, err := state.NewMemoryStore(state.MemoryStoreConfig{NodeID: id, PhysicalClock: physical})
 		must(err)
 		replicas[i] = replica{store: store, id: id}
 	}
@@ -254,13 +264,13 @@ func main() {
 					neighbors = append(neighbors, replicas[j].id)
 				}
 			}
-			value = map[string]any{"node_id": id, "stable_direct_degree": 3, "updated_at": time.Now().UTC(), "neighbors": neighbors, "neighbors_seq": 1}
+			value = map[string]any{"node_id": id, "stable_direct_degree": 3, "updated_at": fixtureNow(), "neighbors": neighbors, "neighbors_seq": 1}
 		case "lease":
 			key = "node-lease/" + id
 			value = map[string]any{"entityId": "urn:outpostos:node-lease:" + id, "isLive": true, "noExpiry": true, "nodeLease": map[string]any{"leaseSeq": fmt.Sprint(seq), "registrarIncarnation": "measurement-incarnation-00000000000000", "timeQuality": "TIME_QUALITY_SYNCED"}}
 		case "election":
 			key = "election/term/" + id
-			value = map[string]any{"leader_node": id, "epoch": 1, "leader_since": "2026-12-04T00:00:00Z", "updated_at": time.Now().UTC()}
+			value = map[string]any{"leader_node": id, "epoch": 1, "leader_since": "2026-12-04T00:00:00Z", "updated_at": fixtureNow()}
 		}
 		encoded, err := json.Marshal(value)
 		must(err)
@@ -330,7 +340,7 @@ func main() {
 			}
 		}
 	}
-	out := result{ProbeDifferences: *probeDifferences, SourceRevision: buildRevision, Schema: 1, GoVersion: runtime.Version(), OS: runtime.GOOS, Arch: runtime.GOARCH, CPUs: runtime.NumCPU(), GOMAXPROCS: runtime.GOMAXPROCS(0), Protocol: state.StateProtocolVersion.String(), KeysPerReplica: *keys, Nodes: 4, PullSeconds: pull.Seconds(), PushSeconds: push.Seconds(), RequestedSeconds: duration.Seconds(), Writes: map[string]int{}}
+	out := result{FixtureTime: *fixtureTime, ProbeDifferences: *probeDifferences, SourceRevision: buildRevision, Schema: 1, GoVersion: runtime.Version(), OS: runtime.GOOS, Arch: runtime.GOARCH, CPUs: runtime.NumCPU(), GOMAXPROCS: runtime.GOMAXPROCS(0), Protocol: state.StateProtocolVersion.String(), KeysPerReplica: *keys, Nodes: 4, PullSeconds: pull.Seconds(), PushSeconds: push.Seconds(), RequestedSeconds: duration.Seconds(), Writes: map[string]int{}}
 	for i := range replicas {
 		// Count bytes separately from CPU. CPU probes bypass the observer entirely,
 		// and include requester and all responder HTTP/GC/JSON work in this process.

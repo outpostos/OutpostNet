@@ -233,6 +233,7 @@ own repositories and report their own replication status.
 - [Observation producers (Range)](docs/observation.md)
 - [Service directory counters and lease validity](docs/directory-observation.md)
 - [State primitives (`pkg/state`)](pkg/state/README.md) and [tombstone GC / compaction](docs/state-tombstone-gc.md)
+- [Continuous-write replication performance (NET-PERF-1)](docs/state-replication-performance-net-perf-1.md)
 - [Local migration imports preserving original HLCs (NET-23)](docs/local-import-net23.md)
 - [Shared time reference and replication status clock](docs/time-reference.md)
 - [Independent periodic peer pushes and NET-HOL-1 evidence](docs/state-peer-push-net-hol-1.md)

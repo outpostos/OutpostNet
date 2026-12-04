@@ -83,3 +83,14 @@ The [NET-21 report](../../docs/digest-cost-v2-net21.md) compares full exchange
 bytes to the retained NET-20 baseline and records serial and periodic round
 latencies. This remains a one-process body-traffic lab; no VM changes or
 full-product traffic/SLO claim follows from it.
+
+NET-PERF-1 adds optional `-fixture-time 2026-12-04T00:00:00Z` for exact serial
+byte comparisons between implementations. It fixes only the lab stores' physical
+clock and the link/election fixture timestamps; normal runs still use real time.
+HLC logical components, real merges/engines, encoding and body accounting remain
+active. Build this same measurement source against both revisions. Compare the
+four `bytes` probe rounds; periodic totals depend on goroutine scheduling and
+are not expected to match exactly. Use a positive measured phase long enough to
+include traffic (for example `-duration 6s -pull 3s`) so traffic-share arithmetic
+has a nonzero denominator. The fixed-clock fixture is for byte equality, not a
+substitute for the real-time continuous-write CPU/convergence harness.

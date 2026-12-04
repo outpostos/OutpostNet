@@ -1,0 +1,14 @@
+parallel race
+
+--- FAIL: TestAuthCorrectToken (5.02s)
+    auth_test.go:68: Connect: quic dial 127.0.0.1:55318: timeout: no recent network activity
+--- FAIL: TestNoTokenNoDeclaration (5.01s)
+    peer_stream_test.go:440: quic dial 127.0.0.1:60053: context deadline exceeded
+
+serial race
+
+--- FAIL: TestForwardAndReverseStreamsShareConnection (5.02s)
+    peer_stream_test.go:174: connect node-a: quic dial 127.0.0.1:52080: timeout: no recent network activity
+--- FAIL: TestServerNoRoute (5.02s)
+    server_test.go:195: dial: quic dial 127.0.0.1:57421: context deadline exceeded
+

@@ -1,0 +1,140 @@
+File: net-perf-red
+Type: cpu
+Time: 2026-12-04 12:27:24 PST
+Duration: 335.09s, Total samples = 268.41s (80.10%)
+Showing nodes accounting for 235.35s, 87.68% of 268.41s total
+Dropped 658 nodes (cum <= 1.34s)
+      flat  flat%   sum%        cum   cum%
+     0.01s 0.0037% 0.0037%    223.17s 83.15%  github.com/outpostos/OutpostNet/pkg/state.(*storeCore).Apply
+     0.14s 0.052% 0.056%    223.16s 83.14%  github.com/outpostos/OutpostNet/pkg/state.(*storeCore).apply
+    59.52s 22.18% 22.23%    217.78s 81.14%  github.com/outpostos/OutpostNet/pkg/state.(*storeCore).validateIncoming
+         0     0% 22.23%    208.79s 77.79%  net/http.(*conn).serve
+         0     0% 22.23%    208.16s 77.55%  net/http.(*ServeMux).ServeHTTP
+         0     0% 22.23%    208.16s 77.55%  net/http.serverHandler.ServeHTTP
+         0     0% 22.23%    208.15s 77.55%  net/http.HandlerFunc.ServeHTTP
+     0.01s 0.0037% 22.23%    207.15s 77.18%  github.com/outpostos/OutpostNet/pkg/state.(*httpHandler).handlePush
+     0.20s 0.075% 22.31%    197.27s 73.50%  github.com/outpostos/OutpostNet/pkg/state.(*GossipEngine).HandlePush
+     3.02s  1.13% 23.43%    144.61s 53.88%  github.com/outpostos/OutpostNet/pkg/state.validateBatch
+         0     0% 23.43%    130.82s 48.74%  github.com/outpostos/OutpostNet/pkg/state.batchHash
+     0.11s 0.041% 23.48%     76.96s 28.67%  encoding/json.Marshal
+     0.04s 0.015% 23.49%     71.21s 26.53%  encoding/json.(*encodeState).marshal
+     0.03s 0.011% 23.50%     71.14s 26.50%  encoding/json.(*encodeState).reflectValue
+    17.42s  6.49% 29.99%     68.84s 25.65%  encoding/json.structEncoder.encode
+     0.08s  0.03% 30.02%     66.67s 24.84%  encoding/json.sliceEncoder.encode
+     0.55s   0.2% 30.23%     66.59s 24.81%  encoding/json.arrayEncoder.encode
+         0     0% 30.23%     61.73s 23.00%  crypto/internal/fips140/sha256.(*Digest).Write
+     0.01s 0.0037% 30.23%     61.70s 22.99%  crypto/internal/fips140/sha256.block
+    61.69s 22.98% 53.21%     61.69s 22.98%  crypto/internal/fips140/sha256.blockAVX2
+     0.02s 0.0075% 53.22%     61.49s 22.91%  crypto/sha256.Sum256
+         0     0% 53.22%     29.88s 11.13%  github.com/outpostos/OutpostNet/pkg/state.(*GossipEngine).AntiEntropyOnce
+         0     0% 53.22%     29.88s 11.13%  github.com/outpostos/OutpostNet/pkg/state.(*GossipEngine).Run
+         0     0% 53.22%     29.88s 11.13%  github.com/outpostos/OutpostNet/pkg/state.(*GossipEngine).pullHashInterval
+         0     0% 53.22%     29.88s 11.13%  github.com/outpostos/OutpostNet/pkg/state.(*GossipEngine).pullIntervalRound
+         0     0% 53.22%     29.88s 11.13%  main.main.func2.1
+         0     0% 53.22%     29.87s 11.13%  github.com/outpostos/OutpostNet/pkg/state.(*GossipEngine).pullDigestInterval
+     0.07s 0.026% 53.25%     27.40s 10.21%  runtime.systemstack
+     0.02s 0.0075% 53.25%     26.12s  9.73%  github.com/outpostos/OutpostNet/pkg/state.(*GossipEngine).applyDigestPage
+     0.03s 0.011% 53.27%     14.36s  5.35%  runtime.gcBgMarkWorker
+         0     0% 53.27%     14.32s  5.34%  runtime.gcBgMarkWorker.func2
+     0.08s  0.03% 53.30%     14.32s  5.34%  runtime.gcDrain
+         0     0% 53.30%     14.25s  5.31%  runtime.gcDrainMarkWorkerFractional (inline)
+     1.53s  0.57% 53.87%     13.81s  5.15%  encoding/json.stringEncoder
+     1.93s  0.72% 54.58%     12.96s  4.83%  runtime.scanObject
+     5.07s  1.89% 56.47%     12.73s  4.74%  runtime.tryDeferToSpanScan
+     0.40s  0.15% 56.62%     11.29s  4.21%  runtime.mapIterNext
+     3.36s  1.25% 57.87%     10.98s  4.09%  internal/runtime/maps.(*Iter).Next
+     3.80s  1.42% 59.29%      9.92s  3.70%  bytes.(*Buffer).WriteString
+         0     0% 59.29%      9.84s  3.67%  encoding/json.(*Decoder).Decode
+         0     0% 59.29%      9.84s  3.67%  github.com/outpostos/OutpostNet/pkg/state.decodeJSONBody
+     0.71s  0.26% 59.55%      9.34s  3.48%  encoding/json.(*decodeState).object
+         0     0% 59.55%      9.34s  3.48%  encoding/json.(*decodeState).unmarshal
+     0.05s 0.019% 59.57%      9.34s  3.48%  encoding/json.(*decodeState).value
+     8.64s  3.22% 62.79%      8.64s  3.22%  runtime.memmove
+     0.02s 0.0075% 62.80%      8.62s  3.21%  encoding/json.(*decodeState).array
+     7.53s  2.81% 65.60%      8.50s  3.17%  encoding/json.appendString[go.shape.string]
+         0     0% 65.60%      7.73s  2.88%  github.com/outpostos/OutpostNet/pkg/state.(*GossipEngine).Run.func3.1
+         0     0% 65.60%      7.73s  2.88%  github.com/outpostos/OutpostNet/pkg/state.(*GossipEngine).pushPeerOnce
+     0.01s 0.0037% 65.61%      7.73s  2.88%  github.com/outpostos/OutpostNet/pkg/state.(*GossipEngine).pushTo
+     2.40s  0.89% 66.50%      7.31s  2.72%  internal/strconv.AppendUint
+     0.25s 0.093% 66.60%      7.05s  2.63%  runtime.mallocgc
+     6.77s  2.52% 69.12%      6.77s  2.52%  runtime.spanClass.sizeclass (inline)
+     1.38s  0.51% 69.63%      6.48s  2.41%  encoding/json.uintEncoder
+     0.71s  0.26% 69.90%      6.31s  2.35%  gcWriteBarrier
+         0     0% 69.90%      6.15s  2.29%  github.com/outpostos/OutpostNet/pkg/state.(*HTTPSyncer).doJSON
+     4.09s  1.52% 71.42%      5.89s  2.19%  bytes.(*Buffer).WriteByte
+     0.12s 0.045% 71.47%      5.73s  2.13%  runtime.wbBufFlush
+         0     0% 71.47%      5.60s  2.09%  runtime.wbBufFlush.func1
+     1.14s  0.42% 71.89%      5.60s  2.09%  runtime.wbBufFlush1
+     3.30s  1.23% 73.12%      5.55s  2.07%  reflect.Value.Field
+     0.34s  0.13% 73.25%      5.50s  2.05%  encoding/json.intEncoder
+     0.08s  0.03% 73.28%      5.28s  1.97%  runtime.growslice
+     0.01s 0.0037% 73.28%      5.08s  1.89%  runtime.(*mheap).alloc.func1
+     0.04s 0.015% 73.29%      4.86s  1.81%  runtime.(*mheap).allocSpan
+     0.02s 0.0075% 73.30%      4.38s  1.63%  strconv.AppendInt (inline)
+     0.25s 0.093% 73.40%      4.36s  1.62%  internal/strconv.AppendInt
+     0.01s 0.0037% 73.40%      4.24s  1.58%  encoding/json.marshalerEncoder
+         0     0% 73.40%      3.72s  1.39%  github.com/outpostos/OutpostNet/pkg/state.(*GossipEngine).pullExchange
+         0     0% 73.40%      3.72s  1.39%  github.com/outpostos/OutpostNet/pkg/state.(*HTTPSyncer).PullSnapshot
+         0     0% 73.40%      3.72s  1.39%  github.com/outpostos/OutpostNet/pkg/state.(*HTTPSyncer).pull
+     3.68s  1.37% 74.77%      3.68s  1.37%  internal/strconv.formatBase10
+     3.60s  1.34% 76.11%      3.60s  1.34%  runtime.madvise
+     2.70s  1.01% 77.12%      3.54s  1.32%  bytes.(*Buffer).Write
+     0.20s 0.075% 77.19%      3.54s  1.32%  encoding/json.(*decodeState).literalStore
+         0     0% 77.19%      3.54s  1.32%  runtime.sysUsed (inline)
+         0     0% 77.19%      3.54s  1.32%  runtime.sysUsedOS (inline)
+     3.38s  1.26% 78.45%      3.43s  1.28%  bytes.(*Buffer).tryGrowByReslice (inline)
+         0     0% 78.45%      3.34s  1.24%  encoding/json.Unmarshal
+     0.07s 0.026% 78.48%      3.28s  1.22%  strconv.AppendUint (inline)
+     1.22s  0.45% 78.93%      3.18s  1.18%  runtime.mapassign_faststr
+     0.01s 0.0037% 78.94%      3.08s  1.15%  syscall.syscall
+         0     0% 78.94%      3.07s  1.14%  internal/poll.ignoringEINTRIO (inline)
+     3.06s  1.14% 80.08%      3.07s  1.14%  syscall.rawsyscalln
+         0     0% 80.08%      3.07s  1.14%  syscall.syscalln
+     0.82s  0.31% 80.38%      3.02s  1.13%  runtime.mapaccess1_faststr
+     1.53s  0.57% 80.95%      2.81s  1.05%  encoding/json.appendCompact
+         0     0% 80.95%      2.71s  1.01%  github.com/google/btree.(*BTreeG[go.shape.struct { github.com/outpostos/OutpostNet/pkg/state.key string; github.com/outpostos/OutpostNet/pkg/state.position uint64 }]).AscendGreaterOrEqual
+     0.02s 0.0075% 80.96%      2.71s  1.01%  github.com/google/btree.(*node[go.shape.struct { github.com/outpostos/OutpostNet/pkg/state.key string; github.com/outpostos/OutpostNet/pkg/state.position uint64 }]).iterate
+     0.04s 0.015% 80.97%      2.71s  1.01%  runtime.(*mcache).nextFree
+     0.06s 0.022% 81.00%      2.60s  0.97%  runtime.(*mcache).refill
+     0.79s  0.29% 81.29%      2.55s  0.95%  encoding/json.(*Decoder).readValue
+         0     0% 81.29%      2.48s  0.92%  github.com/outpostos/OutpostNet/pkg/state.(*storeCore).ChangesSinceBytes
+         0     0% 81.29%      2.48s  0.92%  github.com/outpostos/OutpostNet/pkg/state.pushPage
+     0.04s 0.015% 81.30%      2.46s  0.92%  github.com/outpostos/OutpostNet/pkg/state.(*storeCore).ChangesSinceBytes.func1
+         0     0% 81.30%      2.43s  0.91%  github.com/outpostos/OutpostNet/pkg/state.(*GossipEngine).pushExchange
+         0     0% 81.30%      2.43s  0.91%  github.com/outpostos/OutpostNet/pkg/state.(*HTTPSyncer).Push
+     0.02s 0.0075% 81.31%      2.39s  0.89%  runtime.(*mcentral).cacheSpan
+     1.19s  0.44% 81.76%      2.38s  0.89%  runtime.findObject
+     0.10s 0.037% 81.79%      2.38s  0.89%  runtime.mallocgcSmallNoscan
+     2.38s  0.89% 82.68%      2.38s  0.89%  runtime.memclrNoHeapPointers
+     0.17s 0.063% 82.74%      2.13s  0.79%  runtime.scanSpan
+     2.08s  0.77% 83.52%      2.08s  0.77%  internal/runtime/maps.ctrlGroup.matchFull (inline)
+     0.31s  0.12% 83.63%      1.98s  0.74%  github.com/outpostos/OutpostNet/pkg/state.hlcLWWPolicy.ValidateApply
+     0.08s  0.03% 83.66%      1.94s  0.72%  github.com/outpostos/OutpostNet/pkg/state.(*storeCore).publishLocked
+     0.55s   0.2% 83.87%      1.92s  0.72%  runtime.scanObjectsSmall
+     1.90s  0.71% 84.58%      1.90s  0.71%  aeshashbody
+     0.27s   0.1% 84.68%      1.82s  0.68%  encoding/json.indirect
+     1.76s  0.66% 85.33%      1.76s  0.66%  memeqbody
+         0     0% 85.33%      1.68s  0.63%  github.com/outpostos/OutpostNet/pkg/state.(*TimeReference).NowMS
+         0     0% 85.33%      1.68s  0.63%  github.com/outpostos/OutpostNet/pkg/state.(*TimeReference).TimeStatus
+     0.01s 0.0037% 85.34%      1.68s  0.63%  runtime.deductAssistCredit
+     0.16s  0.06% 85.40%      1.67s  0.62%  github.com/outpostos/OutpostNet/pkg/state.(*TimeReference).statusLocked
+         0     0% 85.40%      1.67s  0.62%  runtime.gcAssistAlloc
+     0.01s 0.0037% 85.40%      1.67s  0.62%  runtime.gcAssistAlloc.func2
+     1.65s  0.61% 86.01%      1.67s  0.62%  strings.TrimSpace
+     0.06s 0.022% 86.04%      1.66s  0.62%  runtime.gcAssistAlloc1
+     0.01s 0.0037% 86.04%      1.64s  0.61%  net.(*conn).Read
+         0     0% 86.04%      1.63s  0.61%  internal/poll.(*FD).Read
+         0     0% 86.04%      1.63s  0.61%  net.(*netFD).Read
+     1.29s  0.48% 86.52%      1.62s   0.6%  encoding/json.unquoteBytes
+         0     0% 86.52%      1.62s   0.6%  syscall.Read (inline)
+         0     0% 86.52%      1.62s   0.6%  syscall.read
+     1.59s  0.59% 87.11%      1.61s   0.6%  internal/abi.Name.IsExported (inline)
+         0     0% 87.11%      1.60s   0.6%  runtime.gcDrainN
+     1.50s  0.56% 87.67%      1.50s  0.56%  runtime.asyncPreempt
+     0.01s 0.0037% 87.68%      1.46s  0.54%  net.(*conn).Write
+         0     0% 87.68%      1.45s  0.54%  internal/poll.(*FD).Write
+         0     0% 87.68%      1.45s  0.54%  net.(*netFD).Write
+     0.02s 0.0075% 87.68%      1.45s  0.54%  runtime.(*mheap).alloc
+         0     0% 87.68%      1.45s  0.54%  syscall.Write (inline)
+         0     0% 87.68%      1.45s  0.54%  syscall.write
+         0     0% 87.68%      1.36s  0.51%  github.com/outpostos/OutpostNet/pkg/state.Batch.MarshalJSON

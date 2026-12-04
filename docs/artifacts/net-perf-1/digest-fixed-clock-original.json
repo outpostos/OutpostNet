@@ -1,0 +1,185 @@
+{
+  "schema": 1,
+  "go_version": "go1.26.1",
+  "os": "darwin",
+  "arch": "amd64",
+  "cpus": 4,
+  "gomaxprocs": 4,
+  "fixture_time": "2026-12-04T00:00:00Z",
+  "source_revision": "development",
+  "protocol": "4.0",
+  "probe_differences": 9,
+  "keys_per_replica": 200000,
+  "nodes": 4,
+  "pull_seconds": 3,
+  "push_seconds": 2,
+  "requested_seconds": 6,
+  "measured_seconds": 7.404022167,
+  "process_cpu_seconds": 4.144117000000001,
+  "local_writes": {
+    "link": 4
+  },
+  "probe_rounds": [
+    {
+      "phase": "bytes",
+      "node": "outpost-node1",
+      "wall_seconds": 2.994837038,
+      "process_cpu_seconds": 3.325989,
+      "traffic": {
+        "requests": 81,
+        "request_bytes": 62340,
+        "response_bytes": 19200,
+        "digest_hash_json_bytes": 4950,
+        "digest_json_bytes": 31110,
+        "digest_exchange_bytes": 81540,
+        "push_envelope_bytes": 0,
+        "push_entry_bytes": {},
+        "digest_pages": 81,
+        "push_pages": 0,
+        "max_request_bytes": 5715
+      }
+    },
+    {
+      "phase": "cpu",
+      "node": "outpost-node1",
+      "wall_seconds": 0.956200098,
+      "process_cpu_seconds": 0.9458430000000035
+    },
+    {
+      "phase": "bytes",
+      "node": "outpost-node2",
+      "wall_seconds": 1.038732728,
+      "process_cpu_seconds": 1.0245710000000017,
+      "traffic": {
+        "requests": 81,
+        "request_bytes": 62345,
+        "response_bytes": 21402,
+        "digest_hash_json_bytes": 4950,
+        "digest_json_bytes": 31115,
+        "digest_exchange_bytes": 83747,
+        "push_envelope_bytes": 0,
+        "push_entry_bytes": {},
+        "digest_pages": 81,
+        "push_pages": 0,
+        "max_request_bytes": 5715
+      }
+    },
+    {
+      "phase": "cpu",
+      "node": "outpost-node2",
+      "wall_seconds": 0.983812923,
+      "process_cpu_seconds": 0.9523790000000005
+    },
+    {
+      "phase": "bytes",
+      "node": "outpost-node3",
+      "wall_seconds": 0.968886274,
+      "process_cpu_seconds": 0.9332780000000014,
+      "traffic": {
+        "requests": 81,
+        "request_bytes": 62345,
+        "response_bytes": 22322,
+        "digest_hash_json_bytes": 4950,
+        "digest_json_bytes": 31115,
+        "digest_exchange_bytes": 84667,
+        "push_envelope_bytes": 0,
+        "push_entry_bytes": {},
+        "digest_pages": 81,
+        "push_pages": 0,
+        "max_request_bytes": 5715
+      }
+    },
+    {
+      "phase": "cpu",
+      "node": "outpost-node3",
+      "wall_seconds": 0.963114191,
+      "process_cpu_seconds": 0.9144890000000032
+    },
+    {
+      "phase": "bytes",
+      "node": "outpost-node4",
+      "wall_seconds": 0.984567894,
+      "process_cpu_seconds": 0.9450439999999958,
+      "traffic": {
+        "requests": 81,
+        "request_bytes": 62345,
+        "response_bytes": 22322,
+        "digest_hash_json_bytes": 4950,
+        "digest_json_bytes": 31115,
+        "digest_exchange_bytes": 84667,
+        "push_envelope_bytes": 0,
+        "push_entry_bytes": {},
+        "digest_pages": 81,
+        "push_pages": 0,
+        "max_request_bytes": 5715
+      }
+    },
+    {
+      "phase": "cpu",
+      "node": "outpost-node4",
+      "wall_seconds": 1.047049267,
+      "process_cpu_seconds": 1.0218980000000002
+    }
+  ],
+  "periodic_rounds": [
+    {
+      "phase": "periodic",
+      "node": "outpost-node2",
+      "wall_seconds": 0.385741551
+    },
+    {
+      "phase": "periodic",
+      "node": "outpost-node4",
+      "wall_seconds": 0.453483088
+    },
+    {
+      "phase": "periodic",
+      "node": "outpost-node3",
+      "wall_seconds": 0.483977212
+    },
+    {
+      "phase": "periodic",
+      "node": "outpost-node1",
+      "wall_seconds": 0.496794486
+    },
+    {
+      "phase": "periodic",
+      "node": "outpost-node2",
+      "wall_seconds": 1.343414585
+    },
+    {
+      "phase": "periodic",
+      "node": "outpost-node1",
+      "wall_seconds": 1.3735724
+    },
+    {
+      "phase": "periodic",
+      "node": "outpost-node3",
+      "wall_seconds": 1.394810674
+    },
+    {
+      "phase": "periodic",
+      "node": "outpost-node4",
+      "wall_seconds": 1.395492244
+    }
+  ],
+  "traffic": {
+    "requests": 161,
+    "request_bytes": 179261,
+    "response_bytes": 36758,
+    "digest_hash_json_bytes": 7920,
+    "digest_json_bytes": 41496,
+    "digest_exchange_bytes": 119086,
+    "push_envelope_bytes": 12597,
+    "push_entry_bytes": {
+      "election": 6498,
+      "lease": 36750,
+      "link": 41088
+    },
+    "digest_pages": 128,
+    "push_pages": 33,
+    "max_request_bytes": 5715
+  },
+  "digest_share": 0.551275582240451,
+  "decision": "schedule separate Merkle implementation after batch primitive"
+}
