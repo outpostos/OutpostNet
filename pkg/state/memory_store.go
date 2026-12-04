@@ -82,6 +82,9 @@ type storeCore struct {
 	batchManifests       map[ChangeID]*Batch
 	changeObservers      map[uint64]func(Change)
 	maxBatchBytes        int64
+	hashMu               sync.Mutex
+	hashRevision         uint64            // guarded by mu; cached snapshots are derived, never durable
+	hashCache            *intervalSnapshot // guarded by hashMu
 	byKey                *btree.BTreeG[entryRef]
 	byPosition           *btree.BTreeG[entryRef]
 	clock                localClock

@@ -436,12 +436,8 @@ func (g *GossipEngine) AntiEntropyOnce(ctx context.Context) error {
 			continue
 		}
 		// Each peer gets a fresh, range-complete digest; no cursor survives a round.
-		digest, err := g.localDigestEntries(ctx)
-		if err != nil {
-			return err
-		}
 		started := g.timestamp()
-		err = g.pullDigestRound(ctx, addr, digest)
+		err := g.pullIntervalRound(ctx, addr)
 		if err != nil {
 			var resync *ResyncRequiredError
 			if errors.As(err, &resync) {
@@ -538,6 +534,9 @@ func (g *GossipEngine) HandlePullResponse(ctx context.Context, req PullRequest) 
 		ProtocolVersion: StateProtocolVersion,
 		PolicyID:        g.policy.ID(),
 		GCHorizon:       timestampPtr(horizon),
+	}
+	if req.RangeHash != "" {
+		return g.handleIntervalHash(ctx, req, resp, horizon)
 	}
 	if req.StartKey != nil || len(req.Digest) > 0 {
 		return g.handleDigestResponse(ctx, req, resp, horizon)

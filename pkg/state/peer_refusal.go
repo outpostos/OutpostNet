@@ -80,6 +80,10 @@ func updateRefusals(previous []refusedPosition, changes []Entry, resp *PushRespo
 // A peer's next digest confirms entries accepted on a previous pull, including
 // accepted replacements. Missing keys never confirm a refused position.
 func (g *GossipEngine) confirmDigestRefusals(ctx context.Context, nodeID string, digest map[string]DigestRecord) error {
+	return g.confirmDigestRefusalsWith(ctx, nodeID, func(key string) (DigestRecord, bool) { r, ok := digest[key]; return r, ok })
+}
+
+func (g *GossipEngine) confirmDigestRefusalsWith(ctx context.Context, nodeID string, lookup func(string) (DigestRecord, bool)) error {
 	g.progressMu.Lock()
 	defer g.progressMu.Unlock()
 	for _, addr := range g.peersAnsweringAs(nodeID) {
@@ -89,7 +93,7 @@ func (g *GossipEngine) confirmDigestRefusals(ctx context.Context, nodeID string,
 		}
 		kept := make([]refusedPosition, 0, len(refused))
 		for _, r := range refused {
-			record, ok := digest[r.Key]
+			record, ok := lookup(r.Key)
 			if ok {
 				if record.Version == r.Version && record.ChangeID == r.ChangeID {
 					continue
