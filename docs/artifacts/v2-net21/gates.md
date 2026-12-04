@@ -50,11 +50,13 @@ and virtual process clocks. No VM, system service or host network is changed.
 | Mac `go build ./...`, `go vet ./...`, `make fmt`, `git diff --check` | PASS |
 | Mac first complete `TMPDIR=/tmp go test -race -count=1 ./...` | State PASS in 269.182s; one unchanged QUIC test timed out during competing build/measurement work, so this invocation exited 1 |
 | Mac isolated `TMPDIR=/tmp go test -race -count=1 ./pkg/tunnel` | PASS in 15.865s; all other packages had passed the full invocation |
+| Mac capped complete rerun (`-p 2`) | State and other packages PASS; another unchanged QUIC handshake timeout in `TestNewDialerAgainstOldAcceptor`, so the aggregate invocation exited 1 |
 | Mac latest cache/refusal tests under race | PASS after `a12c3e5` |
 | Linux `go build ./...`, `go vet ./...` | PASS |
 | Linux complete `go test -race -p 2 -count=1 ./...` | PASS with executable tmpfs; state 164.520s, delivery 179.710s |
 | Linux `OUTPOSTNET_CHRONY_TEST=1 go test -race -count=1 -v ./internal/chrony` | PASS in 33.764s, including real NTS and configuration parsing |
-| Linux/amd64 agent build on Mac | PASS |
+| Linux/amd64 agent build on Mac and native Linux | PASS |
+| Linux format and 20-second race fuzz campaign | PASS; 11 executions; temporary tmpfs unmounted after completion |
 | Final `tools/digestcost` 65s pull15/pull5 runs and summary/comparison assertions | PASS; all byte/CPU/periodic/cold probes included |
 
 The initial disk-backed dev-box run timed out at 10 minutes in existing
