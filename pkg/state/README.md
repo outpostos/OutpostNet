@@ -9,6 +9,9 @@ Public consumer surface:
 - `Store` is the common seam implemented by `MemoryStore` and `DurableStore`.
 - `Put`, `Delete`, `Get`, `ListEntries`, and `Observe` for local state.
 - `CompareAndSet` for atomic conditional mutation by `EntryIdentity`.
+- `Store.ImportLocal` / `BatchStore.ImportLocalBatch` for one-time local
+  migrations preserving original HLCs under fresh local identities, with normal
+  admission and merge rules ([NET-23 semantics and evidence](../../docs/local-import-net23.md)).
 - `LocalStatus` reports local recovery readiness, current local position and
   committed resync purge counts/latest archive path (`Resync`). See
   [resync loss archives and early warning](../../docs/resync-loss.md).

@@ -86,10 +86,11 @@ type Change struct {
 	Entries []Entry
 }
 
-// BatchStore extends Store without breaking existing custom Store adapters.
+// BatchStore extends Store with atomic single-writer commits and notifications.
 type BatchStore interface {
 	Store
 	PutBatch(context.Context, []BatchMutation) ([]Entry, error)
+	ImportLocalBatch(context.Context, []ImportMutation) ([]Entry, error)
 	ObserveChanges(func(Change)) func()
 }
 
@@ -127,6 +128,12 @@ func (s *storeCore) PutBatch(ctx context.Context, mutations []BatchMutation) ([]
 		batch.Members = append(batch.Members, BatchMember{Key: e.Key, Version: e.Version, ChangeID: e.ChangeID})
 		entries = append(entries, e)
 	}
+	return s.commitLocalBatch(entries, batch, false)
+}
+
+// Caller holds commitMu. Imported members retain their historical LWW ordering;
+// ordinary PutBatch members are fresh unconditional local writes.
+func (s *storeCore) commitLocalBatch(entries []Entry, batch *Batch, imported bool) ([]Entry, error) {
 	record := s.newLocalEntry(batchRecordKey(batch.ID), Mutation{Deleted: true})
 	batch.Count = len(batch.Members)
 	batch.Hash = batchHash(batch.Members)
@@ -151,13 +158,34 @@ func (s *storeCore) PutBatch(ctx context.Context, mutations []BatchMutation) ([]
 	if size > s.maxBatchBytes {
 		return nil, fmt.Errorf("%w: %d > %d", ErrBatchTooLarge, size, s.maxBatchBytes)
 	}
+	accepted := all
+	if imported {
+		accepted = make([]Entry, 0, len(all))
+		s.mu.RLock()
+		for _, e := range all {
+			existing, found := s.entries[e.Key]
+			if found && s.policy.CompareEntries(e, existing) <= 0 {
+				continue
+			}
+			if !found && s.beyondHorizonLocked(e) {
+				if e.Deleted {
+					continue
+				}
+				horizon := s.horizon
+				s.mu.RUnlock()
+				return nil, &BeyondGCHorizonError{Key: e.Key, EntryHLC: e.Version.HLC, Horizon: horizon}
+			}
+			accepted = append(accepted, e)
+		}
+		s.mu.RUnlock()
+	}
 	if s.batchHook != nil {
-		if err := s.batchHook(all); err != nil {
+		if err := s.batchHook(accepted); err != nil {
 			return nil, err
 		}
 	}
 	s.mu.Lock()
-	for _, e := range all {
+	for _, e := range accepted {
 		s.setEntryLocked(e)
 	}
 	changes := s.publishLocked(all)
