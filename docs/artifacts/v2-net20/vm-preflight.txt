@@ -1,0 +1,12 @@
+2026-12-04: read-only preflight through e5box; only outpost-node1..4 queried.
+All four domains: shut off.
+SSH to the documented node1 address: No route to host.
+Attempt to start each of outpost-node1..4:
+  Cannot get interface MTU on 'outpost-mgmt0': No such device
+Post-attempt verification: all four domains remain shut off.
+No host networking repair, guest configuration change, binary replacement,
+state reset, fault injection or traffic-policy change was performed.
+Measurements instead use four process-local real Net replicas on the dev box.
+The guest baseline was untouched: Net 00b2550 / Mesh 920f7f4 / Let 95dc034,
+metadata push2/pull5, group NTS, 600/600 per node. These values are the supplied
+baseline, not a new assertion from querying inaccessible guests.

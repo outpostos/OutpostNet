@@ -1,0 +1,81 @@
+=== RUN   TestRenderGroupNTSGolden
+=== RUN   TestRenderGroupNTSGolden/group
+=== RUN   TestRenderGroupNTSGolden/shm-pps
+=== RUN   TestRenderGroupNTSGolden/sock-pps
+--- PASS: TestRenderGroupNTSGolden (0.01s)
+    --- PASS: TestRenderGroupNTSGolden/group (0.01s)
+    --- PASS: TestRenderGroupNTSGolden/shm-pps (0.00s)
+    --- PASS: TestRenderGroupNTSGolden/sock-pps (0.00s)
+=== RUN   TestRenderNonDefaultPortsGolden
+--- PASS: TestRenderNonDefaultPortsGolden (0.00s)
+=== RUN   TestRenderOrphanOnlyGolden
+--- PASS: TestRenderOrphanOnlyGolden (0.00s)
+=== RUN   TestRenderRejectsUnsafeInput
+--- PASS: TestRenderRejectsUnsafeInput (0.00s)
+=== RUN   TestRenderOnlyGroupSourcesAndDeterministic
+--- PASS: TestRenderOnlyGroupSourcesAndDeterministic (0.00s)
+=== RUN   TestChronyRealNTSGroupAndForeignCA
+    integration_test.go:237: a boot gate: outpostnet-time-ready: ready: local orphan reference
+    integration_test.go:237: b boot gate: outpostnet-time-ready: ready: synchronized source (correction <= 0.5s)
+    integration_test.go:256: group selected, NTS cookies obtained, foreign CA has zero cookies; non-peer access denied; adapter reports synchronized
+--- PASS: TestChronyRealNTSGroupAndForeignCA (2.60s)
+=== RUN   TestTimeReadyDefaultLocalDwell
+--- PASS: TestTimeReadyDefaultLocalDwell (0.44s)
+=== RUN   TestTimeReadyOrphan
+--- PASS: TestTimeReadyOrphan (0.45s)
+=== RUN   TestTimeReadyLocalThenSynchronized
+--- PASS: TestTimeReadyLocalThenSynchronized (0.36s)
+=== RUN   TestTimeReadyLocalDwellResets
+=== RUN   TestTimeReadyLocalDwellResets/source_with_large_correction
+=== RUN   TestTimeReadyLocalDwellResets/no_reference
+=== RUN   TestTimeReadyLocalDwellResets/malformed_report
+=== RUN   TestTimeReadyLocalDwellResets/query_failure
+--- PASS: TestTimeReadyLocalDwellResets (16.36s)
+    --- PASS: TestTimeReadyLocalDwellResets/source_with_large_correction (4.06s)
+    --- PASS: TestTimeReadyLocalDwellResets/no_reference (4.06s)
+    --- PASS: TestTimeReadyLocalDwellResets/malformed_report (4.19s)
+    --- PASS: TestTimeReadyLocalDwellResets/query_failure (4.05s)
+=== RUN   TestTimeReadyTimeoutActions
+=== RUN   TestTimeReadyTimeoutActions/default
+=== RUN   TestTimeReadyTimeoutActions/start
+=== RUN   TestTimeReadyTimeoutActions/fail
+--- PASS: TestTimeReadyTimeoutActions (0.76s)
+    --- PASS: TestTimeReadyTimeoutActions/default (0.27s)
+    --- PASS: TestTimeReadyTimeoutActions/start (0.24s)
+    --- PASS: TestTimeReadyTimeoutActions/fail (0.24s)
+=== RUN   TestTimeReadyTracking
+=== RUN   TestTimeReadyTracking/follower
+=== RUN   TestTimeReadyTracking/negative_correction
+=== RUN   TestTimeReadyTracking/slewing
+=== RUN   TestTimeReadyTracking/unsynchronized_follower
+=== RUN   TestTimeReadyTracking/inactive_orphan
+=== RUN   TestTimeReadyTracking/orphan_leap_not_normal
+=== RUN   TestTimeReadyTracking/zero_refid
+=== RUN   TestTimeReadyTracking/invalid_stratum
+=== RUN   TestTimeReadyTracking/nonfinite_correction
+=== RUN   TestTimeReadyTracking/truncated
+=== RUN   TestTimeReadyTracking/query_error_text
+--- PASS: TestTimeReadyTracking (9.51s)
+    --- PASS: TestTimeReadyTracking/follower (0.04s)
+    --- PASS: TestTimeReadyTracking/negative_correction (0.04s)
+    --- PASS: TestTimeReadyTracking/slewing (1.06s)
+    --- PASS: TestTimeReadyTracking/unsynchronized_follower (1.05s)
+    --- PASS: TestTimeReadyTracking/inactive_orphan (1.04s)
+    --- PASS: TestTimeReadyTracking/orphan_leap_not_normal (1.05s)
+    --- PASS: TestTimeReadyTracking/zero_refid (1.04s)
+    --- PASS: TestTimeReadyTracking/invalid_stratum (1.04s)
+    --- PASS: TestTimeReadyTracking/nonfinite_correction (1.05s)
+    --- PASS: TestTimeReadyTracking/truncated (1.04s)
+    --- PASS: TestTimeReadyTracking/query_error_text (1.05s)
+=== RUN   TestTimeReadyQueryFailures
+=== RUN   TestTimeReadyQueryFailures/unavailable
+=== RUN   TestTimeReadyQueryFailures/query_failure
+=== RUN   TestTimeReadyQueryFailures/hung_query
+--- PASS: TestTimeReadyQueryFailures (1.04s)
+    --- PASS: TestTimeReadyQueryFailures/unavailable (0.35s)
+    --- PASS: TestTimeReadyQueryFailures/query_failure (0.34s)
+    --- PASS: TestTimeReadyQueryFailures/hung_query (0.35s)
+=== RUN   TestTimeReadyInvalidOptions
+--- PASS: TestTimeReadyInvalidOptions (0.41s)
+PASS
+ok  	github.com/outpostos/OutpostNet/internal/chrony	32.951s
