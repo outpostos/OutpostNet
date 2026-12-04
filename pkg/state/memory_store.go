@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -21,6 +22,8 @@ type MemoryStoreConfig struct {
 	// MaxEntryBytes bounds a local entry's JSON encoding (default 512 KiB).
 	// Remote Apply and recovery preserve larger legacy entries.
 	MaxEntryBytes int64
+	// MaxBatchBytes bounds the sum of encoded members, including manifests (default 16 MiB).
+	MaxBatchBytes int64
 	PhysicalClock PhysicalClock
 	// TimeReference supplies HLC, admission/horizon guards and conservative retention.
 	// Configure it instead of PhysicalClock; share one reference across host stores.
@@ -53,6 +56,12 @@ func NewMemoryStore(cfg MemoryStoreConfig) (*MemoryStore, error) {
 	if err != nil {
 		return nil, err
 	}
+	if cfg.MaxBatchBytes < 0 {
+		return nil, fmt.Errorf("state max batch bytes must be positive")
+	}
+	if cfg.MaxBatchBytes > 0 {
+		core.maxBatchBytes = cfg.MaxBatchBytes
+	}
 	core.archiveDir = cfg.ArchiveDir
 	return &MemoryStore{storeCore: core}, nil
 }
@@ -65,6 +74,14 @@ type storeCore struct {
 	nodeID               string
 	policy               MergePolicy
 	entries              map[string]Entry
+	visible              map[string]Entry
+	visibleByPosition    *btree.BTreeG[entryRef]
+	pendingBatches       map[ChangeID]*Batch
+	completedBatches     map[ChangeID]bool
+	batchReferences      map[ChangeID]int
+	batchManifests       map[ChangeID]*Batch
+	changeObservers      map[uint64]func(Change)
+	maxBatchBytes        int64
 	byKey                *btree.BTreeG[entryRef]
 	byPosition           *btree.BTreeG[entryRef]
 	clock                localClock
@@ -117,15 +134,23 @@ func newStoreCore(nodeID string, policy MergePolicy, physical PhysicalClock, ret
 		return nil, fmt.Errorf("state max entry bytes must be positive")
 	}
 	core := &storeCore{
-		maxEntryBytes: maxEntryBytes,
-		nodeID:        nodeID,
-		policy:        normalizePolicy(policy),
-		entries:       make(map[string]Entry),
-		byKey:         newKeyIndex(),
-		byPosition:    newPositionIndex(),
-		hlc:           newHLCClock(physical),
-		observers:     make(map[uint64]func(Entry)),
-		retention:     retention,
+		maxEntryBytes:     maxEntryBytes,
+		nodeID:            nodeID,
+		policy:            normalizePolicy(policy),
+		entries:           make(map[string]Entry),
+		visible:           make(map[string]Entry),
+		visibleByPosition: newPositionIndex(),
+		pendingBatches:    make(map[ChangeID]*Batch),
+		completedBatches:  make(map[ChangeID]bool),
+		batchReferences:   make(map[ChangeID]int),
+		batchManifests:    make(map[ChangeID]*Batch),
+		changeObservers:   make(map[uint64]func(Change)),
+		maxBatchBytes:     defaultMaxBatchBytes,
+		byKey:             newKeyIndex(),
+		byPosition:        newPositionIndex(),
+		hlc:               newHLCClock(physical),
+		observers:         make(map[uint64]func(Entry)),
+		retention:         retention,
 	}
 	core.ready.Store(true)
 	return core, nil
@@ -154,6 +179,9 @@ func (s *storeCore) put(ctx context.Context, key string, mutation Mutation, pers
 	s.commitMu.Lock()
 	defer s.commitMu.Unlock()
 
+	if strings.HasPrefix(key, batchRecordPrefix) {
+		return Entry{}, fmt.Errorf("reserved batch record key")
+	}
 	entry := s.newLocalEntry(key, mutation)
 	if err := s.checkEntrySize(entry); err != nil {
 		return Entry{}, err
@@ -168,8 +196,9 @@ func (s *storeCore) put(ctx context.Context, key string, mutation Mutation, pers
 	}
 	s.mu.Lock()
 	s.setEntryLocked(entry)
+	changes := s.publishLocked([]Entry{entry})
 	s.mu.Unlock()
-	s.notify(entry)
+	s.notifyChanges(changes)
 	return copyEntry(entry), nil
 }
 
@@ -187,7 +216,11 @@ func (s *storeCore) compareAndSet(ctx context.Context, key string, expected Entr
 	defer s.commitMu.Unlock()
 
 	s.mu.Lock()
-	current, found := s.entries[key]
+	if strings.HasPrefix(key, batchRecordPrefix) {
+		s.mu.Unlock()
+		return Entry{}, false, fmt.Errorf("reserved batch record key")
+	}
+	current, found := s.visible[key]
 	if !found || current.Identity() != expected {
 		s.mu.Unlock()
 		return copyEntry(current), false, nil
@@ -212,8 +245,9 @@ func (s *storeCore) compareAndSet(ctx context.Context, key string, expected Entr
 		}
 	}
 	s.setEntryLocked(entry)
+	changes := s.publishLocked([]Entry{entry})
 	s.mu.Unlock()
-	s.notify(entry)
+	s.notifyChanges(changes)
 	return copyEntry(entry), true, nil
 }
 
@@ -224,7 +258,7 @@ func (s *storeCore) Get(ctx context.Context, key string) (Entry, bool, error) {
 	}
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	entry, ok := s.entries[key]
+	entry, ok := s.visible[key]
 	return copyEntry(entry), ok, nil
 }
 
@@ -235,7 +269,7 @@ func (s *storeCore) ListEntries(ctx context.Context) ([]Entry, error) {
 	}
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	return s.positionEntriesLocked(0, 0), nil
+	return s.visibleEntriesLocked(0, 0), nil
 }
 
 // ChangesSince returns entries with local position greater than since.
@@ -245,7 +279,7 @@ func (s *storeCore) ChangesSince(ctx context.Context, since uint64, limit int) (
 	}
 	s.mu.RLock()
 	defer s.mu.RUnlock()
-	return s.positionEntriesLocked(since, limit), nil
+	return s.visibleEntriesLocked(since, limit), nil
 }
 
 // Apply merges a remote entry. It preserves the original ChangeID and assigns a
@@ -261,10 +295,25 @@ func (s *storeCore) apply(ctx context.Context, incoming Entry, persist func(Entr
 	if err := ctx.Err(); err != nil {
 		return false, err
 	}
+	if incoming.Batch != nil && len(incoming.Batch.Members) > 0 {
+		if err := s.validateIncoming(incoming); err != nil {
+			return false, err
+		}
+		// The in-process full-manifest adapter must preserve Apply's per-entry
+		// clock refusal error; snapshot pages report refusals in their page result.
+		if err := checkFutureTimestamp(incoming.Version.HLC, s.TimeReferenceMS()); err != nil {
+			s.observeClockEntry(incoming, true)
+			return false, fmt.Errorf("reject remote HLC for key %q from %q: %w", incoming.Key, incoming.Version.WriterNodeID, err)
+		}
+		record := manifestEntry(incoming.Batch)
+		incoming.Batch = batchRef(incoming.Batch)
+		result, err := s.applySnapshotPage(ctx, []Entry{record, incoming})
+		return result.Applied > 0, err
+	}
 	s.commitMu.Lock()
 	defer s.commitMu.Unlock()
 
-	if err := s.policy.ValidateApply(incoming); err != nil {
+	if err := s.validateIncoming(incoming); err != nil {
 		return false, err
 	}
 	if _, err := s.hlc.Update(incoming.Version.HLC); err != nil {
@@ -288,6 +337,11 @@ func (s *storeCore) apply(ctx context.Context, incoming Entry, persist func(Entr
 		s.mu.Unlock()
 		return false, nil
 	}
+	if s.missingManifestBeyondHorizonLocked(incoming) {
+		horizon := s.horizon
+		s.mu.Unlock()
+		return false, &BeyondGCHorizonError{Key: incoming.Key, EntryHLC: incoming.Version.HLC, Horizon: horizon}
+	}
 	if !found && s.beyondHorizonLocked(incoming) {
 		horizon := s.horizon
 		s.mu.Unlock()
@@ -306,8 +360,9 @@ func (s *storeCore) apply(ctx context.Context, incoming Entry, persist func(Entr
 		}
 	}
 	s.setEntryLocked(entry)
+	changes := s.publishLocked([]Entry{entry})
 	s.mu.Unlock()
-	s.notify(entry)
+	s.notifyChanges(changes)
 	return true, nil
 }
 
@@ -370,6 +425,9 @@ func (s *storeCore) Observe(fn func(Entry)) func() {
 }
 
 func (s *storeCore) restoreEntry(entry Entry) error {
+	if err := validateBatch(entry); err != nil {
+		return err
+	}
 	if err := s.policy.ValidateApply(entry); err != nil {
 		return err
 	}
@@ -380,6 +438,7 @@ func (s *storeCore) restoreEntry(entry Entry) error {
 		s.setEntryLocked(copyEntry(entry))
 	}
 	s.clock.SetAtLeast(maxUint64(entry.Position, entry.ChangeID.Counter))
+	s.publishLocked([]Entry{entry})
 	s.hlc.Restore(entry.Version.HLC)
 	return nil
 }
@@ -434,6 +493,8 @@ func (s *storeCore) positionEntriesLocked(since uint64, limit int) []Entry {
 
 func copyEntry(entry Entry) Entry {
 	entry.Value = append([]byte(nil), entry.Value...)
+	entry.Batch = copyBatch(entry.Batch)
+	entry.Manifest = (*BatchManifest)(copyBatch((*Batch)(entry.Manifest)))
 	return entry
 }
 

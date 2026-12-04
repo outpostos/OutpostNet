@@ -7,7 +7,8 @@ import (
 	"fmt"
 )
 
-// BytePageStore optionally provides bounded incremental reads without copying
+// BytePageStore optionally provides bounded replication reads of received state,
+// including hidden batch members. Consumers use Store.ChangesSince. It avoids copying
 // the entire backlog. The budget counts JSON entries and separating commas,
 // excluding the surrounding array. A first entry exceeding the budget is
 // returned alone so callers can attempt to replicate legacy data.

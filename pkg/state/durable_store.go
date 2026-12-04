@@ -85,6 +85,7 @@ type DurableStoreConfig struct {
 	// MaxEntryBytes bounds a local entry's JSON encoding (default 512 KiB).
 	// Remote Apply and recovery preserve larger legacy entries.
 	MaxEntryBytes int64
+	MaxBatchBytes int64
 	PhysicalClock PhysicalClock
 	// TimeReference supplies HLC, admission/horizon guards and conservative retention.
 	// Configure it instead of PhysicalClock; share one reference across host stores.
@@ -162,11 +163,14 @@ type durableManifest struct {
 }
 
 type durableRecord struct {
-	Resync        *ResyncStatus `json:"resync,omitempty"`
-	FormatVersion int           `json:"format_version"`
-	Sequence      uint64        `json:"sequence"`
-	Type          string        `json:"type"`
-	Entry         *Entry        `json:"entry,omitempty"`
+	Resync        *ResyncStatus       `json:"resync,omitempty"`
+	FormatVersion int                 `json:"format_version"`
+	Sequence      uint64              `json:"sequence"`
+	Type          string              `json:"type"`
+	Pending       []*BatchManifest    `json:"pending,omitempty"`
+	Visible       []durableBatchEntry `json:"visible,omitempty"`
+	Completed     []ChangeID          `json:"completed,omitempty"`
+	Entry         *Entry              `json:"entry,omitempty"`
 	// Batch holds the entries of a batch record with their local positions.
 	Batch    []durableBatchEntry `json:"batch,omitempty"`
 	Peer     string              `json:"peer,omitempty"`
@@ -221,6 +225,12 @@ func openDurableStore(cfg DurableStoreConfig, offlineReset bool) (*DurableStore,
 	core, err := newStoreCore(cfg.NodeID, cfg.Policy, physical, cfg.TombstoneRetention, cfg.MaxEntryBytes)
 	if err != nil {
 		return nil, err
+	}
+	if cfg.MaxBatchBytes < 0 {
+		return nil, fmt.Errorf("state max batch bytes must be positive")
+	}
+	if cfg.MaxBatchBytes > 0 {
+		core.maxBatchBytes = cfg.MaxBatchBytes
 	}
 	if err := os.MkdirAll(cfg.Dir, 0o700); err != nil {
 		return nil, fmt.Errorf("create durable state dir %q: %w", cfg.Dir, err)
@@ -541,6 +551,67 @@ func (s *DurableStore) replayRecord(record durableRecord) error {
 			}
 		}
 		return nil
+	case "visibility":
+		s.storeCore.mu.Lock()
+		s.batchReferences = make(map[ChangeID]int)
+		s.batchManifests = make(map[ChangeID]*Batch)
+		for _, e := range s.entries {
+			if e.Manifest != nil {
+				s.batchManifests[e.Manifest.ID] = (*Batch)(e.Manifest)
+			}
+		}
+		for _, b := range record.Pending {
+			if len(b.Members) > 0 {
+				s.batchManifests[b.ID] = (*Batch)(b)
+			}
+		}
+		for _, e := range s.entries {
+			s.retainBatchLocked(e.Batch)
+		}
+		s.visible = make(map[string]Entry)
+		s.visibleByPosition = newPositionIndex()
+		s.completedBatches = make(map[ChangeID]bool)
+		for _, id := range record.Completed {
+			s.completedBatches[id] = true
+			delete(s.pendingBatches, id)
+		}
+		for _, item := range record.Visible {
+			e := item.Entry
+			if item.Position == 0 {
+				s.storeCore.mu.Unlock()
+				return fmt.Errorf("visibility checkpoint missing position")
+			}
+			if err := s.policy.ValidateApply(e); err != nil {
+				s.storeCore.mu.Unlock()
+				return err
+			}
+			if err := validateBatch(e); err != nil {
+				s.storeCore.mu.Unlock()
+				return err
+			}
+			e.Position = item.Position
+			s.setVisibleLocked(e)
+		}
+		s.pendingBatches = make(map[ChangeID]*Batch)
+		for _, e := range s.entries {
+			if e.Batch != nil && !s.completedBatches[e.Batch.ID] {
+				s.pendingBatches[e.Batch.ID] = s.knownBatchLocked(e.Batch)
+			}
+		}
+		for _, b := range record.Pending {
+			if !s.completedBatches[b.ID] {
+				s.pendingBatches[b.ID] = s.knownBatchLocked((*Batch)(b))
+			}
+		}
+		// Recovery is still private: discard positions tentatively assigned while
+		// replaying the raw snapshot. The checkpoint already includes publication.
+		if record.Counter == 0 {
+			s.storeCore.mu.Unlock()
+			return fmt.Errorf("visibility checkpoint missing counter")
+		}
+		s.clock.value.Store(record.Counter)
+		s.storeCore.mu.Unlock()
+		return nil
 	case durableRecordPeerProgress:
 		if strings.TrimSpace(record.Peer) == "" {
 			return fmt.Errorf("durable peer progress missing peer")
@@ -571,6 +642,7 @@ func (s *DurableStore) replayRecord(record durableRecord) error {
 	case durableRecordPurge:
 		s.storeCore.mu.Lock()
 		s.storeCore.applyPurgeLocked(purgeSet{Horizon: timestampValue(record.Horizon), Floor: record.Floor, Removed: record.Removed, Adopted: timestampValue(record.Adopted), Resync: record.Resync})
+		s.publishLocked(nil)
 		s.storeCore.mu.Unlock()
 		return nil
 	default:
@@ -814,6 +886,40 @@ func (s *DurableStore) Compact(ctx context.Context) (CompactionResult, error) {
 	floor := s.storeCore.floor
 	adopted := s.storeCore.adopted
 	resync := copyResyncStatus(s.storeCore.resync)
+	visible := make([]durableBatchEntry, 0, len(s.visible))
+	for _, e := range s.visibleEntriesLocked(0, 0) {
+		visible = append(visible, durableBatchEntry{Entry: e, Position: e.Position})
+	}
+	pending := make([]*BatchManifest, 0, len(s.pendingBatches))
+	for _, b := range s.pendingBatches {
+		pending = append(pending, (*BatchManifest)(copyBatch(s.knownBatchLocked(b))))
+	}
+	completed := make([]ChangeID, 0)
+	active := make(map[ChangeID]bool)
+	for _, e := range entries {
+		if e.Manifest != nil {
+			active[e.Manifest.ID] = true
+		}
+		if e.Batch != nil {
+			active[e.Batch.ID] = true
+		}
+	}
+	for _, e := range visible {
+		if e.Entry.Batch != nil {
+			active[e.Entry.Batch.ID] = true
+		}
+	}
+	for id := range active {
+		if s.completedBatches[id] {
+			completed = append(completed, id)
+		}
+	}
+	sort.Slice(completed, func(i, j int) bool {
+		if completed[i].OriginNodeID != completed[j].OriginNodeID {
+			return completed[i].OriginNodeID < completed[j].OriginNodeID
+		}
+		return completed[i].Counter < completed[j].Counter
+	})
 	s.storeCore.mu.RUnlock()
 	counter := s.clock.Current()
 	hlc := s.hlc.Current()
@@ -841,6 +947,9 @@ func (s *DurableStore) Compact(ctx context.Context) (CompactionResult, error) {
 	for index := range entries {
 		entry := entries[index]
 		records = append(records, durableRecord{Type: durableRecordEntry, Entry: &entry, Position: entry.Position})
+	}
+	if len(active) > 0 || len(pending) > 0 {
+		records = append(records, durableRecord{Type: "visibility", Counter: counter, Visible: visible, Completed: completed, Pending: pending})
 	}
 	peers := make([]string, 0, len(s.peerProgress))
 	for peer := range s.peerProgress {

@@ -128,9 +128,19 @@ func ResetDurableClock(ctx context.Context, cfg ClockResetConfig) (result ClockR
 	if s.CurrentPosition() == math.MaxUint64 {
 		return result, fmt.Errorf("clock reset position counter exhausted")
 	}
-	entries, err := s.ListEntries(ctx)
+	entries, err := s.ReplicationChangesSince(ctx, 0, 0)
 	if err != nil {
 		return result, err
+	}
+	// A pending replacement can hide a distinct previously published version.
+	seen := make(map[EntryIdentity]bool)
+	for _, e := range entries {
+		seen[e.Identity()] = true
+	}
+	for _, e := range s.visible {
+		if !seen[e.Identity()] {
+			entries = append(entries, copyEntry(e))
+		}
 	}
 	var purged []Entry
 	for _, entry := range entries {
@@ -156,10 +166,26 @@ func ResetDurableClock(ctx context.Context, cfg ClockResetConfig) (result ClockR
 	for _, entry := range s.entries {
 		if futureHorizon || checkFutureTimestamp(entry.Version.HLC, now) != nil {
 			s.removeEntryLocked(entry)
-			result.Purged++
 		} else {
 			resetHLC = maxTimestamp(resetHLC, entry.Version.HLC)
 		}
+	}
+	for key, e := range s.visible {
+		if futureHorizon || checkFutureTimestamp(e.Version.HLC, now) != nil {
+			s.removeVisibleLocked(key)
+		} else {
+			resetHLC = maxTimestamp(resetHLC, e.Version.HLC)
+		}
+	}
+	result.Purged = len(purged)
+	s.pendingBatches = make(map[ChangeID]*Batch)
+	for _, e := range s.entries {
+		if e.Batch != nil && !s.completedBatches[e.Batch.ID] {
+			s.pendingBatches[e.Batch.ID] = s.knownBatchLocked(e.Batch)
+		}
+	}
+	if futureHorizon {
+		s.completedBatches = make(map[ChangeID]bool)
 	}
 	if futureHorizon {
 		s.horizon, s.adopted = Timestamp{}, Timestamp{}

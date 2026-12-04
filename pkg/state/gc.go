@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"math"
+	"reflect"
 )
 
 // Tombstone GC and horizon resync. The design and its trade-offs are described
@@ -209,6 +210,10 @@ func (s *storeCore) collectTombstones(ctx context.Context, safePosition uint64, 
 		if !entry.Deleted || entry.Version.HLC.WallMS > cutoff {
 			continue
 		}
+		if entry.Manifest != nil && (s.batchReferences[entry.Manifest.ID] > 0 || s.pendingBatches[entry.Manifest.ID] != nil) {
+			blocked++
+			continue
+		}
 		if checkFutureTimestamp(entry.Version.HLC, now) != nil || (gated && entry.Position > safePosition) {
 			blocked++
 			continue
@@ -228,7 +233,9 @@ func (s *storeCore) collectTombstones(ctx context.Context, safePosition uint64, 
 	}
 	s.mu.Lock()
 	s.applyPurgeLocked(set)
+	changes := s.publishLocked(nil)
 	s.mu.Unlock()
+	s.notifyChanges(changes)
 	return TombstoneGCResult{Collected: len(set.Removed), Blocked: blocked, Horizon: set.Horizon, Floor: set.Floor}, nil
 }
 
@@ -244,6 +251,9 @@ func (s *storeCore) applyPurgeLocked(set purgeSet) []Entry {
 			continue
 		}
 		s.removeEntryLocked(current)
+		if current.Batch == nil || s.completedBatches[current.Batch.ID] || !set.Adopted.isZero() {
+			s.removeVisibleLocked(current.Key)
+		}
 		removed = append(removed, current)
 	}
 	s.recordResyncLocked(set.Resync)
@@ -329,8 +339,31 @@ func (s *storeCore) finishResync(ctx context.Context, held map[string]struct{}, 
 		}
 	}
 	s.mu.Lock()
+	visibleBefore := make(map[string]Entry)
+	for _, ref := range set.Removed {
+		if e, ok := s.visible[ref.Key]; ok {
+			visibleBefore[ref.Key] = e
+		}
+	}
 	removed := s.applyPurgeLocked(set)
+	changes := s.publishLocked(nil)
+	announced := make(map[string]bool)
+	for _, c := range changes {
+		for _, e := range c.Entries {
+			announced[e.Key] = true
+		}
+	}
+	for key, e := range visibleBefore {
+		if _, ok := s.visible[key]; !ok && !announced[key] {
+			e.Deleted = true
+			e.Value = nil
+			e.Batch = nil
+			e.Position = set.Floor
+			changes = append(changes, Change{Entries: []Entry{e}})
+		}
+	}
 	s.mu.Unlock()
+	s.notifyChanges(changes)
 	for _, entry := range removed {
 		slog.Warn("state: resync purged entry the peer refuses (deleted cluster-side or lagging beyond retention)",
 			"key", entry.Key,
@@ -341,8 +374,6 @@ func (s *storeCore) finishResync(ctx context.Context, held map[string]struct{}, 
 			"archive", set.Resync.LatestArchivePath,
 			"hlcWallMS", entry.Version.HLC.WallMS,
 		)
-		notice := Entry{Key: entry.Key, Deleted: true, Version: entry.Version, ChangeID: entry.ChangeID, Position: set.Floor}
-		s.notify(notice)
 	}
 	result.Purged = len(removed)
 	result.Horizon = set.Horizon
@@ -366,9 +397,42 @@ func (s *storeCore) applySnapshotPage(ctx context.Context, page []Entry) (snapsh
 	s.commitMu.Lock()
 	defer s.commitMu.Unlock()
 
+	expanded := make([]Entry, 0, len(page))
+	expandedManifests := make(map[ChangeID]*Batch)
+	for _, e := range page {
+		if e.Batch != nil && len(e.Batch.Members) > 0 {
+			if err := validateBatch(e); err != nil {
+				return result, err
+			}
+			if prior := expandedManifests[e.Batch.ID]; prior != nil {
+				if !reflect.DeepEqual(prior, e.Batch) {
+					return result, fmt.Errorf("conflicting page manifests")
+				}
+			} else {
+				expanded = append(expanded, manifestEntry(e.Batch))
+				expandedManifests[e.Batch.ID] = e.Batch
+			}
+			e.Batch = batchRef(e.Batch)
+		}
+		expanded = append(expanded, e)
+	}
+	page = expanded
 	eligible := make([]Entry, 0, len(page))
+	manifests := make(map[ChangeID]*Batch)
 	for _, incoming := range page {
-		if err := s.policy.ValidateApply(incoming); err != nil {
+		b := incoming.Batch
+		if incoming.Manifest != nil {
+			b = (*Batch)(incoming.Manifest)
+		}
+		if b != nil {
+			if prior := manifests[b.ID]; prior != nil && !reflect.DeepEqual(batchRef(prior), batchRef(b)) {
+				return result, fmt.Errorf("conflicting snapshot batch manifests")
+			}
+			if incoming.Manifest != nil || manifests[b.ID] == nil {
+				manifests[b.ID] = b
+			}
+		}
+		if err := s.validateIncoming(incoming); err != nil {
 			return result, fmt.Errorf("validate snapshot entry %q: %w", incoming.Key, err)
 		}
 		if _, err := s.hlc.Update(incoming.Version.HLC); err != nil {
@@ -383,6 +447,17 @@ func (s *storeCore) applySnapshotPage(ctx context.Context, page []Entry) (snapsh
 		s.observeClockEntry(incoming, false)
 		eligible = append(eligible, incoming)
 	}
+	for _, e := range eligible {
+		if e.Batch != nil {
+			if b := manifests[e.Batch.ID]; b != nil && len(b.Members) > 0 {
+				checked := e
+				checked.Batch = b
+				if err := validateBatch(checked); err != nil {
+					return result, err
+				}
+			}
+		}
+	}
 	// commitMu excludes every other mutation, so the decisions taken under the
 	// read lock still hold when the batch is installed.
 	accepted := make([]Entry, 0, len(page))
@@ -394,6 +469,10 @@ func (s *storeCore) applySnapshotPage(ctx context.Context, page []Entry) (snapsh
 			existing, found = accepted[index], true
 		}
 		if found && s.policy.CompareEntries(incoming, existing) <= 0 {
+			continue
+		}
+		if s.missingManifestBeyondHorizonLocked(incoming) {
+			result.Refused++
 			continue
 		}
 		if !found && s.beyondHorizonLocked(incoming) {
@@ -424,10 +503,9 @@ func (s *storeCore) applySnapshotPage(ctx context.Context, page []Entry) (snapsh
 	for _, entry := range accepted {
 		s.setEntryLocked(entry)
 	}
+	changes := s.publishLocked(accepted)
 	s.mu.Unlock()
-	for _, entry := range accepted {
-		s.notify(entry)
-	}
+	s.notifyChanges(changes)
 	result.Applied = len(accepted)
 	return result, nil
 }

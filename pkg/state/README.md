@@ -169,7 +169,8 @@ Replication memory and ordered reads (NET-11):
   [NET-11 measurements](../../docs/replication-memory-net11.md) for commands,
   before/after results and measurement limits.
 
-**Protocol upgrade:** V2-NET-1b raises `StateProtocolVersion` to **3.0**
+**Protocol upgrade:** V2-NET-19 raises `StateProtocolVersion` to **4.0**
+(batch manifests). V2-NET-1b previously raised it to 3.0
 (handshake time samples); NET-8 previously raised 1.0 to 2.0. See
 [time reference](../../docs/time-reference.md) for host wiring and trust limits.
 New/old majors reject each other (HTTP 426 for requests; response validation
@@ -393,3 +394,43 @@ Clock refusal safety (V2-NET-1a, ADR-0006 D3/D4):
   upgrade check and the offline `outpostnet-state-reset` command. See
   [clock recovery and acceptance evidence](../../docs/clock-reset.md) and
   [GC compatibility](../../docs/state-tombstone-gc.md#adr-0006-d3d4-clock-refusal-compatibility-v2-net-1a).
+
+
+Batch commits (V2-NET-19, ADR-0011):
+
+- Both stores implement `BatchStore`: call `PutBatch(ctx, []BatchMutation{...})`
+  for a nonempty set of distinct keys, with optional tombstone members. It is an
+  unconditional single-writer commit, with per-key HLC LWW and no ordering
+  between batches. All local members validate/persist together before visibility.
+- A replica hides incomplete received members from `Get`, `ListEntries` and
+  `ChangesSince`, retaining prior visible values. Every member must arrive at its
+  own version or be superseded by a newer received LWW version (D2); replacing
+  batches join the transitive publication closure. B1 cannot publish beside a
+  pre-B1 value while a received replacing batch is pending. Completion
+  publishes synchronously before the accepting operation returns, with no timer
+  or follow-up request. Consumption limits cannot split the joint publication.
+- `ObserveChanges(func(Change))` delivers one notification per completed batch;
+  `Change.Batch` identifies it and `Entries` contains its surviving changes.
+  Ordinary writes have a nil batch. Legacy `Observe(func(Entry))` remains a
+  per-entry adapter. Callbacks may read but must not reenter writes.
+- `MaxBatchBytes` on both configs defaults to 16 MiB and bounds total encoded
+  members plus one internal manifest record. `MaxEntryBytes` applies to each
+  member and the manifest record. A batch may cross any number of replication
+  pages; invalid, duplicate,
+  empty or oversized batches fail before persistence/publication. Manifest bytes
+  are O(N): one record plus fixed-size references. A 1,000-member batch of 1 KiB
+  entities uses about 1.95 MB on the wire, including about 411 KB of batch metadata.
+  The internal `\0outpost/batch/` namespace is reserved. Manifest records stay
+  hidden from consumer reads/notifications and are GC-pinned while referenced
+  or pending; missing records keep members hidden until receipt or final resync.
+- Replication reads (`ReplicationChangesSince`, `ChangesSinceBytes`, key digests
+  and diff pages) include durable hidden receipts. They are for replication,
+  not consumer visibility. Custom wrappers should forward these optional seams
+  and `BatchStore`. Received and published positions have different purposes;
+  resume consumer cursors with `ChangesSince` and `CheckConsumerPosition`.
+- Compaction preserves pending receipts and the prior published view. D5 reset
+  archives/counts hidden future members too, preserving healthy pending/published
+  survivors according to their prior visibility. See the linked
+  [D3 safety appendix](../../docs/batch-safety-net19.md) for the GC, snapshot and
+  offline-purge argument and executable cases. Architect approval is required
+  before merge; deployment and Mesh migration are separate tickets.

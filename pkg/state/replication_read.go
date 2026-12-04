@@ -48,19 +48,34 @@ func newPositionIndex() *btree.BTreeG[entryRef] {
 // Entry values are immutable after publication. Indexes contain only key and
 // position, and are updated with the map under mu after persistence succeeds.
 func (s *storeCore) setEntryLocked(entry Entry) {
+	entry.Batch = batchRef(entry.Batch)
+	s.retainBatchLocked(entry.Batch)
 	if old, ok := s.entries[entry.Key]; ok {
 		s.byPosition.Delete(entryRef{old.Key, old.Position})
+		s.releaseBatchLocked(old.Batch)
 	}
 	ref := entryRef{entry.Key, entry.Position}
 	s.byKey.ReplaceOrInsert(ref)
 	s.byPosition.ReplaceOrInsert(ref)
 	s.entries[entry.Key] = entry
+	if entry.Manifest != nil {
+		b := (*Batch)(entry.Manifest)
+		s.batchManifests[b.ID] = b
+		if !s.completedBatches[b.ID] {
+			s.pendingBatches[b.ID] = b
+		}
+	}
 }
 func (s *storeCore) removeEntryLocked(entry Entry) {
 	ref := entryRef{entry.Key, entry.Position}
 	s.byKey.Delete(ref)
 	s.byPosition.Delete(ref)
 	delete(s.entries, entry.Key)
+	s.releaseBatchLocked(entry.Batch)
+	if entry.Manifest != nil && s.batchReferences[entry.Manifest.ID] == 0 && s.pendingBatches[entry.Manifest.ID] == nil {
+		delete(s.batchManifests, entry.Manifest.ID)
+		delete(s.completedBatches, entry.Manifest.ID)
+	}
 }
 
 // Snapshot shallow, immutable references under the lock; policy decoding,
