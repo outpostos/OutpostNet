@@ -15,7 +15,7 @@ type ProtocolVersion struct {
 	Minor int `json:"minor"`
 }
 
-// StateProtocolVersion requires batch identity and bounded handshake time samples (cluster-wide upgrade).
+// StateProtocolVersion requires batch identity, interval hashes and bounded handshake time samples (cluster-wide upgrade).
 var StateProtocolVersion = ProtocolVersion{Major: 4, Minor: 0}
 
 func (v ProtocolVersion) String() string {
@@ -123,6 +123,8 @@ type PullRequest struct {
 	SincePosition   uint64                  `json:"since_position,omitempty"`
 	Limit           int                     `json:"limit,omitempty"`
 	Digest          map[string]DigestRecord `json:"digest,omitempty"`
+	// RangeHash probes the complete declared interval; it never carries a diff cursor.
+	RangeHash string `json:"range_hash,omitempty"`
 	// GCHorizon is the requester's GC horizon; omitted when zero.
 	GCHorizon *Timestamp `json:"gc_horizon,omitempty"`
 	// StartKey selects digest mode even for an empty digest. Intervals are
@@ -146,6 +148,8 @@ type PullResponse struct {
 	ProtocolVersion ProtocolVersion `json:"protocol_version"`
 	PolicyID        string          `json:"policy_id"`
 	Entries         []Entry         `json:"entries"`
+	// RangeEqual is present only for an interval-hash probe.
+	RangeEqual *bool `json:"range_equal,omitempty"`
 	// GCHorizon is the responder's GC horizon, read before Entries; omitted when
 	// zero.
 	GCHorizon *Timestamp `json:"gc_horizon,omitempty"`

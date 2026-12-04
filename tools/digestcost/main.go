@@ -29,6 +29,7 @@ type traffic struct {
 	Requests            int64            `json:"requests"`
 	RequestBytes        int64            `json:"request_bytes"`
 	ResponseBytes       int64            `json:"response_bytes"`
+	DigestHashJSONBytes int64            `json:"digest_hash_json_bytes"`
 	DigestJSONBytes     int64            `json:"digest_json_bytes"`
 	DigestExchangeBytes int64            `json:"digest_exchange_bytes"`
 	EnvelopeBytes       int64            `json:"push_envelope_bytes"`
@@ -43,9 +44,10 @@ type traffic struct {
 func account(path string, request, response []byte) (traffic, error) {
 	t := traffic{Requests: 1, RequestBytes: int64(len(request)), ResponseBytes: int64(len(response)), MaxRequestBytes: int64(len(request)), EntryBytes: map[string]int64{}}
 	var req struct {
-		StartKey *string           `json:"start_key"`
-		Digest   json.RawMessage   `json:"digest"`
-		Entries  []json.RawMessage `json:"entries"`
+		StartKey  *string           `json:"start_key"`
+		Digest    json.RawMessage   `json:"digest"`
+		RangeHash json.RawMessage   `json:"range_hash"`
+		Entries   []json.RawMessage `json:"entries"`
 	}
 	if err := json.Unmarshal(request, &req); err != nil {
 		return t, err
@@ -54,6 +56,7 @@ func account(path string, request, response []byte) (traffic, error) {
 	case path == state.PullPath && req.StartKey != nil:
 		t.DigestPages = 1
 		t.DigestJSONBytes = int64(len(req.Digest))
+		t.DigestHashJSONBytes = int64(len(req.RangeHash))
 		t.DigestExchangeBytes = t.RequestBytes + t.ResponseBytes
 	case path == state.PushPath:
 		t.PushPages = 1
@@ -89,6 +92,7 @@ func (t *traffic) add(v traffic) {
 	t.RequestBytes += v.RequestBytes
 	t.ResponseBytes += v.ResponseBytes
 	t.DigestJSONBytes += v.DigestJSONBytes
+	t.DigestHashJSONBytes += v.DigestHashJSONBytes
 	t.DigestExchangeBytes += v.DigestExchangeBytes
 	t.EnvelopeBytes += v.EnvelopeBytes
 	t.DigestPages += v.DigestPages
@@ -177,6 +181,7 @@ type result struct {
 	GOMAXPROCS       int            `json:"gomaxprocs"`
 	SourceRevision   string         `json:"source_revision"`
 	Protocol         string         `json:"protocol"`
+	ProbeDifferences int            `json:"probe_differences"`
 	KeysPerReplica   int            `json:"keys_per_replica"`
 	Nodes            int            `json:"nodes"`
 	PullSeconds      float64        `json:"pull_seconds"`
@@ -209,8 +214,9 @@ func main() {
 	pull := flag.Duration("pull", 15*time.Second, "anti-entropy period")
 	push := flag.Duration("push", 2*time.Second, "push period")
 	duration := flag.Duration("duration", 65*time.Second, "periodic measurement duration")
+	probeDifferences := flag.Int("probe-differences", 0, "control keys changed before each serial probe (0..9)")
 	flag.Parse()
-	if *keys < 12 || *pull <= 0 || *push <= 0 || *duration <= 0 {
+	if *probeDifferences < 0 || *probeDifferences > 9 || *keys < 12 || *pull <= 0 || *push <= 0 || *duration <= 0 {
 		panic("invalid measurement configuration")
 	}
 	slog.SetDefault(slog.New(slog.NewTextHandler(io.Discard, nil)))
@@ -324,11 +330,21 @@ func main() {
 			}
 		}
 	}
-	out := result{SourceRevision: buildRevision, Schema: 1, GoVersion: runtime.Version(), OS: runtime.GOOS, Arch: runtime.GOARCH, CPUs: runtime.NumCPU(), GOMAXPROCS: runtime.GOMAXPROCS(0), Protocol: state.StateProtocolVersion.String(), KeysPerReplica: *keys, Nodes: 4, PullSeconds: pull.Seconds(), PushSeconds: push.Seconds(), RequestedSeconds: duration.Seconds(), Writes: map[string]int{}}
+	out := result{ProbeDifferences: *probeDifferences, SourceRevision: buildRevision, Schema: 1, GoVersion: runtime.Version(), OS: runtime.GOOS, Arch: runtime.GOARCH, CPUs: runtime.NumCPU(), GOMAXPROCS: runtime.GOMAXPROCS(0), Protocol: state.StateProtocolVersion.String(), KeysPerReplica: *keys, Nodes: 4, PullSeconds: pull.Seconds(), PushSeconds: push.Seconds(), RequestedSeconds: duration.Seconds(), Writes: map[string]int{}}
 	for i := range replicas {
 		// Count bytes separately from CPU. CPU probes bypass the observer entirely,
 		// and include requester and all responder HTTP/GC/JSON work in this process.
 		for _, phase := range []string{"bytes", "cpu"} {
+			for changed := 0; changed < *probeDifferences; changed++ {
+				kind, n := "link", changed
+				if changed >= 4 {
+					kind, n = "lease", changed-4
+				}
+				if changed == 8 {
+					kind, n = "election", 0
+				}
+				writeControl(kind, n, 100+i)
+			}
 			runtime.GC()
 			m.reset()
 			m.enabled.Store(phase == "bytes")

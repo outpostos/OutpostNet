@@ -1,7 +1,8 @@
 # ADR-0011 D3: batch safety appendix (V2-NET-19)
 
-Status: implemented proposal submitted for architect review; approval is a
-merge prerequisite. This linked appendix extends
+Status: NET-19 appendix approved in [PR #89](https://github.com/outpostos/OutpostNet/pull/89#issuecomment-7412892550).
+The NET-21 digest composition below is submitted for architect review; its
+approval is a merge prerequisite for NET-21. This linked appendix extends
 [ADR-0011](https://github.com/outpostos/OutpostOS/blob/main/docs/adr/0011-batch-atomic-replication.md),
 [ADR-0004](https://github.com/outpostos/OutpostOS/blob/main/docs/adr/0004-paged-replication-and-reliable-delivery.md),
 and [ADR-0006 D4/D5](https://github.com/outpostos/OutpostOS/blob/main/docs/adr/0006-time-base.md).
@@ -258,3 +259,32 @@ Evidence: `TestBatchProtocolFourRefusesThree` and existing HTTP protocol request
 and response refusal tests. The implementation PR maps each ticket criterion to
 these tests and local/CI gate results. Architect approval of this appendix remains
 required before merge.
+
+## V2-NET-21: composition with interval-hash digests
+
+The [rewritten GC argument](state-tombstone-gc.md#requester-horizon-check-ticket-03d)
+now covers the adaptive interval exchange together with Cases 1–5 above.
+The root and every child describe **received** entries: hidden members and
+manifest tombstones participate even when the published view is empty. Matching
+hashes certify identical metadata; mismatches descend to complete leaf digests,
+including their existing collected-live-value 410 check and byte paging. No hash
+response is batch membership, publication, deletion or adopted-horizon evidence.
+Only ordinary member/manifest application and successful final guarded snapshot
+adoption run the approved completion rules.
+
+Case 1 retains receipt-based acknowledgement and clock-refusal pinning. Case 2
+retains held-before-apply and final-horizon-only adoption. Case 3 keeps D5's
+explicit data-loss/archival rules. Cases 4–5 retain manifest reference/pending
+pinning and the distinction between an unreceived record and terminal absence
+below the committed horizon. Root equality cannot skip a missing retained
+manifest: its ordinary received record changes the interval commitment.
+
+NET-21's fields are folded into unshipped protocol **4.0**. Missing equality
+responses fail explicitly; there is no mixed-revision fallback. Consumer pins,
+VM rollout and V2-RANGE-7 acceptance remain separate work. Review must assess
+this composition and the rewritten GC argument before merging NET-21.
+
+Evidence: `TestIntervalHashIncludesHiddenMembersAndManifest`,
+`TestIntervalHashConvergenceProperties`, `FuzzIntervalHashConvergence`,
+`TestIntervalHashCollectedValueWithHigherRequesterHorizon`, and the unchanged
+NET-19 batch suites listed in Cases 1–5.

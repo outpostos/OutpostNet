@@ -19,13 +19,14 @@ func (e *DigestEntryTooLargeError) Error() string {
 	return fmt.Sprintf("state digest key %q needs %d request bytes, above MaxDigestBytes %d; raise the digest and peer request limits", e.Key, e.Bytes, e.MaxBytes)
 }
 
-func (g *GossipEngine) pullDigestRound(ctx context.Context, addr string, digest []KeyDigest) error {
+func (g *GossipEngine) pullDigestInterval(ctx context.Context, addr string, digest []KeyDigest, start, upper string) error {
 	_, ok := g.syncer.(SnapshotSyncer)
 	if !ok {
 		return fmt.Errorf("digest paging requires a syncer implementing SnapshotSyncer")
 	}
-	longest := ""
-	longestBytes := 0
+	longest := upper
+	upperJSON, _ := json.Marshal(upper)
+	longestBytes := len(upperJSON)
 	for _, item := range digest {
 		encoded, _ := json.Marshal(item.Key)
 		if len(encoded) > longestBytes {
@@ -33,7 +34,6 @@ func (g *GossipEngine) pullDigestRound(ctx context.Context, addr string, digest 
 			longestBytes = len(encoded)
 		}
 	}
-	start := ""
 	for offset := 0; ; {
 		if err := ctx.Err(); err != nil {
 			return err
@@ -42,7 +42,7 @@ func (g *GossipEngine) pullDigestRound(ctx context.Context, addr string, digest 
 			TimeSample:      g.timeSample(),
 			ProtocolVersion: StateProtocolVersion, PolicyID: g.policy.ID(),
 			SourceNodeID: g.nodeID, GCHorizon: g.localHorizon(),
-			StartKey: &start, MaxBytes: defaultMaxResponseBytes,
+			StartKey: &start, EndKey: upper, MaxBytes: defaultMaxResponseBytes,
 			Digest: make(map[string]DigestRecord),
 		}
 		// Reserve the largest local boundary/cursor and horizon, including metadata

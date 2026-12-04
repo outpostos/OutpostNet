@@ -11,7 +11,7 @@ def summarize(path):
     assert run["schema"] == 1
     assert run["nodes"] == 4 and run["keys_per_replica"] == 200_000
     assert run["source_revision"] and run["source_revision"] != "development"
-    assert run["protocol"] == "3.0"
+    assert run["protocol"] in ("3.0", "4.0")
     assert run["pull_seconds"] in (5, 15)
     assert run["push_seconds"] == 2
     assert run["measured_seconds"] >= 65
@@ -23,7 +23,9 @@ def summarize(path):
     assert len(byte_rounds) == len(cpu_rounds) == 4
     for r in byte_rounds:
         assert r["traffic"]["push_pages"] == 0
-        assert r["traffic"]["digest_pages"] > 3  # 200k is paged to each peer
+        assert r["traffic"]["digest_pages"] >= 3
+        if run["protocol"] == "3.0":
+            assert r["traffic"]["digest_pages"] > 3  # legacy full digest is paged
     for node in expected:
         assert sum(r["node"] == node for r in run["periodic_rounds"]) >= 3
     for t in [run["traffic"], *[r["traffic"] for r in byte_rounds]]:
@@ -32,7 +34,11 @@ def summarize(path):
             + sum(t["push_entry_bytes"].values())
         )
         assert t["max_request_bytes"] < 768 * 1024
-        assert 0 < t["digest_json_bytes"] < t["digest_exchange_bytes"]
+        assert 0 <= t["digest_json_bytes"] < t["digest_exchange_bytes"]
+        if run["protocol"] == "4.0":
+            assert t["digest_hash_json_bytes"] > 0
+        else:
+            assert t["digest_json_bytes"] > 0
     t = run["traffic"]
     assert set(t["push_entry_bytes"]) == {"link", "lease", "election"}
     assert all(run["local_writes"][k] > 0 for k in ("link", "lease", "election"))

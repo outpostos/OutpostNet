@@ -1,6 +1,8 @@
 # pkg/state: tombstone GC and durable log compaction (tickets 03b, 03d)
 
-Status: on `main` — 03b (PR #8, `59aa33d`) and the 03d requester horizon check
+NET-21 status: proposed rewrite below, submitted for architect review before merge.
+
+Historical baseline status: on `main` — 03b (PR #8, `59aa33d`) and the 03d requester horizon check
 and batched resync apply (PR #11, `e8f9de0`); 10-D1 (PR #13, `5d28562`) added
 push-round replication status and left the GC gate unchanged. Consumers enable
 GC in 03c (OutpostLet PR #61, OutpostMesh PR #45), off by default. Evidence is
@@ -209,10 +211,12 @@ rest on vouching. It rests on three mechanisms, none of which vouching skips:
    tombstone, never accepts that value. A 410 never merges an entry anywhere; it
    only makes the requester replace increments by a snapshot resync, and when
    it is skipped the exchange proceeds as an ordinary push or digest pull.
-2. **Range-complete digest check.** Every anti-entropy round sends every peer
-   contiguous digest intervals covering the whole key space (see the invariant
-   below). Within each interval the responder answers 410 if the requester
-   holds a live value `<= H_R` for a key `R` no longer has, vouched or not.
+2. **Range-complete digest check.** Every anti-entropy round covers the entire
+   received keyspace at every peer with interval hashes and complete leaf
+   digests (V2-NET-21; argument below). A matching hash certifies identical
+   metadata in that interval. A mismatch descends to complete paged records,
+   where the responder answers 410 if the requester holds a live value
+   `<= H_R` for a key `R` no longer has, vouched or not.
    That is what removes a stale value from a requester that still holds it.
 3. **Per-entry rejection.** A pushed value refused as `beyond_gc_horizon`
    makes the pusher resync from the receiver.
@@ -233,40 +237,102 @@ resync refusal) run unchanged; with vouching forced on for every identified
 requester they fail only on their "requester was resynced" assertions, never by
 resurrecting a key, which is the evidence that safety does not depend on it.
 
-**Invariant: each round covers all keys at every peer.** A round submits a
-complete local digest to each peer, optionally split into sorted contiguous
-intervals `[start_key, end_key)`. The first starts at the empty string (the
-minimum key); the last has no upper bound. Each intervening end equals the
-next start: the lower boundary is included, the upper boundary is excluded.
-Thus a boundary key belongs to exactly the following interval. Every local key,
-including tombstones, is included in exactly one interval's digest. Sampling,
-truncation, skipping peers, and splitting coverage across rounds are forbidden.
+**Invariant: each completed round covers all received keys at every peer.**
+V2-NET-21 replaces transmitting every record with a SHA-256 interval exchange.
+This is the replacement argument requested by ADR-0004's rejected Merkle option,
+ADR-0006 D4, and ADR-0011 D6. It is submitted for architect review together with
+[the batch appendix](batch-safety-net19.md); approval is required before merge.
 
-Mechanism 2 remains complete: any stale local value belongs to one interval;
-when that interval reaches the collecting responder, its live digest record
-is checked and yields 410, even at an inclusive lower boundary. A record at an
-exclusive upper boundary is checked by the following interval. The responder
-checks only the declared interval, regardless of the diff continuation cursor;
-continuations repeat the complete interval digest, so response paging never
-hides a collected value. Request records outside the interval are invalid.
+A peer round starts at the unbounded interval `["", infinity)`. The requester
+uses an immutable snapshot of **received** metadata, in key order, including
+ordinary values, tombstones, hidden batch members and internal manifest tombstones
+at `\0outpost/batch/...`. Consumer publication state is never used for this
+snapshot. Each leaf commitment is SHA-256 of canonical Go JSON `KeyDigest`
+(key plus the full `DigestRecord`: version, ChangeID, deletion flag, and policy
+metadata). An interval commitment is SHA-256 of the domain separator
+`outpostnet.interval/v1\n` followed by those fixed-size commitments in key order.
+The fixed leaf size makes concatenation unambiguous. Local receipt/consumer
+positions are excluded. The existing contract that a write identity denotes
+immutable content remains necessary; this is a replication digest, not a disk
+corruption detector. The argument assumes SHA-256 collision resistance and the
+existing authenticated, non-Byzantine peer/policy model.
 
-An interval containing no requester keys still declares its bounds and sends
-an empty digest. It is a digest exchange, not a position snapshot: the horizon
-handshake still runs. There is no held value for mechanism 2 to reject in that
-interval, but responder keys absent from the requester must still be returned
-by the diff. This includes keys before the requester's first key, between its
-keys, and after its last key. An empty requester sends one unbounded interval.
+A request with `range_hash` declares complete `[start_key, end_key)` bounds.
+The responder checks the usual guarded horizon and lower-horizon/vouching rule
+**before** comparing its own complete received interval. `range_equal: true`
+terminates only that interval. Otherwise the requester splits at its median
+key and visits both children. Splitting at an actual key partitions the whole
+parent: first start is empty, last end is unbounded, and sibling boundaries
+coincide. It covers responder-only keys before, between, and after requester
+keys too. Empty intervals and intervals of at most 32 requester keys use the
+existing complete-record paging path. Budgets below 2 KiB use that path for the
+whole round. These thresholds affect cost only; no key is sampled or omitted.
 
-Diff responses page in key order inside the interval using `More` and an
-exclusive last-key cursor. The requester finishes all continuations before the
-next interval. Only completion of every interval records pull success. Any
-failed page, apply failure, or 410/resync invalidates the round; the next round
-starts at the first interval with a fresh complete digest. Already applied
-pages remain ordinary horizon-checked merges, not a successful partial round.
-Concurrent writes are ordinary later state changes: a round's digest is a
-local snapshot, not a consistent distributed cut; the next round covers them.
-`LocalDigest`, `AntiEntropyOnce` and `checkRequesterHoldsCollected` implement
-this invariant.
+**Completeness of mechanism 2.** Suppose requester Q holds a stale live value
+v for a key k absent at responder R with `v.HLC <= H_R`. In any stable interval
+containing k, the ordered metadata sequences differ, hence their hashes differ
+under the collision assumption. Thus no matching ancestor can hide k. Each
+split strictly reduces requester key count, so descent reaches a complete leaf
+containing k. The leaf responder's existing `checkRequesterHoldsCollected`
+returns 410 even for vouched Q or `H_Q >= H_R`. At a lower boundary k belongs
+to the following child; an exclusive upper boundary is checked in that child.
+Every leaf continuation repeats the **complete** leaf digest, so an exclusive
+diff cursor cannot hide k. Request records outside the bounds remain invalid.
+A hash mismatch alone neither removes data nor adopts a horizon.
+
+Every terminal interval is therefore either an equality certificate covering
+all its keys or a fully drained complete-record diff. Every successful round
+has a finite terminal partition of the full keyspace. Only finishing all of it
+records pull success. Failed transfers, malformed/missing equality responses,
+invalid continuations, apply failures and 410/resync abandon the round. No tree
+cursor survives; the next attempt starts from the full root. Earlier leaf
+applications remain ordinary guarded merges, and resync alone never records
+pull success. Concurrent writes/GC are later state changes, as with the previous
+paged digest; a round is not a distributed cut. The next round covers them.
+
+**ADR-0006 D4 and derived cache.** Push acknowledgement, the non-refused prefix,
+retention, horizon guards, collection caps, configured membership and per-entry
+admission remain unchanged. A mismatching interval supplies no acknowledgement.
+An equal interval may confirm an outstanding refusal only using that exact
+responder metadata snapshot within its bounds; it never confirms a missing key
+or a newer version committed during hashing. Complete leaves retain the previous
+confirmation logic. Future writes remain missing/different and are reoffered
+every round, without backing off their forwarder. A hash never supplies batch
+completion evidence or authorizes a purge.
+
+Built-in stores cache immutable metadata/leaf hashes by a received-state revision.
+Every committed set/remove advances it, including ordinary writes, batch/page
+receipts, GC, resync purge, D5 reset and recovery. A rebuild snapshots revision
+and entry references under the same entry lock, then computes policy metadata
+after unlocking. Reuse requires the same key/version/ChangeID/deletion flag;
+new or removed identities invalidate that part. A concurrent commit can leave a
+reader with an earlier valid snapshot; the next read sees the new revision.
+The cache is derived, O(key metadata), and rebuilt after restart; it is neither
+persisted state nor a source of HLC, horizon, publication or GC decisions.
+Custom Store wrappers retain the complete metadata fallback and the same wire
+coverage, though they may rebuild more often.
+
+**Batch composition.** ADR-0011 D1/D2 are unchanged. Hashes include received
+manifest records exactly as other tombstones, even when consumers see no batch
+members yet. A missing manifest differs from a retained manifest and is fetched
+through ordinary leaf paging. A missing/collected tombstone is still handled by
+the existing horizon admission, lower-horizon 410 and final snapshot adoption;
+matching hashes do not manufacture missing membership or deletion evidence.
+Manifest pinning, transitive joint publication, final-horizon-only completion,
+D5 archive/count behavior and receipt/publication separation remain as proved in
+[batch Cases 1–5](batch-safety-net19.md). In particular, an intermediate hash
+response's horizon cannot complete a batch or retire a missing manifest.
+
+Evidence: `TestIntervalHashSkipsEqualReceivedState`,
+`TestIntervalHashIncludesHiddenMembersAndManifest`,
+`TestIntervalHashCollectedValueWithHigherRequesterHorizon`,
+`TestIntervalHashFailureRestartsCoverage`,
+`TestIntervalHashEqualityConfirmsPreviouslyRefusedReceipt`,
+`TestIntervalHashValidatesBoundsAndEnvelope`,
+`TestIntervalHashConvergenceProperties` (48 generated memory/durable histories,
+legitimate GC horizons, configured acknowledgement gates, partial/duplicate batch
+receipt and compaction), `FuzzIntervalHashConvergence`, plus the existing paging,
+03b resurrection, vouching, clock/refusal, resync and batch suites.
 
 **Healthy cluster.** With stable membership, every member acknowledged every
 collected tombstone before any node collected it (the GC gate), no node holds a
@@ -528,6 +594,12 @@ anti-entropy tick when they are enabled. Stores without an engine call
 `CollectTombstones` / `CompactIfNeeded` themselves.
 
 ## Impact on consumers and wire
+
+V2-NET-21 folds `range_hash` / `range_equal` into **protocol 4.0** with NET-19
+because 4.0 has not shipped to VMs. There is no additional version bump or
+mixed-revision fallback; an old 4.0 responder lacking an equality field fails
+the probe explicitly. Deploy all embedding consumers together. No VM changes
+are part of this ticket. The following NET-8/03b notes are historical.
 
 NET-8 supersedes the historical wire compatibility notes below: protocol 2.0
 adds `start_key` / `end_key` and `after_key` to digest requests, and `next_key`

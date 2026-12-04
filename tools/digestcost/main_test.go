@@ -44,3 +44,15 @@ func TestAccountRejectsUnmeasuredTraffic(t *testing.T) {
 		}
 	}
 }
+
+func TestAccountIntervalHashProbe(t *testing.T) {
+	body := []byte(`{"start_key":"","range_hash":"abcd"}`)
+	response := []byte(`{"range_equal":true,"entries":null}`)
+	got, err := account("/state/v1/pull", body, response)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.DigestHashJSONBytes != 6 || got.DigestJSONBytes != 0 || got.DigestExchangeBytes != int64(len(body)+len(response)) || got.DigestPages != 1 {
+		t.Fatalf("incorrect hash accounting: %+v", got)
+	}
+}

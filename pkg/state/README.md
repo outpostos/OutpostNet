@@ -46,7 +46,7 @@ Concurrency (NET-12):
   Refusal sets and push progress remain one atomic GC/vouching checkpoint.
 - See [concurrency acceptance evidence](../../docs/state-concurrency-net12.md)
   for HTTP race tests, forced 410 resync, clock/refusal recovery and limitations.
-  State protocol **3.0** and durable record format **1** are unchanged.
+  See the protocol 4.0 batch/interval-hash upgrade requirement below.
 
 Identity model:
 
@@ -95,18 +95,25 @@ Push paging and write limits (NET-7):
   change the store's default limit. Byte budgets count encoded entries plus
   commas, excluding the array; a first oversized entry is returned alone.
 
-Digest anti-entropy paging (NET-8, ADR-0004 D2):
+Digest anti-entropy (NET-8 / V2-NET-21, ADR-0004 D2):
 
 - `GossipConfig.MaxDigestBytes` defaults to 768 KiB of **complete encoded
   request**, including the range, digest, horizon and continuation envelope.
   It must be positive and strictly below both the syncer's declared peer
   request limit and the local handler's limit. Zero selects the default.
-- Each peer receives a fresh, complete local digest every round, sorted into
-  contiguous `[start_key, end_key)` intervals. `start_key` is explicitly
+- V2-NET-21 first sends a SHA-256 commitment to the complete received keyspace.
+  Equal intervals finish immediately; differing intervals split at the requester's
+  median key until at most 32 requester keys remain. Those leaves use the complete
+  byte-paged digest below. Budgets below 2 KiB use complete records directly.
+  Tombstones, hidden batch members and internal manifest records all participate.
+  `range_hash` requests require an explicit `range_equal` response; malformed or
+  missing replies fail visibly. No hash adopts a horizon or completes a batch.
+- Each peer receives fresh coverage of the complete received keyspace every
+  round, with leaves sorted into contiguous `[start_key, end_key)` intervals. `start_key` is explicitly
   present (a Go `*string`); the first is the empty string. Empty `end_key`
   means no upper bound. An empty requester sends one unbounded digest interval,
   which still runs the GC handshake; it is never mistaken for a snapshot.
-- Every interval includes all local keys in its bounds, including tombstones.
+- Every leaf interval includes all local keys in its bounds, including tombstones.
   Responders check only those bounds for collected values (410) and diff,
   returning keys the requester lacks as well as newer entries. The GC check
   repeats over the entire interval on each continuation, including keys before
@@ -148,8 +155,12 @@ Replication memory and ordered reads (NET-11):
   under the entry lock; failed persistence never publishes index changes.
   Updating an entry costs O(log key count); each push page seeks in O(log key
   count) and visits only the page candidates it encodes.
-- Anti-entropy takes a complete ordered metadata snapshot per peer, then splits
-  it into the same NET-8 complete intervals. It never copies stored values to
+- Anti-entropy uses an immutable received-metadata/hash snapshot per peer, then
+  descends only differing intervals. Built-in stores cache it by committed
+  received-state revision, reusing metadata for unchanged identities. Every
+  committed set/remove invalidates it; restart rebuilds it. The cache uses
+  O(key metadata) memory and adds no durable records. Hashing/copying a revised
+  snapshot still takes O(key count) local work; this optimizes wire traffic. It never copies stored values to
   build a digest. Responders snapshot shallow immutable references only inside
   the requested interval; policy comparison and encoding run after unlocking,
   and only transmitted values are copied. No per-page full-store sorting occurs.
@@ -434,3 +445,11 @@ Batch commits (V2-NET-19, ADR-0011):
   [D3 safety appendix](../../docs/batch-safety-net19.md) for the GC, snapshot and
   offline-purge argument and executable cases. Architect approval is required
   before merge; deployment and Mesh migration are separate tickets.
+
+
+V2-NET-21 folds interval-hash fields into NET-19's unshipped **protocol 4.0**;
+there is no new version bump. Upgrade every embedding consumer together. Mixing
+older 4.0 implementations without interval support is unsupported and fails on
+missing equality responses. The [GC proof](../../docs/state-tombstone-gc.md) and
+[batch composition](../../docs/batch-safety-net19.md) require architect review
+before NET-21 merges. [Measured cost](../../docs/digest-cost-v2-net21.md).

@@ -49,7 +49,11 @@ Store page reads copy page payloads instead of the whole backlog. See
 [state configuration and semantics](../pkg/state/README.md) for the exact
 encoding budget, optional store interfaces and counter lifetime.
 
-Digest anti-entropy sends contiguous key intervals within each round, bounded
+Digest anti-entropy first compares SHA-256 interval commitments over received
+metadata, including hidden batch members and manifest tombstones. Matching
+ranges complete; differing ranges split until complete-record leaf digests
+apply the existing GC checks and diff paging. Coverage spans the entire keyspace
+every round. Leaf requests are bounded
 by `GossipConfig.MaxDigestBytes` (768 KiB including the request envelope).
 Intervals cover the entire key space at every peer: first start is empty,
 last end is unbounded, and each digest is complete within its half-open bounds.
@@ -59,7 +63,8 @@ abandons the round; the next round starts over. Pull success is recorded only
 after every interval completes. Collected-value checks run over the complete
 interval on every continuation (see the [GC proof](state-tombstone-gc.md)).
 
-V2-NET-1b raises the state protocol to **3.0** (NET-8 introduced 2.0); old/new
+NET-19 batches and NET-21 interval hashes use **4.0**, folded together before
+VM rollout (NET-8 introduced 2.0, V2-NET-1b introduced 3.0); old/new
 majors reject each other. The [shared time reference](time-reference.md) supplies
 HLCs, horizon guards and delivery clocks, with separate conservative retention.
 Upgrade the whole cluster of hosts embedding `pkg/state` together, including

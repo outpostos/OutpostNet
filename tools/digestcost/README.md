@@ -63,3 +63,23 @@ delivery and domain-specific key/policy overhead are outside this lab denominato
 See the [measurement report](../../docs/digest-cost-v2-net20.md) for the recorded
 baseline, raw evidence, decision and limits. Merkle implementation and its GC
 safety proof are separate work after the batch primitive.
+
+
+V2-NET-21 keeps the same four-replica workload and complete exchange accounting.
+Use `-probe-differences 9` to rewrite the nine control keys before each serial
+byte/CPU probe, leaving at most nine divergent keys in 200,000. The default zero
+preserves the NET-20 probe workload. `probe_differences` records this setting;
+`digest_hash_json_bytes` counts the encoded hash field separately from leaf
+`digest_json_bytes`. Both are subsets of the complete digest exchange total.
+The summary validator accepts legacy 3.0 evidence and current 4.0 hashes.
+
+```sh
+GOMAXPROCS=4 ./digestcost -keys 200000 -push 2s -pull 15s -duration 65s -probe-differences 9 > pull15.json
+GOMAXPROCS=4 ./digestcost -keys 200000 -push 2s -pull 5s -duration 65s -probe-differences 9 > pull5.json
+python3 tools/digestcost/summarize.py pull15.json pull5.json > summary.json
+```
+
+The [NET-21 report](../../docs/digest-cost-v2-net21.md) compares full exchange
+bytes to the retained NET-20 baseline and records serial and periodic round
+latencies. This remains a one-process body-traffic lab; no VM changes or
+full-product traffic/SLO claim follows from it.
