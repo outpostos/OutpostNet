@@ -132,6 +132,70 @@ func TestIntervalHashSkipsEqualReceivedState(t *testing.T) {
 	if !peerStatusFor(t, engine, "remote").InboundCaughtUp {
 		t.Fatal("complete coverage not recorded")
 	}
+	// A committed mutation after both caches are populated must be found by the
+	// very next pull, with no push or other write to repair a stale commitment.
+	if _, err := b.Put(ctx, "late/key", []byte("late")); err != nil {
+		t.Fatal(err)
+	}
+	if err := engine.AntiEntropyOnce(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if got, found, _ := a.Get(ctx, "late/key"); !found || string(got.Value) != "late" {
+		t.Fatal("cached hash hid a committed write")
+	}
+	if _, err := b.Delete(ctx, "late/key"); err != nil {
+		t.Fatal(err)
+	}
+	if err := engine.AntiEntropyOnce(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if got, found, _ := a.Get(ctx, "late/key"); !found || !got.Deleted {
+		t.Fatal("cached hash hid a committed tombstone")
+	}
+}
+
+func TestIntervalHashEqualityConfirmsPreviouslyRefusedReceipt(t *testing.T) {
+	ctx := context.Background()
+	ca, cb := &fixedPhysicalClock{now: 1_000_000}, &fixedPhysicalClock{now: 1_000_000}
+	a, b := mustGCMemoryStore(t, "a", ca, testRetention), mustGCMemoryStore(t, "b", cb, testRetention)
+	for i := 0; i < 100; i++ {
+		if _, err := a.Put(ctx, fmt.Sprintf("key/%03d", i), []byte("same")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ca.now += 10 * 60 * 1000
+	if _, err := a.Delete(ctx, "future-delete"); err != nil {
+		t.Fatal(err)
+	}
+	g, _ := newDigestSpyPair(t, a, b, 768<<10)
+	if err := g.SyncOnce(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if peerStatusFor(t, g, "remote").LowestRefusedPosition == 0 {
+		t.Fatal("clock refusal did not pin GC")
+	}
+	cb.now = ca.now
+	spy := &digestSpy{target: g}
+	reverse, err := NewGossipEngine(GossipConfig{NodeID: "remote", Store: b, Syncer: spy, PeerProvider: NewStaticPeerProvider([]string{"source"})})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := reverse.AntiEntropyOnce(ctx); err != nil {
+		t.Fatal(err)
+	}
+	// One more round has equal received state and must confirm the receipt from
+	// the equal interval snapshot without reopening the full-record leaf.
+	spy.requests = nil
+	spy.responses = nil
+	if err := reverse.AntiEntropyOnce(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if len(spy.responses) != 1 || spy.responses[0].RangeEqual == nil || !*spy.responses[0].RangeEqual {
+		t.Fatal("did not finish with root equality")
+	}
+	if peerStatusFor(t, g, "remote").LowestRefusedPosition != 0 {
+		t.Fatal("equal receipt left GC pinned")
+	}
 }
 
 func TestIntervalHashIncludesHiddenMembersAndManifest(t *testing.T) {
