@@ -15,8 +15,8 @@ type ProtocolVersion struct {
 	Minor int `json:"minor"`
 }
 
-// StateProtocolVersion requires bounded handshake time samples (cluster-wide upgrade).
-var StateProtocolVersion = ProtocolVersion{Major: 3, Minor: 0}
+// StateProtocolVersion requires batch identity and bounded handshake time samples (cluster-wide upgrade).
+var StateProtocolVersion = ProtocolVersion{Major: 4, Minor: 0}
 
 func (v ProtocolVersion) String() string {
 	return fmt.Sprintf("%d.%d", v.Major, v.Minor)
@@ -51,6 +51,7 @@ type EntryIdentity struct {
 // Entry is one opaque replicated state record. Position is node-local and is
 // not part of the wire representation or original write identity.
 type Entry struct {
+	Batch    *Batch       `json:"batch,omitempty"`
 	Key      string       `json:"key"`
 	Value    []byte       `json:"value,omitempty"`
 	Deleted  bool         `json:"deleted,omitempty"`

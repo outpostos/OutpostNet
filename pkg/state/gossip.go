@@ -542,7 +542,7 @@ func (g *GossipEngine) HandlePullResponse(ctx context.Context, req PullRequest) 
 	if req.StartKey != nil || len(req.Digest) > 0 {
 		return g.handleDigestResponse(ctx, req, resp, horizon)
 	}
-	entries, err := g.store.ChangesSince(ctx, req.SincePosition, req.Limit)
+	entries, err := replicationChanges(ctx, g.store, req.SincePosition, req.Limit)
 	if err != nil {
 		return nil, err
 	}

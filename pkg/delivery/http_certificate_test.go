@@ -98,7 +98,7 @@ func TestCertificateHTTPReplication(t *testing.T) {
 	if len(entries) != 1 || string(entries[0].Value) != "secure" {
 		t.Fatalf("pull: %+v", entries)
 	}
-	if state.StateProtocolVersion != (state.ProtocolVersion{Major: 3, Minor: 0}) {
+	if state.StateProtocolVersion != (state.ProtocolVersion{Major: 4, Minor: 0}) {
 		t.Fatal("protocol changed")
 	}
 }

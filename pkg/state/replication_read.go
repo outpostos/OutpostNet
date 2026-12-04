@@ -48,8 +48,10 @@ func newPositionIndex() *btree.BTreeG[entryRef] {
 // Entry values are immutable after publication. Indexes contain only key and
 // position, and are updated with the map under mu after persistence succeeds.
 func (s *storeCore) setEntryLocked(entry Entry) {
+	s.retainBatchLocked(entry.Batch)
 	if old, ok := s.entries[entry.Key]; ok {
 		s.byPosition.Delete(entryRef{old.Key, old.Position})
+		s.releaseBatchLocked(old.Batch)
 	}
 	ref := entryRef{entry.Key, entry.Position}
 	s.byKey.ReplaceOrInsert(ref)
@@ -61,6 +63,7 @@ func (s *storeCore) removeEntryLocked(entry Entry) {
 	s.byKey.Delete(ref)
 	s.byPosition.Delete(ref)
 	delete(s.entries, entry.Key)
+	s.releaseBatchLocked(entry.Batch)
 }
 
 // Snapshot shallow, immutable references under the lock; policy decoding,
