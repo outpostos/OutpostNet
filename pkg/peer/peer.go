@@ -12,15 +12,17 @@ import (
 	"io"
 	"net"
 	"time"
+
+	"github.com/outpostos/OutpostNet/pkg/peerconfig"
 )
 
-type Class uint8
+type Class = peerconfig.Class
 
 const (
-	P0 Class = iota
-	P1
-	P2
-	P3
+	P0 = peerconfig.P0
+	P1 = peerconfig.P1
+	P2 = peerconfig.P2
+	P3 = peerconfig.P3
 )
 
 type Shapes struct{ Messages, Streams bool }
@@ -54,7 +56,8 @@ type response struct {
 
 // Client opens a fresh connection per exchange. Dial must authenticate Node.
 type Client struct {
-	Dial func(context.Context, string) (net.Conn, error)
+	Dial   func(context.Context, string) (net.Conn, error)
+	Egress *Scheduler
 }
 
 func (*Client) Shapes() Shapes { return Shapes{true, true} }
@@ -67,13 +70,24 @@ func (c *Client) exchange(ctx context.Context, r Request) (net.Conn, []byte, err
 	if r.Node == "" || r.Service == "" || r.Class > P3 {
 		return nil, nil, errors.New("invalid peer request")
 	}
+	if c.Egress != nil {
+		if r.Class == P0 {
+			encoded, err := json.Marshal(r)
+			if err != nil {
+				return nil, nil, err
+			}
+			r.Class = c.Egress.Admit(r.Node, r.Service, r.Class, len(encoded)+4)
+		}
+	}
+	ctx = context.WithValue(ctx, routeClassKey{}, [2]Class{r.Class, ReplyClass(r)})
 	exchangeCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 	conn, err := c.Dial(exchangeCtx, r.Node)
 	if err != nil {
 		return nil, nil, err
 	}
-	stop := context.AfterFunc(exchangeCtx, func() { conn.Close() })
+	raw := conn
+	stop := context.AfterFunc(exchangeCtx, func() { raw.Close() })
 	ok := false
 	defer func() {
 		if !ok {
@@ -86,8 +100,14 @@ func (c *Client) exchange(ctx context.Context, r Request) (net.Conn, []byte, err
 		deadline = d
 	}
 	_ = conn.SetDeadline(deadline)
+	if c.Egress != nil {
+		conn = &scheduledConn{Conn: conn, writer: c.Egress.wrap(exchangeCtx, r.Node, r.Service, r.Class, conn, true)}
+	}
 	if err = writeFrame(conn, r); err != nil {
 		return nil, nil, err
+	}
+	if c.Egress != nil {
+		c.Egress.MessageSent(r.Node, r.Class)
 	}
 	var out response
 	if err = readFrame(conn, &out); err != nil {
@@ -98,6 +118,16 @@ func (c *Client) exchange(ctx context.Context, r Request) (net.Conn, []byte, err
 			return nil, nil, ErrUnsupported
 		}
 		return nil, nil, errors.New(out.Error)
+	}
+	if err := exchangeCtx.Err(); err != nil {
+		return nil, nil, err
+	}
+	if c.Egress != nil && r.Stream {
+		setup := conn.(*scheduledConn)
+		writer := setup.writer.(*egressStream)
+		writer.stop()
+		writer.stopScheduler()
+		conn = &scheduledConn{Conn: raw, writer: c.Egress.Wrap(ctx, r.Node, r.Service, r.Class, raw)}
 	}
 	stop()
 	_ = conn.SetDeadline(time.Time{})

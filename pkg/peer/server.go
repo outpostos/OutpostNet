@@ -16,13 +16,17 @@ type Server struct {
 	mu     sync.Mutex
 	conns  map[net.Conn]bool
 	closed bool
+	egress *Scheduler
 }
 
 // Serve binds authentication to each accepted connection before decoding claims.
 // authenticate returns the certificate source, or empty for a trusted local socket.
-func Serve(ctx context.Context, ln net.Listener, authenticate func(context.Context, net.Conn) (string, error), message MessageHandler, stream StreamHandler) *Server {
+func Serve(ctx context.Context, ln net.Listener, authenticate func(context.Context, net.Conn) (string, error), message MessageHandler, stream StreamHandler, schedulers ...*Scheduler) *Server {
 	ctx, cancel := context.WithCancel(ctx)
 	s := &Server{ln: ln, cancel: cancel, conns: map[net.Conn]bool{}}
+	if len(schedulers) > 0 {
+		s.egress = schedulers[0]
+	}
 	go func() { <-ctx.Done(); s.Close() }()
 	go func() {
 		for {
@@ -73,7 +77,8 @@ func (s *Server) Close() error {
 	return err
 }
 func (s *Server) handle(ctx context.Context, c net.Conn, auth func(context.Context, net.Conn) (string, error), message MessageHandler, stream StreamHandler) {
-	defer func() { c.Close(); s.mu.Lock(); delete(s.conns, c); s.mu.Unlock() }()
+	original := c
+	defer func() { c.Close(); s.mu.Lock(); delete(s.conns, original); s.mu.Unlock() }()
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	_ = c.SetDeadline(time.Now().Add(30 * time.Second))
@@ -96,6 +101,17 @@ func (s *Server) handle(ctx context.Context, c net.Conn, auth func(context.Conte
 		_ = writeFrame(c, response{Error: "invalid peer request"})
 		return
 	}
+	if s.egress != nil {
+		class := ReplyClass(r)
+		c = &scheduledConn{Conn: c, writer: s.egress.Wrap(ctx, r.Source, r.Service, class, c)}
+	}
+	send := func(v response) error {
+		err := writeFrame(c, v)
+		if err == nil && s.egress != nil {
+			s.egress.MessageSent(r.Source, ReplyClass(r))
+		}
+		return err
+	}
 	// A disconnected caller must cancel a blocked remote host too. While the
 	// handler runs, no further input is legal for the message shape.
 	if !r.Stream {
@@ -106,25 +122,25 @@ func (s *Server) handle(ctx context.Context, c net.Conn, auth func(context.Conte
 			var data []byte
 			data, err = message(ctx, r)
 			if err == nil {
-				_ = writeFrame(c, response{Data: data})
+				_ = send(response{Data: data})
 				return
 			}
 		}
-		_ = writeFrame(c, response{Error: err.Error()})
+		_ = send(response{Error: err.Error()})
 		return
 	}
 	if stream == nil {
 		err = ErrUnsupported
-		_ = writeFrame(c, response{Error: err.Error()})
+		_ = send(response{Error: err.Error()})
 		return
 	}
 	downstream, err := stream(ctx, r)
 	if err != nil {
-		_ = writeFrame(c, response{Error: err.Error()})
+		_ = send(response{Error: err.Error()})
 		return
 	}
 	defer downstream.Close()
-	if writeFrame(c, response{}) != nil {
+	if send(response{}) != nil {
 		return
 	}
 	_ = c.SetDeadline(time.Time{})
