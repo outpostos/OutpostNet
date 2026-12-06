@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/outpostos/OutpostNet/pkg/agentconfig"
+	"github.com/outpostos/OutpostNet/pkg/peer"
 	"github.com/outpostos/OutpostNet/pkg/service"
 	"github.com/outpostos/OutpostNet/pkg/tunnel"
 	"github.com/outpostos/OutpostNet/pkg/tunnel/tlsutil"
@@ -31,6 +32,8 @@ type TunnelManager struct {
 	logger  *slog.Logger
 	metrics *Metrics
 
+	egress          *peer.Scheduler
+	egressCancel    context.CancelFunc
 	identity        *tlsutil.Identity
 	mu              sync.Mutex
 	servers         []*tunnel.Server
@@ -146,6 +149,16 @@ func NewTunnelManager(cfg *agentconfig.Config, logger *slog.Logger, metrics *Met
 // Start creates and starts all configured tunnels.
 // It registers export routes on servers and starts import proxies on clients.
 func (tm *TunnelManager) Start(ctx context.Context) error {
+	schedulerCtx, schedulerCancel := context.WithCancel(ctx)
+	scheduler, err := peer.NewScheduler(schedulerCtx, tm.cfg.Egress)
+	if err != nil {
+		schedulerCancel()
+		return err
+	}
+	tm.mu.Lock()
+	tm.egressCancel = schedulerCancel
+	tm.egress = scheduler
+	tm.mu.Unlock()
 	tlsCfg, err := tm.buildTLSConfig()
 	if err != nil {
 		return fmt.Errorf("build TLS config: %w", err)
@@ -174,6 +187,7 @@ func (tm *TunnelManager) Start(ctx context.Context) error {
 
 func (tm *TunnelManager) setupRelay() {
 	tm.relay = NewRelayManager(tm.logger, tm.metrics)
+	tm.relay.egress = tm.egress
 
 	for _, rc := range tm.cfg.Relays {
 		client, ok := tm.clientsByRegion[rc.ToRegion]
@@ -231,6 +245,7 @@ func (tm *TunnelManager) startServer(ctx context.Context, tc agentconfig.TunnelC
 		TLS:        tlsCfg,
 		Token:      tm.cfg.Auth.Token,
 		Identity:   tm.identity,
+		WrapStream: tm.scheduleTunnel,
 	}, srvLogger)
 
 	// Register all exports as routes on this server (Service export table).
@@ -328,14 +343,18 @@ func (tm *TunnelManager) serveReverseStream(ctx context.Context, stream *quic.St
 		stream.Close()
 		return
 	}
-	srv.ServeStream(ctx, stream)
+	srv.ServePeerStream(ctx, tunnel.SourceNodeID(ctx), stream)
 }
 
 // serveImport serves a legacy static import (name + remote_region) through
 // a Service entry bound to the client tunnel it was configured on.
 func (tm *TunnelManager) serveImport(ctx context.Context, mc *tunnel.ManagedClient, imp agentconfig.ImportConfig) {
 	opener := service.StreamOpenerFunc(func(ctx context.Context, t service.Target) (io.ReadWriteCloser, error) {
-		return openTrackedStream(ctx, mc, t.Service)
+		rw, err := openTrackedStream(ctx, mc, t.Service)
+		if err != nil {
+			return nil, err
+		}
+		return tm.scheduleTunnel(ctx, mc.PeerNodeID(), t.Service, rw), nil
 	})
 	tm.runImportEntry(ctx, imp.Name, service.NewEntry(service.EntryConfig{
 		Target:     service.Target{Service: imp.Name, Region: imp.RemoteRegion},
@@ -399,7 +418,11 @@ func (tm *TunnelManager) StartDynamicImports(ctx context.Context) {
 // when neither exists.
 func (tm *TunnelManager) OpenPeerStream(ctx context.Context, nodeID, serviceName string) (io.ReadWriteCloser, error) {
 	if mc, ok := tm.DynamicClient(nodeID); ok {
-		return openTrackedStream(ctx, mc, serviceName)
+		rw, err := openTrackedStream(ctx, mc, serviceName)
+		if err != nil {
+			return nil, err
+		}
+		return tm.scheduleTunnel(ctx, mc.PeerNodeID(), serviceName, rw), nil
 	}
 	tm.mu.Lock()
 	servers := append([]*tunnel.Server(nil), tm.servers...)
@@ -408,7 +431,7 @@ func (tm *TunnelManager) OpenPeerStream(ctx context.Context, nodeID, serviceName
 	for _, srv := range servers {
 		stream, err := srv.OpenPeerStream(ctx, nodeID, serviceName)
 		if err == nil {
-			return stream, nil
+			return tm.scheduleTunnel(ctx, nodeID, serviceName, stream), nil
 		}
 		if !errors.Is(err, tunnel.ErrNoPeerConn) {
 			lastErr = err
@@ -450,7 +473,11 @@ func (tm *TunnelManager) OpenRegionStream(ctx context.Context, region, serviceNa
 	if !ok {
 		return nil, fmt.Errorf("no client tunnel for region %q: %w", region, ErrNoTunnel)
 	}
-	return openTrackedStream(ctx, mc, serviceName)
+	rw, err := openTrackedStream(ctx, mc, serviceName)
+	if err != nil {
+		return nil, err
+	}
+	return tm.scheduleTunnel(ctx, mc.PeerNodeID(), serviceName, rw), nil
 }
 
 // trackedStream releases the ManagedClient in-flight stream count on Close,
@@ -543,6 +570,9 @@ func (tm *TunnelManager) Stop() {
 	tm.mu.Lock()
 	defer tm.mu.Unlock()
 
+	if tm.egressCancel != nil {
+		tm.egressCancel()
+	}
 	for _, mc := range tm.clients {
 		mc.GracefulShutdown(5 * time.Second)
 	}

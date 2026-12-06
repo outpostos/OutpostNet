@@ -1,12 +1,16 @@
 package delivery
 
 import (
+	"encoding/json"
 	"errors"
+
 	"github.com/outpostos/OutpostNet/pkg/peer"
 	"github.com/outpostos/OutpostNet/pkg/state"
 )
 
 type PeerTransportConfig struct {
+	// CategoryClasses fixes traffic kinds, independently of per-envelope Priority.
+	CategoryClasses                   map[string]peer.Class
 	NodeID, Service                   string
 	Transport                         peer.PeerTransport
 	PeerProvider                      state.PeerProvider
@@ -21,7 +25,33 @@ func NewPeerTransport(cfg PeerTransportConfig) (*PeerTransport, error) {
 	if cfg.Transport == nil || !cfg.Transport.Shapes().Messages || cfg.Service == "" {
 		return nil, errors.New("delivery peer transport requires messages and service")
 	}
-	t, err := NewHTTPTransport(HTTPTransportConfig{NodeID: cfg.NodeID, AuthToken: peer.InternalHTTPToken, PeerProvider: cfg.PeerProvider, PeerIdentity: func(node string) string { return node }, MaxRequestBytes: cfg.MaxRequestBytes, MaxResponseBytes: cfg.MaxResponseBytes, Client: peer.HTTPClient(cfg.Transport, cfg.Service, func(string) peer.Class { return peer.P1 })})
+	classes := make(map[string]peer.Class, len(cfg.CategoryClasses))
+	for category, class := range cfg.CategoryClasses {
+		if category == "" || class > peer.P3 {
+			return nil, errors.New("invalid delivery category class")
+		}
+		classes[category] = class
+	}
+	t, err := NewHTTPTransport(HTTPTransportConfig{NodeID: cfg.NodeID, AuthToken: peer.InternalHTTPToken, PeerProvider: cfg.PeerProvider, PeerIdentity: func(node string) string { return node }, MaxRequestBytes: cfg.MaxRequestBytes, MaxResponseBytes: cfg.MaxResponseBytes, Client: peer.HTTPClientClassified(cfg.Transport, cfg.Service, func(_ string, data []byte) peer.Class {
+		var req httpBatchRequest
+		if json.Unmarshal(data, &req) != nil {
+			return peer.P1
+		}
+		class := peer.P3
+		if len(req.Batch.Receipts) > 0 {
+			class = peer.P1
+		}
+		for _, envelope := range req.Batch.Envelopes {
+			c, ok := classes[envelope.Category]
+			if !ok {
+				c = peer.P2
+			}
+			if c < class {
+				class = c
+			}
+		}
+		return class
+	})})
 	if err != nil {
 		return nil, err
 	}

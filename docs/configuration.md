@@ -309,3 +309,14 @@ imports:
 State and delivery may use the authenticated agent Unix socket instead of HTTP.
 See [the peer transport guide](peer-transport.md) for configuration, relay routing, host callbacks,
 end-to-end acknowledgements, outage handling and transport matrix tests.
+
+## Priority egress budget
+
+The top-level `egress` configuration controls the shared agent scheduler for
+peer messages, service streams and relay forwarding. Configure constrained-link
+capacity in bytes/second, P1's percentage of total capacity (default 30),
+P0 allowlisted sources/rate/burst, chunk size (at most 64 KiB), per-peer queued
+byte cap and service classes. Zero capacity keeps compatibility by disabling
+pacing. Invalid budgets fail startup; changes require restart. See the complete
+[configuration and scheduling rules](egress-scheduling.md) and
+[D7 control-plane formula](control-plane-budget-d7.md).

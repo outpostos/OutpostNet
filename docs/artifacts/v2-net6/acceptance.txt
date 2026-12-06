@@ -1,0 +1,62 @@
+=== RUN   TestEgressD7ControlPlaneFormula
+=== RUN   TestEgressD7ControlPlaneFormula/keys0_instances1
+    egress_formula_test.go:112: K=0 I=1 predicted=504.00 measured=503.60 B/s deviation=-0.08%
+=== RUN   TestEgressD7ControlPlaneFormula/keys10_instances1
+    egress_formula_test.go:112: K=10 I=1 predicted=1014.00 measured=1010.40 B/s deviation=-0.36%
+=== RUN   TestEgressD7ControlPlaneFormula/keys20_instances1
+    egress_formula_test.go:112: K=20 I=1 predicted=1524.00 measured=1520.80 B/s deviation=-0.21%
+=== RUN   TestEgressD7ControlPlaneFormula/keys1000_instances50
+    egress_formula_test.go:112: K=1000 I=50 predicted=333.50 measured=333.20 B/s deviation=-0.09%
+=== RUN   TestEgressD7ControlPlaneFormula/keys10000_instances500
+    egress_formula_test.go:112: K=10000 I=500 predicted=333.50 measured=333.60 B/s deviation=0.03%
+--- PASS: TestEgressD7ControlPlaneFormula (10.25s)
+    --- PASS: TestEgressD7ControlPlaneFormula/keys0_instances1 (0.05s)
+    --- PASS: TestEgressD7ControlPlaneFormula/keys10_instances1 (0.08s)
+    --- PASS: TestEgressD7ControlPlaneFormula/keys20_instances1 (0.11s)
+    --- PASS: TestEgressD7ControlPlaneFormula/keys1000_instances50 (1.02s)
+    --- PASS: TestEgressD7ControlPlaneFormula/keys10000_instances500 (8.99s)
+=== RUN   TestPeerRelayAgentKillPreservesStoreCursorAndDurableDelivery
+--- PASS: TestPeerRelayAgentKillPreservesStoreCursorAndDurableDelivery (1.51s)
+PASS
+ok  	github.com/outpostos/OutpostNet/internal/agent	16.028s
+=== RUN   TestEgressStalledPeerDoesNotBlockReachablePeer
+--- PASS: TestEgressStalledPeerDoesNotBlockReachablePeer (0.02s)
+=== RUN   TestEgressRejectsInvalidBudgets
+--- PASS: TestEgressRejectsInvalidBudgets (0.00s)
+=== RUN   TestEgressCancellationReleasesSamePeer
+--- PASS: TestEgressCancellationReleasesSamePeer (0.01s)
+=== RUN   TestEgressP0AllowlistAndBurst
+--- PASS: TestEgressP0AllowlistAndBurst (0.00s)
+=== RUN   TestEgressChunkLimitAndLowClassWeights
+--- PASS: TestEgressChunkLimitAndLowClassWeights (0.60s)
+=== RUN   TestEgressUnreachablePeerPreservesThroughput
+    egress_test.go:216: 600ms baseline=540672 bytes with_unreachable=544768 bytes ratio=1.008
+--- PASS: TestEgressUnreachablePeerPreservesThroughput (1.30s)
+=== RUN   TestEgressConstrainedMessagesAndTunnel
+    egress_test.go:304: capacity=524288 B/s chunk=4096 P0_burst=4096 P0_wait=107.239329ms P1_wait=215.39427ms P1_bytes=175136 total_bytes=572594
+--- PASS: TestEgressConstrainedMessagesAndTunnel (1.43s)
+PASS
+ok  	github.com/outpostos/OutpostNet/pkg/peer	5.995s
+=== RUN   TestPriorityHeaderPreservesClassesAcrossRelay
+--- PASS: TestPriorityHeaderPreservesClassesAcrossRelay (0.00s)
+PASS
+ok  	github.com/outpostos/OutpostNet/pkg/tunnel	5.740s
+=== RUN   TestServiceDomainDoesNotDependOnTransportOrHosts
+--- PASS: TestServiceDomainDoesNotDependOnTransportOrHosts (0.00s)
+PASS
+ok  	github.com/outpostos/OutpostNet/pkg/service	5.109s
+testing: warning: no tests to run
+PASS
+ok  	github.com/outpostos/OutpostNet/pkg/agentconfig	5.077s [no tests to run]
+=== RUN   TestEgressCountersUseObservationEvents
+--- PASS: TestEgressCountersUseObservationEvents (0.00s)
+PASS
+ok  	github.com/outpostos/OutpostNet/internal/observation	5.840s
+=== RUN   TestPeerPushClassIsFixedByKeyArea
+--- PASS: TestPeerPushClassIsFixedByKeyArea (0.00s)
+PASS
+ok  	github.com/outpostos/OutpostNet/pkg/state	5.306s
+=== RUN   TestPeerDeliveryClassIsDeclaredByCategory
+--- PASS: TestPeerDeliveryClassIsDeclaredByCategory (0.00s)
+PASS
+ok  	github.com/outpostos/OutpostNet/pkg/delivery	4.186s

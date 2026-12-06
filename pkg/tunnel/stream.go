@@ -28,9 +28,10 @@ const relayFlag = uint16(1 << 15)
 
 // StreamHeader is the parsed result of reading a stream header.
 type StreamHeader struct {
-	ServiceName string
-	HopCount    uint8
-	IsRelay     bool
+	Class, ReplyClass *uint8
+	ServiceName       string
+	HopCount          uint8
+	IsRelay           bool
 	// WantsConfirm is set by WriteConfirmedServiceHeader: the provider
 	// answers one status byte before forwarding (see confirm.go).
 	WantsConfirm bool
@@ -95,7 +96,8 @@ func ReadStreamHeader(r io.Reader) (StreamHeader, error) {
 
 	isRelay := nameLen&relayFlag != 0
 	wantsConfirm := nameLen&confirmFlag != 0
-	nameLen &^= relayFlag | confirmFlag
+	hasClass := nameLen&classFlag != 0
+	nameLen &^= relayFlag | confirmFlag | classFlag
 	if isRelay && wantsConfirm {
 		return StreamHeader{}, fmt.Errorf("stream confirmation is not supported on relay headers")
 	}
@@ -124,5 +126,17 @@ func ReadStreamHeader(r io.Reader) (StreamHeader, error) {
 		}
 	}
 
+	if hasClass {
+		var packed [1]byte
+		if _, err := io.ReadFull(r, packed[:]); err != nil {
+			return StreamHeader{}, err
+		}
+		if packed[0] > 15 {
+			return StreamHeader{}, fmt.Errorf("invalid stream class")
+		}
+		forward, reply := packed[0]>>2, packed[0]&3
+		hdr.Class = &forward
+		hdr.ReplyClass = &reply
+	}
 	return hdr, nil
 }

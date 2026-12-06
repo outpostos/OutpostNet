@@ -1,11 +1,16 @@
 package state
 
 import (
+	"encoding/json"
 	"errors"
+	"strings"
+
 	"github.com/outpostos/OutpostNet/pkg/peer"
 )
 
 type PeerSyncerConfig struct {
+	// KeyClasses fixes key-area/type prefixes at host construction. Default P2.
+	KeyClasses                        map[string]peer.Class
 	NodeID                            string
 	Service                           string
 	Transport                         peer.PeerTransport
@@ -21,9 +26,43 @@ func NewPeerSyncer(cfg PeerSyncerConfig) (*PeerSyncer, error) {
 	if cfg.Transport == nil || !cfg.Transport.Shapes().Messages || cfg.Service == "" {
 		return nil, errors.New("state peer transport requires messages and service")
 	}
-	s, err := NewHTTPSyncer(HTTPSyncerConfig{NodeID: cfg.NodeID, AuthToken: peer.InternalHTTPToken, PolicyID: cfg.PolicyID, MaxRequestBytes: cfg.MaxRequestBytes, MaxResponseBytes: cfg.MaxResponseBytes, Client: peer.HTTPClient(cfg.Transport, cfg.Service, func(path string) peer.Class {
-		if path == PushPath {
-			return peer.P1
+	classes := make(map[string]peer.Class, len(cfg.KeyClasses))
+	for prefix, class := range cfg.KeyClasses {
+		if prefix == "" || (class != peer.P1 && class != peer.P2) {
+			return nil, errors.New("state key classes must be P1 or P2 with a nonempty prefix")
+		}
+		classes[prefix] = class
+	}
+	classifyKey := func(key string) peer.Class {
+		class := peer.P2
+		longest := 0
+		for prefix, c := range classes {
+			if strings.HasPrefix(key, prefix) && len(prefix) > longest {
+				longest = len(prefix)
+				class = c
+			}
+		}
+		return class
+	}
+	s, err := NewHTTPSyncer(HTTPSyncerConfig{NodeID: cfg.NodeID, AuthToken: peer.InternalHTTPToken, PolicyID: cfg.PolicyID, MaxRequestBytes: cfg.MaxRequestBytes, MaxResponseBytes: cfg.MaxResponseBytes, Client: peer.HTTPClientClassified(cfg.Transport, cfg.Service, func(path string, data []byte) peer.Class {
+		if path != PushPath {
+			return peer.P2
+		}
+		var req PushRequest
+		if json.Unmarshal(data, &req) != nil {
+			return peer.P2
+		}
+		for _, entry := range req.Entries {
+			if classifyKey(entry.Key) == peer.P1 {
+				return peer.P1
+			}
+			if entry.Manifest != nil {
+				for _, member := range entry.Manifest.Members {
+					if classifyKey(member.Key) == peer.P1 {
+						return peer.P1
+					}
+				}
+			}
 		}
 		return peer.P2
 	})})

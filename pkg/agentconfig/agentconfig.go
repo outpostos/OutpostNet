@@ -6,12 +6,14 @@ import (
 	"os"
 	"strings"
 
+	"github.com/outpostos/OutpostNet/pkg/peerconfig"
 	"gopkg.in/yaml.v3"
 )
 
 // Config is the top-level Agent configuration.
 type Config struct {
-	PeerTransport PeerTransportConfig `yaml:"peer_transport"`
+	Egress        peerconfig.EgressConfig `yaml:"egress"`
+	PeerTransport PeerTransportConfig     `yaml:"peer_transport"`
 	// Region optionally identifies this agent (used for relay routing).
 	Region string `yaml:"region,omitempty"`
 
@@ -218,6 +220,9 @@ func applyDefaults(cfg *Config) {
 
 // ValidateConfig checks that the config is well-formed.
 func ValidateConfig(cfg *Config) error {
+	if err := cfg.Egress.Validate(); err != nil {
+		return err
+	}
 	if cfg.PeerTransport.SocketPath == "" && (len(cfg.PeerTransport.Endpoints) > 0 || len(cfg.PeerTransport.Routes) > 0) {
 		return fmt.Errorf("peer_transport endpoints and routes require socket_path")
 	}

@@ -244,6 +244,8 @@ own repositories and report their own replication status.
 - [OS time source, quality and shared host reference](docs/os-time-source.md)
 - [Group chrony/NTS configuration and startup ordering](docs/group-time-sync.md)
 - [Unified peer transport and agent socket](docs/peer-transport.md)
+- [Priority egress scheduling and per-peer/class metering](docs/egress-scheduling.md)
+- [D7 control-plane byte formula](docs/control-plane-budget-d7.md)
 - [Durable delivery library (`pkg/delivery`)](docs/delivery.md)
 - [Deployment Examples](deploy/examples/)
 

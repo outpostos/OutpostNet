@@ -66,7 +66,7 @@ func (tm *TunnelManager) OpenConfirmedPeerStream(ctx context.Context, nodeID, se
 		rw.Close()
 		return nil, fmt.Errorf("peer %q service %q: %w", nodeID, serviceName, ackErr)
 	}
-	return rw, nil
+	return tm.scheduleTunnel(ctx, nodeID, serviceName, rw), nil
 }
 
 // PeerReachable reports whether this node currently has a usable tunnel to

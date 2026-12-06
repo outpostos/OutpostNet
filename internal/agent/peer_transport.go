@@ -7,6 +7,7 @@ import (
 	"net"
 
 	"github.com/outpostos/OutpostNet/pkg/peer"
+	"github.com/outpostos/OutpostNet/pkg/tunnel"
 )
 
 // startPeerTransport installs one reserved export on the existing tunnel and
@@ -22,6 +23,9 @@ func (a *Agent) startPeerTransport(ctx context.Context) (func(), error) {
 		return nil, errors.New("peer transport requires certificate tunnels")
 	}
 	transport, err := peer.NewTunnelTransport(tm.identity, func(ctx context.Context, node, service string) (io.ReadWriteCloser, error) {
+		if forward, reply, ok := peer.RouteClasses(ctx); ok {
+			ctx = tunnel.WithClasses(ctx, uint8(forward), uint8(reply))
+		}
 		if region, ok := cfg.Routes[node]; ok {
 			return tm.OpenRegionStream(ctx, region, service)
 		}
@@ -30,6 +34,7 @@ func (a *Agent) startPeerTransport(ctx context.Context) (func(), error) {
 	if err != nil {
 		return nil, err
 	}
+	transport.Egress = tm.egress
 	remote, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		return nil, err
@@ -46,7 +51,7 @@ func (a *Agent) startPeerTransport(ctx context.Context) (func(), error) {
 			return nil, errors.New("peer stream endpoint unavailable")
 		}
 		return peer.NewSocketClient(path).Connect(ctx, r)
-	})
+	}, tm.egress)
 	if err != nil {
 		remote.Close()
 		return nil, err

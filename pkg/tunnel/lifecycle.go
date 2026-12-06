@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/outpostos/OutpostNet/pkg/tunnel/tlsutil"
 	"github.com/quic-go/quic-go"
 )
 
@@ -297,8 +298,26 @@ func (mc *ManagedClient) reconnect(ctx context.Context) {
 	}
 }
 
-// serveReverseStreams accepts streams the server opens on conn and hands
-// each to StreamHandler, until conn closes.
+type sourceNodeKey struct{}
+
+// SourceNodeID returns the authenticated source attached to an incoming stream.
+func SourceNodeID(ctx context.Context) string {
+	node, _ := ctx.Value(sourceNodeKey{}).(string)
+	return node
+}
+
+// PeerNodeID returns the current certificate identity, or empty in legacy mode.
+func (mc *ManagedClient) PeerNodeID() string {
+	mc.mu.RLock()
+	defer mc.mu.RUnlock()
+	if mc.conn != nil && mc.cfg.Identity != nil {
+		id, _ := tlsutil.NodeID(mc.conn.ConnectionState().TLS.PeerCertificates[0])
+		return id
+	}
+	return ""
+}
+
+// serveReverseStreams accepts streams the server opens until conn closes.
 func (mc *ManagedClient) serveReverseStreams(conn *quic.Conn) {
 	handler := mc.cfg.StreamHandler
 	if handler == nil {
@@ -306,6 +325,10 @@ func (mc *ManagedClient) serveReverseStreams(conn *quic.Conn) {
 	}
 	go func() {
 		ctx := conn.Context()
+		if mc.cfg.Identity != nil {
+			node, _ := tlsutil.NodeID(conn.ConnectionState().TLS.PeerCertificates[0])
+			ctx = context.WithValue(ctx, sourceNodeKey{}, node)
+		}
 		for {
 			stream, err := conn.AcceptStream(ctx)
 			if err != nil {
@@ -357,7 +380,7 @@ func (mc *ManagedClient) OpenServiceStream(ctx context.Context, serviceName stri
 		return nil, err
 	}
 
-	if err := WriteServiceHeader(stream, serviceName); err != nil {
+	if err := writeContextHeader(ctx, stream, serviceName, 0); err != nil {
 		stream.Close()
 		mc.StreamDone()
 		return nil, err
@@ -386,7 +409,7 @@ func (mc *ManagedClient) OpenRelayStream(ctx context.Context, serviceName string
 		return nil, err
 	}
 
-	if err := WriteRelayHeader(stream, serviceName, hopCount); err != nil {
+	if err := writeContextHeader(ctx, stream, serviceName, hopCount); err != nil {
 		stream.Close()
 		mc.StreamDone()
 		return nil, err

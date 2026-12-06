@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/outpostos/OutpostNet/pkg/agentconfig"
+	"github.com/outpostos/OutpostNet/pkg/peer"
 	"github.com/outpostos/OutpostNet/pkg/tunnel"
 	"github.com/quic-go/quic-go"
 )
@@ -30,6 +31,7 @@ type relayRule struct {
 // a stream for a service with no local route, the RelayManager opens a new
 // stream on the downstream tunnel client and relays data bidirectionally.
 type RelayManager struct {
+	egress  *peer.Scheduler
 	logger  *slog.Logger
 	metrics *Metrics
 
@@ -126,6 +128,9 @@ func (rm *RelayManager) HandleStream(ctx context.Context, stream *quic.Stream, h
 	)
 
 	// Open a stream on the downstream client with relay header.
+	if hdr.Class != nil {
+		ctx = tunnel.WithClasses(ctx, *hdr.Class, *hdr.ReplyClass)
+	}
 	downstream, err := matched.client.OpenRelayStream(ctx, hdr.ServiceName, hopCount)
 	if err != nil {
 		rm.logger.Error("open downstream relay stream",
@@ -148,7 +153,24 @@ func (rm *RelayManager) HandleStream(ctx context.Context, stream *quic.Stream, h
 	}
 
 	// Bidirectional relay between upstream and downstream with byte counting.
-	sent, recv := countingBiRelay(stream, downstream)
+	var upstreamRW io.ReadWriteCloser = stream
+	var downstreamRW io.ReadWriteCloser = downstream
+	if rm.egress != nil {
+		forward, reply := peer.P2, peer.P2
+		if hdr.Class != nil {
+			forward = peer.Class(*hdr.Class)
+			reply = peer.Class(*hdr.ReplyClass)
+		}
+		// The authenticated upstream node is the P0 source at a relay; the inner host is opaque.
+		source := tunnel.SourceNodeID(ctx)
+		rm.egress.MessageSent(matched.client.PeerNodeID(), forward)
+		rm.egress.MessageSent(source, reply)
+		downstreamRW = rm.egress.Wrap(ctx, matched.client.PeerNodeID(), source, forward, downstream)
+		upstreamRW = rm.egress.Wrap(ctx, source, source, reply, stream)
+		defer downstreamRW.Close()
+		defer upstreamRW.Close()
+	}
+	sent, recv := countingBiRelay(upstreamRW, downstreamRW)
 
 	if rm.metrics != nil {
 		rm.metrics.AddRelayBytes("sent", matchedFrom, matched.toRegion, sent)
