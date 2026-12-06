@@ -45,6 +45,7 @@ type HTTPSyncerConfig struct {
 
 // HTTPSyncer implements Syncer over JSON/HTTP.
 type HTTPSyncer struct {
+	peerURL          func(string, string) (string, error)
 	auth             *httpauth.Auth
 	peerIdentity     func(string) string
 	client           *http.Client
@@ -88,6 +89,7 @@ func NewHTTPSyncer(cfg HTTPSyncerConfig) (*HTTPSyncer, error) {
 	}
 	return &HTTPSyncer{
 		auth:             auth,
+		peerURL:          auth.PeerURL,
 		peerIdentity:     cfg.PeerIdentity,
 		client:           client,
 		nodeID:           cfg.NodeID,
@@ -194,7 +196,7 @@ func (s *HTTPSyncer) doJSON(ctx context.Context, method, addr, path string, reqB
 	if err != nil {
 		return fmt.Errorf("marshal %s %s request: %w", method, path, err)
 	}
-	url, err := s.auth.PeerURL(addr, path)
+	url, err := s.peerURL(addr, path)
 	if err != nil {
 		return err
 	}

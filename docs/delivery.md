@@ -322,3 +322,9 @@ admission results and committed rejections. Local committed expiry
 also increments expiry. Outbox full counts Send refusals. Counters do not claim
 business execution or network-wide delivery. See [observation.md](observation.md)
 for mapping these facts to the existing Range MetricSample event stream.
+
+## Agent peer transport
+
+State and delivery may use the authenticated agent Unix socket instead of HTTP.
+See [the peer transport guide](peer-transport.md) for configuration, relay routing, host callbacks,
+end-to-end acknowledgements, outage handling and transport matrix tests.

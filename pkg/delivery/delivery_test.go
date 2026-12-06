@@ -8,7 +8,7 @@ import (
 
 func TestSendReceiveAckHandoff(t *testing.T) {
 	ctx := context.Background()
-	wire := NewMemoryTransport()
+	wire := newTestTransport(t)
 	out, err := NewOutbox(Config{Dir: t.TempDir(), NodeID: "sender", Transport: wire})
 	if err != nil {
 		t.Fatal(err)

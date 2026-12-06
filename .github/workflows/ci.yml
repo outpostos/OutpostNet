@@ -14,6 +14,7 @@ jobs:
       matrix:
         goos: [linux]
         goarch: [amd64]
+        transport: [http, agent]
 
     steps:
       - name: Checkout
@@ -71,6 +72,8 @@ jobs:
 
       - name: Test (race)
         run: make test
+        env:
+          OUTPOSTNET_TEST_TRANSPORT: ${{ matrix.transport }}
 
       - name: Build agent
         run: make build-agent

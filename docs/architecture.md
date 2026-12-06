@@ -10,7 +10,7 @@ Service stable access, observed by Range). Responsibilities in this repository:
 |------|-----------|----------------|
 | Net: communication | `pkg/tunnel`, `outpostnet-agent` (`internal/agent`) | QUIC connections, group mutual TLS / legacy token auth, stream headers, reconnect and address change, relay, peer directory (`PUT/GET /v1/peers`) |
 | Net: state primitives | `pkg/state` (library) | Opaque-entry replication: `Store` (memory or durable), `GossipEngine` push/pull and anti-entropy, tombstone GC with GC horizon and resync, compaction, `ReplicationStatus`. Consumers (OutpostMesh, OutpostLet) embed it and own the meaning of their keys; see [pkg/state/README.md](../pkg/state/README.md) and [state-tombstone-gc.md](state-tombstone-gc.md) |
-| Net: reliable delivery | `pkg/delivery` (library) | Durable direct-peer Outbox/Inbox, bounded deduplication, expiry, quotas and optional consumer handoff receipts. Separate from state replication; in-memory and authenticated HTTP transports, host-owned peer resolution, read-only delivery status and observation metric mapping. See [delivery.md](delivery.md) |
+| Net: reliable delivery | `pkg/delivery` (library) | Durable routable-peer Outbox/Inbox, bounded deduplication, expiry, quotas and optional consumer handoff receipts. Separate from state replication; in-memory, authenticated HTTP and agent socket transports, host-owned peer resolution, read-only delivery status and observation metric mapping. See [delivery.md](delivery.md) |
 | Service | `outpostnet-service` (`pkg/service`, `internal/servicehost`) | Stable local entries for `<service>@<node_id>` on top of the Net host; see [service-layer.md](service-layer.md) |
 | Observation | `internal/observation` in `outpostnet-agent` and `outpostnet-service` | Loopback snapshot/SSE endpoints reporting Net peer links (111) and Service access (116) to OutpostRange; see [observation.md](observation.md) |
 | Node-local / Kubernetes | `outpostnet-server`, `outpostnet-sidecar`, `outpostnet-controller` | Same-host multi-application routing over a Unix socket, and annotation-driven sidecar injection; not part of the cross-node four-layer path |
@@ -197,3 +197,9 @@ Uses a custom binary protocol over Unix socket:
 - Buffer: 32KB per stream
 
 See the [Configuration Reference](configuration.md) for server and sidecar configuration details.
+
+The [unified peer transport](peer-transport.md) lets embedded state and delivery
+use the agent socket and existing QUIC/relay connections. End-to-end node TLS
+binds the original sender and final destination across a relay; acknowledgements
+come only from the remote Store or Inbox. Hosts retain their cursors and durable
+outboxes through agent restart.

@@ -456,3 +456,9 @@ older 4.0 implementations without interval support is unsupported and fails on
 missing equality responses. The [GC proof](../../docs/state-tombstone-gc.md) and
 [batch composition](../../docs/batch-safety-net19.md) require architect review
 before NET-21 merges. [Measured cost](../../docs/digest-cost-v2-net21.md).
+
+## Agent peer transport
+
+State and delivery may use the authenticated agent Unix socket instead of HTTP.
+See [the peer transport guide](../../docs/peer-transport.md) for configuration, relay routing, host callbacks,
+end-to-end acknowledgements, outage handling and transport matrix tests.

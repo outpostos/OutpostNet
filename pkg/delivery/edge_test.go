@@ -134,7 +134,7 @@ func TestMalformedAcknowledgementsKeepPayloadPending(t *testing.T) {
 
 func TestReceiptRaceAndLossSurviveRestart(t *testing.T) {
 	ctx := context.Background()
-	wire := NewMemoryTransport()
+	wire := newTestTransport(t)
 	o := mustOut(t, Config{Dir: t.TempDir(), NodeID: "a"})
 	in := mustIn(t, Config{Dir: t.TempDir(), NodeID: "b", Transport: wire})
 	wire.Register("a", nil, o)
@@ -194,7 +194,7 @@ func TestReceiptRaceAndLossSurviveRestart(t *testing.T) {
 func TestConcurrentRunSendReceiveAckAndClose(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	wire := NewMemoryTransport()
+	wire := newTestTransport(t)
 	o := mustOut(t, Config{Dir: t.TempDir(), NodeID: "a", Transport: wire, RetryMin: time.Millisecond})
 	in := mustIn(t, Config{Dir: t.TempDir(), NodeID: "b", Transport: wire, RetryMin: time.Millisecond})
 	wire.Register("a", nil, o)
