@@ -130,9 +130,12 @@ receipt sources, responder IDs, protocol/policy versions and response lengths
 retain their existing checks. Request headers are reconstructed from the
 agent-authenticated source. Successful and 410 response node IDs must match the
 transport destination before the caller can consume acknowledgements/horizons.
-Pushes and delivery/receipts carry P1; digest/snapshot pulls carry P2. The API
-accepts all four classes for other users. Scheduling, key/type classification,
-P0 admission, 64 KiB link scheduling and metering are V2-NET-6.
+State pushes use configured key-area/type prefixes (default P2); delivery uses
+declared category classes (default P2). Receipts and push/delivery acknowledgements
+are P1; digest/snapshot pulls are P2. The agent schedules the existing class field
+through [one egress scheduler](egress-scheduling.md), with P0 admission, at most
+64 KiB chunks, per-peer queues and observation metering. See the
+[D7 byte formula](control-plane-budget-d7.md) for steady-state sizing.
 
 ## Acknowledgements, outage and restart
 
@@ -181,4 +184,5 @@ validated after Mesh switches transport, in V2-RANGE-4.
 
 `TestPeerSerialDurableHandoff` also runs delivery and a receipt round trip through
 the message-only simulated half-duplex serial byte link. Real serial/radio device
-support, bandwidth guarantees and VM product acceptance are separate work.
+support and VM product acceptance are separate work. The local scheduling
+budget and its tested wait bounds are described in [V2-NET-6](egress-scheduling.md).

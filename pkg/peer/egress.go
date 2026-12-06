@@ -1,0 +1,350 @@
+package peer
+
+import (
+	"context"
+	"errors"
+	"io"
+	"sort"
+	"sync"
+	"time"
+
+	"github.com/outpostos/OutpostNet/pkg/peerconfig"
+)
+
+const MaxChunkBytes = peerconfig.MaxChunkBytes
+
+type EgressConfig = peerconfig.EgressConfig
+
+var ErrEgressFull = errors.New("peer egress queue full")
+
+type EgressSample struct {
+	Peer                                          string
+	Class                                         Class
+	Bytes, Messages, Chunks, Failures, Downgraded uint64
+}
+
+type egressKey struct {
+	node  string
+	class Class
+}
+type writeJob struct {
+	ctx   context.Context
+	node  string
+	class Class
+	size  int
+	grant chan struct{}
+}
+
+// Scheduler arbitrates ready chunks across per-peer/per-class queues. It
+// never dials, waits for a response, or performs network IO under its lock.
+// A blocked write excludes only that peer until completion/cancellation.
+type Scheduler struct {
+	ctx    context.Context
+	cfg    EgressConfig
+	mu     sync.Mutex
+	wake   chan struct{}
+	queues map[egressKey][]*writeJob
+	busy   map[string]*writeJob
+	queued map[string]int
+	stats  map[egressKey]EgressSample
+	order  []string
+	last   string
+	next   time.Time
+	// P1 byte debt; P2/P3 weighted service since both were ready.
+	p1, p2, p3 float64
+	tokens     float64
+	refill     time.Time
+}
+
+func NewScheduler(ctx context.Context, cfg EgressConfig) (*Scheduler, error) {
+	cfg, err := cfg.Normalize()
+	if err != nil {
+		return nil, err
+	}
+	cfg.P0Sources = append([]string(nil), cfg.P0Sources...)
+	s := &Scheduler{ctx: ctx, cfg: cfg, wake: make(chan struct{}, 1), queues: map[egressKey][]*writeJob{}, busy: map[string]*writeJob{}, queued: map[string]int{}, stats: map[egressKey]EgressSample{}, tokens: float64(cfg.P0BurstBytes), refill: time.Now()}
+	go s.run()
+	return s, nil
+}
+
+func (s *Scheduler) signal() {
+	select {
+	case s.wake <- struct{}{}:
+	default:
+	}
+}
+
+// Admit applies the allowlist and a node-wide token bucket. Sources are
+// provisioned host service names on the protected socket, never caller Source
+// claims. Excess or unlisted P0 traffic becomes P1, as ADR-0010 requires.
+func (s *Scheduler) Admit(node, source string, class Class, size int) Class {
+	if class != P0 {
+		return class
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	now := time.Now()
+	s.tokens = min(float64(s.cfg.P0BurstBytes), s.tokens+now.Sub(s.refill).Seconds()*float64(s.cfg.P0BytesPerSecond))
+	s.refill = now
+	allowed := false
+	for _, name := range s.cfg.P0Sources {
+		if name == source {
+			allowed = true
+			break
+		}
+	}
+	if allowed && size > 0 && float64(size) <= s.tokens {
+		s.tokens -= float64(size)
+		return P0
+	}
+	k := egressKey{node, P1}
+	v := s.stats[k]
+	v.Downgraded++
+	s.stats[k] = v
+	return P1
+}
+
+// Wrap schedules stream writes; reads and remote acknowledgement bytes are
+// untouched. Close and either context cancellation release blocked IO.
+func (s *Scheduler) Wrap(ctx context.Context, node, source string, class Class, rw io.ReadWriteCloser) io.ReadWriteCloser {
+	return s.wrap(ctx, node, source, class, rw, false)
+}
+func (s *Scheduler) wrap(ctx context.Context, node, source string, class Class, rw io.ReadWriteCloser, admitted bool) io.ReadWriteCloser {
+	ctx, cancel := context.WithCancel(ctx)
+	w := &egressStream{cancel: cancel, ReadWriteCloser: rw, scheduler: s, ctx: ctx, node: node, source: source, class: class, admitted: admitted}
+	w.stop = context.AfterFunc(ctx, func() { rw.Close() })
+	w.stopScheduler = context.AfterFunc(s.ctx, func() { rw.Close() })
+	return w
+}
+
+type egressStream struct {
+	io.ReadWriteCloser
+	scheduler           *Scheduler
+	ctx                 context.Context
+	node, source        string
+	class               Class
+	admitted            bool
+	stop, stopScheduler func() bool
+	cancel              context.CancelFunc
+}
+
+func (w *egressStream) Close() error {
+	w.stop()
+	w.stopScheduler()
+	w.cancel()
+	return w.ReadWriteCloser.Close()
+}
+func (w *egressStream) Write(data []byte) (int, error) {
+	s := w.scheduler
+	if w.class > P3 {
+		return 0, errors.New("invalid egress class")
+	}
+	written := 0
+	for len(data) > 0 {
+		n := min(len(data), s.cfg.ChunkBytes)
+		class := w.class
+		if !w.admitted {
+			class = s.Admit(w.node, w.source, class, n)
+		}
+		j := &writeJob{ctx: w.ctx, node: w.node, class: class, size: n, grant: make(chan struct{})}
+		if err := s.enqueue(j); err != nil {
+			return written, err
+		}
+		stop := context.AfterFunc(w.ctx, s.signal)
+		select {
+		case <-j.grant:
+		case <-w.ctx.Done():
+			stop()
+			s.release(j)
+			return written, w.ctx.Err()
+		case <-s.ctx.Done():
+			stop()
+			s.release(j)
+			return written, s.ctx.Err()
+		}
+		stop()
+		got, err := w.ReadWriteCloser.Write(data[:n])
+		if got < n && err == nil {
+			err = io.ErrShortWrite
+		}
+		s.mu.Lock()
+		delete(s.busy, w.node)
+		k := egressKey{w.node, class}
+		v := s.stats[k]
+		v.Bytes += uint64(got)
+		v.Chunks++
+		if err != nil {
+			v.Failures++
+		}
+		s.stats[k] = v
+		s.mu.Unlock()
+		s.signal()
+		written += got
+		if err != nil {
+			return written, err
+		}
+		data = data[got:]
+	}
+	return written, nil
+}
+func (s *Scheduler) enqueue(j *writeJob) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if err := j.ctx.Err(); err != nil {
+		return err
+	}
+	if err := s.ctx.Err(); err != nil {
+		return err
+	}
+	if s.queued[j.node]+j.size > s.cfg.QueueBytesPerPeer {
+		return ErrEgressFull
+	}
+	if _, ok := s.queued[j.node]; !ok {
+		s.order = append(s.order, j.node)
+		sort.Strings(s.order)
+	}
+	s.queued[j.node] += j.size
+	k := egressKey{j.node, j.class}
+	s.queues[k] = append(s.queues[k], j)
+	s.signal()
+	return nil
+}
+func (s *Scheduler) run() {
+	for {
+		s.mu.Lock()
+		wait := time.Until(s.next)
+		if wait <= 0 {
+			if j := s.pick(); j != nil {
+				s.busy[j.node] = j
+				if s.cfg.BytesPerSecond > 0 {
+					s.next = time.Now().Add(time.Duration(float64(time.Second) * float64(j.size) / float64(s.cfg.BytesPerSecond)))
+				}
+				close(j.grant)
+				s.mu.Unlock()
+				continue
+			}
+			wait = time.Hour
+		}
+		s.mu.Unlock()
+		timer := time.NewTimer(wait)
+		select {
+		case <-s.ctx.Done():
+			timer.Stop()
+			return
+		case <-s.wake:
+		case <-timer.C:
+		}
+		timer.Stop()
+	}
+}
+
+func (s *Scheduler) pick() *writeJob {
+	var available [4]bool
+	for k, q := range s.queues {
+		live := q[:0]
+		for _, j := range q {
+			if j.ctx.Err() == nil {
+				live = append(live, j)
+			} else {
+				s.queued[k.node] -= j.size
+			}
+		}
+		if len(live) == 0 {
+			delete(s.queues, k)
+		} else {
+			s.queues[k] = live
+			if s.busy[k.node] == nil {
+				available[k.class] = true
+			}
+		}
+	}
+	class := P3
+	switch {
+	case available[P0]:
+		class = P0
+	case available[P1] && (s.p1 >= 0 || !available[P2]):
+		class = P1
+	case available[P2] && (available[P1] || !available[P3] || s.p2/float64(s.cfg.P2Weight) <= s.p3/float64(s.cfg.P3Weight)):
+		class = P2
+	case available[P3] && !available[P1]:
+		class = P3
+	default:
+		if !available[P1] && !available[P2] && !available[P3] {
+			if len(s.queues) == 0 && len(s.busy) == 0 {
+				s.p1 = 0
+				s.p2 = 0
+				s.p3 = 0
+			}
+			return nil
+		}
+		class = P1
+	}
+	// Round robin peers within a class; a failed/blocked peer is skipped.
+	start := sort.SearchStrings(s.order, s.last)
+	for i := 1; i <= len(s.order); i++ {
+		node := s.order[(start+i)%len(s.order)]
+		k := egressKey{node, class}
+		q := s.queues[k]
+		if s.busy[node] != nil || len(q) == 0 {
+			continue
+		}
+		j := q[0]
+		s.queues[k] = q[1:]
+		s.queued[node] -= j.size
+		s.last = node
+		if available[P1] {
+			s.p1 += float64(j.size) * float64(s.cfg.P1Percent) / 100
+		} else {
+			s.p1 = 0
+		}
+		if !available[P3] || available[P1] {
+			s.p2 = 0
+			s.p3 = 0
+		}
+		switch class {
+		case P1:
+			s.p1 -= float64(j.size)
+		case P2:
+			s.p2 += float64(j.size)
+		case P3:
+			s.p3 += float64(j.size)
+		}
+		return j
+	}
+	return nil
+}
+
+func (s *Scheduler) MessageSent(node string, class Class) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	k := egressKey{node, class}
+	v := s.stats[k]
+	v.Messages++
+	s.stats[k] = v
+}
+func (s *Scheduler) Samples() []EgressSample {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	out := make([]EgressSample, 0, len(s.stats))
+	for k, v := range s.stats {
+		v.Peer = k.node
+		v.Class = k.class
+		out = append(out, v)
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].Peer == out[j].Peer {
+			return out[i].Class < out[j].Class
+		}
+		return out[i].Peer < out[j].Peer
+	})
+	return out
+}
+
+func (s *Scheduler) release(j *writeJob) {
+	s.mu.Lock()
+	if s.busy[j.node] == j {
+		delete(s.busy, j.node)
+	}
+	s.mu.Unlock()
+	s.signal()
+}

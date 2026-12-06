@@ -12,6 +12,7 @@ import (
 	"context"
 	"crypto/tls"
 	"fmt"
+	"io"
 	"time"
 
 	"github.com/quic-go/quic-go"
@@ -21,6 +22,8 @@ import (
 
 // ServerConfig configures a tunnel server (the receiving side).
 type ServerConfig struct {
+	// WrapStream schedules application bytes after route setup.
+	WrapStream func(context.Context, string, string, io.ReadWriteCloser) io.ReadWriteCloser
 	// ListenAddr is the UDP address to listen on (e.g. ":4242").
 	ListenAddr string
 

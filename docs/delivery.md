@@ -328,3 +328,9 @@ for mapping these facts to the existing Range MetricSample event stream.
 State and delivery may use the authenticated agent Unix socket instead of HTTP.
 See [the peer transport guide](peer-transport.md) for configuration, relay routing, host callbacks,
 end-to-end acknowledgements, outage handling and transport matrix tests.
+
+`PeerTransportConfig.CategoryClasses` fixes P0–P3 by declared traffic category
+(default P2); envelope `Priority` cannot override that table. Handoff receipts
+and durable batch responses use P1. P0 still requires agent allowlisting and
+burst admission; Objects/bulk categories should declare P3. See
+[classification and egress budgets](egress-scheduling.md#classification-at-host-construction).

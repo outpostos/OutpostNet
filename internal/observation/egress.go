@@ -1,0 +1,29 @@
+package observation
+
+import (
+	"github.com/outpostos/OutpostNet/pkg/peer"
+	observationv1alpha1 "github.com/outpostos/OutpostRange/gen/go/outpostrange/observation/v1alpha1"
+	"strconv"
+)
+
+// UpdateEgress samples cumulative transport counters on the existing local
+// MetricSample timeline. Counters reset with the agent process epoch.
+func (r *Reporter) UpdateEgress(samples []peer.EgressSample) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for _, s := range samples {
+		for _, v := range []struct {
+			name  string
+			value uint64
+		}{
+			{"net_egress_bytes_total", s.Bytes},
+			{"net_egress_messages_total", s.Messages},
+			{"net_egress_chunks_total", s.Chunks},
+			{"net_egress_failures_total", s.Failures},
+			{"net_egress_p0_downgraded_total", s.Downgraded},
+		} {
+			value := float64(v.value)
+			r.log.Append(&observationv1alpha1.Event{Body: &observationv1alpha1.Event_MetricSample{MetricSample: &observationv1alpha1.MetricSample{Name: v.name, Value: &value, Labels: map[string]string{"peer_node_id": s.Peer, "class": "P" + strconv.Itoa(int(s.Class))}}}})
+		}
+	}
+}

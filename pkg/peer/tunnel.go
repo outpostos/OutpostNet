@@ -53,7 +53,7 @@ func NewTunnelTransport(id *tlsutil.Identity, open StreamOpener) (*Client, error
 
 // ServeTunnel serves the final destination of a routed tunnel. Node credentials
 // are mandatory even when the outer tunnel used legacy authentication.
-func ServeTunnel(ctx context.Context, ln net.Listener, id *tlsutil.Identity, message MessageHandler, stream StreamHandler) (*Server, error) {
+func ServeTunnel(ctx context.Context, ln net.Listener, id *tlsutil.Identity, message MessageHandler, stream StreamHandler, schedulers ...*Scheduler) (*Server, error) {
 	if id == nil {
 		return nil, errors.New("peer listener requires identity")
 	}
@@ -83,7 +83,7 @@ func ServeTunnel(ctx context.Context, ln net.Listener, id *tlsutil.Identity, mes
 			return "", err
 		}
 		return tlsutil.NodeID(tc.ConnectionState().PeerCertificates[0])
-	}, wrapMessage, wrapStream), nil
+	}, wrapMessage, wrapStream, schedulers...), nil
 }
 
 type streamConn struct{ io.ReadWriteCloser }

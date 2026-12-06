@@ -462,3 +462,9 @@ before NET-21 merges. [Measured cost](../../docs/digest-cost-v2-net21.md).
 State and delivery may use the authenticated agent Unix socket instead of HTTP.
 See [the peer transport guide](../../docs/peer-transport.md) for configuration, relay routing, host callbacks,
 end-to-end acknowledgements, outage handling and transport matrix tests.
+
+`PeerSyncerConfig.KeyClasses` fixes P1/P2 by longest key prefix (default P2).
+Hosts declare their platform control areas and critical entity types as P1.
+Mixed pages and batch manifests naming critical members are promoted together;
+digests and snapshot pulls remain P2, and push acknowledgements are P1. See
+[classification and egress budgets](../../docs/egress-scheduling.md#classification-at-host-construction).

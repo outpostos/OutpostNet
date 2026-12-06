@@ -60,7 +60,7 @@ func (s *Server) OpenPeerStream(ctx context.Context, nodeID, serviceName string)
 	if err != nil {
 		return nil, fmt.Errorf("open stream to accepted peer %q: %w", nodeID, err)
 	}
-	if err := WriteServiceHeader(stream, serviceName); err != nil {
+	if err := writeContextHeader(ctx, stream, serviceName, 0); err != nil {
 		stream.CancelRead(0)
 		stream.Close()
 		return nil, err
@@ -213,9 +213,11 @@ func (s *Server) Close() error {
 func (s *Server) handleConnection(ctx context.Context, conn *quic.Conn) {
 	s.logger.Info("accepted connection", "remote", conn.RemoteAddr())
 
+	peerID := ""
 	// Authenticate the connection before processing or routing any service stream.
 	if s.cfg.Token != "" || s.cfg.Identity != nil {
-		peerID, err := s.authenticateConn(ctx, conn)
+		var err error
+		peerID, err = s.authenticateConn(ctx, conn)
 		if err != nil {
 			s.logger.Warn("authentication failed", "remote", conn.RemoteAddr(), "error", err)
 			conn.CloseWithError(1, "authentication failed")
@@ -246,7 +248,7 @@ func (s *Server) handleConnection(ctx context.Context, conn *quic.Conn) {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			s.handleStream(ctx, stream)
+			s.handleStream(context.WithValue(ctx, sourceNodeKey{}, peerID), stream, peerID)
 		}()
 	}
 }
@@ -256,10 +258,13 @@ func (s *Server) handleConnection(ctx context.Context, conn *quic.Conn) {
 // A dialer uses it for reverse streams opened by the peer it dialed. It
 // returns when forwarding ends and closes the stream.
 func (s *Server) ServeStream(ctx context.Context, stream *quic.Stream) {
-	s.handleStream(ctx, stream)
+	s.handleStream(ctx, stream, "")
+}
+func (s *Server) ServePeerStream(ctx context.Context, node string, stream *quic.Stream) {
+	s.handleStream(ctx, stream, node)
 }
 
-func (s *Server) handleStream(ctx context.Context, stream *quic.Stream) {
+func (s *Server) handleStream(ctx context.Context, stream *quic.Stream, peerID string) {
 	defer stream.Close()
 	// Close only ends the write side. Release the receive side as well,
 	// even when a rejected stream returns before reading the peer's FIN.
@@ -309,7 +314,12 @@ func (s *Server) handleStream(ctx context.Context, stream *quic.Stream) {
 	}
 
 	// Bidirectional forwarding.
-	relay(stream, localConn)
+	var outgoing io.ReadWriteCloser = stream
+	if s.cfg.WrapStream != nil {
+		outgoing = s.cfg.WrapStream(ctx, peerID, hdr.ServiceName, stream)
+		defer outgoing.Close()
+	}
+	relay(outgoing, localConn)
 }
 
 // authenticateConn performs the auth handshake on the first stream of a new connection.

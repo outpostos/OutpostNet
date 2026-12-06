@@ -27,10 +27,14 @@ type httpResult struct {
 type httpTransport struct {
 	transport PeerTransport
 	service   string
-	classify  func(string) Class
+	classify  func(string, []byte) Class
 }
 
 func HTTPClient(t PeerTransport, service string, classify func(string) Class) *http.Client {
+	return HTTPClientClassified(t, service, func(path string, _ []byte) Class { return classify(path) })
+}
+
+func HTTPClientClassified(t PeerTransport, service string, classify func(string, []byte) Class) *http.Client {
 	return &http.Client{Transport: &httpTransport{t, service, classify}}
 }
 func (t *httpTransport) RoundTrip(r *http.Request) (*http.Response, error) {
@@ -50,7 +54,7 @@ func (t *httpTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 	if err != nil {
 		return nil, err
 	}
-	out, err := t.transport.Message(r.Context(), node, t.service, t.classify(r.URL.Path), encoded)
+	out, err := t.transport.Message(r.Context(), node, t.service, t.classify(r.URL.Path, data), encoded)
 	if err != nil {
 		return nil, err
 	}

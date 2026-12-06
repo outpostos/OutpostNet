@@ -1,0 +1,158 @@
+# Priority egress scheduling (V2-NET-6)
+
+Implements [ADR-0010 D5/D7/D8](https://github.com/outpostos/OutpostOS/blob/main/docs/adr/0010-unified-peer-transport.md).
+The agent owns one `peer.Scheduler`, shared by peer messages, replies, service
+streams (including legacy imports and reverse streams), and relay forwarding.
+It schedules the existing transport `Class`; it owns no durable message state.
+Only a remote Store/Inbox response acknowledges work.
+
+## Budget configuration
+
+```yaml
+egress:
+  bytes_per_second: 524288       # total node egress transport budget, B/s
+  chunk_bytes: 4096              # 1..65536; default 65536
+  p1_percent: 30                 # percentage of TOTAL capacity, default 30
+  p2_weight: 3                   # default 3
+  p3_weight: 1                   # default 1
+  p0_bytes_per_second: 52428     # default 10% of total capacity
+  p0_burst_bytes: 4096           # default 65536
+  p0_sources: [mesh.emergency]   # trusted local host service names
+  queue_bytes_per_peer: 8388608  # ready queued chunks, default 8 MiB
+  service_classes:
+    video: 2                    # P2 tunnel, default
+    artifact: 3                 # P3 tunnel
+```
+
+Capacity zero (the compatibility default) disables pacing; admission, chunking,
+queues and metering still run. Set a measured budget on constrained links.
+P0's refill rate must leave room for the configured P1 minimum. With no capacity
+and no explicit refill, only the initial P0 burst is available. Invalid budgets
+fail configuration/startup. Configuration changes require restart.
+
+The capacity is shared across peers; it is **not** a separate allowance per
+peer. Set it below sustained physical goodput, reserving room for TLS/QUIC and
+link overhead. Handshakes, tunnel route headers and QUIC maintenance packets are
+outside the application byte budget. This is an application egress scheduler;
+it does not replace link congestion control or pace unrelated OS traffic.
+
+## Admission, queues and bounds
+
+P0 has strict priority after admission. A node-wide token bucket bounds its
+rate and burst, across all peers. Only configured local service names can
+request P0. The protected socket is the trust boundary; `Request.Source` cannot
+grant admission. Non-allowlisted or excess P0 messages become P1 before opening
+the routed connection. Stream writes are capped again as they arrive.
+
+Every peer has separate queues for each class. Peers rotate within a class.
+Only a ready byte chunk enters scheduling; dialing, host retries/backoff and
+waiting for remote persistence never occupy the arbiter. A blocked physical
+write excludes that peer until it finishes or is cancelled. Other peers keep
+using the budget. Cancellation closes blocked IO, drops queued work, and
+releases the peer; queue exhaustion returns `ErrEgressFull`. Hosts retain their
+outboxes/cursors and retry. Agent restart retains no queued transport work.
+
+All writes, including a 768 KiB page, are split into chunks no larger than
+64 KiB. The node serializes **permits**, and accounts the chunk's serialization
+time before the next permit; it performs no network IO while holding the
+arbiter. When P1 is continuously ready its byte debt earns the configured
+fraction of **all** permits, including P0. This guarantees its share up to
+packetization error while P0 stays inside its admission budget. P2/P3 split
+unused capacity by byte weight. P3 pauses while ready P0/P1 work is queued;
+this is the explicit congestion signal. Idle classes bank no future credit.
+
+For a reachable link let `C` be the budget, `M` the largest chunk, `B0` the
+admitted P0 burst, `r0` its maximum byte rate, `g` the P1 fraction, and `Q1` the
+P1 bytes already queued ahead of a new control message (include its own bytes
+when bounding completion). Conservative serialization bounds are:
+
+```text
+P0 service: (M + B0) / (C - r0)
+P1 service: (B0 + Q1 + 2 M) / (g C)
+```
+
+Add actual physical-writer blocking, connection setup/RTT, handler persistence
+and local scheduling/encoding overhead to bound end-to-end response time.
+An unlimited P1 producer or an unbudgeted slower physical link has no fixed
+end-to-end latency bound. These formulas freeze admission and queue load,
+as required by v0.1 §7; there is no zero-wait claim.
+
+The local constrained harness freezes `C=524288 B/s`, `M=B0=4096`, a 10% P0
+refill, four P1 producers with 16 KiB payloads, six 768 KiB replication/delivery
+page producers and a bulk tunnel. It checks P0/P1 response times (including a
+host margin), P1's share, and cancellation. Separate tests check 3:1 low-class
+weights and unreachable-peer throughput. See [validation](test-report-v2-net6.md).
+
+## Classification at host construction
+
+Net accepts opaque keys and payloads. Embedding hosts install their fixed
+key-area/type and category tables, rather than choosing arbitrary classes per
+message. These tables are copied when the adapters are constructed.
+
+```go
+// The host chooses prefixes for its platform control and declared critical types.
+state.PeerSyncerConfig{
+    KeyClasses: map[string]peer.Class{
+        "control/": peer.P1,
+        "entity/critical/": peer.P1,
+    },
+}
+delivery.PeerTransportConfig{
+    CategoryClasses: map[string]peer.Class{
+        "emergency": peer.P0,
+        "terminal": peer.P1,
+        "objects": peer.P3,
+    },
+}
+```
+
+State pushes default to P2. The longest declared key prefix wins; only P1/P2
+are accepted. A page containing a P1 key is promoted as a whole, including a
+batch manifest that names P1 members. Batch pages and acknowledgements retain
+their existing semantics; the adapter never splits/reorders a committed page.
+Digest and snapshot pulls remain P2. Delivery defaults to P2; declared
+categories select P0–P3, and handoff receipts use P1. Envelope `Priority` remains
+the Outbox ordering field and cannot override this table. Mixed delivery pages
+use the highest declared class. Push/delivery acknowledgements are P1; pull
+responses remain P2. Service streams default P2, with the service configuration
+above selecting P1/P2/P3. Mesh/Let supply their actual business key/type tables
+when switching hosts in V2-MESH-3/V2-LET-3.
+
+## Relays and wire compatibility
+
+The admitted request class and its reply class are carried in an extra packed
+byte in the tunnel route header (flag bit 13). Relays forward that metadata
+with the hop count and schedule opaque ciphertext in both directions. They do
+not terminate inner mutual TLS, synthesize acknowledgements or read business
+data. A relay's P0 source allowlist contains authenticated upstream **node IDs**;
+the relay independently caps each forwarded chunk. Unlisted upstream P0 becomes
+P1 at that relay. Apply this policy at every constrained hop.
+
+All participating agents, including relays, must upgrade together: older
+agents reject the new flag. New agents still read old unclassified headers.
+State/delivery protocol 4.0, durable formats and host socket frames are unchanged.
+Reserved `outpost.peer.*` streams are scheduled at the message layer at the
+endpoints, and at the opaque stream layer at intermediate relays, avoiding
+double charging at an endpoint.
+
+## Observation
+
+The existing local observation SSE timeline samples cumulative counters every
+second, labelled `peer_node_id` and `class=P0..P3`:
+
+- `net_egress_bytes_total`: bytes actually accepted by the transport writer,
+  including framing and codec/base64 overhead; partial writes count actual bytes.
+- `net_egress_messages_total`: complete outgoing message/reply frames or stream
+  openings; chunks and retries do not masquerade as durable acknowledgements.
+- `net_egress_chunks_total`, `net_egress_failures_total` and
+  `net_egress_p0_downgraded_total`: dispatched writes, writer failures and P0
+  admission downgrades.
+
+Endpoint peer counters count plaintext frames/stream bytes before TLS. Relay
+counters count ciphertext after inner TLS, including its handshake. Stream
+openings are counted in their opening class; later admitted stream chunks may
+be downgraded. Counters reset on process restart and belong to that observation
+epoch. Metric samples use the existing contract and are timeline events, not
+snapshot fields. Observation failures never gate the product. The byte
+accounting and D7 prediction boundary are detailed in the
+[control-plane formula](control-plane-budget-d7.md).

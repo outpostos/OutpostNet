@@ -1,0 +1,70 @@
+V2-NET-6 final local gate evidence
+Host: Go 1.26.1 darwin/amd64; no VMs
+Build / vet / formatting / Linux amd64 make build-agent: PASS
+Real chrony/NTS: PASS on isolated Linux host, Go 1.26.2; 33.719s
+
+Full matrix outputs below include the timing failures; sequential full-package reruns follow.
+
+HTTP full race matrix
+--- FAIL: TestChronyCLIWatchAppliesPeerAndCertificateChangesAndRetries (5.03s)
+FAIL	github.com/outpostos/OutpostNet/cmd/outpostnet-agent/app	7.659s
+ok  	github.com/outpostos/OutpostNet/cmd/outpostnet-state-reset	5.546s
+ok  	github.com/outpostos/OutpostNet/deploy/docker	6.782s
+--- FAIL: TestRelayDirectAndRelay (5.12s)
+FAIL	github.com/outpostos/OutpostNet/internal/agent	32.182s
+ok  	github.com/outpostos/OutpostNet/internal/chrony	74.364s
+ok  	github.com/outpostos/OutpostNet/internal/controller/reconciler	5.441s
+ok  	github.com/outpostos/OutpostNet/internal/controller/webhook	2.225s
+ok  	github.com/outpostos/OutpostNet/internal/meshdirectory	2.820s
+ok  	github.com/outpostos/OutpostNet/internal/observation	1.968s
+ok  	github.com/outpostos/OutpostNet/internal/server	3.132s
+--- FAIL: TestEntryReachesServiceOnDialingPeer (5.04s)
+FAIL	github.com/outpostos/OutpostNet/internal/servicehost	51.560s
+ok  	github.com/outpostos/OutpostNet/internal/sidecar	2.014s
+ok  	github.com/outpostos/OutpostNet/pkg/agentconfig	1.526s
+ok  	github.com/outpostos/OutpostNet/pkg/annotations	1.514s
+ok  	github.com/outpostos/OutpostNet/pkg/config	1.548s
+ok  	github.com/outpostos/OutpostNet/pkg/delivery	414.262s
+ok  	github.com/outpostos/OutpostNet/pkg/peer	5.374s
+ok  	github.com/outpostos/OutpostNet/pkg/protocol	1.574s
+ok  	github.com/outpostos/OutpostNet/pkg/service	6.845s
+ok  	github.com/outpostos/OutpostNet/pkg/state	413.122s
+ok  	github.com/outpostos/OutpostNet/pkg/tunnel	18.278s
+ok  	github.com/outpostos/OutpostNet/pkg/tunnel/tlsutil	2.082s
+ok  	github.com/outpostos/OutpostNet/test/e2e	4.717s
+ok  	github.com/outpostos/OutpostNet/tools/digestcost	1.988s
+
+agent full race matrix
+--- FAIL: TestChronyCLIWatchAppliesPeerAndCertificateChangesAndRetries (5.03s)
+FAIL	github.com/outpostos/OutpostNet/cmd/outpostnet-agent/app	8.241s
+ok  	github.com/outpostos/OutpostNet/cmd/outpostnet-state-reset	5.193s
+ok  	github.com/outpostos/OutpostNet/deploy/docker	6.480s
+ok  	github.com/outpostos/OutpostNet/internal/agent	27.438s
+ok  	github.com/outpostos/OutpostNet/internal/chrony	75.732s
+ok  	github.com/outpostos/OutpostNet/internal/controller/reconciler	4.834s
+ok  	github.com/outpostos/OutpostNet/internal/controller/webhook	2.284s
+ok  	github.com/outpostos/OutpostNet/internal/meshdirectory	2.884s
+ok  	github.com/outpostos/OutpostNet/internal/observation	1.823s
+ok  	github.com/outpostos/OutpostNet/internal/server	3.259s
+ok  	github.com/outpostos/OutpostNet/internal/servicehost	47.351s
+ok  	github.com/outpostos/OutpostNet/internal/sidecar	1.888s
+ok  	github.com/outpostos/OutpostNet/pkg/agentconfig	1.530s
+ok  	github.com/outpostos/OutpostNet/pkg/annotations	1.516s
+ok  	github.com/outpostos/OutpostNet/pkg/config	1.530s
+ok  	github.com/outpostos/OutpostNet/pkg/delivery	435.346s
+ok  	github.com/outpostos/OutpostNet/pkg/peer	5.076s
+ok  	github.com/outpostos/OutpostNet/pkg/protocol	1.779s
+ok  	github.com/outpostos/OutpostNet/pkg/service	6.981s
+ok  	github.com/outpostos/OutpostNet/pkg/state	419.605s
+ok  	github.com/outpostos/OutpostNet/pkg/tunnel	16.081s
+ok  	github.com/outpostos/OutpostNet/pkg/tunnel/tlsutil	1.743s
+ok  	github.com/outpostos/OutpostNet/test/e2e	4.471s
+ok  	github.com/outpostos/OutpostNet/tools/digestcost	1.535s
+
+Sequential complete-package race reruns
+ok  	github.com/outpostos/OutpostNet/cmd/outpostnet-agent/app	6.870s
+ok  	github.com/outpostos/OutpostNet/internal/agent	13.129s
+ok  	github.com/outpostos/OutpostNet/internal/servicehost	47.853s
+
+TestEgressQueueQuotaFailsWithoutAcknowledging: PASS (race, 0.02s)
+All failed package tests passed their complete-package reruns.
