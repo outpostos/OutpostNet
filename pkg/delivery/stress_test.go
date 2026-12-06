@@ -16,7 +16,7 @@ func TestRandomCrashesAndTransportFailures10000(t *testing.T) {
 	now := time.Now().UTC()
 	clock := func() time.Time { return now }
 	random := rand.New(rand.NewSource(37))
-	wire := NewMemoryTransport()
+	wire := newTestTransport(t)
 	var attempts, lostResponses, failures, outCrashes, inCrashes int
 	transport := transportFunc(func(c context.Context, d string, b Batch) (BatchResult, error) {
 		attempts++

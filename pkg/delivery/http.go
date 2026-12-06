@@ -47,9 +47,10 @@ type HTTPTransportConfig struct {
 	MaxResponseBytes int64
 }
 type HTTPTransport struct {
-	auth   *httpauth.Auth
-	cfg    HTTPTransportConfig
-	client *http.Client
+	peerURL func(string, string) (string, error)
+	auth    *httpauth.Auth
+	cfg     HTTPTransportConfig
+	client  *http.Client
 }
 
 func httpLimits(request, response int64) (int64, int64, error) {
@@ -81,7 +82,7 @@ func NewHTTPTransport(cfg HTTPTransportConfig) (*HTTPTransport, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &HTTPTransport{cfg: cfg, client: client, auth: auth}, nil
+	return &HTTPTransport{cfg: cfg, client: client, auth: auth, peerURL: auth.PeerURL}, nil
 }
 func (t *HTTPTransport) Send(ctx context.Context, dest string, batch Batch) (BatchResult, error) {
 	addr := ""
@@ -173,7 +174,7 @@ func (t *HTTPTransport) sendPage(ctx context.Context, dest, addr string, batch B
 	if int64(len(data)) > t.cfg.MaxRequestBytes {
 		return BatchResult{}, errors.New("delivery HTTP request exceeds byte limit")
 	}
-	url, err := t.auth.PeerURL(addr, BatchPath)
+	url, err := t.peerURL(addr, BatchPath)
 	if err != nil {
 		return BatchResult{}, err
 	}

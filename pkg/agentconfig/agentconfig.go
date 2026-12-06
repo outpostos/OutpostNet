@@ -11,6 +11,7 @@ import (
 
 // Config is the top-level Agent configuration.
 type Config struct {
+	PeerTransport PeerTransportConfig `yaml:"peer_transport"`
 	// Region optionally identifies this agent (used for relay routing).
 	Region string `yaml:"region,omitempty"`
 
@@ -217,6 +218,43 @@ func applyDefaults(cfg *Config) {
 
 // ValidateConfig checks that the config is well-formed.
 func ValidateConfig(cfg *Config) error {
+	if cfg.PeerTransport.SocketPath == "" && (len(cfg.PeerTransport.Endpoints) > 0 || len(cfg.PeerTransport.Routes) > 0) {
+		return fmt.Errorf("peer_transport endpoints and routes require socket_path")
+	}
+	if cfg.PeerTransport.SocketPath != "" {
+		if cfg.TLS.CAFile == "" {
+			return fmt.Errorf("peer_transport requires group certificates")
+		}
+		server := false
+		for _, t := range cfg.Tunnels {
+			if t.Role == "server" {
+				server = true
+			}
+		}
+		if !server {
+			return fmt.Errorf("peer_transport requires a server tunnel for reverse streams")
+		}
+		if cfg.PeerTransport.SocketPath == cfg.Management.SocketPath {
+			return fmt.Errorf("peer and management sockets must differ")
+		}
+		for name, path := range cfg.PeerTransport.Endpoints {
+			if name == "" || path == "" {
+				return fmt.Errorf("peer endpoint requires name and socket")
+			}
+		}
+		for node, region := range cfg.PeerTransport.Routes {
+			found := false
+			for _, t := range cfg.Tunnels {
+				if t.Role == "client" && t.RemoteRegion == region {
+					found = true
+				}
+			}
+			if node == "" || !found {
+				return fmt.Errorf("peer route requires destination and existing client region")
+			}
+		}
+	}
+
 	if (cfg.TLS.CertFile == "") != (cfg.TLS.KeyFile == "") {
 		return fmt.Errorf("tls.cert_file and tls.key_file must be configured together")
 	}
@@ -330,4 +368,12 @@ func validateProtocol(p string) error {
 // MarshalConfig serializes a Config to YAML bytes.
 func MarshalConfig(cfg *Config) ([]byte, error) {
 	return yaml.Marshal(cfg)
+}
+
+// PeerTransportConfig selects the agent socket and host callback sockets.
+type PeerTransportConfig struct {
+	SocketPath string            `yaml:"socket_path"`
+	Endpoints  map[string]string `yaml:"endpoints"`
+	// Routes maps a final node ID to an existing static tunnel region (relay ingress).
+	Routes map[string]string `yaml:"routes"`
 }

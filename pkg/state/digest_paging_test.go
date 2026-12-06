@@ -103,6 +103,7 @@ func TestAntiEntropyPagesLargeDigest(t *testing.T) {
 // The spy observes only public pull requests/responses and injects transport
 // failure at that boundary. Snapshots and digest continuations are distinct.
 type digestSpy struct {
+	wire          *HTTPSyncer
 	target        *GossipEngine
 	requests      []PullRequest
 	responses     []*PullResponse
@@ -112,6 +113,9 @@ type digestSpy struct {
 }
 
 func (s *digestSpy) Push(ctx context.Context, addr string, req PushRequest) (*PushResponse, error) {
+	if s.wire != nil {
+		return s.wire.Push(ctx, s.target.nodeID, req)
+	}
 	return s.target.HandlePush(ctx, req)
 }
 func (s *digestSpy) Pull(ctx context.Context, addr string, req PullRequest) ([]Entry, error) {
@@ -136,7 +140,13 @@ func (s *digestSpy) PullSnapshot(ctx context.Context, _ string, req PullRequest)
 	if s.responseBytes > 0 {
 		req.MaxBytes = s.responseBytes
 	}
-	resp, err := s.target.HandlePullResponse(ctx, req)
+	var resp *PullResponse
+	var err error
+	if s.wire != nil {
+		resp, err = s.wire.PullSnapshot(ctx, s.target.nodeID, req)
+	} else {
+		resp, err = s.target.HandlePullResponse(ctx, req)
+	}
 	if err == nil && req.StartKey != nil {
 		s.responses = append(s.responses, resp)
 	}
@@ -148,7 +158,7 @@ func newDigestSpyPair(t *testing.T, local, remote Store, budget int64) (*GossipE
 	if err != nil {
 		t.Fatal(err)
 	}
-	spy := &digestSpy{target: target}
+	spy := &digestSpy{target: target, wire: matrixSyncer(t, "local", target)}
 	engine, err := NewGossipEngine(GossipConfig{NodeID: "local", Store: local, Syncer: spy, MaxDigestBytes: budget, PeerProvider: NewStaticPeerProvider([]string{"remote"})})
 	if err != nil {
 		t.Fatal(err)

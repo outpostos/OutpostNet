@@ -131,6 +131,12 @@ func (a *Agent) Run(ctx context.Context) error {
 		defer a.tunnels.Stop()
 	}
 
+	stopPeer, err := a.startPeerTransport(ctx)
+	if err != nil {
+		return fmt.Errorf("start peer transport: %w", err)
+	}
+	defer stopPeer()
+
 	if a.cfg.NodeID != "" {
 		directory := NewPeerDirectory(a.cfg.NodeID, a.tunnels, a.logger)
 		a.mgmtServer = NewManagementServer(a.cfg.Management.SocketPath, directory, a.logger)

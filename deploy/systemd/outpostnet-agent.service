@@ -1,0 +1,17 @@
+[Unit]
+Description=OutpostNet node transport agent
+After=network.target
+
+[Service]
+Type=simple
+RuntimeDirectory=outpostnet
+RuntimeDirectoryMode=0700
+# systemd has reaped the previous process before ExecStartPre. Remove only the
+# configured default socket; never remove a socket while its agent is running.
+ExecStartPre=/usr/bin/rm -f /run/outpostnet/peer.sock
+ExecStart=/usr/local/bin/outpostnet-agent --config /etc/outpostnet/agent.yaml
+Restart=on-failure
+RestartSec=1s
+
+[Install]
+WantedBy=multi-user.target

@@ -118,6 +118,8 @@ func TestLocalStoreCollectsTombstonesOnlyAfterRetention(t *testing.T) {
 
 // loopNet routes in-process gossip between engines with a directional blocklist.
 type loopNet struct {
+	test            *testing.T
+	wires           map[string]*HTTPSyncer
 	clockAheadPath  string
 	clockInjections atomic.Int64
 	digestBytes     int64
@@ -189,6 +191,9 @@ func (s loopSyncer) Push(ctx context.Context, addr string, req PushRequest) (*Pu
 	if s.net.clockAheadPath == "push" {
 		req.Entries = append(req.Entries, s.net.clockEntry(engine, "\x00clock-ahead"))
 	}
+	if wire := s.matrix(engine); wire != nil {
+		return wire.Push(ctx, engine.nodeID, req)
+	}
 	return engine.HandlePush(ctx, req)
 }
 
@@ -196,6 +201,9 @@ func (s loopSyncer) Pull(ctx context.Context, addr string, req PullRequest) ([]E
 	engine, err := s.net.target(s.from, addr)
 	if err != nil {
 		return nil, err
+	}
+	if wire := s.matrix(engine); wire != nil {
+		return wire.Pull(ctx, engine.nodeID, req)
 	}
 	return engine.HandlePull(ctx, req)
 }
@@ -205,7 +213,12 @@ func (s loopSyncer) PullSnapshot(ctx context.Context, addr string, req PullReque
 	if err != nil {
 		return nil, err
 	}
-	resp, err := engine.HandlePullResponse(ctx, req)
+	var resp *PullResponse
+	if wire := s.matrix(engine); wire != nil {
+		resp, err = wire.PullSnapshot(ctx, engine.nodeID, req)
+	} else {
+		resp, err = engine.HandlePullResponse(ctx, req)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -245,6 +258,12 @@ type loopNode struct {
 
 func newLoopNode(t *testing.T, net *loopNet, id string, clock PhysicalClock, peers ...string) *loopNode {
 	t.Helper()
+	net.mu.Lock()
+	if net.test == nil {
+		net.test = t
+		net.wires = map[string]*HTTPSyncer{}
+	}
+	net.mu.Unlock()
 	node := &loopNode{id: id, store: mustGCMemoryStore(t, id, clock, testRetention)}
 	node.peers.Store(peers)
 	engine, err := NewGossipEngine(GossipConfig{
@@ -745,4 +764,19 @@ func TestResyncHorizonRaisesHLCLikeReplay(t *testing.T) {
 	if next.Version.HLC.Compare(horizon) <= 0 {
 		t.Fatalf("local write HLC %+v is not above the horizon %+v", next.Version.HLC, horizon)
 	}
+}
+
+func (s loopSyncer) matrix(target *GossipEngine) *HTTPSyncer {
+	s.net.mu.Lock()
+	defer s.net.mu.Unlock()
+	if s.net.test == nil {
+		return nil
+	}
+	key := s.from + ">" + target.nodeID
+	if wire, ok := s.net.wires[key]; ok {
+		return wire
+	}
+	wire := matrixSyncer(s.net.test, s.from, target)
+	s.net.wires[key] = wire
+	return wire
 }

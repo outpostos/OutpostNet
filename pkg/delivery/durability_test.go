@@ -74,7 +74,7 @@ func TestCrashRecoveryAtSendAcceptAndAck(t *testing.T) {
 	if s, _ := recoveredOut.Status(id); s != Pending {
 		t.Fatal(s)
 	}
-	wire := NewMemoryTransport()
+	wire := newTestTransport(t)
 	wire.Register("b", in, nil)
 	recoveredOut.cfg.Transport = wire
 	if err = recoveredOut.Flush(ctx); err != nil {
@@ -212,7 +212,7 @@ func TestCompactionPreservesStatusPendingDedupAndSequence(t *testing.T) {
 	now := time.Now()
 	o := mustOut(t, Config{Dir: t.TempDir(), NodeID: "a"})
 	in := mustIn(t, Config{Dir: t.TempDir(), NodeID: "b"})
-	wire := NewMemoryTransport()
+	wire := newTestTransport(t)
 	wire.Register("b", in, nil)
 	o.cfg.Transport = wire
 	id, e := o.Send(ctx, message(now))

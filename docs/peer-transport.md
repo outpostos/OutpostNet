@@ -1,0 +1,184 @@
+# Unified peer transport (V2-NET-5)
+
+Implements [ADR-0010 D1–D4 and D9](https://github.com/outpostos/OutpostOS/blob/main/docs/adr/0010-unified-peer-transport.md).
+`pkg/peer.PeerTransport` addresses authenticated node IDs and supports messages
+(request/response) and streams. Every operation carries P0–P3. `Shapes` declares
+adapter capabilities; the simulated serial adapter supports messages only.
+There is no Mesh/Let business dependency and no protocol 4.0 change.
+
+The agent uses its existing QUIC tunnel connections, including reverse streams
+and configured relay rules. It exports a reserved service `outpost.peer.<node_id>`.
+An inner mutual TLS session runs from the source agent to the final destination
+agent inside that tunnel stream. It uses the same offline group identity verifier
+as the outer tunnel (ADR-0008). The final certificate must match the requested
+node ID; the receiving agent supplies the original certificate source to the host.
+A relay forwards opaque bytes and cannot turn its own node identity into the
+original sender's identity. This adds a TLS handshake per exchange and does not
+pool sessions in this first implementation.
+
+Messages have a length-prefixed JSON frame, capped at 4 MiB including base64
+encoding. State/delivery retain their own default 1 MiB request/response limits
+inside this framing, with their existing paging. Frames exceeding the outer cap
+fail explicitly; larger host limits do not override it. Calls use a fresh
+connection, context cancellation and a 30-second exchange bound (the existing
+state/delivery client additionally defaults to ten seconds). Streams retain the
+caller's context for their lifetime. Stream setup success only establishes a
+channel; it is never a delivery or replication acknowledgement.
+
+## Agent configuration
+
+Use [node certificates](node-certificates.md) on every node. All participating
+agents need a server tunnel, including dialers, to provide the reverse-stream
+route table. Configure existing static tunnels or the peer directory as usual.
+
+```yaml
+node_id: node-a
+tls:
+  ca_file: credentials/group.pem
+  cert_file: credentials/node-a.pem
+  key_file: credentials/node-a.key
+tunnels:
+  - role: server
+    listen_addr: 0.0.0.0:4242
+peer_transport:
+  socket_path: /run/outpostnet/peer.sock
+  endpoints:
+    mesh.state: /run/outpostmesh/state-peer.sock
+    mesh.delivery: /run/outpostmesh/delivery-peer.sock
+    let.state: /run/outpostlet/state-peer.sock
+```
+
+`endpoints` maps opaque service names to **local host callback Unix sockets**.
+An unavailable or unknown endpoint returns failure, with no confirmation.
+A direct peer is addressed by its node ID over the existing peer directory.
+For relay routing, add a static client tunnel to the relay and map the final
+node to that tunnel's region name:
+
+```yaml
+# On node-a, alongside its server tunnel:
+tunnels:
+  - role: server
+    listen_addr: 0.0.0.0:4242
+  - role: client
+    remote_region: relay
+    remote_addr: relay.example:4242
+peer_transport:
+  socket_path: /run/outpostnet/peer.sock
+  routes:
+    node-b: relay
+```
+
+On the relay, use the existing service relay mechanism, with an outgoing client
+tunnel named `node-b` and a rule:
+
+```yaml
+relays:
+  - service: outpost.peer.node-b
+    from_region: node-a
+    to_region: node-b
+    max_hops: 3
+```
+
+Configure the reverse route separately for receipt traffic and bidirectional
+replication. Routing requires a currently connected path; agents do not perform
+multi-hop durable store-and-forward. The configured route is explicit; there is
+no implicit fallback from an unreachable route to HTTP or another identity.
+Peer transport configuration and TLS credentials require agent restart.
+
+## Embedding state and delivery
+
+Hosts select the existing HTTP constructors or the new peer constructors in
+configuration. Mesh/Let host configuration and rollout are V2-MESH-3/V2-LET-3;
+this ticket supplies the libraries and agent service.
+
+```go
+socket := peer.NewSocketClient(agentSocket)
+syncer, err := state.NewPeerSyncer(state.PeerSyncerConfig{
+    NodeID: nodeID, Service: "mesh.state", Transport: socket,
+})
+if err != nil { return err }
+// Use syncer in GossipConfig; PeerProvider returns node IDs in this mode.
+wire, err := delivery.NewPeerTransport(delivery.PeerTransportConfig{
+    NodeID: nodeID, Service: "mesh.delivery", Transport: socket,
+    PeerProvider: peers, // routable destination node IDs
+})
+if err != nil { return err }
+// Supply wire to the same durable Inbox/Outbox constructors used for HTTP.
+handler, err := state.NewPeerHandler(state.PeerHandlerConfig{
+    NodeID: nodeID, Engine: engine,
+})
+if err != nil { return err }
+server, err := peer.ListenUnix(ctx, stateSocket, handler, nil)
+if err != nil { return err }
+defer server.Close()
+```
+
+Mount `delivery.NewPeerHandler` on the delivery callback socket in the same way.
+Different host stores use different service names and callback sockets; the agent
+keeps no replication or delivery state. Socket parents must exist. Sockets have
+mode 0600; parent directories must restrict access to the same trusted platform
+user. Host callbacks trust source metadata **only on this protected local Unix
+boundary**. Never expose a callback on TCP, a shared untrusted socket, or a
+public HTTP listener. Local processes with the agent user's privileges are part
+of that trust boundary. No source headers from the calling HTTP codec are sent
+across the peer transport.
+
+The adapters reuse the HTTP *codecs and validators* in memory; they do not open
+HTTP connections. A private compatibility value bridges the codec's token API
+and is not a network credential. Source declarations, envelope destinations,
+receipt sources, responder IDs, protocol/policy versions and response lengths
+retain their existing checks. Request headers are reconstructed from the
+agent-authenticated source. Successful and 410 response node IDs must match the
+transport destination before the caller can consume acknowledgements/horizons.
+Pushes and delivery/receipts carry P1; digest/snapshot pulls carry P2. The API
+accepts all four classes for other users. Scheduling, key/type classification,
+P0 admission, 64 KiB link scheduling and metering are V2-NET-6.
+
+## Acknowledgements, outage and restart
+
+Only the remote Store's push response or the remote Inbox/Outbox's committed
+batch response can acknowledge an operation. The agent forwards these bytes
+unchanged. An agent/socket failure, missing host, lost response or persistence
+failure leaves the sending cursor unchanged and envelopes pending. Resending a
+page or envelope after an ambiguous response uses the existing idempotence and
+deduplication rules. Handoff receipts still originate after consumer Ack.
+
+During an agent outage, local Store writes and durable Outbox Send continue.
+The Outbox refuses new admission with `ErrOutboxFull` at quota. Cursors and
+pending payloads remain owned by the hosts. The agent caches no work across
+restart. Keep host data directories intact and keep retry loops running.
+
+Install [the systemd unit](../deploy/systemd/outpostnet-agent.service) with
+`/etc/outpostnet/agent.yaml`. It uses `Restart=on-failure`, creates the protected
+runtime directory and removes the default stale peer socket only after systemd
+has reaped the previous process. If changing the configured socket path, update
+ExecStartPre as well. `ListenUnix` refuses to replace an existing socket or file;
+for manual recovery, verify the old agent has exited before removing its stale
+socket. Apply the same lifecycle rule to host callback sockets. Normal Close
+removes the Unix socket and cancels active calls.
+
+## Validation
+
+```sh
+# Mac users can shorten Unix socket paths for existing tests with TMPDIR=/tmp.
+OUTPOSTNET_TEST_TRANSPORT=http go test -race -count=1 ./...
+OUTPOSTNET_TEST_TRANSPORT=agent go test -race -count=1 ./pkg/state ./pkg/delivery
+# Real local processes, QUIC and relay; no VMs:
+go test -race -count=1 ./internal/agent -run '^TestPeer'
+go test -race -count=1 ./pkg/peer
+```
+
+The environment selector belongs to test fixtures only. It runs existing
+GC/partition and interval-hash fixtures through HTTP or agent sockets, and
+existing delivery lifecycle, durability, quota, expiry, handoff and restart
+fixtures through both codecs. Store-only tests and HTTP-specific security tests
+retain their original boundaries. The real three-process test verifies the
+actual agent/QUIC/relay path, streams, source binding, SIGKILL before persistence
+and after persistence with a withheld acknowledgement, cursor retention,
+catch-up, task-mailbox payloads, deduplication and zero lost accepted envelopes.
+Net treats task payloads as opaque; full Mesh task state machine integration is
+validated after Mesh switches transport, in V2-RANGE-4.
+
+`TestPeerSerialDurableHandoff` also runs delivery and a receipt round trip through
+the message-only simulated half-duplex serial byte link. Real serial/radio device
+support, bandwidth guarantees and VM product acceptance are separate work.

@@ -213,3 +213,9 @@ imports:
 		t.Fatal(err)
 	}
 }
+
+func TestServiceRejectsAgentPeerTransport(t *testing.T) {
+	if _, err := service.ParseConfig([]byte("node_id: a\npeer_transport:\n  endpoints:\n    mesh.state: host.sock\n")); err == nil {
+		t.Fatal("service silently accepted an agent-only endpoint")
+	}
+}

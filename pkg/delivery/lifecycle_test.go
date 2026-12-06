@@ -49,7 +49,7 @@ func TestExpiryDedupAndCollection(t *testing.T) {
 	ctx := context.Background()
 	now := time.Now().UTC()
 	clock := func() time.Time { return now }
-	wire := NewMemoryTransport()
+	wire := newTestTransport(t)
 	o := mustOut(t, Config{Dir: t.TempDir(), NodeID: "a", Clock: clock, Transport: wire})
 	in := mustIn(t, Config{Dir: t.TempDir(), NodeID: "b", Clock: clock, ClockSkew: time.Minute})
 	wire.Register("b", in, nil)
@@ -132,7 +132,7 @@ func TestQuotaBackoffAndPayloadRelease(t *testing.T) {
 	ctx := context.Background()
 	now := time.Now()
 	clock := func() time.Time { return now }
-	wire := NewMemoryTransport()
+	wire := newTestTransport(t)
 	calls := 0
 	o := mustOut(t, Config{Dir: t.TempDir(), NodeID: "a", Clock: clock, QuotaBytes: 3000, Transport: transportFunc(func(c context.Context, d string, b Batch) (BatchResult, error) { calls++; return wire.Send(c, d, b) })})
 	in := mustIn(t, Config{Dir: t.TempDir(), NodeID: "b", Clock: clock, QuotaBytes: 3000})
