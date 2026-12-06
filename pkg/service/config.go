@@ -110,6 +110,9 @@ func ApplyDefaults(cfg *Config) {
 // UDP over the cross-node QUIC tunnel is not implemented, relay rules stay
 // with outpostnet-agent, and every entry must form a valid Net target.
 func ValidateConfig(cfg *Config) error {
+	if cfg.PeerTransport.SocketPath != "" || len(cfg.PeerTransport.Endpoints) > 0 || len(cfg.PeerTransport.Routes) > 0 {
+		return fmt.Errorf("peer_transport is only supported by outpostnet-agent")
+	}
 	if cfg.NodeID == "" {
 		return fmt.Errorf("node_id is required")
 	}

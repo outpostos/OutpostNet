@@ -1,0 +1,144 @@
+package peer
+
+import (
+	"bytes"
+	"context"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"io"
+	"net/http"
+	"strings"
+)
+
+// InternalHTTPToken is only a codec compatibility value. It is never sent over
+// the peer wire and is not an authentication credential. Bridge handlers must
+// only be installed on a protected host socket, behind an authenticated agent.
+const InternalHTTPToken = "peer-codec"
+
+type httpMessage struct {
+	Path string
+	Data []byte
+}
+type httpResult struct {
+	Status int
+	Data   []byte
+}
+type httpTransport struct {
+	transport PeerTransport
+	service   string
+	classify  func(string) Class
+}
+
+func HTTPClient(t PeerTransport, service string, classify func(string) Class) *http.Client {
+	return &http.Client{Transport: &httpTransport{t, service, classify}}
+}
+func (t *httpTransport) RoundTrip(r *http.Request) (*http.Response, error) {
+	defer r.Body.Close()
+	data, err := io.ReadAll(io.LimitReader(r.Body, MaxFrameBytes+1))
+	if err != nil {
+		return nil, err
+	}
+	if len(data) > MaxFrameBytes {
+		return nil, errors.New("peer HTTP body exceeds limit")
+	}
+	encoded, err := json.Marshal(httpMessage{r.URL.Path, data})
+	if err != nil {
+		return nil, err
+	}
+	node, err := decodeNodeAddress(r.URL.Host)
+	if err != nil {
+		return nil, err
+	}
+	out, err := t.transport.Message(r.Context(), node, t.service, t.classify(r.URL.Path), encoded)
+	if err != nil {
+		return nil, err
+	}
+	var result httpResult
+	if err = json.Unmarshal(out, &result); err != nil {
+		return nil, err
+	}
+	// Bind successful and resync metadata to the authenticated final destination.
+	if result.Status < 300 || result.Status == http.StatusGone {
+		var meta struct {
+			Node string `json:"node_id"`
+		}
+		if json.Unmarshal(result.Data, &meta) != nil || meta.Node != node {
+			return nil, errors.New("peer response node mismatch")
+		}
+	}
+	return &http.Response{StatusCode: result.Status, Header: http.Header{"Content-Type": []string{"application/json"}}, Body: io.NopCloser(bytes.NewReader(result.Data)), ContentLength: int64(len(result.Data)), Request: r}, nil
+}
+
+// HTTPHandler keeps existing replication/delivery codecs and validation intact.
+// The agent supplies Source from end-to-end TLS; incoming HTTP headers are never
+// forwarded. Only this wrapper can create the inner HTTP request.
+func HTTPHandler(h http.Handler) MessageHandler {
+	return func(ctx context.Context, r Request) ([]byte, error) {
+		if r.Source == "" {
+			return nil, errors.New("peer source is not authenticated")
+		}
+		var msg httpMessage
+		if err := json.Unmarshal(r.Data, &msg); err != nil {
+			return nil, err
+		}
+		req, err := http.NewRequestWithContext(ctx, http.MethodPost, "http://host"+msg.Path, bytes.NewReader(msg.Data))
+		if err != nil {
+			return nil, err
+		}
+		req.Header.Set("Authorization", "Bearer "+InternalHTTPToken)
+		req.Header.Set("X-Outpost-Node-ID", r.Source)
+		w := &boundedResponse{header: make(http.Header)}
+		h.ServeHTTP(w, req)
+		if w.err != nil {
+			return nil, w.err
+		}
+		if w.status == 0 {
+			w.status = 200
+		}
+		return json.Marshal(httpResult{w.status, w.data.Bytes()})
+	}
+}
+
+type boundedResponse struct {
+	header http.Header
+	status int
+	data   bytes.Buffer
+	err    error
+}
+
+func (w *boundedResponse) Header() http.Header { return w.header }
+func (w *boundedResponse) WriteHeader(s int) {
+	if w.status == 0 {
+		w.status = s
+	}
+}
+func (w *boundedResponse) Write(b []byte) (int, error) {
+	if w.data.Len()+len(b) > MaxFrameBytes {
+		w.err = errors.New("peer HTTP response exceeds limit")
+		return 0, w.err
+	}
+	if w.status == 0 {
+		w.status = 200
+	}
+	return w.data.Write(b)
+}
+
+// PeerURL keeps node IDs opaque to HTTP URL parsing. These addresses are codec
+// labels only; HTTPClient never resolves them or opens an HTTP connection.
+func PeerURL(node, path string) (string, error) {
+	if node == "" {
+		return "", errors.New("peer node identity is required")
+	}
+	return "http://node-" + hex.EncodeToString([]byte(node)) + path, nil
+}
+func decodeNodeAddress(host string) (string, error) {
+	if !strings.HasPrefix(host, "node-") {
+		return "", errors.New("invalid peer node address")
+	}
+	b, err := hex.DecodeString(strings.TrimPrefix(host, "node-"))
+	if err != nil || len(b) == 0 {
+		return "", errors.New("invalid peer node address")
+	}
+	return string(b), nil
+}
