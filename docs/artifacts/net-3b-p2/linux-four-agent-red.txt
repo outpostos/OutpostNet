@@ -1,0 +1,15 @@
+=== RUN   TestPeerBackloggedPagesAtRangeCapacity
+    egress_progress_test.go:121: producer 2 class 2 after 30.000999077s: "" read unix @-><temporary-path> use of closed network connection
+    egress_progress_test.go:121: producer 3 class 2 after 30.003761251s: "" read unix @-><temporary-path> use of closed network connection
+    egress_progress_test.go:103: background b: "" read unix @-><temporary-path> i/o timeout
+    egress_progress_test.go:163: read unix @-><temporary-path> i/o timeout
+    egress_progress_test.go:121: producer 1 class 1 after 11.243862911s: "" read unix @-><temporary-path> i/o timeout
+    egress_progress_test.go:121: producer 0 class 1 after 11.248104788s: "" read unix @-><temporary-path> i/o timeout
+    egress_progress_test.go:103: background c: "" read unix @-><temporary-path> i/o timeout
+    egress_progress_test.go:180: producer 2 completed no remote exchanges
+    egress_progress_test.go:180: producer 3 completed no remote exchanges
+    egress_progress_test.go:183: remote completions=[2 2 0 0], samples=[{Peer:b Class:1 Bytes:53 Messages:1 Chunks:2 Failures:0 Downgraded:0} {Peer:b Class:2 Bytes:7524797 Messages:7 Chunks:1852 Failures:0 Downgraded:0} {Peer:c Class:1 Bytes:53 Messages:1 Chunks:2 Failures:0 Downgraded:0} {Peer:c Class:2 Bytes:6283583 Messages:5 Chunks:1545 Failures:0 Downgraded:0} {Peer:d Class:0 Bytes:12354 Messages:174 Chunks:348 Failures:0 Downgraded:0} {Peer:d Class:1 Bytes:6453929 Messages:85 Chunks:1693 Failures:0 Downgraded:0} {Peer:d Class:2 Bytes:1400840 Messages:0 Chunks:344 Failures:0 Downgraded:0}]
+--- FAIL: TestPeerBackloggedPagesAtRangeCapacity (45.12s)
+FAIL
+FAIL	github.com/outpostos/OutpostNet/internal/agent	45.133s
+FAIL

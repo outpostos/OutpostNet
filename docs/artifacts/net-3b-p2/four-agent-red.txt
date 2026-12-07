@@ -1,0 +1,12 @@
+=== RUN   TestPeerBackloggedPagesAtRangeCapacity
+    egress_progress_test.go:179: producer 3 class 2 after 30.007712177s: "" read unix -><temporary-path> use of closed network connection
+    egress_progress_test.go:179: producer 2 class 2 after 30.017030518s: "" read unix -><temporary-path> use of closed network connection
+    egress_progress_test.go:240: producer 2 completed no remote exchanges
+    egress_progress_test.go:240: producer 3 completed no remote exchanges
+    egress_progress_test.go:256: P1 lost its share: 6202526/20715358
+    egress_progress_test.go:258: P0 max=40.154529ms small P1 max=524.735712ms P1 share=0.2994 total=20715358 remote P3 bytes=32768
+    egress_progress_test.go:259: remote completions=[2 2 0 0], samples=[{Peer:b Class:1 Bytes:53 Messages:1 Chunks:2 Failures:0 Downgraded:0} {Peer:b Class:2 Bytes:7229822 Messages:6 Chunks:1778 Failures:0 Downgraded:0} {Peer:c Class:1 Bytes:53 Messages:1 Chunks:2 Failures:0 Downgraded:0} {Peer:c Class:2 Bytes:5951807 Messages:5 Chunks:1464 Failures:0 Downgraded:0} {Peer:d Class:0 Bytes:12283 Messages:173 Chunks:346 Failures:0 Downgraded:0} {Peer:d Class:1 Bytes:6202579 Messages:83 Chunks:1629 Failures:0 Downgraded:0} {Peer:d Class:2 Bytes:1302536 Messages:0 Chunks:320 Failures:0 Downgraded:0} {Peer:d Class:3 Bytes:32835 Messages:1 Chunks:10 Failures:0 Downgraded:0}]
+--- FAIL: TestPeerBackloggedPagesAtRangeCapacity (45.13s)
+FAIL
+FAIL	github.com/outpostos/OutpostNet/internal/agent	46.253s
+FAIL

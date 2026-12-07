@@ -1,0 +1,10 @@
+=== RUN   TestPeerBackloggedPagesAtRangeCapacity
+    egress_progress_test.go:258: P0 max=99.825779ms small P1 max=537.104084ms P1 share=0.3059 total=21942285 remote P3 bytes=229376
+    egress_progress_test.go:259: remote completions=[2 2 2 2], samples=[{Peer:b Class:1 Bytes:53 Messages:1 Chunks:2 Failures:0 Downgraded:0} {Peer:b Class:2 Bytes:5075200 Messages:4 Chunks:1248 Failures:0 Downgraded:0} {Peer:c Class:1 Bytes:53 Messages:1 Chunks:2 Failures:0 Downgraded:0} {Peer:c Class:2 Bytes:4989184 Messages:4 Chunks:1227 Failures:0 Downgraded:0} {Peer:d Class:0 Bytes:11644 Messages:164 Chunks:328 Failures:0 Downgraded:0} {Peer:d Class:1 Bytes:6713282 Messages:84 Chunks:1756 Failures:0 Downgraded:0} {Peer:d Class:2 Bytes:4927748 Messages:4 Chunks:1213 Failures:0 Downgraded:0} {Peer:d Class:3 Bytes:229443 Messages:1 Chunks:58 Failures:0 Downgraded:0}]
+--- PASS: TestPeerBackloggedPagesAtRangeCapacity (45.18s)
+=== RUN   TestPeerBackloggedPagesAtRangeCapacity
+    egress_progress_test.go:258: P0 max=64.33519ms small P1 max=548.364773ms P1 share=0.3096 total=21968162 remote P3 bytes=176128
+    egress_progress_test.go:259: remote completions=[2 2 2 2], samples=[{Peer:b Class:1 Bytes:53 Messages:1 Chunks:2 Failures:0 Downgraded:0} {Peer:b Class:2 Bytes:4993280 Messages:4 Chunks:1228 Failures:0 Downgraded:0} {Peer:c Class:1 Bytes:53 Messages:1 Chunks:2 Failures:0 Downgraded:0} {Peer:c Class:2 Bytes:5062912 Messages:4 Chunks:1245 Failures:0 Downgraded:0} {Peer:d Class:0 Bytes:11648 Messages:164 Chunks:329 Failures:0 Downgraded:0} {Peer:d Class:1 Bytes:6800595 Messages:83 Chunks:1775 Failures:0 Downgraded:0} {Peer:d Class:2 Bytes:4927748 Messages:4 Chunks:1213 Failures:0 Downgraded:0} {Peer:d Class:3 Bytes:176195 Messages:1 Chunks:45 Failures:0 Downgraded:0}]
+--- PASS: TestPeerBackloggedPagesAtRangeCapacity (45.17s)
+PASS
+ok  	github.com/outpostos/OutpostNet/internal/agent	91.387s

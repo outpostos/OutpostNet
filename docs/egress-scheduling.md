@@ -44,7 +44,8 @@ request P0. The protected socket is the trust boundary; `Request.Source` cannot
 grant admission. Non-allowlisted or excess P0 messages become P1 before opening
 the routed connection. Stream writes are capped again as they arrive.
 
-Every peer has separate queues for each class. Peers rotate within a class.
+Every peer has separate queues for each class. Peers rotate independently within
+each class; a P0/P1 dispatch cannot restart P2's peer rotation.
 Only a ready byte chunk enters scheduling; dialing, host retries/backoff and
 waiting for remote persistence never occupy the arbiter. A blocked physical
 write excludes that peer until it finishes or is cancelled. Other peers keep
@@ -59,9 +60,15 @@ arbiter. When P1 is continuously ready its byte debt earns the configured
 fraction of **all** permits, including P0. This guarantees its share up to
 packetization error while P0 stays inside its admission budget. P2/P3 split
 unused capacity by byte weight. P3 pauses while ready P0/P1 work is queued;
-this is the explicit congestion signal. Idle classes bank no future credit.
+this is the explicit congestion signal. Idle classes accrue no new credit.
 P1 borrowing idle capacity also incurs no future debt: its share accounting applies only while P2 competes. This preserves
 P1's guarantee when lower-priority traffic becomes backlogged after an idle period.
+Queued and in-flight P1 chunks retain share credit while their peer has a
+physical write in progress. Credit retained while all P1 peers are ineligible
+is capped by the queued/in-flight P1 bytes already admitted, so a stalled peer
+cannot bank an unbounded future burst. Already earned credit survives brief
+gaps between chunks; no new credit accrues without P1 demand, and borrowing
+idle capacity never incurs future debt. See the [NET-3B-P2 diagnosis and four-agent regression](test-report-net-3b-p2.md).
 See the [NET-3B-VIS regression and scale evidence](test-report-net-3b-vis.md).
 
 For a reachable link let `C` be the budget, `M` the largest chunk, `B0` the
