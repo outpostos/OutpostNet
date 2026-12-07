@@ -48,7 +48,7 @@ type Scheduler struct {
 	queued map[string]int
 	stats  map[egressKey]EgressSample
 	order  []string
-	last   string
+	last   [4]string // Peer rotation is independent for each traffic class.
 	next   time.Time
 	// P1 byte debt; P2/P3 weighted service since both were ready.
 	p1, p2, p3 float64
@@ -240,6 +240,12 @@ func (s *Scheduler) run() {
 
 func (s *Scheduler) pick() *writeJob {
 	var available [4]bool
+	p1Pending := 0
+	for _, j := range s.busy {
+		if j.class == P1 && j.ctx.Err() == nil {
+			p1Pending += j.size
+		}
+	}
 	for k, q := range s.queues {
 		live := q[:0]
 		for _, j := range q {
@@ -253,6 +259,11 @@ func (s *Scheduler) pick() *writeJob {
 			delete(s.queues, k)
 		} else {
 			s.queues[k] = live
+			if k.class == P1 {
+				for _, j := range live {
+					p1Pending += j.size
+				}
+			}
 			if s.busy[k.node] == nil {
 				available[k.class] = true
 			}
@@ -280,7 +291,7 @@ func (s *Scheduler) pick() *writeJob {
 		class = P1
 	}
 	// Round robin peers within a class; a failed/blocked peer is skipped.
-	start := sort.SearchStrings(s.order, s.last)
+	start := sort.SearchStrings(s.order, s.last[class])
 	for i := 1; i <= len(s.order); i++ {
 		node := s.order[(start+i)%len(s.order)]
 		k := egressKey{node, class}
@@ -291,18 +302,30 @@ func (s *Scheduler) pick() *writeJob {
 		j := q[0]
 		s.queues[k] = q[1:]
 		s.queued[node] -= j.size
-		s.last = node
+		s.last[class] = node
 		// Only charge P1 for its guaranteed share while P2 competes for
 		// capacity. Borrowing an otherwise idle link must not build a debt
 		// that starves P1 when lower-priority traffic returns. P3 is paused
 		// whenever P1 is ready, so it cannot compete with P1 here.
-		if available[P1] && available[P2] {
+		if p1Pending > 0 && available[P2] {
 			s.p1 += float64(j.size) * float64(s.cfg.P1Percent) / 100
 			if class == P1 {
 				s.p1 -= float64(j.size)
 			}
+			// A physical write may briefly make every P1 chunk ineligible.
+			// Keep its share through that gap, but credit only already
+			// admitted chunks, never future work after a stalled peer recovers.
+			if !available[P1] {
+				s.p1 = min(s.p1, float64(p1Pending))
+			}
 		} else {
-			s.p1 = 0
+			// Do not earn credit or incur debt without competing P1/P2.
+			// Already earned credit survives gaps between ready chunks;
+			// idle P1 writes consume it without borrowing against the future.
+			if class == P1 {
+				s.p1 -= float64(j.size)
+			}
+			s.p1 = max(0, s.p1)
 		}
 		if !available[P3] || available[P1] {
 			s.p2 = 0

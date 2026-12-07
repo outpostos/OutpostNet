@@ -178,3 +178,63 @@ func TestEgressEightMiBQueueRejectsWithoutDroppingAcceptedChunks(t *testing.T) {
 		}
 	}
 }
+
+// Each reachable peer must rotate within its own class. Higher-priority
+// traffic to another peer must not repeatedly restart the P2 rotation.
+func TestEgressP2PeerProgressWithP1OnAnotherPeer(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	s, err := peer.NewScheduler(ctx, peer.EgressConfig{BytesPerSecond: 524288, ChunkBytes: 4096, P1Percent: 30})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var wg sync.WaitGroup
+	for _, v := range []struct {
+		node  string
+		class peer.Class
+	}{{"a", peer.P1}, {"b", peer.P2}, {"c", peer.P2}} {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			_, _ = s.Wrap(ctx, v.node, "page", v.class, &chunkSink{}).Write(make([]byte, 8<<20))
+		}()
+	}
+	start := time.Now()
+	_, err = s.Wrap(ctx, "d", "page", peer.P2, &chunkSink{}).Write(make([]byte, 128<<10))
+	cancel()
+	wg.Wait()
+	if err != nil {
+		t.Fatalf("P2 peer d did not progress at its share: %v; samples=%+v", err, s.Samples())
+	}
+	t.Logf("128KiB P2 completed in %s; samples=%+v", time.Since(start), s.Samples())
+}
+
+func TestEgressSmallP1ProgressWithP2OnAnotherPeer(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	s, err := peer.NewScheduler(ctx, peer.EgressConfig{BytesPerSecond: 524288, ChunkBytes: 4096, P1Percent: 30})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var wg sync.WaitGroup
+	for _, v := range []struct {
+		node  string
+		class peer.Class
+	}{{"a", peer.P2}, {"b", peer.P1}, {"c", peer.P1}} {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			_, _ = s.Wrap(ctx, v.node, "page", v.class, &chunkSink{}).Write(make([]byte, 8<<20))
+		}()
+	}
+	// Let all competing producers establish their backlog before the control.
+	time.Sleep(30 * time.Millisecond)
+	start := time.Now()
+	_, err = s.Wrap(ctx, "d", "control", peer.P1, &chunkSink{}).Write(make([]byte, 8<<10))
+	cancel()
+	wg.Wait()
+	if err != nil {
+		t.Fatalf("small P1 did not complete within 1s: %v; samples=%+v", err, s.Samples())
+	}
+	t.Logf("8KiB P1 completed in %s; samples=%+v", time.Since(start), s.Samples())
+}
