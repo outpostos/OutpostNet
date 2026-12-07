@@ -282,10 +282,13 @@ by the Range agent (OutpostRange#63).
 
 ### Priority egress counters
 
-The agent samples `net_egress_bytes_total`, `net_egress_messages_total`,
+The agent samples `net_egress_bytes_total`,
+`net_egress_bytes_while_p1_backlogged_total`, `net_egress_messages_total`,
 `net_egress_chunks_total`, `net_egress_failures_total` and
 `net_egress_p0_downgraded_total` through existing MetricSample events, with
 `peer_node_id` and `class` labels. Values are cumulative within the process
-epoch. See [accounting boundaries](egress-scheduling.md#observation) and the
+epoch. ADR-0010 D8 uses the backlogged counter's P1 delta over its all-class
+delta, with one configured chunk of packetization allowance; idle lending is
+excluded. See [accounting boundaries](egress-scheduling.md#observation) and the
 [D7 budget](control-plane-budget-d7.md). These counters do not imply a durable
 remote acknowledgement.

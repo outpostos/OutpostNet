@@ -82,6 +82,15 @@ func (c *Client) exchange(ctx context.Context, r Request) (net.Conn, []byte, err
 	ctx = context.WithValue(ctx, routeClassKey{}, [2]Class{r.Class, ReplyClass(r)})
 	exchangeCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
+	var finishMessage func(bool)
+	if c.Egress != nil {
+		finishMessage = c.Egress.beginMessage(r.Class, len(r.Data)+4)
+		defer func() {
+			if finishMessage != nil {
+				finishMessage(false)
+			}
+		}()
+	}
 	conn, err := c.Dial(exchangeCtx, r.Node)
 	if err != nil {
 		return nil, nil, err
@@ -105,6 +114,10 @@ func (c *Client) exchange(ctx context.Context, r Request) (net.Conn, []byte, err
 	}
 	if err = writeFrame(conn, r); err != nil {
 		return nil, nil, err
+	}
+	if finishMessage != nil {
+		finishMessage(true)
+		finishMessage = nil
 	}
 	if c.Egress != nil {
 		c.Egress.MessageSent(r.Node, r.Class)

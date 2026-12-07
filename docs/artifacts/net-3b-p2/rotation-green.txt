@@ -1,0 +1,14 @@
+=== RUN   TestEgressP2PeerProgressWithP1OnAnotherPeer
+    egress_progress_test.go:209: 128KiB P2 completed in 1.172788056s; samples=[{Peer:a Class:1 Bytes:163840 Messages:0 Chunks:40 Failures:0 Downgraded:0} {Peer:b Class:2 Bytes:126976 Messages:0 Chunks:31 Failures:0 Downgraded:0} {Peer:c Class:2 Bytes:126976 Messages:0 Chunks:31 Failures:0 Downgraded:0} {Peer:d Class:2 Bytes:131072 Messages:0 Chunks:32 Failures:0 Downgraded:0}]
+--- PASS: TestEgressP2PeerProgressWithP1OnAnotherPeer (1.17s)
+=== RUN   TestEgressSmallP1ProgressWithP2OnAnotherPeer
+    egress_progress_test.go:239: 8KiB P1 completed in 124.451377ms; samples=[{Peer:a Class:2 Bytes:49152 Messages:0 Chunks:12 Failures:0 Downgraded:0} {Peer:b Class:1 Bytes:8192 Messages:0 Chunks:2 Failures:0 Downgraded:0} {Peer:c Class:1 Bytes:12288 Messages:0 Chunks:3 Failures:0 Downgraded:0} {Peer:d Class:1 Bytes:8192 Messages:0 Chunks:2 Failures:0 Downgraded:0}]
+--- PASS: TestEgressSmallP1ProgressWithP2OnAnotherPeer (0.16s)
+=== RUN   TestEgressP2PeerProgressWithP1OnAnotherPeer
+    egress_progress_test.go:209: 128KiB P2 completed in 1.167790175s; samples=[{Peer:a Class:1 Bytes:163840 Messages:0 Chunks:40 Failures:0 Downgraded:0} {Peer:b Class:2 Bytes:126976 Messages:0 Chunks:31 Failures:0 Downgraded:0} {Peer:c Class:2 Bytes:126976 Messages:0 Chunks:31 Failures:0 Downgraded:0} {Peer:d Class:2 Bytes:131072 Messages:0 Chunks:32 Failures:0 Downgraded:0}]
+--- PASS: TestEgressP2PeerProgressWithP1OnAnotherPeer (1.17s)
+=== RUN   TestEgressSmallP1ProgressWithP2OnAnotherPeer
+    egress_progress_test.go:239: 8KiB P1 completed in 101.870624ms; samples=[{Peer:a Class:2 Bytes:40960 Messages:0 Chunks:10 Failures:0 Downgraded:0} {Peer:b Class:1 Bytes:8192 Messages:0 Chunks:2 Failures:0 Downgraded:0} {Peer:c Class:1 Bytes:8192 Messages:0 Chunks:2 Failures:0 Downgraded:0} {Peer:d Class:1 Bytes:8192 Messages:0 Chunks:2 Failures:0 Downgraded:0}]
+--- PASS: TestEgressSmallP1ProgressWithP2OnAnotherPeer (0.13s)
+PASS
+ok  	github.com/outpostos/OutpostNet/pkg/peer	4.565s

@@ -1,0 +1,9 @@
+=== RUN   TestPeerBackloggedPagesAtRangeCapacity
+    egress_progress_test.go:202: small P1 latency 1.147554203s > 1s
+    egress_progress_test.go:256: P1 lost its share: 5609907/19228667
+    egress_progress_test.go:258: P0 max=478.593078ms small P1 max=1.147552828s P1 share=0.2917 total=19228667 remote P3 bytes=266240
+    egress_progress_test.go:259: remote completions=[2 2 2 2], samples=[{Peer:b Class:1 Bytes:53 Messages:1 Chunks:2 Failures:0 Downgraded:0} {Peer:b Class:2 Bytes:4452608 Messages:4 Chunks:1096 Failures:0 Downgraded:0} {Peer:c Class:1 Bytes:53 Messages:1 Chunks:2 Failures:0 Downgraded:0} {Peer:c Class:2 Bytes:4456704 Messages:4 Chunks:1097 Failures:0 Downgraded:0} {Peer:d Class:0 Bytes:11076 Messages:156 Chunks:312 Failures:0 Downgraded:0} {Peer:d Class:1 Bytes:5609960 Messages:82 Chunks:1483 Failures:0 Downgraded:0} {Peer:d Class:2 Bytes:4448516 Messages:4 Chunks:1096 Failures:0 Downgraded:0} {Peer:d Class:3 Bytes:266307 Messages:1 Chunks:67 Failures:0 Downgraded:0}]
+--- FAIL: TestPeerBackloggedPagesAtRangeCapacity (45.19s)
+FAIL
+FAIL	github.com/outpostos/OutpostNet/internal/agent	46.322s
+FAIL

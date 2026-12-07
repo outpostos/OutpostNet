@@ -31,8 +31,14 @@ GOOS=linux GOARCH=amd64 go build -o ./build/egressload-linux ./tools/egressload
 ```
 
 Run real replication and durable delivery concurrently, and collect native agent
-observations for **all four** participants. Use their independent byte counters
-for P1's share of total capacity. Require successful remote completions from
+observations for **all four** participants. ADR-0010 D8 measures P1's share only
+while P1 is backlogged. On each source agent, take start/end deltas of
+`net_egress_bytes_while_p1_backlogged_total`, summing every peer and class for
+the denominator and only `class=P1` for the numerator. Require
+`P1_bytes + chunk_bytes >= 0.30 * total_bytes` and a nonzero denominator.
+Use this same counter and process epoch for both sides; the whole-window
+`net_egress_bytes_total` includes correct idle lending and is not the share
+denominator. Require successful remote completions from
 every P1/P2 page producer and sustained activity in the measurement window;
 producer summaries include zero-completion producers. `p0`, `p1`, `low-page`,
 `tunnel-open` and window rows retain the Range priority fixture's field names;
@@ -41,9 +47,13 @@ bytes when its stream closes. P3 pauses under continuous P1 congestion, per
 ADR-0010. Cancellation at the window boundary is excluded from completed-call
 latency samples and summaries; retained summaries expose incomplete producers.
 
-This is an offered-load generator, not a referee. Exit status does not qualify
+Local mode emits a `p1-share` row and fails this share gate using
+`EgressSample.BytesWhileP1Backlogged` (30%, one 4096-byte chunk allowance).
+Agent load mode obtains its counters from the source agent's observation
+stream, so its exit status does not judge share. This is an offered-load
+generator; exit status does not qualify
 latency, share, queue occupancy, persistence, or a VM deployment. Judge P0 ≤500 ms,
-small P1 ≤1 s, the 30% share (allowing the existing packetization bound), remote
+small P1 ≤1 s, the 30% backlogged share (allowing one chunk), remote
 page completion, real product arrivals/consumer ACKs, and received tunnel bytes
 using the Range evidence. Small controls are periodic because the large P1 pages already keep that class
 backlogged; this leaves room for each page to finish inside the existing 30 s

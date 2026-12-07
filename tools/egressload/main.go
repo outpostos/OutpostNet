@@ -61,6 +61,7 @@ func run() error {
 		return a, nil
 	}
 	var client *peer.Client
+	var scheduler *peer.Scheduler
 	switch *mode {
 	case "serve":
 		if *socket == "" {
@@ -84,6 +85,7 @@ func run() error {
 		if err != nil {
 			return err
 		}
+		scheduler = sched
 		ln, err := net.Listen("tcp", "127.0.0.1:0")
 		if err != nil {
 			return err
@@ -170,6 +172,10 @@ func run() error {
 		return loadCtx.Err()
 	}
 	log(map[string]any{"kind": "window-start", "time": float64(time.Now().UnixNano()) / 1e9})
+	var before []peer.EgressSample
+	if scheduler != nil {
+		before = scheduler.Samples()
+	}
 	for range *workers {
 		producer("p1-page", peer.P1, 768<<10, 0)
 		producer("low-page", peer.P2, 768<<10, 0)
@@ -181,5 +187,33 @@ func run() error {
 	<-loadCtx.Done()
 	wg.Wait()
 	log(map[string]any{"kind": "window-end", "time": float64(time.Now().UnixNano()) / 1e9})
+	if scheduler != nil {
+		return checkShare(before, scheduler.Samples(), log)
+	}
+	return nil
+}
+
+// Local mode can judge share directly from native scheduler counters. Agent
+// mode uses the same counters on the source agent's observation stream.
+func checkShare(before, after []peer.EgressSample, log func(any)) error {
+	var p1, total uint64
+	for _, sample := range after {
+		bytes := sample.BytesWhileP1Backlogged
+		for _, old := range before {
+			if old.Peer == sample.Peer && old.Class == sample.Class {
+				bytes -= old.BytesWhileP1Backlogged
+			}
+		}
+		total += bytes
+		if sample.Class == peer.P1 {
+			p1 += bytes
+		}
+	}
+	// Local mode uses the ADR default 30% and a 4096-byte chunk.
+	ok := total > 0 && float64(p1+4096) >= .30*float64(total)
+	log(map[string]any{"kind": "p1-share", "p1_backlogged_bytes": p1, "total_backlogged_bytes": total, "chunk_bytes": 4096, "ok": ok})
+	if !ok {
+		return fmt.Errorf("P1 backlogged share below 30%% less one chunk (or no backlogged bytes): %d/%d", p1, total)
+	}
 	return nil
 }

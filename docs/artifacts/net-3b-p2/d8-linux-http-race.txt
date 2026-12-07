@@ -1,0 +1,89 @@
+Source: a4b50e5fbd28a11e1dc0959374c63071eb39e3a4
+CI: https://github.com/outpostos/OutpostNet/actions/runs/47904667141
+OUTPOSTNET_TEST_TRANSPORT=http make test (go test -race -count=1 ./...)
+
+NTS: --- PASS: TestRenderGroupNTSGolden (0.00s)
+NTS: --- PASS: TestRenderGroupNTSGolden/group (0.00s)
+NTS: --- PASS: TestRenderGroupNTSGolden/shm-pps (0.00s)
+NTS: --- PASS: TestRenderGroupNTSGolden/sock-pps (0.00s)
+NTS: --- PASS: TestRenderNonDefaultPortsGolden (0.00s)
+NTS: --- PASS: TestRenderOrphanOnlyGolden (0.00s)
+NTS: --- PASS: TestRenderRejectsUnsafeInput (0.00s)
+NTS: --- PASS: TestRenderOnlyGroupSourcesAndDeterministic (0.00s)
+NTS: --- PASS: TestChronyRealNTSGroupAndForeignCA (2.78s)
+NTS: --- PASS: TestTimeReadyDefaultLocalDwell (0.45s)
+NTS: --- PASS: TestTimeReadyOrphan (0.46s)
+NTS: --- PASS: TestTimeReadyLocalThenSynchronized (0.36s)
+NTS: --- PASS: TestTimeReadyLocalDwellResets (16.24s)
+NTS: --- PASS: TestTimeReadyLocalDwellResets/source_with_large_correction (4.06s)
+NTS: --- PASS: TestTimeReadyLocalDwellResets/no_reference (4.06s)
+NTS: --- PASS: TestTimeReadyLocalDwellResets/malformed_report (4.06s)
+NTS: --- PASS: TestTimeReadyLocalDwellResets/query_failure (4.06s)
+NTS: --- PASS: TestTimeReadyTimeoutActions (0.75s)
+NTS: --- PASS: TestTimeReadyTimeoutActions/default (0.25s)
+NTS: --- PASS: TestTimeReadyTimeoutActions/start (0.25s)
+NTS: --- PASS: TestTimeReadyTimeoutActions/fail (0.25s)
+NTS: --- PASS: TestTimeReadyTracking (9.55s)
+NTS: --- PASS: TestTimeReadyTracking/follower (0.05s)
+NTS: --- PASS: TestTimeReadyTracking/negative_correction (0.05s)
+NTS: --- PASS: TestTimeReadyTracking/slewing (1.05s)
+NTS: --- PASS: TestTimeReadyTracking/unsynchronized_follower (1.05s)
+NTS: --- PASS: TestTimeReadyTracking/inactive_orphan (1.05s)
+NTS: --- PASS: TestTimeReadyTracking/orphan_leap_not_normal (1.05s)
+NTS: --- PASS: TestTimeReadyTracking/zero_refid (1.05s)
+NTS: --- PASS: TestTimeReadyTracking/invalid_stratum (1.05s)
+NTS: --- PASS: TestTimeReadyTracking/nonfinite_correction (1.05s)
+NTS: --- PASS: TestTimeReadyTracking/truncated (1.05s)
+NTS: --- PASS: TestTimeReadyTracking/query_error_text (1.05s)
+NTS: --- PASS: TestTimeReadyQueryFailures (1.05s)
+NTS: --- PASS: TestTimeReadyQueryFailures/unavailable (0.35s)
+NTS: --- PASS: TestTimeReadyQueryFailures/query_failure (0.35s)
+NTS: --- PASS: TestTimeReadyQueryFailures/hung_query (0.35s)
+NTS: --- PASS: TestTimeReadyInvalidOptions (0.43s)
+NTS: ok  	github.com/outpostos/OutpostNet/internal/chrony	33.082s
+OUTPOSTNET_TEST_TRANSPORT: http
+Running tests...
+go test -race -count=1 ./...
+?   	github.com/outpostos/OutpostNet/cmd/outpostnet-agent	[no test files]
+ok  	github.com/outpostos/OutpostNet/cmd/outpostnet-agent/app	1.409s
+?   	github.com/outpostos/OutpostNet/cmd/outpostnet-controller	[no test files]
+?   	github.com/outpostos/OutpostNet/cmd/outpostnet-controller/app	[no test files]
+?   	github.com/outpostos/OutpostNet/cmd/outpostnet-server	[no test files]
+?   	github.com/outpostos/OutpostNet/cmd/outpostnet-server/app	[no test files]
+?   	github.com/outpostos/OutpostNet/cmd/outpostnet-service	[no test files]
+?   	github.com/outpostos/OutpostNet/cmd/outpostnet-service/app	[no test files]
+?   	github.com/outpostos/OutpostNet/cmd/outpostnet-sidecar	[no test files]
+?   	github.com/outpostos/OutpostNet/cmd/outpostnet-sidecar/app	[no test files]
+ok  	github.com/outpostos/OutpostNet/cmd/outpostnet-state-reset	1.027s
+ok  	github.com/outpostos/OutpostNet/deploy/docker	1.454s
+?   	github.com/outpostos/OutpostNet/docs/artifacts/v2-net19/order-counterexample	[no test files]
+ok  	github.com/outpostos/OutpostNet/internal/agent	54.137s
+ok  	github.com/outpostos/OutpostNet/internal/chrony	30.796s
+ok  	github.com/outpostos/OutpostNet/internal/controller/reconciler	2.080s
+ok  	github.com/outpostos/OutpostNet/internal/controller/webhook	1.075s
+ok  	github.com/outpostos/OutpostNet/internal/meshdirectory	2.088s
+ok  	github.com/outpostos/OutpostNet/internal/observation	1.114s
+?   	github.com/outpostos/OutpostNet/internal/observation/observationtest	[no test files]
+?   	github.com/outpostos/OutpostNet/internal/peerredact	[no test files]
+ok  	github.com/outpostos/OutpostNet/internal/server	2.561s
+ok  	github.com/outpostos/OutpostNet/internal/servicehost	46.199s
+ok  	github.com/outpostos/OutpostNet/internal/sidecar	1.318s
+ok  	github.com/outpostos/OutpostNet/pkg/agentconfig	1.028s
+ok  	github.com/outpostos/OutpostNet/pkg/annotations	1.016s
+ok  	github.com/outpostos/OutpostNet/pkg/config	1.019s
+ok  	github.com/outpostos/OutpostNet/pkg/delivery	158.688s
+ok  	github.com/outpostos/OutpostNet/pkg/peer	9.844s
+?   	github.com/outpostos/OutpostNet/pkg/peerconfig	[no test files]
+ok  	github.com/outpostos/OutpostNet/pkg/protocol	1.021s
+ok  	github.com/outpostos/OutpostNet/pkg/service	6.225s
+ok  	github.com/outpostos/OutpostNet/pkg/state	143.754s
+?   	github.com/outpostos/OutpostNet/pkg/state/httpauth	[no test files]
+ok  	github.com/outpostos/OutpostNet/pkg/tunnel	14.962s
+ok  	github.com/outpostos/OutpostNet/pkg/tunnel/tlsutil	1.059s
+?   	github.com/outpostos/OutpostNet/pkg/version	[no test files]
+ok  	github.com/outpostos/OutpostNet/test/e2e	3.644s
+ok  	github.com/outpostos/OutpostNet/tools/digestcost	1.016s
+ok  	github.com/outpostos/OutpostNet/tools/egressload	1.028s
+?   	github.com/outpostos/OutpostNet/tools/replicost	[no test files]
+
+CI conclusion: success (NTS, format, vet, full race matrix, Linux agent build).

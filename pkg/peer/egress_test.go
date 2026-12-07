@@ -329,12 +329,12 @@ func TestEgressConstrainedMessagesAndTunnel(t *testing.T) {
 	time.Sleep(time.Second)
 	var total, p1 uint64
 	for _, v := range s.Samples() {
-		total += v.Bytes
+		total += v.BytesWhileP1Backlogged
 		if v.Class == peer.P1 {
-			p1 += v.Bytes
+			p1 += v.BytesWhileP1Backlogged
 		}
 	}
-	if float64(p1+2*4096) < float64(total)*0.30 {
+	if total == 0 || float64(p1+4096) < float64(total)*0.30 {
 		t.Fatalf("P1 got %d/%d bytes; below 30%% less one-chunk error", p1, total)
 	}
 	t.Logf("capacity=524288 B/s chunk=4096 P0_burst=4096 P0_wait=%s P1_wait=%s P1_bytes=%d total_bytes=%d", p0wait, p1wait, p1, total)

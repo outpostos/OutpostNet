@@ -1,0 +1,47 @@
+Supplemental Mac HTTP follow-up: interrupted after both full Linux matrices passed.
+This is not a full-matrix success; remaining packages and the extra Mac agent run were not completed.
+Source: a4b50e5; TMPDIR=/tmp OUTPOSTNET_TEST_TRANSPORT=http go test -race -count=1 -p=1 -json ./...
+
+skip github.com/outpostos/OutpostNet/cmd/outpostnet-agent 0s
+pass github.com/outpostos/OutpostNet/cmd/outpostnet-agent/app 3.451s
+skip github.com/outpostos/OutpostNet/cmd/outpostnet-controller 0s
+skip github.com/outpostos/OutpostNet/cmd/outpostnet-controller/app 0s
+skip github.com/outpostos/OutpostNet/cmd/outpostnet-server 0s
+skip github.com/outpostos/OutpostNet/cmd/outpostnet-server/app 0s
+skip github.com/outpostos/OutpostNet/cmd/outpostnet-service 0s
+skip github.com/outpostos/OutpostNet/cmd/outpostnet-service/app 0s
+skip github.com/outpostos/OutpostNet/cmd/outpostnet-sidecar 0s
+skip github.com/outpostos/OutpostNet/cmd/outpostnet-sidecar/app 0s
+pass github.com/outpostos/OutpostNet/cmd/outpostnet-state-reset 1.587s
+pass github.com/outpostos/OutpostNet/deploy/docker 1.925s
+skip github.com/outpostos/OutpostNet/docs/artifacts/v2-net19/order-counterexample 0s
+=== RUN   TestAgentBoundAddrsResolvePortZero
+2026/12/07 11:56:21 INFO agent starting tunnels=1 exports=1 imports=0
+2026/12/07 11:56:21 INFO metrics server started addr=127.0.0.1:59127
+2026/12/07 11:56:21 INFO config persisted version=1 path=/tmp/TestAgentBoundAddrsResolvePortZero2144827075/001/agent-config.yaml
+2026/12/07 11:56:21 INFO added route tunnel=server listen_addr=127.0.0.1:0 remote_region=edge service=echo-svc addr=127.0.0.1:59125
+2026/12/07 11:56:21 INFO tunnel server listening tunnel=server listen_addr=127.0.0.1:0 remote_region=edge addr=127.0.0.1:57930
+2026/12/07 11:56:21 INFO tunnel server started tunnel=server listen_addr=127.0.0.1:0 remote_region=edge addr=127.0.0.1:57930
+2026/12/07 11:56:21 INFO agent ready health_addr=127.0.0.1:59126
+2026/12/07 11:56:21 INFO agent starting tunnels=1 exports=0 imports=1
+2026/12/07 11:56:21 INFO metrics server started addr=127.0.0.1:59131
+2026/12/07 11:56:21 INFO config persisted version=1 path=/tmp/TestAgentBoundAddrsResolvePortZero2144827075/002/agent-config.yaml
+2026/12/07 11:56:21 INFO tunnel state changed remote=cloud state=connecting
+2026/12/07 11:56:26 INFO tunnel state changed remote=cloud state=disconnected
+    agent_test.go:115: agent exited before ready: start tunnels: start tunnel client for cloud: connect to 127.0.0.1:57930: quic dial 127.0.0.1:57930: timeout: no recent network activity
+2026/12/07 11:56:26 INFO agent shutting down
+2026/12/07 11:56:26 INFO all tunnels stopped
+--- FAIL: TestAgentBoundAddrsResolvePortZero (5.04s)
+=== RUN   TestPeerBackloggedPagesAtRangeCapacity
+    egress_progress_test.go:260: P0 max=168.612933ms small P1 max=548.90478ms P1 backlogged share=0.3082 P1=6179255 total=20048084 all bytes=20322729 remote P3 bytes=122880
+    egress_progress_test.go:261: remote completions=[2 2 2 2], samples=[{Peer:b Class:1 Bytes:53 Messages:1 Chunks:2 Failures:0 Downgraded:0 BytesWhileP1Backlogged:53} {Peer:b Class:2 Bytes:4686080 Messages:4 Chunks:1153 Failures:0 Downgraded:0 BytesWhileP1Backlogged:4620544} {Peer:c Class:1 Bytes:53 Messages:1 Chunks:2 Failures:0 Downgraded:0 BytesWhileP1Backlogged:53} {Peer:c Class:2 Bytes:4710656 Messages:4 Chunks:1159 Failures:0 Downgraded:0 BytesWhileP1Backlogged:4641024} {Peer:d Class:0 Bytes:11502 Messages:162 Chunks:324 Failures:0 Downgraded:0 BytesWhileP1Backlogged:11289} {Peer:d Class:1 Bytes:6179308 Messages:82 Chunks:1623 Failures:0 Downgraded:0 BytesWhileP1Backlogged:6179308} {Peer:d Class:2 Bytes:4628740 Messages:4 Chunks:1140 Failures:0 Downgraded:0 BytesWhileP1Backlogged:4567300} {Peer:d Class:3 Bytes:122947 Messages:1 Chunks:32 Failures:0 Downgraded:0 BytesWhileP1Backlogged:28672}]
+--- PASS: TestPeerBackloggedPagesAtRangeCapacity (45.18s)
+fail github.com/outpostos/OutpostNet/internal/agent 58.596s
+pass github.com/outpostos/OutpostNet/internal/chrony 36.246s
+pass github.com/outpostos/OutpostNet/internal/controller/reconciler 2.95s
+pass github.com/outpostos/OutpostNet/internal/controller/webhook 2.035s
+pass github.com/outpostos/OutpostNet/internal/meshdirectory 2.642s
+pass github.com/outpostos/OutpostNet/internal/observation 1.7269999999999999s
+skip github.com/outpostos/OutpostNet/internal/observation/observationtest 0s
+skip github.com/outpostos/OutpostNet/internal/peerredact 0s
+pass github.com/outpostos/OutpostNet/internal/server 3.079s

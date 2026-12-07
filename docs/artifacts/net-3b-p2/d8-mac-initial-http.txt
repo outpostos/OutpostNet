@@ -1,0 +1,110 @@
+Initial Mac HTTP matrix (parallel packages, default TMPDIR). Failed; retained for transparency.
+Source: a4b50e5; command: OUTPOSTNET_TEST_TRANSPORT=http go test -race -count=1 -json ./...
+skip github.com/outpostos/OutpostNet/cmd/outpostnet-agent 0.001s
+skip github.com/outpostos/OutpostNet/cmd/outpostnet-controller 0s
+skip github.com/outpostos/OutpostNet/cmd/outpostnet-controller/app 0s
+skip github.com/outpostos/OutpostNet/cmd/outpostnet-server 0s
+skip github.com/outpostos/OutpostNet/cmd/outpostnet-server/app 0s
+skip github.com/outpostos/OutpostNet/cmd/outpostnet-service 0s
+skip github.com/outpostos/OutpostNet/cmd/outpostnet-service/app 0s
+skip github.com/outpostos/OutpostNet/cmd/outpostnet-sidecar 0s
+skip github.com/outpostos/OutpostNet/cmd/outpostnet-sidecar/app 0s
+pass github.com/outpostos/OutpostNet/cmd/outpostnet-state-reset 2.465s
+skip github.com/outpostos/OutpostNet/docs/artifacts/v2-net19/order-counterexample 0s
+=== RUN   TestChronyCLIRendersLiveNetPeerSet
+    chrony_test.go:191: listen unix <mac-temp>/TestChronyCLIRendersLiveNetPeerSet3053044944/001/net.sock: bind: invalid argument
+--- FAIL: TestChronyCLIRendersLiveNetPeerSet (0.03s)
+fail github.com/outpostos/OutpostNet/cmd/outpostnet-agent/app 5.907s
+pass github.com/outpostos/OutpostNet/deploy/docker 2.856s
+pass github.com/outpostos/OutpostNet/internal/controller/reconciler 5.424s
+pass github.com/outpostos/OutpostNet/internal/controller/webhook 5.251s
+=== RUN   TestPeerBackloggedPagesAtRangeCapacity
+pass github.com/outpostos/OutpostNet/internal/meshdirectory 3.19s
+skip github.com/outpostos/OutpostNet/internal/observation/observationtest 0s
+skip github.com/outpostos/OutpostNet/internal/peerredact 0s
+pass github.com/outpostos/OutpostNet/internal/observation 2.721s
+    egress_progress_test.go:227: P0 latency 816.242019ms > 500ms
+    egress_progress_test.go:202: small P1 latency 1.40212016s > 1s
+    egress_progress_test.go:202: small P1 latency 1.40143285s > 1s
+    egress_progress_test.go:202: small P1 latency 1.403703159s > 1s
+    egress_progress_test.go:202: small P1 latency 1.560930151s > 1s
+    egress_progress_test.go:227: P0 latency 744.612092ms > 500ms
+pass github.com/outpostos/OutpostNet/internal/server 4.686s
+pass github.com/outpostos/OutpostNet/internal/sidecar 4.065s
+pass github.com/outpostos/OutpostNet/pkg/agentconfig 1.575s
+pass github.com/outpostos/OutpostNet/pkg/annotations 1.516s
+pass github.com/outpostos/OutpostNet/pkg/config 1.561s
+pass github.com/outpostos/OutpostNet/internal/chrony 47.526s
+    egress_progress_test.go:260: P0 max=816.239999ms small P1 max=1.560928539s P1 backlogged share=0.3047 P1=5910216 total=19393808 all bytes=19496279 remote P3 bytes=114688
+    egress_progress_test.go:261: remote completions=[2 2 2 2], samples=[{Peer:b Class:1 Bytes:53 Messages:1 Chunks:2 Failures:0 Downgraded:0 BytesWhileP1Backlogged:53} {Peer:b Class:2 Bytes:4378880 Messages:4 Chunks:1078 Failures:0 Downgraded:0 BytesWhileP1Backlogged:4354304} {Peer:c Class:1 Bytes:53 Messages:1 Chunks:2 Failures:0 Downgraded:0 BytesWhileP1Backlogged:53} {Peer:c Class:2 Bytes:4395264 Messages:4 Chunks:1082 Failures:0 Downgraded:0 BytesWhileP1Backlogged:4370688} {Peer:d Class:0 Bytes:11147 Messages:157 Chunks:314 Failures:0 Downgraded:0 BytesWhileP1Backlogged:11076} {Peer:d Class:1 Bytes:5910269 Messages:81 Chunks:1555 Failures:0 Downgraded:0 BytesWhileP1Backlogged:5910269} {Peer:d Class:2 Bytes:4702468 Messages:4 Chunks:1158 Failures:0 Downgraded:0 BytesWhileP1Backlogged:4677892} {Peer:d Class:3 Bytes:114755 Messages:1 Chunks:30 Failures:0 Downgraded:0 BytesWhileP1Backlogged:69632}]
+--- FAIL: TestPeerBackloggedPagesAtRangeCapacity (45.22s)
+=== RUN   TestAgentObservationReportsTunnelPeer
+2026/12/07 11:50:49 INFO tunnel server listening addr=127.0.0.1:55072
+2026/12/07 11:50:49 INFO accepted connection remote=127.0.0.1:55389
+2026/12/07 11:50:49 INFO accepted peer connection registered node_id=node-a remote=127.0.0.1:55389
+    observation_test.go:119: agent exited: start management server: listen unix management socket: listen unix <mac-temp>/TestAgentObservationReportsTunnelPeer3615393544/002/mgmt.sock: bind: invalid argument
+pass github.com/outpostos/OutpostNet/pkg/peer 10.643s
+skip github.com/outpostos/OutpostNet/pkg/peerconfig 0s
+pass github.com/outpostos/OutpostNet/pkg/protocol 1.5470000000000002s
+pass github.com/outpostos/OutpostNet/internal/servicehost 48.588s
+pass github.com/outpostos/OutpostNet/pkg/service 6.801s
+    observation_test.go:84: agent did not stop
+--- FAIL: TestAgentObservationReportsTunnelPeer (15.04s)
+=== RUN   TestObservationListenFailureDoesNotStopAgent
+    observation_test.go:177: agent exited: start management server: listen unix management socket: listen unix <mac-temp>/TestObservationListenFailureDoesNotStopAgent1137807324/002/mgmt.sock: bind: invalid argument
+skip github.com/outpostos/OutpostNet/pkg/state/httpauth 0s
+    observation_test.go:84: agent did not stop
+--- FAIL: TestObservationListenFailureDoesNotStopAgent (15.03s)
+=== RUN   TestRelayDirectAndRelay
+2026/12/07 11:51:21 INFO agent starting tunnels=1 exports=1 imports=0
+2026/12/07 11:51:21 INFO metrics server started addr=127.0.0.1:56948
+2026/12/07 11:51:21 INFO config persisted version=1 path=<mac-temp>/TestRelayDirectAndRelay3823763727/001/agent-config.yaml
+2026/12/07 11:51:21 INFO added route tunnel=server listen_addr=127.0.0.1:0 remote_region=region-a service=direct-svc addr=127.0.0.1:56945
+2026/12/07 11:51:21 INFO tunnel server listening tunnel=server listen_addr=127.0.0.1:0 remote_region=region-a addr=127.0.0.1:51724
+2026/12/07 11:51:21 INFO tunnel server started tunnel=server listen_addr=127.0.0.1:0 remote_region=region-a addr=127.0.0.1:51724
+2026/12/07 11:51:21 INFO agent ready health_addr=127.0.0.1:56947
+2026/12/07 11:51:21 INFO agent starting tunnels=1 exports=1 imports=0
+2026/12/07 11:51:21 INFO metrics server started addr=127.0.0.1:56952
+2026/12/07 11:51:21 INFO config persisted version=1 path=<mac-temp>/TestRelayDirectAndRelay3823763727/002/agent-config.yaml
+2026/12/07 11:51:21 INFO added route tunnel=server listen_addr=127.0.0.1:0 remote_region=region-c service=relay-svc addr=127.0.0.1:56946
+2026/12/07 11:51:21 INFO tunnel server listening tunnel=server listen_addr=127.0.0.1:0 remote_region=region-c addr=127.0.0.1:63369
+2026/12/07 11:51:21 INFO tunnel server started tunnel=server listen_addr=127.0.0.1:0 remote_region=region-c addr=127.0.0.1:63369
+2026/12/07 11:51:21 INFO agent ready health_addr=127.0.0.1:56951
+2026/12/07 11:51:21 INFO agent starting tunnels=2 exports=0 imports=0
+2026/12/07 11:51:21 INFO metrics server started addr=127.0.0.1:56955
+2026/12/07 11:51:21 INFO config persisted version=1 path=<mac-temp>/TestRelayDirectAndRelay3823763727/003/agent-config.yaml
+2026/12/07 11:51:21 INFO tunnel server listening tunnel=server listen_addr=127.0.0.1:0 remote_region=region-a addr=127.0.0.1:61862
+2026/12/07 11:51:21 INFO tunnel server started tunnel=server listen_addr=127.0.0.1:0 remote_region=region-a addr=127.0.0.1:61862
+2026/12/07 11:51:21 INFO tunnel state changed remote=region-d state=connecting
+2026/12/07 11:51:21 INFO tunnel state changed remote=region-d state=connected
+2026/12/07 11:51:21 INFO managed client connected tunnel=client remote=region-d addr=127.0.0.1:63369
+2026/12/07 11:51:21 INFO tunnel client connected remote_region=region-d addr=127.0.0.1:63369
+2026/12/07 11:51:21 INFO relay rule added service=relay-svc from=region-a to=region-d max_hops=3
+2026/12/07 11:51:21 INFO agent ready health_addr=127.0.0.1:56954
+2026/12/07 11:51:21 INFO accepted connection tunnel=server listen_addr=127.0.0.1:0 remote_region=region-c remote=127.0.0.1:61823
+2026/12/07 11:51:21 INFO agent starting tunnels=2 exports=0 imports=2
+2026/12/07 11:51:21 INFO metrics server started addr=127.0.0.1:56959
+2026/12/07 11:51:21 INFO config persisted version=1 path=<mac-temp>/TestRelayDirectAndRelay3823763727/004/agent-config.yaml
+2026/12/07 11:51:21 INFO tunnel state changed remote=region-b state=connecting
+pass github.com/outpostos/OutpostNet/pkg/tunnel 15.61s
+pass github.com/outpostos/OutpostNet/pkg/tunnel/tlsutil 1.7069999999999999s
+skip github.com/outpostos/OutpostNet/pkg/version 0.003s
+2026/12/07 11:51:26 INFO tunnel state changed remote=region-b state=disconnected
+    relay_test.go:471: agent exited before ready: start tunnels: start tunnel client for region-b: connect to 127.0.0.1:51724: quic dial 127.0.0.1:51724: timeout: no recent network activity
+2026/12/07 11:51:26 INFO agent shutting down
+2026/12/07 11:51:26 INFO graceful shutdown initiated tunnel=client remote=region-d timeout=5s
+2026/12/07 11:51:26 INFO all streams completed, closing connection tunnel=client remote=region-d
+2026/12/07 11:51:26 INFO tunnel state changed remote=region-d state=disconnected
+2026/12/07 11:51:26 INFO all tunnels stopped
+2026/12/07 11:51:26 INFO agent shutting down
+2026/12/07 11:51:26 INFO all tunnels stopped
+2026/12/07 11:51:26 INFO agent shutting down
+2026/12/07 11:51:26 INFO all tunnels stopped
+--- FAIL: TestRelayDirectAndRelay (5.15s)
+fail github.com/outpostos/OutpostNet/internal/agent 93.574s
+pass github.com/outpostos/OutpostNet/test/e2e 4.395s
+pass github.com/outpostos/OutpostNet/tools/digestcost 1.903s
+skip github.com/outpostos/OutpostNet/tools/replicost 0s
+pass github.com/outpostos/OutpostNet/tools/egressload 2.2439999999999998s
+pass github.com/outpostos/OutpostNet/pkg/delivery 286.459s
+pass github.com/outpostos/OutpostNet/pkg/state 297.281s
