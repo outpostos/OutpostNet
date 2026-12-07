@@ -240,21 +240,23 @@ func TestPeerBackloggedPagesAtRangeCapacity(t *testing.T) {
 			t.Errorf("producer %d completed no remote exchanges", i)
 		}
 	}
-	var total, p1 uint64
+	var total, p1, allBytes uint64
 	for _, v := range a.tunnels.EgressSamples() {
 		for _, old := range before {
 			if old.Peer == v.Peer && old.Class == v.Class {
+				v.BytesWhileP1Backlogged -= old.BytesWhileP1Backlogged
 				v.Bytes -= old.Bytes
 			}
 		}
-		total += v.Bytes
+		total += v.BytesWhileP1Backlogged
+		allBytes += v.Bytes
 		if v.Class == peer.P1 {
-			p1 += v.Bytes
+			p1 += v.BytesWhileP1Backlogged
 		}
 	}
-	if float64(p1+8192) < .30*float64(total) {
-		t.Errorf("P1 lost its share: %d/%d", p1, total)
+	if total == 0 || float64(p1+4096) < .30*float64(total) {
+		t.Errorf("P1 lost its backlogged share: %d/%d", p1, total)
 	}
-	t.Logf("P0 max=%s small P1 max=%s P1 share=%.4f total=%d remote P3 bytes=%d", time.Duration(p0Max.Load()), time.Duration(p1Max.Load()), float64(p1)/float64(total), total, bulkReceived.Load())
+	t.Logf("P0 max=%s small P1 max=%s P1 backlogged share=%.4f P1=%d total=%d all bytes=%d remote P3 bytes=%d", time.Duration(p0Max.Load()), time.Duration(p1Max.Load()), float64(p1)/float64(total), p1, total, allBytes, bulkReceived.Load())
 	t.Logf("remote completions=[%d %d %d %d], samples=%+v", completed[0].Load(), completed[1].Load(), completed[2].Load(), completed[3].Load(), a.tunnels.EgressSamples())
 }

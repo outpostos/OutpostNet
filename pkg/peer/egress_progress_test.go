@@ -38,17 +38,17 @@ func TestEgressP1ShareAfterIdleCapacity(t *testing.T) {
 	for _, v := range s.Samples() {
 		for _, old := range before {
 			if old.Peer == v.Peer && old.Class == v.Class {
-				v.Bytes -= old.Bytes
+				v.BytesWhileP1Backlogged -= old.BytesWhileP1Backlogged
 			}
 		}
-		total += v.Bytes
+		total += v.BytesWhileP1Backlogged
 		if v.Class == peer.P1 {
-			p1 += v.Bytes
+			p1 += v.BytesWhileP1Backlogged
 		}
 	}
 	cancel()
 	wg.Wait()
-	if float64(p1+2*4096) < .30*float64(total) {
+	if total == 0 || float64(p1+4096) < .30*float64(total) {
 		t.Fatalf("P1 lost its 30%% share after borrowing idle capacity: P1=%d total=%d", p1, total)
 	}
 	t.Logf("P1=%d total=%d share=%.3f", p1, total, float64(p1)/float64(total))
@@ -132,12 +132,12 @@ func TestEgressBackloggedLargePages(t *testing.T) {
 	wg.Wait()
 	var total, p1 uint64
 	for _, v := range s.Samples() {
-		total += v.Bytes
+		total += v.BytesWhileP1Backlogged
 		if v.Class == peer.P1 {
-			p1 += v.Bytes
+			p1 += v.BytesWhileP1Backlogged
 		}
 	}
-	if float64(p1+2*4096) < .3*float64(total) {
+	if total == 0 || float64(p1+4096) < .3*float64(total) {
 		t.Fatalf("P1 share %d/%d", p1, total)
 	}
 	t.Logf("768KiB remote completions=[%d %d %d %d] P1=%d total=%d", completed[0].Load(), completed[1].Load(), completed[2].Load(), completed[3].Load(), p1, total)
@@ -287,12 +287,12 @@ func TestEgressP1ShareDuringConnectionPreparation(t *testing.T) {
 	wg.Wait()
 	var total, p1 uint64
 	for _, v := range s.Samples() {
-		total += v.Bytes
+		total += v.BytesWhileP1Backlogged
 		if v.Class == peer.P1 {
-			p1 += v.Bytes
+			p1 += v.BytesWhileP1Backlogged
 		}
 	}
-	if float64(p1+8192) < .3*float64(total) {
+	if total == 0 || float64(p1+4096) < .3*float64(total) {
 		t.Fatalf("provided P1 lost its share during setup: %d/%d", p1, total)
 	}
 	t.Logf("P1=%d total=%d share=%.4f with 200ms setup", p1, total, float64(p1)/float64(total))

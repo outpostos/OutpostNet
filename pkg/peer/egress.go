@@ -21,6 +21,11 @@ type EgressSample struct {
 	Peer                                          string
 	Class                                         Class
 	Bytes, Messages, Chunks, Failures, Downgraded uint64
+	// BytesWhileP1Backlogged counts actual bytes written by chunks dispatched
+	// with known P1 demand (queued/in-flight chunks or provided message frames).
+	// All classes use the same dispatch boundary, including the last P1 chunk.
+	// Idle lending is excluded; share gates allow one chunk of error (ADR-0010 D8).
+	BytesWhileP1Backlogged uint64
 }
 
 type egressKey struct {
@@ -28,11 +33,12 @@ type egressKey struct {
 	class Class
 }
 type writeJob struct {
-	ctx   context.Context
-	node  string
-	class Class
-	size  int
-	grant chan struct{}
+	ctx          context.Context
+	node         string
+	class        Class
+	size         int
+	grant        chan struct{}
+	p1Backlogged bool
 }
 
 // Scheduler arbitrates ready chunks across per-peer/per-class queues. It
@@ -194,6 +200,9 @@ func (w *egressStream) Write(data []byte) (int, error) {
 		k := egressKey{w.node, class}
 		v := s.stats[k]
 		v.Bytes += uint64(got)
+		if j.p1Backlogged {
+			v.BytesWhileP1Backlogged += uint64(got)
+		}
 		v.Chunks++
 		if err != nil {
 			v.Failures++
@@ -322,6 +331,9 @@ func (s *Scheduler) pick() *writeJob {
 			continue
 		}
 		j := q[0]
+		// Capture demand before removing the selected chunk. Account only the
+		// bytes actually written, even if this grant is cancelled or short.
+		j.p1Backlogged = p1Pending > 0
 		s.queues[k] = q[1:]
 		s.queued[node] -= j.size
 		s.last[class] = node

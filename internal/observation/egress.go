@@ -17,6 +17,7 @@ func (r *Reporter) UpdateEgress(samples []peer.EgressSample) {
 			value uint64
 		}{
 			{"net_egress_bytes_total", s.Bytes},
+			{"net_egress_bytes_while_p1_backlogged_total", s.BytesWhileP1Backlogged},
 			{"net_egress_messages_total", s.Messages},
 			{"net_egress_chunks_total", s.Chunks},
 			{"net_egress_failures_total", s.Failures},
