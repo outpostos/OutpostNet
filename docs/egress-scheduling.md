@@ -60,6 +60,9 @@ fraction of **all** permits, including P0. This guarantees its share up to
 packetization error while P0 stays inside its admission budget. P2/P3 split
 unused capacity by byte weight. P3 pauses while ready P0/P1 work is queued;
 this is the explicit congestion signal. Idle classes bank no future credit.
+P1 borrowing idle capacity also incurs no future debt: its share accounting applies only while P2 competes. This preserves
+P1's guarantee when lower-priority traffic becomes backlogged after an idle period.
+See the [NET-3B-VIS regression and scale evidence](test-report-net-3b-vis.md).
 
 For a reachable link let `C` be the budget, `M` the largest chunk, `B0` the
 admitted P0 burst, `r0` its maximum byte rate, `g` the P1 fraction, and `Q1` the

@@ -1,0 +1,127 @@
+{
+  "scope": "local opaque peer fixture; not VM qualification",
+  "capacity_bytes_per_second": 524288,
+  "chunk_bytes": 4096,
+  "page_bytes": 786432,
+  "page_workers_per_class": 2,
+  "small_p1_bytes": 8192,
+  "small_p1_workers": 4,
+  "small_p1_interval_seconds": 2,
+  "producers": [
+    {
+      "class": 2,
+      "completed": 6,
+      "kind": "producer-summary",
+      "producer": "low-page"
+    },
+    {
+      "class": 1,
+      "completed": 2,
+      "kind": "producer-summary",
+      "producer": "p1-page"
+    },
+    {
+      "class": 0,
+      "completed": 174,
+      "kind": "producer-summary",
+      "producer": "p0"
+    },
+    {
+      "class": 1,
+      "completed": 20,
+      "kind": "producer-summary",
+      "producer": "p1"
+    },
+    {
+      "class": 1,
+      "completed": 20,
+      "kind": "producer-summary",
+      "producer": "p1"
+    },
+    {
+      "class": 1,
+      "completed": 19,
+      "kind": "producer-summary",
+      "producer": "p1"
+    },
+    {
+      "class": 1,
+      "completed": 19,
+      "kind": "producer-summary",
+      "producer": "p1"
+    },
+    {
+      "class": 2,
+      "completed": 6,
+      "kind": "producer-summary",
+      "producer": "low-page"
+    },
+    {
+      "class": 1,
+      "completed": 2,
+      "kind": "producer-summary",
+      "producer": "p1-page"
+    }
+  ],
+  "latency": {
+    "p0": {
+      "completed": 174,
+      "failed": 0,
+      "max_seconds": 0.018695727
+    },
+    "p1": {
+      "completed": 78,
+      "failed": 0,
+      "max_seconds": 0.533625167
+    },
+    "p1-page": {
+      "completed": 4,
+      "failed": 0,
+      "max_seconds": 17.826397778
+    },
+    "low-page": {
+      "completed": 12,
+      "failed": 0,
+      "max_seconds": 6.604233604
+    }
+  },
+  "egress_samples": [
+    {
+      "Peer": "fixture",
+      "Class": 0,
+      "Bytes": 13398,
+      "Messages": 174,
+      "Chunks": 348,
+      "Failures": 0,
+      "Downgraded": 0
+    },
+    {
+      "Peer": "fixture",
+      "Class": 1,
+      "Bytes": 6243978,
+      "Messages": 82,
+      "Chunks": 1637,
+      "Failures": 0,
+      "Downgraded": 0
+    },
+    {
+      "Peer": "fixture",
+      "Class": 2,
+      "Bytes": 14447428,
+      "Messages": 12,
+      "Chunks": 3553,
+      "Failures": 0,
+      "Downgraded": 0
+    },
+    {
+      "Peer": "fixture",
+      "Class": 3,
+      "Bytes": 57417,
+      "Messages": 1,
+      "Chunks": 16,
+      "Failures": 0,
+      "Downgraded": 0
+    }
+  ],
+  "received_tunnel_bytes": 57344
+}

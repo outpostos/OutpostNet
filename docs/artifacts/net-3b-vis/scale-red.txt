@@ -1,0 +1,8 @@
+=== RUN   TestEgressBatchVisibilityAt200K
+    egress_scale_test.go:42: four stores seeded with 199800 records
+    egress_scale_test.go:119: failed page [200:201] after 3.611712401s
+    egress_scale_test.go:122: POST http://node-6e6f646532/state/v1/push: Post "http://node-6e6f646532/state/v1/push": context deadline exceeded
+--- FAIL: TestEgressBatchVisibilityAt200K (7.20s)
+FAIL
+FAIL	github.com/outpostos/OutpostNet/pkg/state	7.892s
+FAIL
