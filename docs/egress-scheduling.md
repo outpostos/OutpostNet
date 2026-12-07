@@ -72,7 +72,9 @@ setup through outgoing frame completion. Dialing/encoding never receives a
 permit or blocks other peers. Failed setup or transmission releases that demand
 and discards its unused credit when no other provided P1 message remains. Already earned credit survives brief
 gaps between chunks; no new credit accrues without P1 demand, and borrowing
-idle capacity never incurs future debt. See the [NET-3B-P2 partial fix and outstanding share blocker](test-report-net-3b-p2.md).
+idle capacity never incurs future debt. ADR-0010 D8 judges the share only while
+P1 is backlogged: lending capacity without known P1 demand is excluded. See the
+[NET-3B-P2 diagnosis and ruling implementation](test-report-net-3b-p2.md).
 See the [NET-3B-VIS regression and scale evidence](test-report-net-3b-vis.md).
 
 For a reachable link let `C` be the budget, `M` the largest chunk, `B0` the
@@ -156,11 +158,22 @@ second, labelled `peer_node_id` and `class=P0..P3`:
 
 - `net_egress_bytes_total`: bytes actually accepted by the transport writer,
   including framing and codec/base64 overhead; partial writes count actual bytes.
+- `net_egress_bytes_while_p1_backlogged_total`: actual bytes written by chunks
+  dispatched while P1 has known queued/in-flight chunks or provided message
+  frames. Demand is captured before dequeue, including the last P1 chunk;
+  completion timing does not change attribution. Idle lending is excluded.
 - `net_egress_messages_total`: complete outgoing message/reply frames or stream
   openings; chunks and retries do not masquerade as durable acknowledgements.
 - `net_egress_chunks_total`, `net_egress_failures_total` and
   `net_egress_p0_downgraded_total`: dispatched writes, writer failures and P0
   admission downgrades.
+
+For ADR-0010 D8, take start/end deltas of the backlogged counter within one
+process epoch. Sum P1 across peers for the numerator and all classes/peers for
+the denominator. Require a nonzero denominator and
+`P1_bytes + chunk_bytes >= (P1_percent / 100) * total_bytes`; the allowance is
+one configured chunk. Whole-window `net_egress_bytes_total` remains useful for
+throughput and D7 accounting, but includes intervals outside the share guarantee.
 
 Endpoint peer counters count plaintext frames/stream bytes before TLS. Relay
 counters count ciphertext after inner TLS, including its handshake. Stream

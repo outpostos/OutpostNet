@@ -1,0 +1,154 @@
+[
+  {
+    "kind": "tunnel-open",
+    "ok": true,
+    "time": 1796673020.057085
+  },
+  {
+    "kind": "window-start",
+    "time": 1796673020.157595
+  },
+  {
+    "class": 2,
+    "completed": 6,
+    "kind": "producer-summary",
+    "producer": "low-page"
+  },
+  {
+    "class": 1,
+    "completed": 20,
+    "kind": "producer-summary",
+    "producer": "p1"
+  },
+  {
+    "class": 0,
+    "completed": 175,
+    "kind": "producer-summary",
+    "producer": "p0"
+  },
+  {
+    "class": 1,
+    "completed": 19,
+    "kind": "producer-summary",
+    "producer": "p1"
+  },
+  {
+    "class": 1,
+    "completed": 19,
+    "kind": "producer-summary",
+    "producer": "p1"
+  },
+  {
+    "class": 1,
+    "completed": 2,
+    "kind": "producer-summary",
+    "producer": "p1-page"
+  },
+  {
+    "class": 1,
+    "completed": 19,
+    "kind": "producer-summary",
+    "producer": "p1"
+  },
+  {
+    "class": 1,
+    "completed": 2,
+    "kind": "producer-summary",
+    "producer": "p1-page"
+  },
+  {
+    "bytes": 53248,
+    "kind": "stream-received",
+    "ok": true
+  },
+  {
+    "class": 2,
+    "completed": 6,
+    "kind": "producer-summary",
+    "producer": "low-page"
+  },
+  {
+    "kind": "window-end",
+    "time": 1796673065.0601149
+  },
+  {
+    "chunk_bytes": 4096,
+    "kind": "p1-share",
+    "ok": true,
+    "p1_backlogged_bytes": 6220701,
+    "total_backlogged_bytes": 20611972
+  },
+  {
+    "kind": "egress-samples",
+    "samples": [
+      {
+        "Peer": "fixture",
+        "Class": 0,
+        "Bytes": 13475,
+        "Messages": 175,
+        "Chunks": 350,
+        "Failures": 0,
+        "Downgraded": 0,
+        "BytesWhileP1Backlogged": 13475
+      },
+      {
+        "Peer": "fixture",
+        "Class": 1,
+        "Bytes": 6220701,
+        "Messages": 81,
+        "Chunks": 1631,
+        "Failures": 0,
+        "Downgraded": 0,
+        "BytesWhileP1Backlogged": 6220701
+      },
+      {
+        "Peer": "fixture",
+        "Class": 2,
+        "Bytes": 14377796,
+        "Messages": 12,
+        "Chunks": 3536,
+        "Failures": 0,
+        "Downgraded": 0,
+        "BytesWhileP1Backlogged": 14373700
+      },
+      {
+        "Peer": "fixture",
+        "Class": 3,
+        "Bytes": 53321,
+        "Messages": 1,
+        "Chunks": 15,
+        "Failures": 0,
+        "Downgraded": 0,
+        "BytesWhileP1Backlogged": 4096
+      }
+    ]
+  },
+  {
+    "kind": "latency-summary",
+    "producer": "p0",
+    "calls": 175,
+    "max_seconds": 0.018907568,
+    "failures": []
+  },
+  {
+    "kind": "latency-summary",
+    "producer": "p1",
+    "calls": 77,
+    "max_seconds": 0.564924033,
+    "failures": []
+  },
+  {
+    "kind": "latency-summary",
+    "producer": "p1-page",
+    "calls": 4,
+    "max_seconds": 17.791099601,
+    "failures": []
+  },
+  {
+    "kind": "latency-summary",
+    "producer": "low-page",
+    "calls": 12,
+    "max_seconds": 6.618447109,
+    "failures": []
+  }
+]
