@@ -1,76 +1,98 @@
-# NET-3B-P2: peer rotation and P1 share continuity
+# NET-3B-P2: partial scheduler fix, qualification blocked
 
-Implements [Net #105](https://github.com/outpostos/OutpostNet/issues/105), against
-Net `e037769`. The input is [Range PR #160 at `2d19988`](https://github.com/outpostos/OutpostRange/tree/2d19988/docs/artifacts/v2-range-4-netfix):
-P2's first exchanges close at 30 seconds, small P1 max is 1.114743s, P1 share
-is 29.5123%, and full backlog readback takes 614.543111s against 600s.
-The architecture basis is v0.2 D6/D7 and ADR-0010 D5/D8.
+**Not qualified; do not merge as a completed #105 fix.** P2 EOF and peer-level
+P1 starvation have local fixes, but the unchanged whole-window P1 share check
+still fails intermittently. Work stops here under the issue's instruction to
+explain conflicting bounds rather than change budgets.
 
-## Diagnosis and change
+Baseline is Net `e037769`. The authoritative input is [Range PR #160 at
+`2d19988`](https://github.com/outpostos/OutpostRange/tree/2d19988/docs/artifacts/v2-range-4-netfix):
+P2's first exchanges close at 30s, small P1 max is 1.114743s, P1 share is
+29.5123%, and full backlog readback takes 614.543111s against 600s.
+Architecture basis: v0.2 D6/D7, ADR-0010 D5/D8.
 
-The original `tools/egressload -mode local -capacity 524288 -duration 45s`
-passes on the baseline: both P2 workers complete six pages. A single destination
-cannot expose the shared peer cursor. Two real agents also pass P2 on Mac and
-Linux. These results do not contradict the four-participant Range evidence.
+## Findings and partial implementation
 
-A two-second regression through `Scheduler.Wrap` isolates the failure: P1 to
-peer a repeatedly restarts the P2 rotation through b/c/d. Peer d receives only
-94,208 bytes while b/c receive about 270,336 each. The inverse case, P2 to a
-and P1 to b/c/d, leaves a new 8 KiB P1 control to d unserved for a full second.
-Each class now keeps its own peer cursor. Fixed runs complete the P2 transfer
-in about 1.2s and the small control in about 140ms.
+1. One peer cursor was shared by all classes. P1 dispatches repeatedly restarted
+   P2's rotation. A two-second public scheduler regression gives peer d only
+   94,208 bytes while b/c receive about 270,336 each. The inverse mix starves an
+   8 KiB P1 control for a full second. Separate class cursors complete those
+   transfers in about 1.2s / 140ms.
+2. Four real local agents reproduce the original first-call P2 EOF/closed errors
+   at 30s on Mac and Linux. A plain single-destination baseline
+   `tools/egressload -mode local -capacity 524288 -duration 45s` passes: both P2
+   workers complete six calls. Competing peers are necessary to expose this bug.
+3. P1 stopped earning credit while its peer had a physical write in flight,
+   despite queued P1 chunks. Its balance was also cleared across readiness gaps.
+   Queued/in-flight demand now preserves earned credit, bounded by supplied work
+   and the existing queue budget. Idle borrowing incurs no future debt.
+4. Hosted HTTP CI still caught 29.94% P1 after the cursor/credit changes. The
+   client already had P1 payloads while preparing connections/TLS/encoding, but
+   the arbiter could not see them. Message demand now lasts from exchange setup
+   through outgoing frame completion. It grants no permits and cannot block
+   other peers. A 1.3s regression with 200ms setup is red twice at about 25%
+   without this accounting and green around 30.1% with it. Failed setup or
+   transmission releases demand; the failure-path regression checks that a
+   failed dial cannot bank a future priority burst. Only remote responses
+   acknowledge a message.
 
-The four-agent socket/inner-TLS/QUIC/host regression reproduces both original
-P2 producers' first EOF/closed failures at 30s on Mac and Linux. Continuously
-offered P1 pages go to d, with P2 pages to b/c/d, periodic controls and a P3
-stream. Aggregate P2 throughput hides the starvation of one destination.
-The existing 30s exchange deadline closes the incomplete transfers; increasing
-the deadline is unnecessary.
+All changes are in Net (`pkg/peer` and tests/docs). P0 admission, configured
+capacity/share/chunks/queue cap, deadlines, protocol, durable formats and
+Mesh/Let pins remain unchanged.
 
-The cursor change alone clears those EOFs but still measures only 29.17% P1
-on Mac / 29.26% on Linux. P1's eligibility disappears during a physical write
-because the scheduler excludes that busy peer. This cleared its balance and
-stopped crediting permits to other peers even with P1 chunks still queued.
-Credit now recognizes queued and in-flight P1 work. While P1 is temporarily
-ineligible its retained credit is capped by already admitted P1 chunk bytes,
-preventing a stalled peer from banking an unbounded future burst. Unspent
-credit survives brief gaps between chunks; no new credit accrues without P1
-demand. A one-chunk cap and clearing earned credit at gaps were insufficient
-in intermediate runs. Idle P1 borrowing still
-incurs no debt; only eligible P2 competition charges it. Physical IO stays
-outside the arbiter. Budgets, P0 admission, deadlines and protocol are unchanged.
+## Remaining blocker
 
-## Acceptance evidence
+The final full Linux HTTP matrix still fails: P1 is **6,561,677 / 21,987,341 =
+29.84%**, below 30% even with the existing 8,192-byte allowance. Every large
+P1/P2 worker completes twice. P0 max is 92.844ms and small P1 max 534.633ms.
+The failed assertion is retained, not skipped, retried until green, or relaxed.
 
-| Issue requirement | Reproduction and verification |
+The target scheduler contract says idle classes accrue no new credit
+(baseline wording: “Idle classes bank no future credit”). The caller fixture is
+continuously offered, but it is not continuously ready at the agent: there are
+gaps before the agent receives a complete local frame and while the previous
+call waits for its remote response. The agent has no P1 payload/class demand to
+schedule in those gaps. It lends capacity to P2/P3 as required.
+
+A read-only Go overlay measured **254,023 non-P1 bytes** sent with no known P1
+message/chunk demand during a 45s window, with **zero clipped credit**. That
+particular run passes at 30.04%; its passing verdict does not erase the failing
+full-matrix counterexample. The distinction demonstrates why a whole-window
+share is unstable: 30% service while demand exists and lending idle capacity do
+not imply 30% of all window bytes. At g=30%, the existing 8,192-byte tolerance
+covers only about 27,307 bytes of such lending (about 52ms at this capacity),
+less than the observed demand gaps. Incidental P1 borrowing can offset these
+gaps in some runs, but cannot establish the guarantee.
+
+An architectural ruling is needed on the demand/measurement boundary: count
+only continuously backlogged intervals, allow bounded credit while the class
+has no known demand, or provide earlier admission/intention from the host.
+None of those policies is selected here. Raising the effective P1 allocation
+or weakening its check would change the frozen budget/acceptance. Product work
+stops instead of introducing an unreviewed policy or a socket protocol change.
+
+## Acceptance status
+
+| Requirement | Status and evidence |
 | --- | --- |
-| P2 EOF diagnosis and steady progress | `TestPeerBackloggedPagesAtRangeCapacity`: four real agents at C=524288 B/s, M=4096, P1=30%, P0 burst=4096 / rate=52428. Baseline P2 completions `[0,0]` at 30s; fixed `[2,2]` in the 45s window, with no failed completed exchanges. Both large P1 workers also complete twice. Acknowledgements are checked against remote callback bytes. |
-| Catch-up / work-conserving diagnosis | `TestEgressP2PeerProgressWithP1OnAnotherPeer`: the same budget and continuously offered data demonstrate the destination bias and its removal. All three P2 peers now rotate independently of P1; the final transfer completes with other P2 peers within one chunk of its byte count. Existing idle-borrowing and unreachable-peer throughput regressions also run. This identifies a mechanism that reduces catch-up throughput; it does **not** remeasure the original VM's 215 MB backlog. |
-| Small P1 ≤1s and ≥30% share | `TestEgressSmallP1ProgressWithP2OnAnotherPeer` is red twice on baseline and green with race enabled. The four-agent race run measures P1=30.59% / 30.96%, small P1 maxima=537ms / 548ms. It asserts the original 30% share with the existing 8192-byte packetization allowance. The cursor-only intermediate failure is retained. |
-| P0 kept; idle capacity used | The same four-agent run measures P0 maxima=100ms / 65ms (≤500ms), verifies actual remote P3 receipt, keeps P3 continuously offered during congestion and requires remote completions from every P1/P2 worker. Existing low-class weights, P3 pause, idle borrowing, cancellation, queue-cap, unavailable-peer and agent-restart tests run in the full matrices. |
-| Preserve budgets and scope | Product changes are confined to `pkg/peer/egress.go`. No Mesh/Let dependency pins, ADRs, persistent formats, transport protocol, configured budgets or exchange timeouts change. |
+| Diagnose P2 EOF and steady progress | Local reproduction fixed: final four-agent runs complete every large P1/P2 worker twice in 45s, with no first-call 30s close. |
+| Diagnose slower backlog catch-up / idle use | Shared cursor explains a destination throughput bias; independent rotations remove it and ready peers continue sending during setup/stalls. The original 215 MB VM readback has not been remeasured. |
+| P0 ≤500ms / small P1 ≤1s | Pass in final full Linux counterexample and focused runs; the inverse-peer small-P1 starvation regression is fixed. |
+| P1 ≥30% whole-window share | **FAIL / blocked**, 29.84% in the final full Linux matrix. Both this assertion and the original 8,192-byte allowance remain. |
+| Budgets / scope | Unchanged; no VMs or other product repositories modified. |
+| All CI gates | **Not passed.** Final local HTTP matrix fails the share assertion. Earlier hosted HTTP also fails; agent/preview passed on that earlier revision. Final-head hosted status is reported on the PR. |
 
-The 45s test excludes unfinished calls at its window cutoff, checking the
-monotonic deadline as well as context cancellation so socket deadlines racing
-with timer delivery do not masquerade as completed-call failures. First-call
-30s EOFs remain failures. The callback receipt is an opaque test response;
-real Store/Inbox durability and restart semantics retain their existing tests.
-
-## Reproduction
+## Reproduction and evidence
 
 ```sh
-go test -count=2 -v ./pkg/peer \
-  -run '^TestEgress(P2PeerProgressWithP1OnAnotherPeer|SmallP1ProgressWithP2OnAnotherPeer)$'
+go test -race -count=1 -v ./pkg/peer \
+  -run '^TestEgress(P2PeerProgressWithP1OnAnotherPeer|SmallP1ProgressWithP2OnAnotherPeer|P1ShareDuringConnectionPreparation|FailedPreparationDoesNotBankCredit)$'
 go test -race -count=1 -v ./internal/agent \
   -run '^TestPeerBackloggedPagesAtRangeCapacity$'
+OUTPOSTNET_TEST_TRANSPORT=http go test -race -count=1 ./...
 ```
 
-Run the same tests with `pkg/peer/egress.go` from `e037769` to reproduce red;
-Go's `-overlay` can substitute that one file without modifying the checkout.
-The fixture uses four local agent instances with ephemeral group
-credentials and protected callback sockets. It changes no VM services or data.
-
-[Retained red/green outputs and gate record](artifacts/net-3b-p2/validation.md).
-Full VM criterion-1 and 215 MB / 600s qualification remain downstream Range work.
-Range PR #160's failed qualification is not superseded by these local tests.
-No VM or other product repository was modified.
+[Validation and retained evidence](artifacts/net-3b-p2/validation.md).
+Focused successes are not substituted for the final full-matrix failure.
+The native four-VM mixed workload and 215 MB / 600s backlog reruns are not done.
+Range PR #160 remains unqualified. No completed implementation is claimed.

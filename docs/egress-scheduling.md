@@ -65,10 +65,14 @@ P1 borrowing idle capacity also incurs no future debt: its share accounting appl
 P1's guarantee when lower-priority traffic becomes backlogged after an idle period.
 Queued and in-flight P1 chunks retain share credit while their peer has a
 physical write in progress. Credit retained while all P1 peers are ineligible
-is capped by the queued/in-flight P1 bytes already admitted, so a stalled peer
-cannot bank an unbounded future burst. Already earned credit survives brief
+is capped by provided P1 frames and queued/in-flight chunks, within the existing
+queue byte budget, so a stalled peer cannot bank an unbounded future burst.
+Provided message payloads count as demand from the beginning of connection
+setup through outgoing frame completion. Dialing/encoding never receives a
+permit or blocks other peers. Failed setup or transmission releases that demand
+and discards its unused credit when no other provided P1 message remains. Already earned credit survives brief
 gaps between chunks; no new credit accrues without P1 demand, and borrowing
-idle capacity never incurs future debt. See the [NET-3B-P2 diagnosis and four-agent regression](test-report-net-3b-p2.md).
+idle capacity never incurs future debt. See the [NET-3B-P2 partial fix and outstanding share blocker](test-report-net-3b-p2.md).
 See the [NET-3B-VIS regression and scale evidence](test-report-net-3b-vis.md).
 
 For a reachable link let `C` be the budget, `M` the largest chunk, `B0` the

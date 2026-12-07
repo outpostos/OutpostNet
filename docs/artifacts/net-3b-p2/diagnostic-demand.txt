@@ -1,0 +1,9 @@
+=== RUN   TestPeerBackloggedPagesAtRangeCapacity
+[DEBUG-net3bp2] non_P1_bytes_without_known_P1_demand=4163 clipped_credit=0.000000 balance=0.000000
+[DEBUG-net3bp2] non_P1_bytes_without_known_P1_demand=258186 clipped_credit=0.000000 balance=-779.000000
+    egress_progress_test.go:258: P0 max=106.822796ms small P1 max=510.101296ms P1 share=0.3004 total=21961460 remote P3 bytes=200704
+[DEBUG-net3bp2] non_P1_bytes_without_known_P1_demand=258186 clipped_credit=0.000000 balance=-779.000000
+    egress_progress_test.go:259: remote completions=[2 2 2 2], samples=[{Peer:b Class:1 Bytes:53 Messages:1 Chunks:2 Failures:0 Downgraded:0} {Peer:b Class:2 Bytes:4993280 Messages:4 Chunks:1228 Failures:0 Downgraded:0} {Peer:c Class:1 Bytes:53 Messages:1 Chunks:2 Failures:0 Downgraded:0} {Peer:c Class:2 Bytes:4993280 Messages:4 Chunks:1228 Failures:0 Downgraded:0} {Peer:d Class:0 Bytes:11644 Messages:164 Chunks:328 Failures:0 Downgraded:0} {Peer:d Class:1 Bytes:6597289 Messages:85 Chunks:1728 Failures:0 Downgraded:0} {Peer:d Class:2 Bytes:5169412 Messages:4 Chunks:1272 Failures:0 Downgraded:0} {Peer:d Class:3 Bytes:200771 Messages:1 Chunks:51 Failures:0 Downgraded:0}]
+--- PASS: TestPeerBackloggedPagesAtRangeCapacity (45.18s)
+PASS
+ok  	github.com/outpostos/OutpostNet/internal/agent	46.229s
