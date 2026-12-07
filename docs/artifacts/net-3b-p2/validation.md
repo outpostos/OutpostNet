@@ -45,8 +45,13 @@ OUTPOSTNET_TEST_TRANSPORT=agent go test -race -count=1 ./...
 OUTPOSTNET_CHRONY_TEST=1 go test -race -count=1 -v ./internal/chrony
 ```
 
-Mac also runs build/vet and both complete race matrices with `-p 1`, using a
-short temporary directory supplied through the environment. The initial Mac
+Additional Mac validation ran build/vet and the complete HTTP race matrix with
+`-p 1`, using a short temporary directory supplied through the environment.
+[Package statuses](mac-http-status.txt) show the new agent, state and delivery
+checks passing, with one pre-existing `TestReverseStreamsConcurrentWithReconnect`
+failure (`AcceptedPeers=[]`). The [entire tunnel package recheck](mac-tunnel-recheck.txt)
+passes. No full Mac agent matrix is claimed; both complete Linux matrices above
+are the required CI-platform validation. The initial Mac
 parallel-package run missed the four-agent share bound while CPU-heavy state
 and delivery packages were running. Standalone runs pass; package serialization
 avoids turning CPU contention into a link-budget measurement. No latency,
