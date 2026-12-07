@@ -1,0 +1,180 @@
+package peer_test
+
+import (
+	"context"
+	"errors"
+	"net"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"github.com/outpostos/OutpostNet/pkg/peer"
+)
+
+// A lone class must be able to borrow the idle link without accumulating a
+// penalty against its guaranteed share when other traffic becomes backlogged.
+func TestEgressP1ShareAfterIdleCapacity(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
+	defer cancel()
+	s, err := peer.NewScheduler(ctx, peer.EgressConfig{BytesPerSecond: 4 << 20, ChunkBytes: 4096})
+	if err != nil {
+		t.Fatal(err)
+	}
+	sink := &chunkSink{}
+	if _, err := s.Wrap(ctx, "b", "control", peer.P1, sink).Write(make([]byte, 1<<20)); err != nil {
+		t.Fatal(err)
+	}
+	before := s.Samples()
+	var wg sync.WaitGroup
+	for _, class := range []peer.Class{peer.P1, peer.P2} {
+		for i := 0; i < 4; i++ {
+			wg.Add(1)
+			go func() { defer wg.Done(); _, _ = s.Wrap(ctx, "b", "pages", class, sink).Write(make([]byte, 8<<20)) }()
+		}
+	}
+	time.Sleep(150 * time.Millisecond)
+	var total, p1 uint64
+	for _, v := range s.Samples() {
+		for _, old := range before {
+			if old.Peer == v.Peer && old.Class == v.Class {
+				v.Bytes -= old.Bytes
+			}
+		}
+		total += v.Bytes
+		if v.Class == peer.P1 {
+			p1 += v.Bytes
+		}
+	}
+	cancel()
+	wg.Wait()
+	if float64(p1+2*4096) < .30*float64(total) {
+		t.Fatalf("P1 lost its 30%% share after borrowing idle capacity: P1=%d total=%d", p1, total)
+	}
+	t.Logf("P1=%d total=%d share=%.3f", p1, total, float64(p1)/float64(total))
+}
+
+// Unlike the short latency probe, this fixture requires every large-page
+// producer to complete remote exchanges while both P1 and P2 remain loaded.
+func TestEgressBackloggedLargePages(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 8*time.Second)
+	defer cancel()
+	s, err := peer.NewScheduler(ctx, peer.EgressConfig{BytesPerSecond: 4 << 20, ChunkBytes: 4096, P0BurstBytes: 4096, P0Sources: []string{"urgent"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := peer.Serve(ctx, ln, nil, func(context.Context, peer.Request) ([]byte, error) { return []byte("remote-ack"), nil }, nil)
+	defer srv.Close()
+	wire := &peer.Client{Egress: s, Dial: func(ctx context.Context, _ string) (net.Conn, error) {
+		return (&net.Dialer{}).DialContext(ctx, "tcp", ln.Addr().String())
+	}}
+	var wg sync.WaitGroup
+	var completed [4]atomic.Int64
+	loadCtx, stopLoad := context.WithCancel(ctx)
+	defer stopLoad()
+	for i, class := range []peer.Class{peer.P1, peer.P1, peer.P2, peer.P2} {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for loadCtx.Err() == nil {
+				out, err := wire.Message(loadCtx, "b", "page", class, make([]byte, 768<<10))
+				if err != nil {
+					if loadCtx.Err() == nil {
+						t.Errorf("page producer %d: %v", i, err)
+					}
+					return
+				}
+				if string(out) != "remote-ack" {
+					t.Errorf("page producer %d missing remote acknowledgement", i)
+					return
+				}
+				completed[i].Add(1)
+			}
+		}()
+	}
+	for range 5 {
+		start := time.Now()
+		out, err := wire.Message(ctx, "b", "urgent", peer.P0, []byte("stop"))
+		if err != nil || string(out) != "remote-ack" {
+			t.Fatalf("P0: %q %v", out, err)
+		}
+		if time.Since(start) > 500*time.Millisecond {
+			t.Fatal("P0 exceeded 500ms")
+		}
+		start = time.Now()
+		if _, err := wire.Message(ctx, "b", "control", peer.P1, []byte("lease")); err != nil {
+			t.Fatal(err)
+		}
+		if time.Since(start) > time.Second {
+			t.Fatal("P1 exceeded 1s")
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	for {
+		all := true
+		for i := range completed {
+			all = all && completed[i].Load() > 0
+		}
+		if all {
+			break
+		}
+		select {
+		case <-ctx.Done():
+			t.Fatal("large P1/P2 pages did not all finish")
+		case <-time.After(10 * time.Millisecond):
+		}
+	}
+	stopLoad()
+	wg.Wait()
+	var total, p1 uint64
+	for _, v := range s.Samples() {
+		total += v.Bytes
+		if v.Class == peer.P1 {
+			p1 += v.Bytes
+		}
+	}
+	if float64(p1+2*4096) < .3*float64(total) {
+		t.Fatalf("P1 share %d/%d", p1, total)
+	}
+	t.Logf("768KiB remote completions=[%d %d %d %d] P1=%d total=%d", completed[0].Load(), completed[1].Load(), completed[2].Load(), completed[3].Load(), p1, total)
+}
+
+func TestEgressEightMiBQueueRejectsWithoutDroppingAcceptedChunks(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	s, err := peer.NewScheduler(ctx, peer.EgressConfig{ChunkBytes: 64 << 10, QueueBytesPerPeer: 8 << 20})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, b := net.Pipe()
+	defer a.Close()
+	defer b.Close()
+	results := make(chan error, 131)
+	w := s.Wrap(ctx, "b", "state", peer.P1, a)
+	// One physical write plus 128 queued chunks fit. Further admission fails
+	// explicitly; cancellation must release every already accepted caller.
+	for range 131 {
+		go func() { _, err := w.Write(make([]byte, 64<<10)); results <- err }()
+	}
+	select {
+	case err := <-results:
+		if !errors.Is(err, peer.ErrEgressFull) {
+			t.Fatalf("queue overflow: %v", err)
+		}
+	case <-ctx.Done():
+		t.Fatal("8MiB cap did not reject admission")
+	}
+	cancel()
+	for range 130 {
+		<-results
+	}
+	for _, v := range s.Samples() {
+		if v.Bytes != 0 || v.Messages != 0 {
+			t.Fatal("queue admission acknowledged unwritten data", v)
+		}
+	}
+}

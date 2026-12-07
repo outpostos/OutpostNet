@@ -1,0 +1,21 @@
+=== RUN   TestEgressP1ShareAfterIdleCapacity
+    egress_progress_test.go:54: P1=151552 total=503808 share=0.301
+--- PASS: TestEgressP1ShareAfterIdleCapacity (0.47s)
+=== RUN   TestEgressBackloggedLargePages
+    egress_progress_test.go:143: 768KiB remote completions=[1 1 1 1] P1=2097578 total=5825367
+--- PASS: TestEgressBackloggedLargePages (2.25s)
+=== RUN   TestEgressEightMiBQueueRejectsWithoutDroppingAcceptedChunks
+--- PASS: TestEgressEightMiBQueueRejectsWithoutDroppingAcceptedChunks (0.01s)
+PASS
+ok  	github.com/outpostos/OutpostNet/pkg/peer	4.515s
+=== RUN   TestEgressBatchVisibilityAt200K
+    egress_scale_test.go:42: four stores seeded with 199800 records
+    egress_scale_test.go:125: node2 manifest remote acknowledgement: 90.257475ms
+    egress_scale_test.go:144: node2: split P2/P1 batch visible; pages plus idle warmup: 2.71227761s
+    egress_scale_test.go:125: node3 manifest remote acknowledgement: 97.313343ms
+    egress_scale_test.go:144: node3: split P2/P1 batch visible; pages plus idle warmup: 2.823419622s
+    egress_scale_test.go:125: node4 manifest remote acknowledgement: 97.023801ms
+    egress_scale_test.go:144: node4: split P2/P1 batch visible; pages plus idle warmup: 2.68495705s
+--- PASS: TestEgressBatchVisibilityAt200K (44.45s)
+PASS
+ok  	github.com/outpostos/OutpostNet/pkg/state	46.622s
