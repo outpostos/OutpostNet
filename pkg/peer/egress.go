@@ -52,6 +52,7 @@ type Scheduler struct {
 	next   time.Time
 	// P1 byte debt; P2/P3 weighted service since both were ready.
 	p1, p2, p3 float64
+	providedP1 int // Provided message bytes awaiting setup or transmission.
 	tokens     float64
 	refill     time.Time
 }
@@ -71,6 +72,27 @@ func (s *Scheduler) signal() {
 	select {
 	case s.wake <- struct{}{}:
 	default:
+	}
+}
+
+// beginMessage counts provided P1 data as demand until its frame is written.
+// It grants no permit and cannot block other peers. A failed message must
+// not leave credit for a future request that supplied none of these bytes.
+func (s *Scheduler) beginMessage(class Class, size int) func(bool) {
+	if class != P1 {
+		return func(bool) {}
+	}
+	size = min(size, MaxFrameBytes)
+	s.mu.Lock()
+	s.providedP1 += size
+	s.mu.Unlock()
+	return func(sent bool) {
+		s.mu.Lock()
+		s.providedP1 -= size
+		if !sent && s.providedP1 == 0 {
+			s.p1 = min(0, s.p1)
+		}
+		s.mu.Unlock()
 	}
 }
 
@@ -240,7 +262,7 @@ func (s *Scheduler) run() {
 
 func (s *Scheduler) pick() *writeJob {
 	var available [4]bool
-	p1Pending := 0
+	p1Pending := min(s.providedP1, s.cfg.QueueBytesPerPeer)
 	for _, j := range s.busy {
 		if j.class == P1 && j.ctx.Err() == nil {
 			p1Pending += j.size
@@ -313,10 +335,11 @@ func (s *Scheduler) pick() *writeJob {
 				s.p1 -= float64(j.size)
 			}
 			// A physical write may briefly make every P1 chunk ineligible.
-			// Keep its share through that gap, but credit only already
-			// admitted chunks, never future work after a stalled peer recovers.
+			// Keep its share through that gap, bounded by provided messages
+			// and chunks, within the existing queue budget. Idle classes do
+			// not earn credit for future messages.
 			if !available[P1] {
-				s.p1 = min(s.p1, float64(p1Pending))
+				s.p1 = min(s.p1, float64(min(p1Pending, s.cfg.QueueBytesPerPeer)))
 			}
 		} else {
 			// Do not earn credit or incur debt without competing P1/P2.

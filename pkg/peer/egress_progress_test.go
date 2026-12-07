@@ -238,3 +238,113 @@ func TestEgressSmallP1ProgressWithP2OnAnotherPeer(t *testing.T) {
 	}
 	t.Logf("8KiB P1 completed in %s; samples=%+v", time.Since(start), s.Samples())
 }
+
+// A provided frame remains demand while its connection/TLS session is being
+// prepared. Only ready chunks get permits; other peers use the setup interval.
+func TestEgressP1ShareDuringConnectionPreparation(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 1300*time.Millisecond)
+	defer cancel()
+	s, err := peer.NewScheduler(ctx, peer.EgressConfig{BytesPerSecond: 524288, ChunkBytes: 4096, P1Percent: 30})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := peer.Serve(ctx, ln, nil, func(context.Context, peer.Request) ([]byte, error) { return []byte("remote-ack"), nil }, nil)
+	defer srv.Close()
+	dialing := make(chan struct{}, 2)
+	wire := &peer.Client{Egress: s, Dial: func(ctx context.Context, _ string) (net.Conn, error) {
+		dialing <- struct{}{}
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-time.After(200 * time.Millisecond):
+		}
+		return (&net.Dialer{}).DialContext(ctx, "tcp", ln.Addr().String())
+	}}
+	var wg sync.WaitGroup
+	for range 2 {
+		wg.Add(1)
+		go func() { defer wg.Done(); _, _ = wire.Message(ctx, "d", "page", peer.P1, make([]byte, 768<<10)) }()
+	}
+	for range 2 {
+		select {
+		case <-dialing:
+		case <-ctx.Done():
+			t.Fatal("P1 did not start dialing")
+		}
+	}
+	for _, node := range []string{"b", "c"} {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			_, _ = s.Wrap(ctx, node, "page", peer.P2, &chunkSink{}).Write(make([]byte, 8<<20))
+		}()
+	}
+	<-ctx.Done()
+	wg.Wait()
+	var total, p1 uint64
+	for _, v := range s.Samples() {
+		total += v.Bytes
+		if v.Class == peer.P1 {
+			p1 += v.Bytes
+		}
+	}
+	if float64(p1+8192) < .3*float64(total) {
+		t.Fatalf("provided P1 lost its share during setup: %d/%d", p1, total)
+	}
+	t.Logf("P1=%d total=%d share=%.4f with 200ms setup", p1, total, float64(p1)/float64(total))
+}
+
+func TestEgressFailedPreparationDoesNotBankCredit(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	s, err := peer.NewScheduler(ctx, peer.EgressConfig{BytesPerSecond: 524288, ChunkBytes: 4096, P1Percent: 30})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var wg sync.WaitGroup
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		_, _ = s.Wrap(ctx, "b", "page", peer.P2, &chunkSink{}).Write(make([]byte, 8<<20))
+	}()
+	wire := &peer.Client{Egress: s, Dial: func(ctx context.Context, _ string) (net.Conn, error) {
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-time.After(200 * time.Millisecond):
+			return nil, errors.New("fixture dial failure")
+		}
+	}}
+	if _, err := wire.Message(ctx, "d", "page", peer.P1, make([]byte, 768<<10)); err == nil {
+		t.Fatal("failed preparation was acknowledged")
+	}
+	before := s.Samples()
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		_, _ = s.Wrap(ctx, "d", "page", peer.P1, &chunkSink{}).Write(make([]byte, 8<<20))
+	}()
+	time.Sleep(150 * time.Millisecond)
+	var total, p1 uint64
+	for _, v := range s.Samples() {
+		for _, old := range before {
+			if old.Peer == v.Peer && old.Class == v.Class {
+				v.Bytes -= old.Bytes
+			}
+		}
+		total += v.Bytes
+		if v.Class == peer.P1 {
+			p1 += v.Bytes
+		}
+	}
+	cancel()
+	wg.Wait()
+	if float64(p1) > .3*float64(total)+8192 {
+		t.Fatalf("failed request banked a future P1 burst: %d/%d", p1, total)
+	}
+	t.Logf("after failed preparation P1=%d total=%d", p1, total)
+}
