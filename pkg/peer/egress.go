@@ -292,8 +292,15 @@ func (s *Scheduler) pick() *writeJob {
 		s.queues[k] = q[1:]
 		s.queued[node] -= j.size
 		s.last = node
-		if available[P1] {
+		// Only charge P1 for its guaranteed share while P2 competes for
+		// capacity. Borrowing an otherwise idle link must not build a debt
+		// that starves P1 when lower-priority traffic returns. P3 is paused
+		// whenever P1 is ready, so it cannot compete with P1 here.
+		if available[P1] && available[P2] {
 			s.p1 += float64(j.size) * float64(s.cfg.P1Percent) / 100
+			if class == P1 {
+				s.p1 -= float64(j.size)
+			}
 		} else {
 			s.p1 = 0
 		}
@@ -302,8 +309,6 @@ func (s *Scheduler) pick() *writeJob {
 			s.p3 = 0
 		}
 		switch class {
-		case P1:
-			s.p1 -= float64(j.size)
 		case P2:
 			s.p2 += float64(j.size)
 		case P3:
