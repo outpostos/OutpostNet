@@ -3,12 +3,12 @@
 package meshdirectory
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
 	"io"
-	"net"
 	"net/http"
 	"os"
 	"os/exec"
@@ -25,13 +25,8 @@ func TestRealMeshGateway(t *testing.T) {
 	if bin == "" {
 		t.Skip("OUTPOSTMESH_GATEWAY_BIN not set")
 	}
-	httpAddr, grpcAddr, obsAddr := freePort(t), freePort(t), freePort(t)
-	cmd := exec.Command(bin, "-http-listen", httpAddr, "-listen", grpcAddr, "-observation-listen", obsAddr, "-node-id", "node-a")
-	if err := cmd.Start(); err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { cmd.Process.Kill(); cmd.Wait() })
-	base := "http://" + httpAddr
+	base := startRealGateway(t, bin)
+
 	eventually(t, "gateway up", func() bool {
 		resp, err := http.Get(base + "/v1alpha1/entities")
 		if err == nil {
@@ -77,14 +72,40 @@ func waitWithin(t *testing.T, limit time.Duration, start time.Time, what string,
 	t.Logf("%s after %s", what, time.Since(start).Round(time.Millisecond))
 }
 
-func freePort(t *testing.T) string {
+func startRealGateway(t *testing.T, bin string) string {
 	t.Helper()
-	l, err := net.Listen("tcp", "127.0.0.1:0")
+	cmd := exec.Command(bin, "-http-listen", "127.0.0.1:0", "-listen", "127.0.0.1:0", "-observation-listen", "127.0.0.1:0", "-node-id", "node-a")
+	stderr, err := cmd.StderrPipe()
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer l.Close()
-	return l.Addr().String()
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { cmd.Process.Kill(); cmd.Wait() })
+	addresses := make(chan string, 1)
+	go func() {
+		defer close(addresses)
+		scanner := bufio.NewScanner(stderr)
+		for scanner.Scan() {
+			if _, addr, ok := strings.Cut(scanner.Text(), "OutpostMesh REST listening on "); ok {
+				select {
+				case addresses <- strings.TrimSpace(addr):
+				default:
+				}
+			}
+		}
+	}()
+	select {
+	case addr := <-addresses:
+		if addr == "" {
+			t.Fatal("gateway exited before reporting REST listener")
+		}
+		return "http://" + addr
+	case <-time.After(10 * time.Second):
+		t.Fatal("gateway did not report REST listener")
+		return ""
+	}
 }
 
 var _ = context.Background
@@ -97,12 +118,8 @@ func TestRealMeshLeaseDirectory(t *testing.T) {
 	if bin == "" {
 		t.Skip("OUTPOSTMESH_GATEWAY_BIN not set")
 	}
-	base := "http://" + freePort(t)
-	cmd := exec.Command(bin, "-http-listen", strings.TrimPrefix(base, "http://"), "-listen", freePort(t), "-observation-listen", freePort(t), "-node-id", "node-a")
-	if err := cmd.Start(); err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { cmd.Process.Kill(); cmd.Wait() })
+	base := startRealGateway(t, bin)
+
 	eventually(t, "gateway up", func() bool {
 		resp, err := http.Get(base + "/v1alpha1/entities")
 		if err == nil {

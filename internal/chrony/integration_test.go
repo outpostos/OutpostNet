@@ -73,19 +73,21 @@ func TestChronyRealNTSGroupAndForeignCA(t *testing.T) {
 		cmd                       *exec.Cmd
 	}
 	nodes := []*node{{id: "a", ip: "127.0.0.2"}, {id: "b", ip: "127.0.0.3"}, {id: "foreign", ip: "127.0.0.4"}}
-	// Allocate high ports once; bindaddress separates the processes.
-	udp, err := net.ListenPacket("udp4", "127.0.0.2:0")
+	// Hold unique high ports on the control IP for the entire test. chronyd
+	// uses these numbers on .2/.3/.4; port 0 disables its servers. No
+	// allocated port is released before a daemon binds it.
+	udp, err := net.ListenPacket("udp4", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
 	}
 	ntpPort := udp.LocalAddr().(*net.UDPAddr).Port
-	udp.Close()
-	tcp, err := net.Listen("tcp4", "127.0.0.2:0")
+	t.Cleanup(func() { udp.Close() })
+	tcp, err := net.Listen("tcp4", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
 	}
 	ntsPort := tcp.Addr().(*net.TCPAddr).Port
-	tcp.Close()
+	t.Cleanup(func() { tcp.Close() })
 	for _, n := range nodes {
 		n.dir = filepath.Join(dir, n.id)
 		if err := os.Mkdir(n.dir, 0700); err != nil {

@@ -4,10 +4,10 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	"net"
 	"testing"
 	"time"
 
+	"github.com/outpostos/OutpostNet/internal/testnet"
 	"github.com/quic-go/quic-go"
 )
 
@@ -63,9 +63,7 @@ func confirmedOpen(t *testing.T, mc *ManagedClient, svc string) (*bytes.Buffer, 
 // why it cannot serve otherwise.
 func TestConfirmedStreamOutcomes(t *testing.T) {
 	echo := startEchoServer(t)
-	dead, _ := net.Listen("tcp", "127.0.0.1:0")
-	deadAddr := dead.Addr().String()
-	dead.Close()
+	deadAddr := testnet.RefusedTCP(t)
 	fallbackCalled := false
 
 	srv, addr := newTestServerWithToken(t, peerTestToken)

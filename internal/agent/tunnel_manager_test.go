@@ -3,7 +3,6 @@ package agent
 import (
 	"bytes"
 	"context"
-	"fmt"
 	"io"
 	"net"
 	"testing"
@@ -139,11 +138,6 @@ func TestTunnelManagerClientMode(t *testing.T) {
 	}
 	srvAddr := srv.Addr().String()
 
-	// Find a free port for import listener.
-	tmpLn, _ := net.Listen("tcp", "127.0.0.1:0")
-	importPort := tmpLn.Addr().(*net.TCPAddr).Port
-	tmpLn.Close()
-
 	cfg := &agentconfig.Config{
 		Tunnels: []agentconfig.TunnelConfig{
 			{
@@ -154,7 +148,7 @@ func TestTunnelManagerClientMode(t *testing.T) {
 		Imports: []agentconfig.ImportConfig{
 			{
 				Name:       "remote-echo",
-				ListenAddr: fmt.Sprintf("127.0.0.1:%d", importPort),
+				ListenAddr: "127.0.0.1:0",
 				Protocol:   "tcp",
 			},
 		},
@@ -175,11 +169,10 @@ func TestTunnelManagerClientMode(t *testing.T) {
 		t.Fatalf("expected 1 client, got %d", len(clients))
 	}
 
-	// Give import proxy time to start listening.
-	time.Sleep(200 * time.Millisecond)
+	importAddr := tm.ImportAddrs()["remote-echo"].String()
 
 	// Connect to the import proxy and verify data flows through the tunnel.
-	conn, err := net.Dial("tcp", fmt.Sprintf("127.0.0.1:%d", importPort))
+	conn, err := net.Dial("tcp", importAddr)
 	if err != nil {
 		t.Fatalf("dial import proxy: %v", err)
 	}

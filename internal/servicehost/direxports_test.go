@@ -110,8 +110,9 @@ func TestLogicalEntryThroughDirectoryExport(t *testing.T) {
 	mesh := newFakeMesh(t) // shared: stands in for replicated Mesh
 	app1, app2 := startCountingApp(t, "b1"), startCountingApp(t, "b2")
 	nodeB := startHost(t, providerNode(t, "node-b", mesh.url()))
-	entry := freeAddr(t)
-	startHost(t, validated(t, logicalNode(t, "node-a", entry, mesh.url(), []service.Peer{{NodeID: "node-b", Addr: tunnelAddr(t, nodeB)}})))
+	entry := "127.0.0.1:0"
+	nodeA := startHost(t, validated(t, logicalNode(t, "node-a", entry, mesh.url(), []service.Peer{{NodeID: "node-b", Addr: tunnelAddr(t, nodeB)}})))
+	entry = entryAddr(t, nodeA)
 
 	r := reg{service: "echo", uid: "pod-1", node: "node-b", port: portOf(t, app1.addr)}
 	mesh.register(r)

@@ -11,6 +11,7 @@ import (
 
 	"github.com/outpostos/OutpostNet/internal/observation/observationtest"
 	"github.com/outpostos/OutpostNet/internal/servicehost"
+	"github.com/outpostos/OutpostNet/internal/testnet"
 	"github.com/outpostos/OutpostNet/pkg/agentconfig"
 	"github.com/outpostos/OutpostNet/pkg/service"
 )
@@ -85,10 +86,11 @@ func TestObservationReportsNetAndServiceFactsThroughRangeContract(t *testing.T) 
 	appV2 := startApp(t, "v2")
 	nodeB1 := startHost(t, exportingNode(t, "node-b", appV1, token))
 	b1Addr := tunnelAddr(t, nodeB1)
-	entry := freeAddr(t)
+	entry := "127.0.0.1:0"
 	nodeACfg := consumingNode(t, "node-a", entry, b1Addr, token)
 	logs := &logBuffer{}
 	nodeA := startObservedHost(t, nodeACfg, "127.0.0.1:0", logs)
+	entry = entryAddr(t, nodeA)
 	url := observationURL(t, nodeA)
 	ctx := context.Background()
 
@@ -145,7 +147,7 @@ func TestObservationReportsNetAndServiceFactsThroughRangeContract(t *testing.T) 
 	// without data, which is the only signal the tunnel gives. (While node-a
 	// redialled node-b above, connections may already have been reported
 	// UNREACHABLE with the tunnel's own error; this looks for the new cause.)
-	nodeB2.h.ApplyExports([]agentconfig.ExportConfig{{Name: "echo", LocalAddr: freeAddr(t), Protocol: "tcp"}})
+	nodeB2.h.ApplyExports([]agentconfig.ExportConfig{{Name: "echo", LocalAddr: testnet.RefusedTCP(t), Protocol: "tcp"}})
 	deadBackend := func(e *observationv1alpha1.Event) bool {
 		return accessIs("echo@node-b", observationv1alpha1.ServiceAccessState_SERVICE_ACCESS_STATE_UNREACHABLE, b2Addr)(e) &&
 			strings.Contains(e.GetServiceAccessChanged().GetLastError(), "before any backend data")
@@ -207,9 +209,10 @@ func TestObservationPortTakenDoesNotStopHost(t *testing.T) {
 
 	app := startApp(t, "v1")
 	nodeB := startHost(t, exportingNode(t, "node-b", app, token))
-	entry := freeAddr(t)
+	entry := "127.0.0.1:0"
 	logs := &logBuffer{}
 	nodeA := startObservedHost(t, consumingNode(t, "node-a", entry, tunnelAddr(t, nodeB), token), taken.Addr().String(), logs)
+	entry = entryAddr(t, nodeA)
 
 	askEventually(t, entry, "v1:hello")
 	if nodeA.h.ObservationAddr() != nil {

@@ -4,10 +4,10 @@ import (
 	"context"
 	"errors"
 	"io"
-	"net"
 	"testing"
 	"time"
 
+	"github.com/outpostos/OutpostNet/internal/testnet"
 	"github.com/outpostos/OutpostNet/pkg/tunnel/tlsutil"
 	"github.com/quic-go/quic-go"
 )
@@ -39,14 +39,7 @@ func testConfirmedStreamRecoversAfterRejections(t *testing.T, reverse bool) {
 				provider = routeTable(t, nil)
 			}
 			if failure.want == ErrStreamBackendUnavailable {
-				dead, err := net.Listen("tcp", "127.0.0.1:0")
-				if err != nil {
-					t.Fatal(err)
-				}
-				deadAddr := dead.Addr().String()
-				if err := dead.Close(); err != nil {
-					t.Fatal(err)
-				}
+				deadAddr := testnet.RefusedTCP(t)
 				provider.AddRoute("echo", deadAddr)
 			}
 			mc := newPeerClient(t, addr, "node-a", provider)

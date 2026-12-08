@@ -66,28 +66,21 @@ func TestTCPEndToEnd(t *testing.T) {
 	time.Sleep(100 * time.Millisecond)
 
 	// --- Start Sidecar A (importer) ---
-	// Find a free port for the import listener.
-	importListener, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatalf("find free port: %v", err)
-	}
-	importPort := importListener.Addr().(*net.TCPAddr).Port
-	importListener.Close() // release it so sidecar can bind
 
 	sidecarA := sidecar.New(sidecar.Config{
 		ServerSocket:      sockPath,
 		SidecarID:         "sidecar-a",
 		HeartbeatInterval: 10 * time.Second,
 		Imports: []sidecar.ImportEntry{
-			{Name: "echo-service", Protocol: protocol.ProtoTCP, ListenPort: uint16(importPort)},
+			{Name: "echo-service", Protocol: protocol.ProtoTCP, ListenPort: 0},
 		},
 	})
 	go sidecarA.Run()
 	defer sidecarA.Stop()
-	time.Sleep(200 * time.Millisecond)
+	importAddr := sidecarImportAddr(t, sidecarA)
 
 	// --- App A: connect to import port and send data ---
-	conn, err := net.DialTimeout("tcp", fmt.Sprintf("127.0.0.1:%d", importPort), 5*time.Second)
+	conn, err := net.DialTimeout("tcp", importAddr, 5*time.Second)
 	if err != nil {
 		t.Fatalf("app A connect: %v", err)
 	}
@@ -164,21 +157,18 @@ func TestTCPMultipleConnections(t *testing.T) {
 	time.Sleep(100 * time.Millisecond)
 
 	// Sidecar A (importer).
-	tmpLn, _ := net.Listen("tcp", "127.0.0.1:0")
-	importPort := tmpLn.Addr().(*net.TCPAddr).Port
-	tmpLn.Close()
 
 	sidecarA := sidecar.New(sidecar.Config{
 		ServerSocket:      sockPath,
 		SidecarID:         "sidecar-a",
 		HeartbeatInterval: 10 * time.Second,
 		Imports: []sidecar.ImportEntry{
-			{Name: "multi-svc", Protocol: protocol.ProtoTCP, ListenPort: uint16(importPort)},
+			{Name: "multi-svc", Protocol: protocol.ProtoTCP, ListenPort: 0},
 		},
 	})
 	go sidecarA.Run()
 	defer sidecarA.Stop()
-	time.Sleep(200 * time.Millisecond)
+	importAddr := sidecarImportAddr(t, sidecarA)
 
 	// Send 5 concurrent connections.
 	const numConns = 5
@@ -190,7 +180,7 @@ func TestTCPMultipleConnections(t *testing.T) {
 		go func(id int) {
 			defer wg.Done()
 
-			conn, err := net.DialTimeout("tcp", fmt.Sprintf("127.0.0.1:%d", importPort), 5*time.Second)
+			conn, err := net.DialTimeout("tcp", importAddr, 5*time.Second)
 			if err != nil {
 				errors <- fmt.Errorf("conn %d dial: %w", id, err)
 				return
@@ -222,4 +212,18 @@ func TestTCPMultipleConnections(t *testing.T) {
 	for err := range errors {
 		t.Error(err)
 	}
+}
+
+// Wait for the actual listener, retaining its ownership throughout every dial.
+func sidecarImportAddr(t *testing.T, sc *sidecar.Sidecar) string {
+	t.Helper()
+	deadline := time.Now().Add(5 * time.Second)
+	for time.Now().Before(deadline) {
+		if addrs := sc.ImportAddrs(); len(addrs) == 1 {
+			return addrs[0].String()
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Fatal("sidecar import did not bind")
+	return ""
 }
