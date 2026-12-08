@@ -738,3 +738,22 @@ func TestReloadIgnoresCommandLineOverrides(t *testing.T) {
 		t.Fatalf("export-only change reported as restart scope; log:\n%s", logs.String())
 	}
 }
+
+// A competing process may claim any address a test released before startup.
+// The host must bind its own ephemeral port and report that bound address.
+func TestEntryFixtureDoesNotReleasePortBeforeStartup(t *testing.T) {
+	app := startApp(t, "v1")
+	nodeB := startHost(t, exportingNode(t, "node-b", app, token))
+	cfg := consumingNode(t, "node-a", freeAddr(t), tunnelAddr(t, nodeB), token)
+	competitor, err := net.Listen("tcp", cfg.Imports[0].ListenAddr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer competitor.Close()
+	nodeA := startHost(t, cfg)
+	entry := nodeA.h.EntryAddrs()[0].String()
+	if entry == competitor.Addr().String() {
+		t.Fatal("entry uses competing listener")
+	}
+	askEventually(t, entry, "v1:hello")
+}
