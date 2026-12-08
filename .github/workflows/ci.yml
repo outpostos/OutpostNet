@@ -6,7 +6,7 @@ on:
       qualification:
         description: 'Fixed qualification batch (no retries)'
         type: choice
-        options: [agent-ten, share-stress]
+        options: [agent-ten, share-stress, egress-trace]
         default: agent-ten
   schedule:
     - cron: '17 8 * * *'
@@ -28,7 +28,7 @@ jobs:
         goos: [linux]
         goarch: [amd64]
         transport: [http, agent]
-        attempt: ${{ fromJSON((github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && '[1,2,3,4,5,6,7,8,9,10]' || '[1]') }}
+        attempt: ${{ fromJSON(inputs.qualification == 'egress-trace' && '[1]' || (github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && '[1,2,3,4,5,6,7,8,9,10]' || '[1]') }}
 
     steps:
       - name: Checkout
@@ -94,9 +94,14 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          go test -race -count=1 -p 1 -json ./... | tee "$RUNNER_TEMP/tests.jsonl"
+          if [ "$QUALIFICATION" = egress-trace ]; then
+            go test -race -count=10 -timeout=15m -json -run '^TestPeerBackloggedPagesWithSamePeerExchanges$' -trace "$RUNNER_TEMP/egress.trace" ./internal/agent | tee "$RUNNER_TEMP/tests.jsonl"
+          else
+            go test -race -count=1 -p 1 -json ./... | tee "$RUNNER_TEMP/tests.jsonl"
+          fi
         env:
           OUTPOSTNET_TEST_TRANSPORT: ${{ matrix.transport }}
+          QUALIFICATION: ${{ inputs.qualification }}
 
       - name: Build agent
         run: make build-agent
@@ -109,7 +114,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: tests-${{ matrix.transport }}-${{ matrix.attempt }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/tests.jsonl
+          path: |
+            ${{ runner.temp }}/tests.jsonl
+            ${{ runner.temp }}/egress.trace
           if-no-files-found: error
           retention-days: 90
 

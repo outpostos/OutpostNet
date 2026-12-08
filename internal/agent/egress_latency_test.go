@@ -1,11 +1,13 @@
 package agent
 
 import (
+	"context"
 	"encoding/json"
 	"os"
 	"os/exec"
 	"runtime"
 	"runtime/metrics"
+	"runtime/trace"
 	"strconv"
 	"strings"
 	"syscall"
@@ -72,11 +74,18 @@ func (p egressLatencyProbe) load() string {
 func (p egressLatencyProbe) begin() egressLatencyStart {
 	load := p.load()
 	cpu, hist := p.snapshot()
-	return egressLatencyStart{at: time.Now(), cpu: cpu, counts: append([]uint64(nil), hist.Counts...), load: load}
+	start := egressLatencyStart{at: time.Now(), cpu: cpu, counts: append([]uint64(nil), hist.Counts...), load: load}
+	if trace.IsEnabled() {
+		trace.Logf(context.Background(), "NET102c", "begin start_utc=%s", start.at.UTC().Format(time.RFC3339Nano))
+	}
+	return start
 }
 
 func (p egressLatencyProbe) end(start egressLatencyStart, elapsed time.Duration, class string, producer, sequence int, callErr error) {
 	p.t.Helper()
+	if trace.IsEnabled() {
+		trace.Logf(context.Background(), "NET102c", "end start_utc=%s class=%s producer=%d sequence=%d wall_ns=%d", start.at.UTC().Format(time.RFC3339Nano), class, producer, sequence, elapsed.Nanoseconds())
+	}
 	cpu, hist := p.snapshot()
 	type bucket struct {
 		Lower string `json:"lower_seconds"`
