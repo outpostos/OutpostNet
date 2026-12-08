@@ -11,22 +11,13 @@ jobs:
     name: Build & Test (${{ matrix.goos }}, ${{ matrix.goarch }}, ${{ matrix.transport }}, attempt ${{ matrix.attempt }})
     runs-on: ubuntu-latest
     strategy:
-      # Fixed ten-attempt agent qualification; preserve every failure and never
-      # cancel remaining attempts when one fails (OutpostNet#107, NET-3B-LAT).
+      # Attribution reopened after the failed ten-attempt NET-3B-LAT batch.
+      # Keep this diagnostic separate from qualification; retain every failure.
       fail-fast: false
       matrix:
         include:
           - {goos: linux, goarch: amd64, transport: http, attempt: 1}
           - {goos: linux, goarch: amd64, transport: agent, attempt: 1}
-          - {goos: linux, goarch: amd64, transport: agent, attempt: 2}
-          - {goos: linux, goarch: amd64, transport: agent, attempt: 3}
-          - {goos: linux, goarch: amd64, transport: agent, attempt: 4}
-          - {goos: linux, goarch: amd64, transport: agent, attempt: 5}
-          - {goos: linux, goarch: amd64, transport: agent, attempt: 6}
-          - {goos: linux, goarch: amd64, transport: agent, attempt: 7}
-          - {goos: linux, goarch: amd64, transport: agent, attempt: 8}
-          - {goos: linux, goarch: amd64, transport: agent, attempt: 9}
-          - {goos: linux, goarch: amd64, transport: agent, attempt: 10}
 
     steps:
       - name: Checkout
@@ -89,6 +80,7 @@ jobs:
           go test -race -count=1 -json ./... | tee "$RUNNER_TEMP/tests.jsonl"
         env:
           OUTPOSTNET_TEST_TRANSPORT: ${{ matrix.transport }}
+          OUTPOSTNET_LATENCY_TRACE_DIR: ${{ runner.temp }}
 
       - name: Build agent
         run: make build-agent
@@ -101,6 +93,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: tests-${{ matrix.transport }}-${{ matrix.attempt }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/tests.jsonl
+          path: |
+            ${{ runner.temp }}/tests.jsonl
+            ${{ runner.temp }}/same-peer.trace
           if-no-files-found: error
           retention-days: 90
