@@ -33,16 +33,59 @@ Scheduler Wrap/Write/Samples interface and the existing observation event log.
 The physical writer test uses an in-memory pipe and a read barrier, with no
 reserved/released ports or timing assertion.
 
-[Completed local results](artifacts/net102/local-gates.json) retain format,
-build, vet, classifier, focused race and Linux agent cross-build checks.
-Both complete race matrices are still running on the overloaded local Mac;
-their full logs and load records will be appended before final handoff.
-Full suites use the unchanged command `go test -race -count=1 -p 1 ./...`
-for each `OUTPOSTNET_TEST_TRANSPORT=http|agent`. Under #107 ruling 2,
-local timing counts only when one-minute load stays below nproc throughout.
-Invalid local timing is not qualification; hosted CI is the gate.
+[Local results](artifacts/net102/local-gates.json) and individual logs in
+`docs/artifacts/net102/` retain format, build, vet, classifier, focused race,
+Linux agent cross-build and both complete race matrices. Full suites use the
+unchanged command `go test -race -count=1 -p 1 ./...` for each
+`OUTPOSTNET_TEST_TRANSPORT=http|agent`. The repository's load monitor records
+one-minute load every second and the original command exits in
+[HTTP](artifacts/net102/http-load.json) and
+[agent](artifacts/net102/agent-load.json) reports. Under #107 ruling 2, a suite's
+local timing counts only if load remains below nproc throughout. Invalid
+timing is not qualification, regardless of the command exit code.
 
 The non-draft PR carries hosted HTTP/agent checks and their final status.
 Linux real chrony/NTS integration runs in hosted CI; the local Mac cannot run
 that Linux-only gate. No e5box/VM access, deployment, dependency/contract change,
 Range criterion-5 runtime qualification or merge is part of NET-102.
+
+## Recorded outcomes
+
+Format, build, vet, classifier tests, focused peer/observation race tests and
+the Linux agent cross-build pass. Both complete local race matrices ran once:
+
+| Transport | Original command exit | Timing verdict | Load1 range / nproc | Duration |
+| --- | --- | --- | --- | --- |
+| HTTP | 1 | invalid | 6.13–194.92 / 4 | 1390.74 s |
+| agent | 1 | invalid | 2.30–6.13 / 4 | 809.03 s |
+
+Both complete runs pass `pkg/peer` and `internal/observation`. They are **not**
+reported as full local passes. Beyond invalid P0/P1 timing, their logs retain:
+
+- Long macOS temporary-directory Unix socket paths rejected with `bind` or
+  `connect: invalid argument` in `TestChronyCLIRendersLiveNetPeerSet`,
+  `TestAgentObservationReportsTunnelPeer`,
+  `TestObservationListenFailureDoesNotStopAgent` and
+  `TestConnectExporterDisconnected`. The first three fail in both matrices;
+  the last fails in the agent matrix. All four pass the separately recorded
+  [short-temp diagnostics](artifacts/net102/short-tmp-supplement.txt) with no
+  source changes. These are filesystem-path failures, not latency samples.
+- HTTP's unchanged `TestProcessCrashBoundaries/send` rejects child JSON with
+  `invalid character 'P' after top-level value`; it passes in the agent matrix.
+  This observation is not classified as timing and no cause/fix is claimed.
+- Agent's unchanged `TestRelayDirectAndRelay` hits a five-second QUIC timeout.
+  The complete local timing verdict remains invalid under ruling 2.
+
+No fixture was filtered, budget widened, or failed run replaced. The Linux-only
+real chrony/NTS gate is delegated to hosted CI on this local Mac. The short-temp
+checks diagnose the platform path limit; they do not qualify the full matrices.
+
+**Hosted gate passes.** Source `12ac702` has full HTTP and agent jobs green in
+[CI 48144371609](https://github.com/outpostos/OutpostNet/actions/runs/48144371609),
+including real chrony/NTS, format/build/vet and agent build. Workers is green.
+[Source evidence](artifacts/net102/hosted-source.json) retains all eight selected
+criterion/counter test passes across the two jobs and zero full-suite failure
+events. All 980 native P0/P1 samples are within budget: worst P0 229.861 ms,
+small P1 571.619 ms. This is the ordinary NET-102 CI gate, not another #107
+stress or VM qualification campaign. The final evidence commit changes only
+documentation/artifacts; final-head check URLs are recorded in the PR.
