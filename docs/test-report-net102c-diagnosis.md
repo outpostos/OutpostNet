@@ -153,7 +153,8 @@ go tool trace /tmp/net102c-full-profile/tests-agent-1-48168864457-1/egress.trace
 reproduces the diagnostic distributions from complete `tests.jsonl` files.
 `trace-window.py` records the caller-state extraction; the local raw profiles'
 identities are in `local-profiles.json`. Reproduce the rejected microbenchmark
-by applying its retained patch to diagnostic source `b5316db`, installing the
+by decompressing `compact-counter-experiment.patch.gz` and applying the patch
+to diagnostic source `b5316db`, installing the
 retained benchmark text as a temporary `pkg/peer/*_test.go`, and running
 `GOTOOLCHAIN=go1.25.0 go test -race -run '^$' -bench '^BenchmarkNET102CounterValue$' -benchtime=1s -count=5 ./pkg/peer`.
 The patch is not part of the product diff.
