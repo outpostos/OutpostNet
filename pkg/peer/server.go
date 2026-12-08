@@ -5,6 +5,7 @@ import (
 	"io"
 	"net"
 	"os"
+	"runtime"
 	"sync"
 	"time"
 )
@@ -43,6 +44,8 @@ func Serve(ctx context.Context, ln net.Listener, authenticate func(context.Conte
 			s.conns[conn] = true
 			s.mu.Unlock()
 			go s.handle(ctx, conn, authenticate, message, stream)
+			// Let an accepted control request run before accepting another page.
+			runtime.Gosched()
 		}
 	}()
 	return s
@@ -100,6 +103,9 @@ func (s *Server) handle(ctx context.Context, c net.Conn, auth func(context.Conte
 	if r.Node == "" || r.Service == "" || r.Class > P3 {
 		_ = writeFrame(c, response{Error: "invalid peer request"})
 		return
+	}
+	if c, ok := c.(interface{ setReplyClass(Class) }); ok {
+		c.setReplyClass(ReplyClass(r))
 	}
 	if s.egress != nil {
 		class := ReplyClass(r)
