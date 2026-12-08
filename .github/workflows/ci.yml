@@ -22,12 +22,12 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       # One HTTP + one agent job per PR. Manual/nightly qualification runs
-      # exactly ten full agent jobs; keep failures and never retry a sibling.
+      # exactly ten full jobs per transport; keep failures and never retry a sibling.
       fail-fast: false
       matrix:
         goos: [linux]
         goarch: [amd64]
-        transport: ${{ fromJSON((github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && '["agent"]' || '["http", "agent"]') }}
+        transport: [http, agent]
         attempt: ${{ fromJSON((github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && '[1,2,3,4,5,6,7,8,9,10]' || '[1]') }}
 
     steps:

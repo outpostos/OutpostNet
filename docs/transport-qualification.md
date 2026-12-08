@@ -1,0 +1,77 @@
+# HTTP and agent qualification (NET-102b)
+
+The [2026-12-08 architect ruling on #102](https://github.com/outpostos/OutpostNet/issues/102#issuecomment-7530161149)
+requires both transports in the fixed qualification batch. The CI workflow's
+historical input name `agent-ten` now means **HTTP × 10 and agent × 10**.
+The nightly schedule uses the same 20-job matrix. Ordinary pull requests and
+main pushes run one full HTTP job and one full agent job. Manual `share-stress`
+still runs only its two fixed stress jobs.
+
+Every full job retains its complete race-test JSON, including failed samples,
+under `tests-<transport>-<attempt>-<run_id>-<run_attempt>` for 90 days. The matrix
+has `fail-fast: false`; preserve all attempts and do not retry failures to
+obtain qualification. P0 ≤500 ms, small P1 ≤1 s, D8 share ≥30%, and the existing
+one-chunk allowance remain the acceptance limits.
+
+## Baseline and comparison sequence
+
+1. The architect merges the separate workflow PR after ordinary checks pass.
+2. Verify main contains `0ba03ee` plus that workflow change; record its exact SHA.
+   Dispatch once:
+
+   ```sh
+   gh workflow run ci.yml -R outpostos/OutpostNet --ref main -f qualification=agent-ten
+   ```
+
+3. Wait for all 20 jobs and retain every job's original result and JSON artifact.
+   Report P0 and P1 p50/p99/max separately for HTTP and agent, with sample
+   counts, failures and run/head identifiers. Also report the small-P1 subset
+   separately for its latency gate. Record the percentile method.
+4. Rebase #109 onto that exact main revision, push it while leaving it unmerged,
+   and dispatch the same batch against its branch. Complete the main batch
+   before starting the comparison. Preserve both distributions and all outliers.
+5. If main is clean and #109 fails, repair the regression on #109. If main also
+   exceeds the budget, open a separate Net issue and PR for the existing tail
+   defect, with each outlier's scheduler histogram, CPU/wall and critical
+   goroutine evidence from existing trace hooks. #109 must match main's
+   distribution before the architect can merge it.
+
+This workflow change alone does not qualify #109 or diagnose its 503.806171 ms
+outlier. The main baseline and comparison depend on the architect's workflow
+merge. VM qualification belongs to V2-RANGE-4f; these batches use hosted runners.
+
+## Matrix verification
+
+Before the change, expansion of the actual workflow expressions produced two
+ordinary jobs but only ten agent jobs for manual/nightly qualification (red).
+After the change, it produces two ordinary jobs and twenty qualification jobs
+(green). The input name stays compatible with existing dispatch commands.
+
+Reproduce expansion from the repository root with Ruby and Node:
+
+```sh
+ruby -ryaml -rjson -e 'puts JSON.generate(YAML.load_file(ARGV[0]))' .github/workflows/ci.yml > /tmp/net102b-ci.json
+node - <<'JS'
+const fs = require('fs');
+const {jobs} = JSON.parse(fs.readFileSync('/tmp/net102b-ci.json'));
+function evaluate(value, event, qualification) {
+  if (Array.isArray(value)) return value;
+  const github = {event_name: event}, inputs = {qualification};
+  const fromJSON = JSON.parse;
+  return eval(value.slice(3, -2));
+}
+for (const [event, qualification, expected] of [
+  ['pull_request', undefined, 2], ['push', undefined, 2],
+  ['workflow_dispatch', 'agent-ten', 20], ['schedule', undefined, 20]
+]) {
+  const matrix = jobs.ci.strategy.matrix;
+  const transports = evaluate(matrix.transport, event, qualification);
+  const attempts = evaluate(matrix.attempt, event, qualification);
+  const actual = transports.length * attempts.length;
+  console.log(event, qualification || '-', transports, attempts.length, actual);
+  if (actual !== expected || JSON.stringify(transports) !== '["http","agent"]')
+    throw new Error('transport qualification matrix mismatch');
+}
+if (jobs.ci.strategy['fail-fast'] !== false) throw new Error('fail-fast enabled');
+JS
+```
