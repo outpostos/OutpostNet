@@ -8,13 +8,25 @@ on:
 
 jobs:
   ci:
-    name: Build & Test
+    name: Build & Test (${{ matrix.goos }}, ${{ matrix.goarch }}, ${{ matrix.transport }}, attempt ${{ matrix.attempt }})
     runs-on: ubuntu-latest
     strategy:
+      # Fixed ten-attempt agent qualification; preserve every failure and never
+      # cancel remaining attempts when one fails (OutpostNet#107, NET-3B-LAT).
+      fail-fast: false
       matrix:
-        goos: [linux]
-        goarch: [amd64]
-        transport: [http, agent]
+        include:
+          - {goos: linux, goarch: amd64, transport: http, attempt: 1}
+          - {goos: linux, goarch: amd64, transport: agent, attempt: 1}
+          - {goos: linux, goarch: amd64, transport: agent, attempt: 2}
+          - {goos: linux, goarch: amd64, transport: agent, attempt: 3}
+          - {goos: linux, goarch: amd64, transport: agent, attempt: 4}
+          - {goos: linux, goarch: amd64, transport: agent, attempt: 5}
+          - {goos: linux, goarch: amd64, transport: agent, attempt: 6}
+          - {goos: linux, goarch: amd64, transport: agent, attempt: 7}
+          - {goos: linux, goarch: amd64, transport: agent, attempt: 8}
+          - {goos: linux, goarch: amd64, transport: agent, attempt: 9}
+          - {goos: linux, goarch: amd64, transport: agent, attempt: 10}
 
     steps:
       - name: Checkout
@@ -88,7 +100,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: tests-${{ matrix.transport }}-${{ github.run_id }}-${{ github.run_attempt }}
+          name: tests-${{ matrix.transport }}-${{ matrix.attempt }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/tests.jsonl
           if-no-files-found: error
           retention-days: 90
