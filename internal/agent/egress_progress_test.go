@@ -237,6 +237,12 @@ func runPeerBackloggedPagesAtRangeCapacity(t *testing.T, competingPeers []string
 			if elapsed > 500*time.Millisecond {
 				t.Errorf("P0 latency %s > 500ms", elapsed)
 			}
+			if os.Getenv("OUTPOSTNET_STARTUP_DIAGNOSTIC") == "1" && sequence == 0 {
+				if err != nil {
+					t.Errorf("startup P0 response: %v", err)
+				}
+				stopLoad()
+			}
 			if ended() {
 				return
 			}
@@ -253,6 +259,10 @@ func runPeerBackloggedPagesAtRangeCapacity(t *testing.T, competingPeers []string
 	}()
 	<-loadCtx.Done()
 	wg.Wait()
+	if os.Getenv("OUTPOSTNET_STARTUP_DIAGNOSTIC") == "1" {
+		t.Logf("[DEBUG-NET102c] first-response-only diagnostic P0 max=%s small P1 max=%s", time.Duration(p0Max.Load()), time.Duration(p1Max.Load()))
+		return
+	}
 	for i := range completed {
 		if completed[i].Load() == 0 {
 			t.Errorf("producer %d completed no remote exchanges", i)

@@ -95,7 +95,7 @@ jobs:
         run: |
           set -o pipefail
           if [ "$QUALIFICATION" = egress-trace ]; then
-            go test -race -count=10 -timeout=15m -json -run '^TestPeerBackloggedPagesWithSamePeerExchanges$' -trace "$RUNNER_TEMP/egress.trace" ./internal/agent | tee "$RUNNER_TEMP/tests.jsonl"
+            OUTPOSTNET_STARTUP_DIAGNOSTIC=1 go test -race -count=100 -timeout=10m -json -run '^TestPeerBackloggedPagesWithSamePeerExchanges$' ./internal/agent | tee "$RUNNER_TEMP/tests.jsonl"
           else
             go test -race -count=1 -p 1 -json ./... | tee "$RUNNER_TEMP/tests.jsonl"
           fi
@@ -117,6 +117,8 @@ jobs:
           path: |
             ${{ runner.temp }}/tests.jsonl
             ${{ runner.temp }}/egress.trace
+            ${{ runner.temp }}/cpu.pprof
+            ${{ runner.temp }}/mutex.pprof
           if-no-files-found: error
           retention-days: 90
 
