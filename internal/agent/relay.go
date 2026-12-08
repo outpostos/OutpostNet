@@ -1,9 +1,11 @@
 package agent
 
 import (
+	"bufio"
 	"context"
 	"io"
 	"log/slog"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -152,6 +154,37 @@ func (rm *RelayManager) HandleStream(ctx context.Context, stream *quic.Stream, h
 		defer rm.metrics.RelayStreamFinished()
 	}
 
+	// Resident sessions expose only bounded ciphertext record classes at a relay.
+	// Their logical streams retain independent endpoint scheduling and flow control.
+	if strings.HasPrefix(hdr.ServiceName, "outpost.peer.") {
+		reader := bufio.NewReader(stream)
+		magic, peekErr := reader.Peek(len(peer.ResidentMagic))
+		if peekErr == nil && string(magic) == peer.ResidentMagic {
+			_, _ = reader.Discard(len(peer.ResidentMagic))
+			if _, err := io.WriteString(downstream, peer.ResidentMagic); err != nil {
+				return
+			}
+			sent, recv := rm.relayResident(ctx, reader, stream, downstream, matched.client.PeerNodeID(), tunnel.SourceNodeID(ctx))
+			if rm.metrics != nil {
+				rm.metrics.AddRelayBytes("sent", matchedFrom, matched.toRegion, sent)
+				rm.metrics.AddRelayBytes("recv", matchedFrom, matched.toRegion, recv)
+			}
+			return
+		}
+		// Preserve bytes peeked from a legacy per-exchange TLS stream.
+		rm.relayLegacy(ctx, &bufferedRelayStream{Stream: stream, reader: reader}, downstream, hdr, matched, matchedFrom)
+		return
+	}
+	rm.relayLegacy(ctx, stream, downstream, hdr, matched, matchedFrom)
+}
+
+type bufferedRelayStream struct {
+	*quic.Stream
+	reader io.Reader
+}
+
+func (s *bufferedRelayStream) Read(p []byte) (int, error) { return s.reader.Read(p) }
+func (rm *RelayManager) relayLegacy(ctx context.Context, stream io.ReadWriteCloser, downstream io.ReadWriteCloser, hdr tunnel.StreamHeader, matched *relayRule, matchedFrom string) {
 	// Bidirectional relay between upstream and downstream with byte counting.
 	var upstreamRW io.ReadWriteCloser = stream
 	var downstreamRW io.ReadWriteCloser = downstream
@@ -195,4 +228,37 @@ func countingBiRelay(a, b io.ReadWriteCloser) (sent, recv int64) {
 	}()
 	<-done
 	return sentCount.Load(), recvCount.Load()
+}
+
+func (rm *RelayManager) relayResident(ctx context.Context, reader io.Reader, upstream, downstream io.ReadWriteCloser, destination, source string) (int64, int64) {
+	stop := context.AfterFunc(ctx, func() { upstream.Close(); downstream.Close() })
+	defer stop()
+	var forward, reply [4]io.Writer
+	for class := peer.P0; class <= peer.P3; class++ {
+		forward[class] = downstream
+		reply[class] = upstream
+		if rm.egress != nil {
+			f := rm.egress.Wrap(ctx, destination, source, class, downstream)
+			r := rm.egress.Wrap(ctx, source, source, class, upstream)
+			defer f.Close()
+			defer r.Close()
+			forward[class] = f
+			reply[class] = r
+		}
+	}
+	type result struct {
+		n       int64
+		forward bool
+	}
+	done := make(chan result, 2)
+	go func() { n, _ := peer.RelayResidentRecords(forward, reader); done <- result{n, true} }()
+	go func() { n, _ := peer.RelayResidentRecords(reply, downstream); done <- result{n, false} }()
+	first := <-done
+	upstream.Close()
+	downstream.Close()
+	second := <-done
+	if first.forward {
+		return first.n, second.n
+	}
+	return second.n, first.n
 }

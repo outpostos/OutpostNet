@@ -1,6 +1,7 @@
 package agent
 
 import (
+	"github.com/outpostos/OutpostNet/pkg/peer"
 	"net/http"
 	"time"
 
@@ -25,7 +26,10 @@ type Metrics struct {
 	RelayLatency       prometheus.Histogram
 	RelayErrorsTotal   *prometheus.CounterVec
 
-	registry *prometheus.Registry
+	PeerConnectionSetup    *prometheus.HistogramVec
+	PeerConnectionRecovery *prometheus.HistogramVec
+	PeerReconnects         *prometheus.CounterVec
+	registry               *prometheus.Registry
 }
 
 // NewMetrics creates and registers all Agent metrics.
@@ -95,10 +99,13 @@ func NewMetrics() *Metrics {
 			Help: "Total relay errors",
 		}, []string{"error_type"}),
 
-		registry: reg,
+		PeerConnectionSetup:    prometheus.NewHistogramVec(prometheus.HistogramOpts{Name: "net_peer_connection_setup_seconds", Help: "Dial to authenticated resident session readiness", Buckets: []float64{.001, .005, .01, .05, .1, .25, .5, 1, 2}}, []string{"peer_node_id"}),
+		PeerConnectionRecovery: prometheus.NewHistogramVec(prometheus.HistogramOpts{Name: "net_peer_connection_recovery_seconds", Help: "Observed reachable link to resident session readiness", Buckets: []float64{.001, .005, .01, .05, .1, .25, .5, 1, 2}}, []string{"peer_node_id"}),
+		PeerReconnects:         prometheus.NewCounterVec(prometheus.CounterOpts{Name: "net_peer_reconnects_total", Help: "Resident peer sessions restored after a previous ready session"}, []string{"peer_node_id"}),
+		registry:               reg,
 	}
 
-	reg.MustRegister(
+	reg.MustRegister(m.PeerConnectionSetup, m.PeerConnectionRecovery, m.PeerReconnects,
 		m.TunnelState,
 		m.ActiveStreams,
 		m.BytesSentTotal,
@@ -189,4 +196,12 @@ func (m *Metrics) AddRelayBytes(direction, fromRegion, toRegion string, n int64)
 // RelayError increments the relay error counter.
 func (m *Metrics) RelayError(errorType string) {
 	m.RelayErrorsTotal.WithLabelValues(errorType).Inc()
+}
+
+func (m *Metrics) ObservePeerConnection(s peer.ConnectionSample) {
+	m.PeerConnectionSetup.WithLabelValues(s.Peer).Observe(s.Setup.Seconds())
+	m.PeerConnectionRecovery.WithLabelValues(s.Peer).Observe(s.Recovery.Seconds())
+	if s.Setups > 1 {
+		m.PeerReconnects.WithLabelValues(s.Peer).Inc()
+	}
 }

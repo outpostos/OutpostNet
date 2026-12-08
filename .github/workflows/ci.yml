@@ -6,7 +6,7 @@ on:
       qualification:
         description: 'Fixed qualification batch (no retries)'
         type: choice
-        options: [agent-ten, share-stress, startup-interleaved, startup-trace]
+        options: [agent-ten, share-stress, startup-interleaved, startup-trace, startup-resident]
         default: agent-ten
   schedule:
     - cron: '17 8 * * *'
@@ -17,7 +17,7 @@ on:
 
 jobs:
   ci:
-    if: inputs.qualification != 'share-stress' && inputs.qualification != 'startup-interleaved' && inputs.qualification != 'startup-trace'
+    if: inputs.qualification != 'share-stress' && inputs.qualification != 'startup-interleaved' && inputs.qualification != 'startup-trace' && inputs.qualification != 'startup-resident'
     name: Build & Test (${{ matrix.goos }}, ${{ matrix.goarch }}, ${{ matrix.transport }}, attempt ${{ matrix.attempt }})
     runs-on: ubuntu-latest
     strategy:
@@ -195,7 +195,7 @@ jobs:
           retention-days: 90
 
   startup:
-    if: github.event_name == 'workflow_dispatch' && (inputs.qualification == 'startup-interleaved' || inputs.qualification == 'startup-trace')
+    if: github.event_name == 'workflow_dispatch' && (inputs.qualification == 'startup-interleaved' || inputs.qualification == 'startup-trace' || inputs.qualification == 'startup-resident')
     name: First P0 (${{ inputs.qualification }}, shard ${{ matrix.shard }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
@@ -206,7 +206,7 @@ jobs:
     env:
       STARTUP_MODE: ${{ inputs.qualification }}
       STARTUP_MAIN: fe0683b7f40796b66a0fe944132df6bc1a78ded2
-      STARTUP_PR: 46930c421b7cd428a8b8ddea58ce9c0069b79f4d
+      STARTUP_PR: ${{ inputs.qualification == 'startup-resident' && github.sha || '46930c421b7cd428a8b8ddea58ce9c0069b79f4d' }}
     steps:
       - name: Checkout experiment controller
         uses: actions/checkout@v4
@@ -259,7 +259,9 @@ jobs:
             mkdir "$tree"
             git archive "$sha" | tar -x -C "$tree"
             gzip -dc hack/startup/first-response.patch.gz > "$RUNNER_TEMP/startup.patch"
-            (cd "$tree" && git apply --check "$RUNNER_TEMP/startup.patch" && git apply "$RUNNER_TEMP/startup.patch")
+            if [ "$STARTUP_MODE" != startup-resident ] || [ "$source" = main ]; then
+              (cd "$tree" && git apply --check "$RUNNER_TEMP/startup.patch" && git apply "$RUNNER_TEMP/startup.patch")
+            fi
             if [ "$STARTUP_MODE" = startup-trace ]; then
               gzip -dc hack/startup/stages.patch.gz > "$RUNNER_TEMP/stages.patch"
               (cd "$tree" && git apply --check "$RUNNER_TEMP/stages.patch" && git apply "$RUNNER_TEMP/stages.patch")
@@ -273,6 +275,7 @@ jobs:
           pairs=100
           trace_args=()
           if [ "$STARTUP_MODE" = startup-trace ]; then pairs=25; trace_args=(--trace); fi
+          if [ "$STARTUP_MODE" = startup-resident ]; then trace_args=(--resident); fi
           python3 hack/startup-qualification.py run "${trace_args[@]}" \
             --main "$RUNNER_TEMP/main.test" --pr "$RUNNER_TEMP/pr.test" \
             --main-sha "$STARTUP_MAIN" --pr-sha "$STARTUP_PR" \

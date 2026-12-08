@@ -104,7 +104,8 @@ install: build
 # Test targets
 test:
 	@echo "Running tests..."
-	$(GOTEST) -race -count=1 ./...
+	# Keep the fixed latency fixtures isolated from other package workloads.
+	$(GOTEST) -race -count=1 -p 1 ./...
 
 test-verbose:
 	@echo "Running tests with verbose output..."

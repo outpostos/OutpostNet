@@ -12,6 +12,7 @@ import sys
 import time
 
 TEST = 'TestPeerBackloggedPagesWithSamePeerExchanges'
+RESIDENT_TEST = 'TestPeerResidentMembershipRecovery'
 
 
 def order(shard, pair):
@@ -27,7 +28,9 @@ def parse_attempt(raw, code):
         if marker in line:
             samples.append(json.loads(line.split(marker, 1)[1]))
     first = [s for s in samples if s['class'] == 'P0' and s['sequence'] == 0]
-    return {'exit_code': code, 'integrity_error': len(first) != 1,
+    recovery = [json.loads(line.split('NET-111 recovery ', 1)[1]) for line in output.splitlines() if 'NET-111 recovery ' in line]
+    connections = [json.loads(line.split('NET-111 connection ', 1)[1]) for line in output.splitlines() if 'NET-111 connection ' in line]
+    return {'recovery': recovery, 'connections': connections, 'exit_code': code, 'integrity_error': len(first) != 1,
             'first_p0': first[0] if len(first) == 1 else None,
             'latency_failures': sum(s['wall_ns'] > 500_000_000 for s in first),
             'samples': samples}
@@ -63,7 +66,7 @@ def run(args):
                 name = f'{pair:03d}-{position}-{source}.jsonl.gz'
                 command = ['go', 'tool', 'test2json', '-t', '-p', 'github.com/outpostos/OutpostNet/internal/agent',
                            binaries[source], '-test.v=test2json', '-test.count=1', '-test.timeout=75s',
-                           '-test.run=^' + TEST + '$']
+                           '-test.run=^(' + TEST + ('|' + RESIDENT_TEST if args.resident and source == 'pr' else '') + ')$']
                 if args.trace:
                     command.append('-test.trace=' + str(out / (name + '.trace')))
                 started = time.time_ns()
@@ -74,6 +77,9 @@ def run(args):
                     stream.write(raw)
                 try:
                     record = parse_attempt(raw.decode(), proc.returncode)
+                    if args.resident and source == 'pr':
+                        record['integrity_error'] |= len(record['recovery']) != 1 or not record['connections']
+                        record['recovery_failures'] = sum(s['link_recovery_to_ready_ns'] > 2_000_000_000 for s in record['recovery'])
                 except (ValueError, KeyError) as error:
                     record = {'exit_code': proc.returncode, 'integrity_error': str(error),
                               'first_p0': None, 'latency_failures': 0, 'samples': []}
@@ -124,6 +130,15 @@ def summarize(args):
                 'p99_ms': latencies[math.ceil(.99 * len(latencies)) - 1] / 1e6 if latencies else None,
                 'max_ms': latencies[-1] / 1e6 if latencies else None,
             }
+        def distribution(values):
+            values = sorted(values)
+            return {'n': len(values), 'p50_ms': values[math.ceil(.5*len(values))-1]/1e6 if values else None,
+                    'p99_ms': values[math.ceil(.99*len(values))-1]/1e6 if values else None,
+                    'max_ms': values[-1]/1e6 if values else None}
+        recoveries = [s for r in rows for s in r.get('recovery', [])]
+        summary[source]['link_recovery_to_ready'] = distribution([s['link_recovery_to_ready_ns'] for s in recoveries])
+        summary[source]['recovery_failures'] = sum(r.get('recovery_failures', 0) for r in rows)
+        summary[source]['connection_setup'] = distribution([s['Setup'] for r in rows for s in r.get('connections', [])])
         if len(rows) != args.expected or len(values) != args.expected:
             raise ValueError(f'incomplete {source}: {summary[source]}')
     a, b = summary['main'], summary['pr']
@@ -141,6 +156,7 @@ def main():
     runner.add_argument('--shard', type=int, required=True)
     runner.add_argument('--pairs', type=int, default=100)
     runner.add_argument('--trace', action='store_true')
+    runner.add_argument('--resident', action='store_true')
     aggregate = sub.add_parser('summarize')
     aggregate.add_argument('input')
     aggregate.add_argument('--expected', type=int, default=2000)

@@ -102,9 +102,9 @@ func TestEgressD7ControlPlaneFormula(t *testing.T) {
 			}
 			measured := float64(bytesOut()-before) / 20
 			// D7 worked example: fixed push page + equal-root exchanges, no per-instance renewals.
-			predicted := 333.5
+			predicted := 251.5
 			if tc.keys+tc.instances+3 <= 32 {
-				predicted = 300 + 51*float64(tc.keys+tc.instances+3)
+				predicted = 225 + 38.25*float64(tc.keys+tc.instances+3)
 			}
 			if measured < predicted*.8 || measured > predicted*1.2 {
 				t.Fatalf("D7 predicted=%.2f measured=%.2f B/s (K=%d I=%d)", predicted, measured, tc.keys, tc.instances)

@@ -64,7 +64,11 @@ func StartObservation(ctx context.Context, cfg ObservationConfig, tm *TunnelMana
 		o.wg.Add(1)
 		go func() {
 			defer o.wg.Done()
-			o.Reporter.RunNetSampler(ctx, func() []observation.NetLink { o.Reporter.UpdateEgress(tm.EgressSamples()); return ObservationLinks(tm) }, notifier.C(), observation.DefaultSampleInterval)
+			o.Reporter.RunNetSampler(ctx, func() []observation.NetLink {
+				o.Reporter.UpdateEgress(tm.EgressSamples())
+				o.Reporter.UpdatePeerConnections(tm.PeerConnectionSamples())
+				return ObservationLinks(tm)
+			}, notifier.C(), observation.DefaultSampleInterval)
 		}()
 	}
 	server, err := observation.NewServer(cfg.Addr, o.Reporter, logger)
