@@ -1,5 +1,7 @@
 # NET-3B-LAT: hosted latency attribution and isolation
 
+Historical report. [Architect ruling 2 and NET-3B-LAT2](test-report-net-3b-lat2.md) accept the hosted latency results, classify the overloaded Mac run as invalid timing, and authorize the port-fixture/CI follow-up. The historical logs and original verdicts below remain preserved.
+
 Scope: the [2026-12-08 architect ruling](https://github.com/outpostos/OutpostNet/issues/107#issuecomment-7520482164)
 on existing PR #108. P0 <=500 ms, small P1 <=1 s and native backlogged
 P1 share >=30% (one existing chunk allowance) remain the gates. The

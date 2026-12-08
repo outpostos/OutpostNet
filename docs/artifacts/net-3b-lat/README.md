@@ -1,6 +1,7 @@
 # NET-3B-LAT hosted evidence
 
 See the [report](../../test-report-net-3b-lat.md) for attribution and scope.
+[NET-3B-LAT2 / architect ruling 2](../../test-report-net-3b-lat2.md) supersedes the qualification blocker and overloaded Mac timing classifications below; these historical artifacts remain unchanged.
 
 - [Final isolated batch](isolated-batch/summary.json): all 4,879 samples pass
   latency/share bounds in ten attempts; full jobs finish 9/10 because of the

@@ -1,0 +1,47 @@
+{
+  "sample_count": 447,
+  "failures": [
+    {
+      "package": "github.com/outpostos/OutpostNet/internal/servicehost",
+      "test": "TestLogicalEntryFollowsDirectory"
+    },
+    {
+      "package": "github.com/outpostos/OutpostNet/internal/servicehost",
+      "test": null
+    },
+    {
+      "package": "github.com/outpostos/OutpostNet/pkg/annotations",
+      "test": null
+    }
+  ],
+  "passed_packages": 13,
+  "latency_violations": [],
+  "P0_max_ms": 314.629356,
+  "P1_max_ms": 735.575622,
+  "shares": {
+    "TestPeerBackloggedPagesAtRangeCapacity": 0.30274196303723505,
+    "TestPeerBackloggedPagesWithSamePeerExchanges": 0.3030338671140089
+  },
+  "min_share_percent": 30.274196303723507,
+  "completions": {
+    "TestPeerBackloggedPagesAtRangeCapacity": [
+      2,
+      2,
+      3,
+      3
+    ],
+    "TestPeerBackloggedPagesWithSamePeerExchanges": [
+      2,
+      2,
+      2,
+      2
+    ]
+  },
+  "tests_jsonl_sha256": "80c54eaf96ef05dee05cc968200cc422e6128f8a906ce39b69e03adc06f6ed6d",
+  "samples_file": "local-http-incomplete.samples.jsonl.gz",
+  "samples_gzip_sha256": "a5da9871411b958314fe03325ee6b97b19cc1273ef11894a30565cb1d29f9fa0",
+  "sanitized_log_file": "local-http-incomplete.tests.jsonl.gz",
+  "sanitized_log_sha256": "79b2ba7c787da612366e61afd4990635cf3cebd9993758cac20e9c22dc040805",
+  "suite_completed": false,
+  "scope_stop": "Interrupted the owned HTTP command after the hosted native-share blocker; no scheduler changes or retries authorized."
+}

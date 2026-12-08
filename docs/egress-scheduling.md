@@ -81,7 +81,8 @@ P1 is backlogged: lending capacity without known P1 demand is excluded. See the
 [NET-3B-P2 diagnosis and ruling implementation](test-report-net-3b-p2.md).
 See the [NET-3B-VIS regression and scale evidence](test-report-net-3b-vis.md)
 and [NET-3B-VM queue diagnosis](test-report-net-3b-vm.md) and the
-[NET-3B-LAT hosted measurements and isolation](test-report-net-3b-lat.md).
+[NET-3B-LAT hosted measurements and isolation](test-report-net-3b-lat.md)
+and [NET-3B-LAT2 port audit, local timing validity and nightly qualification](test-report-net-3b-lat2.md).
 
 For a reachable link let `C` be the budget, `M` the largest chunk, `B0` the
 admitted P0 burst, `r0` its maximum byte rate, `g` the P1 fraction, and `Q1` the
