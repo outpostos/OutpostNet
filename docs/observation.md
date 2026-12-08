@@ -282,6 +282,15 @@ by the Range agent (OutpostRange#63).
 
 ### Priority egress counters
 
+NET-102 also emits `net_egress_queued_bytes` and
+`net_egress_queued_bytes_high_water` as existing MetricSample events, once per
+peer per tick with only the `peer_node_id` label. They report current queued
+chunks and the maximum since the previous scheduler sample. Peaks are updated
+at enqueue under the scheduler lock, so a queue that drains between ticks still
+leaves evidence. Reading resets the peak to current depth for the next window;
+both gauges reset on process restart. See
+[queue boundaries and sampling ownership](egress-scheduling.md#observation).
+
 The agent samples `net_egress_bytes_total`,
 `net_egress_bytes_while_p1_backlogged_total`, `net_egress_messages_total`,
 `net_egress_chunks_total`, `net_egress_failures_total` and

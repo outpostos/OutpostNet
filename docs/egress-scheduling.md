@@ -163,6 +163,25 @@ double charging at an endpoint.
 
 ## Observation
 
+NET-102 adds two peer queue gauges to the same one-second MetricSample timeline,
+labelled only `peer_node_id` (no class label):
+
+- `net_egress_queued_bytes`: current admitted chunks waiting for a scheduling
+  permit, summed across all classes for that peer.
+- `net_egress_queued_bytes_high_water`: maximum queued bytes since the previous
+  `Scheduler.Samples()` call, including peaks that drained before sampling.
+
+`EgressSample.QueuedBytes` and `QueuedBytesHighWater` repeat these peer totals
+on each class row; do not sum them across classes. Sampling copies all rows
+atomically and resets each peak to the current queue depth, which is the next
+window's baseline. Even the first pending chunk is observable before any write
+completes. Successful enqueue updates the peak under the existing scheduler
+lock; send paths acquire no additional locks for these metrics. Quota-rejected
+bytes, granted/in-flight writes, connection setup, and host outboxes are outside
+this queue boundary. Cancelled chunks leave the gauge when the scheduler removes
+them. Both gauges start fresh on agent restart. A diagnostic call to `Samples()`
+also consumes the peak window; observation normally owns the sampling tick.
+
 The existing local observation SSE timeline samples cumulative counters every
 second, labelled `peer_node_id` and `class=P0..P3`:
 

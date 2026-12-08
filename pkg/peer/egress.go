@@ -21,6 +21,10 @@ type EgressSample struct {
 	Peer                                          string
 	Class                                         Class
 	Bytes, Messages, Chunks, Failures, Downgraded uint64
+	// Queue gauges aggregate all classes for this peer and repeat on each
+	// class row. They exclude granted writes and messages still in setup.
+	// Samples resets the high-water mark to the current queue depth.
+	QueuedBytes, QueuedBytesHighWater uint64
 	// BytesWhileP1Backlogged counts actual bytes written by chunks dispatched
 	// while P1 has an eligible chunk (a live queue on a non-busy peer).
 	// All classes use the same dispatch boundary, including the last P1 chunk.
@@ -55,16 +59,17 @@ type writeJob struct {
 // never dials, waits for a response, or performs network IO under its lock.
 // A blocked write excludes only that peer until completion/cancellation.
 type Scheduler struct {
-	ctx      context.Context
-	cfg      EgressConfig
-	mu       sync.Mutex
-	wake     chan struct{}
-	queues   map[egressKey][]*writeJob
-	busy     map[string]*writeJob
-	queued   map[string]int
-	stats    map[egressKey]EgressSample
-	sequence uint64 // Monotonic enqueue order across peers, within each class.
-	next     time.Time
+	ctx             context.Context
+	cfg             EgressConfig
+	mu              sync.Mutex
+	wake            chan struct{}
+	queues          map[egressKey][]*writeJob
+	busy            map[string]*writeJob
+	queued          map[string]int
+	queuedHighWater map[string]int
+	stats           map[egressKey]EgressSample
+	sequence        uint64 // Monotonic enqueue order across peers, within each class.
+	next            time.Time
 	// P1 byte debt; P2/P3 weighted service since both were ready.
 	p1, p2, p3 float64
 	providedP1 int // Pending demand retains already earned eligible-period debt.
@@ -79,7 +84,7 @@ func NewScheduler(ctx context.Context, cfg EgressConfig) (*Scheduler, error) {
 		return nil, err
 	}
 	cfg.P0Sources = append([]string(nil), cfg.P0Sources...)
-	s := &Scheduler{ctx: ctx, cfg: cfg, wake: make(chan struct{}, 1), queues: map[egressKey][]*writeJob{}, busy: map[string]*writeJob{}, queued: map[string]int{}, stats: map[egressKey]EgressSample{}, tokens: float64(cfg.P0BurstBytes), refill: time.Now()}
+	s := &Scheduler{ctx: ctx, cfg: cfg, wake: make(chan struct{}, 1), queues: map[egressKey][]*writeJob{}, busy: map[string]*writeJob{}, queued: map[string]int{}, queuedHighWater: map[string]int{}, stats: map[egressKey]EgressSample{}, tokens: float64(cfg.P0BurstBytes), refill: time.Now()}
 	go s.run()
 	return s, nil
 }
@@ -254,7 +259,12 @@ func (s *Scheduler) enqueue(j *writeJob) error {
 	s.sequence++
 	j.sequence = s.sequence
 	s.queued[j.node] += j.size
+	s.queuedHighWater[j.node] = max(s.queuedHighWater[j.node], s.queued[j.node])
 	k := egressKey{j.node, j.class}
+	// A newly queued class must be visible even before its first write completes.
+	if _, ok := s.stats[k]; !ok {
+		s.stats[k] = EgressSample{}
+	}
 	s.queues[k] = append(s.queues[k], j)
 	s.updateP1Waits(time.Now(), s.eligibleP1())
 	s.signal()
@@ -413,6 +423,9 @@ func (s *Scheduler) MessageSent(node string, class Class) {
 	v.Messages++
 	s.stats[k] = v
 }
+
+// Samples returns cumulative counters and peer queue gauges atomically. Reading
+// consumes each peer's high-water window; the next window starts at current depth.
 func (s *Scheduler) Samples() []EgressSample {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -421,7 +434,12 @@ func (s *Scheduler) Samples() []EgressSample {
 	for k, v := range s.stats {
 		v.Peer = k.node
 		v.Class = k.class
+		v.QueuedBytes = uint64(s.queued[k.node])
+		v.QueuedBytesHighWater = uint64(s.queuedHighWater[k.node])
 		out = append(out, v)
+	}
+	for node := range s.queuedHighWater {
+		s.queuedHighWater[node] = s.queued[node]
 	}
 	sort.Slice(out, func(i, j int) bool {
 		if out[i].Peer == out[j].Peer {
