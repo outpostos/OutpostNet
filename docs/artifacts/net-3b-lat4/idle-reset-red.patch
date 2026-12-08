@@ -1,0 +1,15 @@
+diff --git a/pkg/peer/egress.go b/pkg/peer/egress.go
+index 0031da4..fb8bf46 100644
+--- a/pkg/peer/egress.go
++++ b/pkg/peer/egress.go
+@@ -340,9 +340,7 @@ func (s *Scheduler) pick() *writeJob {
+ 				// An empty ready queue can still have a provided P1 frame
+ 				// preparing its connection. Use the same demand snapshot as
+ 				// debt retention, under the same lock. No credit accrues here.
+-				if p1Pending == 0 {
+-					s.p1 = 0
+-				}
++				s.p1 = 0 // Reintroduce the LAT3 idle-reset defect for red evidence.
+ 				s.p2 = 0
+ 				s.p3 = 0
+ 			}

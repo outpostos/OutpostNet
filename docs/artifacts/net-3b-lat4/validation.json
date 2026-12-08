@@ -1,0 +1,24 @@
+{
+  "source": "dbaf2278bf6967076000795673245470f92f7d7f",
+  "local_nproc": 4,
+  "stress_location_reason": "initial local one-minute load 33.46 >= nproc; stress delegated to hosted workflow_dispatch",
+  "local_gates": [
+    {"command": "go build ./...", "exit_code": 0},
+    {"command": "go vet ./...", "exit_code": 0},
+    {"command": "make build-agent", "exit_code": 0},
+    {"command": "make fmt && git diff --exit-code", "exit_code": 0},
+    {"command": "python3 -m unittest discover -s hack -p 'test_*.py' -v", "exit_code": 0, "tests": 5},
+    {"command": "actionlint v1.7.7 -shellcheck= .github/workflows/ci.yml", "exit_code": 0},
+    {"command": "TMPDIR=<short-temp-dir> go test -race -count=1 -v ./pkg/peer ./internal/observation", "exit_code": 0},
+    {"command": "OUTPOSTNET_TEST_TRANSPORT=http go test -race -count=1 -p 1 -json ./...", "command_exit_code": 1, "timing_verdict": "invalid", "load_1m_min": 3.44775390625, "load_1m_max": 139.3505859375, "failures": ["TestPeerBackloggedPagesWithSamePeerExchanges: small P1 1.025086989s"]},
+    {"command": "OUTPOSTNET_TEST_TRANSPORT=agent go test -race -count=1 -p 1 -json ./...", "command_exit_code": 0, "timing_verdict": "invalid", "load_1m_min": 8.470703125, "load_1m_max": 32.041015625, "failures": []}
+  ],
+  "local_limitation": "No Linux/real chrony NTS execution on the Mac. Complete hosted HTTP/agent CI includes real chrony/NTS.",
+  "budgets": {"P0_max_ms": 500, "small_P1_max_ms": 1000, "P1_min_percent": 30, "chunk_allowance_bytes": 4096},
+  "stress_run": 48115193830,
+  "qualification_run": 48126937486,
+  "ordinary_ci_run": 48115199558,
+  "vm_access": false,
+  "force_push": false,
+  "merge": false
+}
