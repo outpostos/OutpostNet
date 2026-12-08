@@ -1,0 +1,6 @@
+=== RUN   TestPeerBackloggedPagesWithSamePeerExchanges
+    egress_progress_test.go:32: P0 max=202.895614ms small P1 max=631.508474ms P1 backlogged share=0.3015 P1=6023607 total=19978460 all bytes=20048163 remote P3 bytes=61440
+    egress_progress_test.go:32: remote completions=[2 2 2 2], samples=[{Peer:b Class:1 Bytes:53 Messages:1 Chunks:2 Failures:0 Downgraded:0 BytesWhileP1Backlogged:53} {Peer:b Class:2 Bytes:2478210 Messages:2 Chunks:610 Failures:0 Downgraded:0 BytesWhileP1Backlogged:2470018} {Peer:c Class:1 Bytes:53 Messages:1 Chunks:2 Failures:0 Downgraded:0 BytesWhileP1Backlogged:53} {Peer:c Class:2 Bytes:2510978 Messages:2 Chunks:618 Failures:0 Downgraded:0 BytesWhileP1Backlogged:2502786} {Peer:d Class:0 Bytes:11360 Messages:160 Chunks:320 Failures:0 Downgraded:0 BytesWhileP1Backlogged:11289} {Peer:d Class:1 Bytes:6023660 Messages:82 Chunks:1585 Failures:0 Downgraded:0 BytesWhileP1Backlogged:6023660} {Peer:d Class:2 Bytes:8978952 Messages:8 Chunks:2212 Failures:0 Downgraded:0 BytesWhileP1Backlogged:8946184} {Peer:d Class:3 Bytes:61507 Messages:1 Chunks:17 Failures:0 Downgraded:0 BytesWhileP1Backlogged:24576}]
+--- PASS: TestPeerBackloggedPagesWithSamePeerExchanges (45.19s)
+PASS
+ok  	github.com/outpostos/OutpostNet/internal/agent	47.377s

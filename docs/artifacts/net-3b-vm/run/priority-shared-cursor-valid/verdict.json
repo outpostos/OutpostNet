@@ -1,0 +1,29 @@
+{
+  "scope": "criterion1_backlogged_latency_and_completion",
+  "criterion1_qualified": false,
+  "pass": false,
+  "errors": [
+    "missing concurrent low-priority page or tunnel traffic",
+    "low-page: every backlogged producer must complete remote pages within 30s",
+    "missing P0 admission, real replication/durable ACKs or received tunnel bytes"
+  ],
+  "p0_max_seconds": 0.038735179,
+  "p1_max_seconds": 0.558468508,
+  "total_bytes": 20655915,
+  "p1_bytes": 6189717,
+  "p0_bytes": 12000,
+  "p0_downgrades": 0,
+  "replication_arrivals": 0,
+  "durable_acks": 202,
+  "remote_stream_bytes": 233152,
+  "share": {
+    "scope": "criterion1_native_backlogged_share",
+    "pass": true,
+    "metric": "net_egress_bytes_while_p1_backlogged_total",
+    "total_backlogged_bytes": 20626852,
+    "p1_backlogged_bytes": 6189717,
+    "chunk_bytes": 4096,
+    "minimum_percent": 30,
+    "errors": []
+  }
+}

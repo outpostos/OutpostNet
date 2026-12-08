@@ -1,0 +1,396 @@
+?   	github.com/outpostos/OutpostNet/cmd/outpostnet-agent	[no test files]
+ok  	github.com/outpostos/OutpostNet/cmd/outpostnet-agent/app	4.307s
+?   	github.com/outpostos/OutpostNet/cmd/outpostnet-controller	[no test files]
+?   	github.com/outpostos/OutpostNet/cmd/outpostnet-controller/app	[no test files]
+?   	github.com/outpostos/OutpostNet/cmd/outpostnet-server	[no test files]
+?   	github.com/outpostos/OutpostNet/cmd/outpostnet-server/app	[no test files]
+?   	github.com/outpostos/OutpostNet/cmd/outpostnet-service	[no test files]
+?   	github.com/outpostos/OutpostNet/cmd/outpostnet-service/app	[no test files]
+?   	github.com/outpostos/OutpostNet/cmd/outpostnet-sidecar	[no test files]
+?   	github.com/outpostos/OutpostNet/cmd/outpostnet-sidecar/app	[no test files]
+ok  	github.com/outpostos/OutpostNet/cmd/outpostnet-state-reset	2.676s
+ok  	github.com/outpostos/OutpostNet/deploy/docker	2.478s
+?   	github.com/outpostos/OutpostNet/docs/artifacts/v2-net19/order-counterexample	[no test files]
+2026/12/07 16:44:36 INFO agent starting tunnels=1 exports=1 imports=0
+2026/12/07 16:44:36 INFO metrics server started addr=127.0.0.1:54634
+2026/12/07 16:44:36 INFO config persisted version=1 path=<tmp>
+2026/12/07 16:44:36 INFO added route tunnel=server listen_addr=127.0.0.1:0 remote_region=edge service=echo-svc addr=127.0.0.1:54632
+2026/12/07 16:44:36 INFO tunnel server listening tunnel=server listen_addr=127.0.0.1:0 remote_region=edge addr=127.0.0.1:55279
+2026/12/07 16:44:36 INFO tunnel server started tunnel=server listen_addr=127.0.0.1:0 remote_region=edge addr=127.0.0.1:55279
+2026/12/07 16:44:36 INFO agent ready health_addr=127.0.0.1:54633
+2026/12/07 16:44:36 INFO agent starting tunnels=1 exports=0 imports=1
+2026/12/07 16:44:36 INFO metrics server started addr=127.0.0.1:54638
+2026/12/07 16:44:36 INFO config persisted version=1 path=<tmp>
+2026/12/07 16:44:36 INFO tunnel state changed remote=cloud state=connecting
+2026/12/07 16:44:36 INFO tunnel state changed remote=cloud state=connected
+2026/12/07 16:44:36 INFO managed client connected tunnel=client remote=cloud addr=127.0.0.1:55279
+2026/12/07 16:44:36 INFO tunnel client connected remote_region=cloud addr=127.0.0.1:55279
+2026/12/07 16:44:36 INFO agent ready health_addr=127.0.0.1:54637
+2026/12/07 16:44:36 INFO serving service entry service="echo-svc via region cloud" listen=127.0.0.1:0
+2026/12/07 16:44:36 INFO accepted connection tunnel=server listen_addr=127.0.0.1:0 remote_region=edge remote=127.0.0.1:59999
+2026/12/07 16:44:36 INFO agent shutting down
+2026/12/07 16:44:36 INFO graceful shutdown initiated tunnel=client remote=cloud timeout=5s
+2026/12/07 16:44:36 INFO all streams completed, closing connection tunnel=client remote=cloud
+2026/12/07 16:44:36 INFO tunnel state changed remote=cloud state=disconnected
+2026/12/07 16:44:36 INFO all tunnels stopped
+2026/12/07 16:44:36 INFO agent shutting down
+2026/12/07 16:44:36 INFO all tunnels stopped
+2026/12/07 16:44:36 INFO agent starting tunnels=0 exports=0 imports=0
+2026/12/07 16:44:36 INFO metrics server started addr=127.0.0.1:54646
+2026/12/07 16:44:36 INFO config persisted version=1 path=<tmp>
+2026/12/07 16:44:36 INFO agent ready health_addr=127.0.0.1:54645
+2026/12/07 16:44:36 INFO agent shutting down
+2026/12/07 16:44:36 INFO config file changed, reloading path=<tmp>
+2026/12/07 16:44:37 INFO agent starting tunnels=1 exports=1 imports=0
+2026/12/07 16:44:37 INFO metrics server started addr=127.0.0.1:54653
+2026/12/07 16:44:37 INFO config persisted version=1 path=<tmp>
+2026/12/07 16:44:37 INFO added route tunnel=server listen_addr=127.0.0.1:0 remote_region=edge-a service=echo-svc addr=127.0.0.1:54651
+2026/12/07 16:44:37 INFO tunnel server listening tunnel=server listen_addr=127.0.0.1:0 remote_region=edge-a addr=127.0.0.1:57804
+2026/12/07 16:44:37 INFO tunnel server started tunnel=server listen_addr=127.0.0.1:0 remote_region=edge-a addr=127.0.0.1:57804
+2026/12/07 16:44:37 INFO agent ready health_addr=127.0.0.1:54652
+2026/12/07 16:44:37 INFO agent starting tunnels=1 exports=0 imports=1
+2026/12/07 16:44:37 INFO metrics server started addr=127.0.0.1:54656
+2026/12/07 16:44:37 INFO config persisted version=1 path=<tmp>
+2026/12/07 16:44:37 INFO tunnel state changed remote=cloud state=connecting
+2026/12/07 16:44:42 INFO tunnel state changed remote=cloud state=disconnected
+2026/12/07 16:44:42 INFO agent shutting down
+2026/12/07 16:44:42 INFO all tunnels stopped
+--- FAIL: TestCrossRegionEndToEnd (5.05s)
+    cross_region_test.go:26: echo server on 127.0.0.1:54651
+    cross_region_test.go:52: Agent A (cloud) ready
+    cross_region_test.go:78: agent exited before ready: start tunnels: start tunnel client for cloud: connect to 127.0.0.1:57804: quic dial 127.0.0.1:57804: timeout: no recent network activity
+2026/12/07 16:46:17 INFO added route tunnel=server listen_addr=127.0.0.1:0 service=echo addr=127.0.0.1:57082
+2026/12/07 16:46:17 INFO tunnel server listening tunnel=server listen_addr=127.0.0.1:0 addr=127.0.0.1:55281
+2026/12/07 16:46:17 INFO tunnel server started tunnel=server listen_addr=127.0.0.1:0 addr=127.0.0.1:55281
+2026/12/07 16:46:17 INFO connected to tunnel server addr=127.0.0.1:55281
+2026/12/07 16:46:17 INFO accepted connection tunnel=server listen_addr=127.0.0.1:0 remote=127.0.0.1:65529
+2026/12/07 16:46:17 INFO added route tunnel=server listen_addr=127.0.0.1:0 service=echo addr=127.0.0.1:57083
+2026/12/07 16:46:17 INFO exports reloaded added=[] updated=[echo] removed=[]
+2026/12/07 16:46:17 INFO config reloaded tunnels=1 exports=1 imports=0
+2026/12/07 16:46:17 INFO all tunnels stopped
+2026/12/07 16:46:17 ERROR accept connection tunnel=server listen_addr=127.0.0.1:0 error="quic: server closed"
+2026/12/07 16:46:17 INFO management server started socket_path=<tmp>
+2026/12/07 16:46:17 INFO management server started socket_path=<tmp>
+2026/12/07 16:46:17 INFO peer client ensured node_id=node-c addr=192.0.2.13:5252
+2026/12/07 16:46:17 INFO peer client ensured node_id=node-b addr=192.0.2.12:5252
+2026/12/07 16:46:17 INFO peer client ensured node_id=node-c addr=192.0.2.13:5252
+2026/12/07 16:46:17 INFO peer client ensured node_id=node-b addr=192.0.2.12:5252
+2026/12/07 16:46:17 INFO tunnel server listening addr=127.0.0.1:58182
+2026/12/07 16:46:17 INFO accepted connection remote=127.0.0.1:61511
+2026/12/07 16:46:17 INFO accepted peer connection registered node_id=node-a remote=127.0.0.1:61511
+2026/12/07 16:46:17 INFO peer client ensured node_id=node-b addr=127.0.0.1:4242
+2026/12/07 16:46:17 INFO managed client remote address changed tunnel=client remote=node-b old_addr=127.0.0.1:4242 new_addr=127.0.0.1:5252
+2026/12/07 16:46:17 INFO peer client ensured node_id=node-b addr=127.0.0.1:5252
+2026/12/07 16:46:17 INFO graceful shutdown initiated tunnel=client remote=node-b timeout=5s
+2026/12/07 16:46:17 INFO all streams completed, closing connection tunnel=client remote=node-b
+2026/12/07 16:46:17 INFO tunnel state changed remote=node-b state=disconnected
+2026/12/07 16:46:17 INFO peer removed node_id=node-b addr=127.0.0.1:5252
+2026/12/07 16:46:17 INFO peer accepted in server role node_id=node-a addr=127.0.0.1:4242
+2026/12/07 16:46:17 INFO peer client ensured node_id=node-c addr=127.0.0.1:4243
+2026/12/07 16:46:17 WARN dynamic peer tunnel pending node_id=node-b addr=127.0.0.1:1 error="dial failed"
+2026/12/07 16:46:17 INFO peer client ensured node_id=node-b addr=127.0.0.1:1
+2026/12/07 16:46:18 WARN state gossip: peer sync failed peer=b operation=push err="POST http://node-62/state/v1/push: Post \"http://node-62/state/v1/push\": EOF" retryAt=2026-12-07T16:46:18.155-08:00
+2026/12/07 16:46:18 WARN state gossip: peer sync failed peer=b operation=push err="POST http://node-62/state/v1/push: Post \"http://node-62/state/v1/push\": EOF" retryAt=2026-12-07T16:46:18.573-08:00
+2026/12/07 16:46:18 INFO config persisted version=1 path=<tmp>
+2026/12/07 16:46:18 INFO loaded persisted config path=<tmp> region=edge-a
+2026/12/07 16:46:18 INFO config persisted version=1 path=<tmp>
+2026/12/07 16:46:18 INFO config persisted version=2 path=<tmp>
+2026/12/07 16:46:18 INFO loaded persisted config path=<tmp> region=edge-b
+2026/12/07 16:46:18 INFO loaded persisted config path=<tmp> region=edge-b
+2026/12/07 16:46:18 INFO config persisted version=1 path=<tmp>
+2026/12/07 16:46:18 INFO config persisted version=1 path=<tmp>
+2026/12/07 16:46:18 INFO agent starting tunnels=1 exports=1 imports=0
+2026/12/07 16:46:18 INFO metrics server started addr=127.0.0.1:57136
+2026/12/07 16:46:18 INFO config persisted version=1 path=<tmp>
+2026/12/07 16:46:18 INFO added route tunnel=server listen_addr=127.0.0.1:0 remote_region=relay-c service=echo-svc addr=127.0.0.1:57134
+2026/12/07 16:46:19 INFO tunnel server listening tunnel=server listen_addr=127.0.0.1:0 remote_region=relay-c addr=127.0.0.1:53497
+2026/12/07 16:46:19 INFO tunnel server started tunnel=server listen_addr=127.0.0.1:0 remote_region=relay-c addr=127.0.0.1:53497
+2026/12/07 16:46:19 INFO agent ready health_addr=127.0.0.1:57135
+2026/12/07 16:46:19 INFO agent starting tunnels=2 exports=0 imports=0
+2026/12/07 16:46:19 INFO metrics server started addr=127.0.0.1:57139
+2026/12/07 16:46:19 INFO config persisted version=1 path=<tmp>
+2026/12/07 16:46:19 INFO tunnel server listening tunnel=server listen_addr=127.0.0.1:0 remote_region=edge-a addr=127.0.0.1:56298
+2026/12/07 16:46:19 INFO tunnel server started tunnel=server listen_addr=127.0.0.1:0 remote_region=edge-a addr=127.0.0.1:56298
+2026/12/07 16:46:19 INFO tunnel state changed remote=cloud-b state=connecting
+2026/12/07 16:46:19 INFO tunnel state changed remote=cloud-b state=connected
+2026/12/07 16:46:19 INFO managed client connected tunnel=client remote=cloud-b addr=127.0.0.1:53497
+2026/12/07 16:46:19 INFO tunnel client connected remote_region=cloud-b addr=127.0.0.1:53497
+2026/12/07 16:46:19 INFO relay rule added service=echo-svc from=edge-a to=cloud-b max_hops=3
+2026/12/07 16:46:19 INFO agent ready health_addr=127.0.0.1:57138
+2026/12/07 16:46:19 INFO accepted connection tunnel=server listen_addr=127.0.0.1:0 remote_region=relay-c remote=127.0.0.1:51763
+2026/12/07 16:46:19 INFO agent starting tunnels=1 exports=0 imports=1
+2026/12/07 16:46:19 INFO metrics server started addr=127.0.0.1:57143
+2026/12/07 16:46:19 INFO config persisted version=1 path=<tmp>
+2026/12/07 16:46:19 INFO tunnel state changed remote=relay-c state=connecting
+2026/12/07 16:46:19 INFO tunnel state changed remote=relay-c state=connected
+2026/12/07 16:46:19 INFO managed client connected tunnel=client remote=relay-c addr=127.0.0.1:56298
+2026/12/07 16:46:19 INFO tunnel client connected remote_region=relay-c addr=127.0.0.1:56298
+2026/12/07 16:46:19 INFO serving service entry service="echo-svc via region relay-c" listen=127.0.0.1:0
+2026/12/07 16:46:19 INFO agent ready health_addr=127.0.0.1:57142
+2026/12/07 16:46:19 INFO accepted connection tunnel=server listen_addr=127.0.0.1:0 remote_region=edge-a remote=127.0.0.1:61764
+2026/12/07 16:46:19 INFO agent shutting down
+2026/12/07 16:46:19 INFO graceful shutdown initiated tunnel=client remote=relay-c timeout=5s
+2026/12/07 16:46:19 INFO agent shutting down
+2026/12/07 16:46:19 INFO all streams completed, closing connection tunnel=client remote=relay-c
+2026/12/07 16:46:19 INFO agent shutting down
+2026/12/07 16:46:19 INFO tunnel state changed remote=relay-c state=disconnected
+2026/12/07 16:46:19 INFO graceful shutdown initiated tunnel=client remote=cloud-b timeout=5s
+2026/12/07 16:46:19 INFO all tunnels stopped
+2026/12/07 16:46:19 INFO all streams completed, closing connection tunnel=client remote=cloud-b
+2026/12/07 16:46:19 INFO tunnel state changed remote=cloud-b state=disconnected
+2026/12/07 16:46:19 INFO all tunnels stopped
+2026/12/07 16:46:19 INFO all tunnels stopped
+2026/12/07 16:46:19 INFO agent starting tunnels=1 exports=1 imports=0
+2026/12/07 16:46:19 INFO metrics server started addr=127.0.0.1:57172
+2026/12/07 16:46:19 INFO config persisted version=1 path=<tmp>
+2026/12/07 16:46:19 INFO added route tunnel=server listen_addr=127.0.0.1:0 remote_region=relay-c service=echo-svc addr=127.0.0.1:57170
+2026/12/07 16:46:19 INFO tunnel server listening tunnel=server listen_addr=127.0.0.1:0 remote_region=relay-c addr=127.0.0.1:52898
+2026/12/07 16:46:19 INFO tunnel server started tunnel=server listen_addr=127.0.0.1:0 remote_region=relay-c addr=127.0.0.1:52898
+2026/12/07 16:46:19 INFO agent ready health_addr=127.0.0.1:57171
+2026/12/07 16:46:19 INFO agent starting tunnels=2 exports=0 imports=0
+2026/12/07 16:46:19 INFO metrics server started addr=127.0.0.1:57175
+2026/12/07 16:46:19 INFO config persisted version=1 path=<tmp>
+2026/12/07 16:46:19 INFO tunnel server listening tunnel=server listen_addr=127.0.0.1:0 remote_region=edge-a addr=127.0.0.1:55359
+2026/12/07 16:46:19 INFO tunnel server started tunnel=server listen_addr=127.0.0.1:0 remote_region=edge-a addr=127.0.0.1:55359
+2026/12/07 16:46:19 INFO tunnel state changed remote=cloud-b state=connecting
+2026/12/07 16:46:19 INFO tunnel state changed remote=cloud-b state=connected
+2026/12/07 16:46:19 INFO managed client connected tunnel=client remote=cloud-b addr=127.0.0.1:52898
+2026/12/07 16:46:19 INFO tunnel client connected remote_region=cloud-b addr=127.0.0.1:52898
+2026/12/07 16:46:19 INFO relay rule added service=echo-svc from=edge-a to=cloud-b max_hops=1
+2026/12/07 16:46:19 INFO agent ready health_addr=127.0.0.1:57174
+2026/12/07 16:46:19 INFO accepted connection tunnel=server listen_addr=127.0.0.1:0 remote_region=relay-c remote=127.0.0.1:59882
+2026/12/07 16:46:19 INFO agent starting tunnels=1 exports=0 imports=1
+2026/12/07 16:46:19 INFO metrics server started addr=127.0.0.1:57179
+2026/12/07 16:46:19 INFO config persisted version=1 path=<tmp>
+2026/12/07 16:46:19 INFO tunnel state changed remote=relay-c state=connecting
+2026/12/07 16:46:19 INFO tunnel state changed remote=relay-c state=connected
+2026/12/07 16:46:19 INFO managed client connected tunnel=client remote=relay-c addr=127.0.0.1:55359
+2026/12/07 16:46:19 INFO tunnel client connected remote_region=relay-c addr=127.0.0.1:55359
+2026/12/07 16:46:19 INFO serving service entry service="echo-svc via region relay-c" listen=127.0.0.1:0
+2026/12/07 16:46:19 INFO agent ready health_addr=127.0.0.1:57178
+2026/12/07 16:46:19 INFO accepted connection tunnel=server listen_addr=127.0.0.1:0 remote_region=edge-a remote=127.0.0.1:51071
+2026/12/07 16:46:19 INFO agent shutting down
+2026/12/07 16:46:19 INFO graceful shutdown initiated tunnel=client remote=relay-c timeout=5s
+2026/12/07 16:46:19 INFO all streams completed, closing connection tunnel=client remote=relay-c
+2026/12/07 16:46:19 INFO tunnel state changed remote=relay-c state=disconnected
+2026/12/07 16:46:19 INFO agent shutting down
+2026/12/07 16:46:19 INFO graceful shutdown initiated tunnel=client remote=cloud-b timeout=5s
+2026/12/07 16:46:19 INFO all streams completed, closing connection tunnel=client remote=cloud-b
+2026/12/07 16:46:19 INFO tunnel state changed remote=cloud-b state=disconnected
+2026/12/07 16:46:19 INFO agent shutting down
+2026/12/07 16:46:19 INFO all tunnels stopped
+2026/12/07 16:46:19 INFO all tunnels stopped
+2026/12/07 16:46:19 INFO all tunnels stopped
+2026/12/07 16:46:19 INFO agent starting tunnels=1 exports=1 imports=0
+2026/12/07 16:46:19 INFO metrics server started addr=127.0.0.1:57186
+2026/12/07 16:46:19 INFO config persisted version=1 path=<tmp>
+2026/12/07 16:46:19 INFO added route tunnel=server listen_addr=127.0.0.1:0 remote_region=region-d service=echo-svc addr=127.0.0.1:57184
+2026/12/07 16:46:19 INFO tunnel server listening tunnel=server listen_addr=127.0.0.1:0 remote_region=region-d addr=127.0.0.1:59043
+2026/12/07 16:46:19 INFO tunnel server started tunnel=server listen_addr=127.0.0.1:0 remote_region=region-d addr=127.0.0.1:59043
+2026/12/07 16:46:19 INFO agent ready health_addr=127.0.0.1:57185
+2026/12/07 16:46:19 INFO agent starting tunnels=2 exports=0 imports=0
+2026/12/07 16:46:19 INFO metrics server started addr=127.0.0.1:57189
+2026/12/07 16:46:19 INFO config persisted version=1 path=<tmp>
+2026/12/07 16:46:19 INFO tunnel server listening tunnel=server listen_addr=127.0.0.1:0 remote_region=region-c addr=127.0.0.1:59942
+2026/12/07 16:46:19 INFO tunnel server started tunnel=server listen_addr=127.0.0.1:0 remote_region=region-c addr=127.0.0.1:59942
+2026/12/07 16:46:19 INFO tunnel state changed remote=region-b state=connecting
+2026/12/07 16:46:19 INFO tunnel state changed remote=region-b state=connected
+2026/12/07 16:46:19 INFO managed client connected tunnel=client remote=region-b addr=127.0.0.1:59043
+2026/12/07 16:46:19 INFO accepted connection tunnel=server listen_addr=127.0.0.1:0 remote_region=region-d remote=127.0.0.1:52699
+2026/12/07 16:46:19 INFO tunnel client connected remote_region=region-b addr=127.0.0.1:59043
+2026/12/07 16:46:19 INFO relay rule added service=echo-svc from=region-c to=region-b max_hops=1
+2026/12/07 16:46:19 INFO agent ready health_addr=127.0.0.1:57188
+2026/12/07 16:46:19 INFO agent starting tunnels=2 exports=0 imports=0
+2026/12/07 16:46:19 INFO metrics server started addr=127.0.0.1:57193
+2026/12/07 16:46:19 INFO config persisted version=1 path=<tmp>
+2026/12/07 16:46:19 INFO tunnel server listening tunnel=server listen_addr=127.0.0.1:0 remote_region=region-a addr=127.0.0.1:52102
+2026/12/07 16:46:19 INFO tunnel server started tunnel=server listen_addr=127.0.0.1:0 remote_region=region-a addr=127.0.0.1:52102
+2026/12/07 16:46:19 INFO tunnel state changed remote=region-d state=connecting
+2026/12/07 16:46:19 INFO tunnel state changed remote=region-d state=connected
+2026/12/07 16:46:19 INFO managed client connected tunnel=client remote=region-d addr=127.0.0.1:59942
+2026/12/07 16:46:19 INFO tunnel client connected remote_region=region-d addr=127.0.0.1:59942
+2026/12/07 16:46:19 INFO relay rule added service=echo-svc from=region-a to=region-d max_hops=3
+2026/12/07 16:46:19 INFO agent ready health_addr=127.0.0.1:57192
+2026/12/07 16:46:19 INFO accepted connection tunnel=server listen_addr=127.0.0.1:0 remote_region=region-c remote=127.0.0.1:52564
+2026/12/07 16:46:19 INFO agent starting tunnels=1 exports=0 imports=1
+2026/12/07 16:46:19 INFO metrics server started addr=127.0.0.1:57197
+2026/12/07 16:46:19 INFO config persisted version=1 path=<tmp>
+2026/12/07 16:46:19 INFO tunnel state changed remote=region-c state=connecting
+2026/12/07 16:46:19 INFO tunnel state changed remote=region-c state=connected
+2026/12/07 16:46:19 INFO managed client connected tunnel=client remote=region-c addr=127.0.0.1:52102
+2026/12/07 16:46:19 INFO tunnel client connected remote_region=region-c addr=127.0.0.1:52102
+2026/12/07 16:46:19 INFO agent ready health_addr=127.0.0.1:57196
+2026/12/07 16:46:19 INFO serving service entry service="echo-svc via region region-c" listen=127.0.0.1:0
+2026/12/07 16:46:19 INFO accepted connection tunnel=server listen_addr=127.0.0.1:0 remote_region=region-a remote=127.0.0.1:58976
+2026/12/07 16:46:19 WARN relay hop limit exceeded service=echo-svc hops=2 max_hops=1
+2026/12/07 16:46:19 INFO agent shutting down
+2026/12/07 16:46:19 INFO graceful shutdown initiated tunnel=client remote=region-c timeout=5s
+2026/12/07 16:46:19 INFO all streams completed, closing connection tunnel=client remote=region-c
+2026/12/07 16:46:19 INFO tunnel state changed remote=region-c state=disconnected
+2026/12/07 16:46:19 INFO all tunnels stopped
+2026/12/07 16:46:19 INFO agent shutting down
+2026/12/07 16:46:19 INFO agent shutting down
+2026/12/07 16:46:19 INFO graceful shutdown initiated tunnel=client remote=region-d timeout=5s
+2026/12/07 16:46:19 INFO all streams completed, closing connection tunnel=client remote=region-d
+2026/12/07 16:46:19 INFO tunnel state changed remote=region-d state=disconnected
+2026/12/07 16:46:19 INFO all tunnels stopped
+2026/12/07 16:46:19 INFO agent shutting down
+2026/12/07 16:46:19 INFO graceful shutdown initiated tunnel=client remote=region-b timeout=5s
+2026/12/07 16:46:19 INFO all streams completed, closing connection tunnel=client remote=region-b
+2026/12/07 16:46:19 INFO all tunnels stopped
+2026/12/07 16:46:19 INFO tunnel state changed remote=region-b state=disconnected
+2026/12/07 16:46:19 INFO all tunnels stopped
+2026/12/07 16:46:19 INFO agent starting tunnels=1 exports=1 imports=0
+2026/12/07 16:46:19 INFO metrics server started addr=127.0.0.1:57204
+2026/12/07 16:46:19 INFO config persisted version=1 path=<tmp>
+2026/12/07 16:46:19 INFO added route tunnel=server listen_addr=127.0.0.1:0 remote_region=region-a service=direct-svc addr=127.0.0.1:57201
+2026/12/07 16:46:19 INFO tunnel server listening tunnel=server listen_addr=127.0.0.1:0 remote_region=region-a addr=127.0.0.1:64495
+2026/12/07 16:46:19 INFO tunnel server started tunnel=server listen_addr=127.0.0.1:0 remote_region=region-a addr=127.0.0.1:64495
+2026/12/07 16:46:19 INFO agent ready health_addr=127.0.0.1:57203
+2026/12/07 16:46:19 INFO agent starting tunnels=1 exports=1 imports=0
+2026/12/07 16:46:19 INFO metrics server started addr=127.0.0.1:57207
+2026/12/07 16:46:19 INFO config persisted version=1 path=<tmp>
+2026/12/07 16:46:19 INFO added route tunnel=server listen_addr=127.0.0.1:0 remote_region=region-c service=relay-svc addr=127.0.0.1:57202
+2026/12/07 16:46:19 INFO tunnel server listening tunnel=server listen_addr=127.0.0.1:0 remote_region=region-c addr=127.0.0.1:65459
+2026/12/07 16:46:19 INFO tunnel server started tunnel=server listen_addr=127.0.0.1:0 remote_region=region-c addr=127.0.0.1:65459
+2026/12/07 16:46:19 INFO agent ready health_addr=127.0.0.1:57206
+2026/12/07 16:46:19 INFO agent starting tunnels=2 exports=0 imports=0
+2026/12/07 16:46:19 INFO metrics server started addr=127.0.0.1:57210
+2026/12/07 16:46:19 INFO config persisted version=1 path=<tmp>
+2026/12/07 16:46:19 INFO tunnel server listening tunnel=server listen_addr=127.0.0.1:0 remote_region=region-a addr=127.0.0.1:59057
+2026/12/07 16:46:19 INFO tunnel server started tunnel=server listen_addr=127.0.0.1:0 remote_region=region-a addr=127.0.0.1:59057
+2026/12/07 16:46:19 INFO tunnel state changed remote=region-d state=connecting
+2026/12/07 16:46:19 INFO tunnel state changed remote=region-d state=connected
+2026/12/07 16:46:19 INFO managed client connected tunnel=client remote=region-d addr=127.0.0.1:65459
+2026/12/07 16:46:19 INFO tunnel client connected remote_region=region-d addr=127.0.0.1:65459
+2026/12/07 16:46:19 INFO relay rule added service=relay-svc from=region-a to=region-d max_hops=3
+2026/12/07 16:46:19 INFO agent ready health_addr=127.0.0.1:57209
+2026/12/07 16:46:19 INFO accepted connection tunnel=server listen_addr=127.0.0.1:0 remote_region=region-c remote=127.0.0.1:60184
+2026/12/07 16:46:19 INFO agent starting tunnels=2 exports=0 imports=2
+2026/12/07 16:46:19 INFO metrics server started addr=127.0.0.1:57214
+2026/12/07 16:46:19 INFO config persisted version=1 path=<tmp>
+2026/12/07 16:46:19 INFO tunnel state changed remote=region-b state=connecting
+2026/12/07 16:46:19 INFO tunnel state changed remote=region-b state=connected
+2026/12/07 16:46:19 INFO managed client connected tunnel=client remote=region-b addr=127.0.0.1:64495
+2026/12/07 16:46:19 INFO tunnel client connected remote_region=region-b addr=127.0.0.1:64495
+2026/12/07 16:46:19 INFO serving service entry service="direct-svc via region region-b" listen=127.0.0.1:0
+2026/12/07 16:46:19 INFO tunnel state changed remote=region-c state=connecting
+2026/12/07 16:46:19 INFO accepted connection tunnel=server listen_addr=127.0.0.1:0 remote_region=region-a remote=127.0.0.1:54272
+2026/12/07 16:46:19 INFO tunnel state changed remote=region-c state=connected
+2026/12/07 16:46:19 INFO managed client connected tunnel=client remote=region-c addr=127.0.0.1:59057
+2026/12/07 16:46:19 INFO tunnel client connected remote_region=region-c addr=127.0.0.1:59057
+2026/12/07 16:46:19 INFO agent ready health_addr=127.0.0.1:57213
+2026/12/07 16:46:19 INFO serving service entry service="relay-svc via region region-c" listen=127.0.0.1:0
+2026/12/07 16:46:19 INFO accepted connection tunnel=server listen_addr=127.0.0.1:0 remote_region=region-a remote=127.0.0.1:57220
+2026/12/07 16:46:19 INFO agent shutting down
+2026/12/07 16:46:19 INFO graceful shutdown initiated tunnel=client remote=region-b timeout=5s
+2026/12/07 16:46:19 INFO all streams completed, closing connection tunnel=client remote=region-b
+2026/12/07 16:46:19 INFO tunnel state changed remote=region-b state=disconnected
+2026/12/07 16:46:19 INFO agent shutting down
+2026/12/07 16:46:19 INFO graceful shutdown initiated tunnel=client remote=region-d timeout=5s
+2026/12/07 16:46:19 INFO agent shutting down
+2026/12/07 16:46:19 INFO graceful shutdown initiated tunnel=client remote=region-c timeout=5s
+2026/12/07 16:46:19 INFO agent shutting down
+2026/12/07 16:46:19 INFO all streams completed, closing connection tunnel=client remote=region-c
+2026/12/07 16:46:19 INFO tunnel state changed remote=region-c state=disconnected
+2026/12/07 16:46:19 INFO all tunnels stopped
+2026/12/07 16:46:19 INFO all tunnels stopped
+2026/12/07 16:46:19 INFO all tunnels stopped
+2026/12/07 16:46:19 INFO all streams completed, closing connection tunnel=client remote=region-d
+2026/12/07 16:46:19 INFO tunnel state changed remote=region-d state=disconnected
+2026/12/07 16:46:19 INFO all tunnels stopped
+2026/12/07 16:46:19 INFO relay rule added service=test-svc from=region-a to=region-b max_hops=3
+2026/12/07 16:46:19 INFO agent starting tunnels=1 exports=1 imports=0
+2026/12/07 16:46:19 INFO metrics server started addr=127.0.0.1:57229
+2026/12/07 16:46:19 INFO config persisted version=1 path=<tmp>
+2026/12/07 16:46:19 INFO added route tunnel=server listen_addr=127.0.0.1:0 remote_region=relay-c service=echo-svc addr=127.0.0.1:57227
+2026/12/07 16:46:19 INFO tunnel server listening tunnel=server listen_addr=127.0.0.1:0 remote_region=relay-c addr=127.0.0.1:52850
+2026/12/07 16:46:19 INFO tunnel server started tunnel=server listen_addr=127.0.0.1:0 remote_region=relay-c addr=127.0.0.1:52850
+2026/12/07 16:46:19 INFO agent ready health_addr=127.0.0.1:57228
+2026/12/07 16:46:19 INFO agent starting tunnels=2 exports=0 imports=0
+2026/12/07 16:46:19 INFO metrics server started addr=127.0.0.1:57232
+2026/12/07 16:46:19 INFO config persisted version=1 path=<tmp>
+2026/12/07 16:46:19 INFO tunnel server listening tunnel=server listen_addr=127.0.0.1:0 remote_region=edge-a addr=127.0.0.1:60301
+2026/12/07 16:46:19 INFO tunnel server started tunnel=server listen_addr=127.0.0.1:0 remote_region=edge-a addr=127.0.0.1:60301
+2026/12/07 16:46:19 INFO tunnel state changed remote=cloud-b state=connecting
+2026/12/07 16:46:19 INFO tunnel state changed remote=cloud-b state=connected
+2026/12/07 16:46:19 INFO managed client connected tunnel=client remote=cloud-b addr=127.0.0.1:52850
+2026/12/07 16:46:19 INFO tunnel client connected remote_region=cloud-b addr=127.0.0.1:52850
+2026/12/07 16:46:19 INFO relay rule added service=echo-svc from=edge-a to=cloud-b max_hops=3
+2026/12/07 16:46:19 INFO agent ready health_addr=127.0.0.1:57231
+2026/12/07 16:46:19 INFO accepted connection tunnel=server listen_addr=127.0.0.1:0 remote_region=relay-c remote=127.0.0.1:55815
+2026/12/07 16:46:19 INFO agent starting tunnels=1 exports=0 imports=1
+2026/12/07 16:46:19 INFO metrics server started addr=127.0.0.1:57236
+2026/12/07 16:46:19 INFO config persisted version=1 path=<tmp>
+2026/12/07 16:46:19 INFO tunnel state changed remote=relay-c state=connecting
+2026/12/07 16:46:19 INFO tunnel state changed remote=relay-c state=connected
+2026/12/07 16:46:19 INFO managed client connected tunnel=client remote=relay-c addr=127.0.0.1:60301
+2026/12/07 16:46:19 INFO tunnel client connected remote_region=relay-c addr=127.0.0.1:60301
+2026/12/07 16:46:19 INFO agent ready health_addr=127.0.0.1:57235
+2026/12/07 16:46:19 INFO serving service entry service="echo-svc via region relay-c" listen=127.0.0.1:0
+2026/12/07 16:46:19 INFO accepted connection tunnel=server listen_addr=127.0.0.1:0 remote_region=edge-a remote=127.0.0.1:60334
+2026/12/07 16:46:19 INFO agent shutting down
+2026/12/07 16:46:19 INFO graceful shutdown initiated tunnel=client remote=relay-c timeout=5s
+2026/12/07 16:46:19 INFO all streams completed, closing connection tunnel=client remote=relay-c
+2026/12/07 16:46:19 INFO tunnel state changed remote=relay-c state=disconnected
+2026/12/07 16:46:19 INFO agent shutting down
+2026/12/07 16:46:19 INFO graceful shutdown initiated tunnel=client remote=cloud-b timeout=5s
+2026/12/07 16:46:19 INFO all streams completed, closing connection tunnel=client remote=cloud-b
+2026/12/07 16:46:19 INFO tunnel state changed remote=cloud-b state=disconnected
+2026/12/07 16:46:19 INFO agent shutting down
+2026/12/07 16:46:19 INFO all tunnels stopped
+2026/12/07 16:46:19 INFO all tunnels stopped
+2026/12/07 16:46:19 INFO all tunnels stopped
+2026/12/07 16:46:19 INFO added route tunnel=server listen_addr=127.0.0.1:0 service=echo-svc addr=127.0.0.1:57250
+2026/12/07 16:46:19 INFO tunnel server listening tunnel=server listen_addr=127.0.0.1:0 addr=127.0.0.1:60363
+2026/12/07 16:46:19 INFO tunnel server started tunnel=server listen_addr=127.0.0.1:0 addr=127.0.0.1:60363
+2026/12/07 16:46:19 INFO connected to tunnel server addr=127.0.0.1:60363
+2026/12/07 16:46:19 INFO accepted connection tunnel=server listen_addr=127.0.0.1:0 remote=127.0.0.1:52165
+2026/12/07 16:46:19 INFO all tunnels stopped
+2026/12/07 16:46:19 ERROR accept connection tunnel=server listen_addr=127.0.0.1:0 error="quic: server closed"
+2026/12/07 16:46:19 INFO added route service=remote-echo addr=127.0.0.1:57252
+2026/12/07 16:46:19 INFO tunnel server listening addr=127.0.0.1:59674
+2026/12/07 16:46:19 INFO tunnel state changed remote="" state=connecting
+2026/12/07 16:46:19 INFO tunnel state changed remote="" state=connected
+2026/12/07 16:46:19 INFO managed client connected tunnel=client remote="" addr=127.0.0.1:59674
+2026/12/07 16:46:19 INFO tunnel client connected remote_region="" addr=127.0.0.1:59674
+2026/12/07 16:46:19 INFO serving service entry service=remote-echo listen=127.0.0.1:57253
+2026/12/07 16:46:19 INFO accepted connection remote=127.0.0.1:50090
+2026/12/07 16:46:20 INFO graceful shutdown initiated tunnel=client remote="" timeout=5s
+2026/12/07 16:46:20 INFO all streams completed, closing connection tunnel=client remote=""
+2026/12/07 16:46:20 INFO tunnel state changed remote="" state=disconnected
+2026/12/07 16:46:20 INFO all tunnels stopped
+2026/12/07 16:46:20 INFO added route tunnel=server listen_addr=127.0.0.1:0 service=svc addr=127.0.0.1:57257
+2026/12/07 16:46:20 INFO tunnel server listening tunnel=server listen_addr=127.0.0.1:0 addr=127.0.0.1:53014
+2026/12/07 16:46:20 INFO tunnel server started tunnel=server listen_addr=127.0.0.1:0 addr=127.0.0.1:53014
+2026/12/07 16:46:20 INFO all tunnels stopped
+FAIL
+FAIL	github.com/outpostos/OutpostNet/internal/agent	104.714s
+ok  	github.com/outpostos/OutpostNet/internal/chrony	41.824s
+ok  	github.com/outpostos/OutpostNet/internal/controller/reconciler	4.439s
+ok  	github.com/outpostos/OutpostNet/internal/controller/webhook	3.810s
+ok  	github.com/outpostos/OutpostNet/internal/meshdirectory	2.766s
+ok  	github.com/outpostos/OutpostNet/internal/observation	2.077s
+?   	github.com/outpostos/OutpostNet/internal/observation/observationtest	[no test files]
+?   	github.com/outpostos/OutpostNet/internal/peerredact	[no test files]
+ok  	github.com/outpostos/OutpostNet/internal/server	3.273s
+ok  	github.com/outpostos/OutpostNet/internal/servicehost	47.197s
+ok  	github.com/outpostos/OutpostNet/internal/sidecar	2.045s
+ok  	github.com/outpostos/OutpostNet/pkg/agentconfig	1.536s
+ok  	github.com/outpostos/OutpostNet/pkg/annotations	1.513s
+ok  	github.com/outpostos/OutpostNet/pkg/config	1.737s
+ok  	github.com/outpostos/OutpostNet/pkg/delivery	301.121s
+ok  	github.com/outpostos/OutpostNet/pkg/peer	10.559s
+?   	github.com/outpostos/OutpostNet/pkg/peerconfig	[no test files]
+ok  	github.com/outpostos/OutpostNet/pkg/protocol	1.600s
+ok  	github.com/outpostos/OutpostNet/pkg/service	6.855s
+ok  	github.com/outpostos/OutpostNet/pkg/state	308.427s
+?   	github.com/outpostos/OutpostNet/pkg/state/httpauth	[no test files]
+ok  	github.com/outpostos/OutpostNet/pkg/tunnel	15.684s
+ok  	github.com/outpostos/OutpostNet/pkg/tunnel/tlsutil	1.936s
+?   	github.com/outpostos/OutpostNet/pkg/version	[no test files]
+ok  	github.com/outpostos/OutpostNet/test/e2e	5.059s
+ok  	github.com/outpostos/OutpostNet/tools/digestcost	1.726s
+ok  	github.com/outpostos/OutpostNet/tools/egressload	1.798s
+?   	github.com/outpostos/OutpostNet/tools/replicost	[no test files]
+FAIL

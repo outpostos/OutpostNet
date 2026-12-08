@@ -1,0 +1,15 @@
+=== RUN   TestEgressBackloggedCountersExcludeIdleLending
+--- PASS: TestEgressBackloggedCountersExcludeIdleLending (0.00s)
+=== RUN   TestEgressBackloggedCountersUseDispatchBoundary
+--- PASS: TestEgressBackloggedCountersUseDispatchBoundary (0.00s)
+=== RUN   TestEgressP1ShareAfterIdleCapacity
+    egress_progress_test.go:54: P1=131072 total=438272 share=0.299
+--- PASS: TestEgressP1ShareAfterIdleCapacity (0.49s)
+=== RUN   TestEgressP1ShareAfterP3DuringConnectionPreparation
+    egress_progress_test.go:359: P1=159748 total=524292 share=0.3047 after 256KiB P3 during setup
+--- PASS: TestEgressP1ShareAfterP3DuringConnectionPreparation (1.10s)
+=== RUN   TestEgressFailedPreparationDoesNotBankCredit
+    egress_progress_test.go:418: after failed preparation P1=20480 total=69632
+--- PASS: TestEgressFailedPreparationDoesNotBankCredit (0.35s)
+PASS
+ok  	github.com/outpostos/OutpostNet/pkg/peer	3.496s

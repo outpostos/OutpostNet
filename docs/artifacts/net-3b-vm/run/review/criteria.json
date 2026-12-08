@@ -1,0 +1,42 @@
+{
+  "ticket_qualified": false,
+  "criteria": {
+    "1_component_bisection": {
+      "status": "blocked",
+      "reason": "seeded/restarted diagnostic fixture fails on both endpoints; original #106 attribution unresolved"
+    },
+    "2_temporary_tracing": {
+      "status": "partial",
+      "queue_and_frame_traces": true,
+      "receiver_profiles": true,
+      "original_manifest_attribution_resolved": false
+    },
+    "3_net_fix_and_regression": {
+      "status": "partial",
+      "same_peer_p2_regression_red_then_green": true,
+      "scale_fix": false,
+      "candidate_vm_qualified": false
+    },
+    "restore_4_0_and_600_each": {
+      "status": "pass",
+      "probes": {
+        "node1": {
+          "attempts": 600,
+          "successes": 600
+        },
+        "node0": {
+          "attempts": 600,
+          "successes": 600
+        },
+        "node3": {
+          "attempts": 600,
+          "successes": 600
+        },
+        "node4": {
+          "attempts": 600,
+          "successes": 600
+        }
+      }
+    }
+  }
+}

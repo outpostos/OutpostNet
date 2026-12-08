@@ -1,0 +1,28 @@
+File: outpostmesh-gateway
+Build ID: 2cf02196a66e72a14f9f0fc0f92ebd1bca29370d
+Type: inuse_space
+Time: 2026-12-07 17:28:50 PST
+Showing nodes accounting for 512.55MB, 31.01% of 1652.95MB total
+Dropped 220 nodes (cum <= 8.26MB)
+Showing top 20 nodes out of 124
+      flat  flat%   sum%        cum   cum%
+         0     0%     0%   796.50MB 48.19%  runtime.main
+    0.51MB 0.031% 0.031%   795.50MB 48.13%  github.com/outpostos/OutpostMesh/gateway.NewServerWithConfig
+         0     0% 0.031%   795.50MB 48.13%  main.main
+         0     0% 0.031%   795.50MB 48.13%  main.run (inline)
+         0     0% 0.031%   795.50MB 48.13%  main.runGateway
+         0     0% 0.031%   596.05MB 36.06%  github.com/outpostos/OutpostNet/pkg/state.(*DurableStore).recoverLog
+         0     0% 0.031%   596.05MB 36.06%  github.com/outpostos/OutpostNet/pkg/state.NewDurableStore (inline)
+         0     0% 0.031%   596.05MB 36.06%  github.com/outpostos/OutpostNet/pkg/state.openDurableStore
+         0     0% 0.031%   593.47MB 35.90%  github.com/outpostos/OutpostMesh/gateway.openEntityStore
+         0     0% 0.031%   573.57MB 34.70%  google.golang.org/grpc.(*Server).handleStream
+         0     0% 0.031%   573.57MB 34.70%  google.golang.org/grpc.(*Server).serveStreams.func2.1
+         0     0% 0.031%   547.40MB 33.12%  google.golang.org/grpc.(*Server).processStreamingRPC
+         0     0% 0.031%   547.40MB 33.12%  main.runGateway.ValidationStreamServerInterceptor.func7
+         0     0% 0.031%   541.40MB 32.75%  github.com/outpostos/OutpostMesh/gateway.(*Server).PublishEntityStream
+         0     0% 0.031%   541.40MB 32.75%  github.com/outpostos/OutpostMesh/gen/go/outpostos/entities/v1alpha1._EntitiesService_PublishEntityStream_Handler
+  512.04MB 30.98% 31.01%   522.12MB 31.59%  github.com/outpostos/OutpostNet/pkg/state.copyEntry (inline)
+         0     0% 31.01%   481.62MB 29.14%  github.com/outpostos/OutpostMesh/gateway.(*Server).commitEntitiesLocked
+         0     0% 31.01%   347.83MB 21.04%  github.com/outpostos/OutpostMesh/gateway.(*entityStore).commit
+         0     0% 31.01%   345.97MB 20.93%  github.com/outpostos/OutpostMesh/gateway.(*replicaIndex).apply
+         0     0% 31.01%   312.94MB 18.93%  encoding/json.Unmarshal

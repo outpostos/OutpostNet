@@ -44,8 +44,10 @@ request P0. The protected socket is the trust boundary; `Request.Source` cannot
 grant admission. Non-allowlisted or excess P0 messages become P1 before opening
 the routed connection. Stream writes are capped again as they arrive.
 
-Every peer has separate queues for each class. Peers rotate independently within
-each class; a P0/P1 dispatch cannot restart P2's peer rotation.
+Every peer has separate queues for each class. Within the selected class, the
+oldest ready chunk across eligible peers receives the next permit. Concurrent
+exchanges retain their enqueue order, including when several target the same
+peer.
 Only a ready byte chunk enters scheduling; dialing, host retries/backoff and
 waiting for remote persistence never occupy the arbiter. A blocked physical
 write excludes that peer until it finishes or is cancelled. Other peers keep
@@ -61,8 +63,10 @@ fraction of **all** permits, including P0. This guarantees its share up to
 packetization error while P0 stays inside its admission budget. P2/P3 split
 unused capacity by byte weight. P3 pauses while ready P0/P1 work is queued;
 this is the explicit congestion signal. Idle classes accrue no new credit.
-P1 borrowing idle capacity also incurs no future debt: its share accounting applies only while P2 competes. This preserves
-P1's guarantee when lower-priority traffic becomes backlogged after an idle period.
+Every class earns P1 credit while P1 has known demand, including P3 sent during
+connection preparation with no ready P2 chunk. P1 borrowing idle capacity incurs
+no future debt: its credit has a zero floor when no P2 chunk competes. This
+preserves P1's guarantee when lower-priority traffic returns after an idle period.
 Queued and in-flight P1 chunks retain share credit while their peer has a
 physical write in progress. Credit retained while all P1 peers are ineligible
 is capped by provided P1 frames and queued/in-flight chunks, within the existing
@@ -75,7 +79,8 @@ gaps between chunks; no new credit accrues without P1 demand, and borrowing
 idle capacity never incurs future debt. ADR-0010 D8 judges the share only while
 P1 is backlogged: lending capacity without known P1 demand is excluded. See the
 [NET-3B-P2 diagnosis and ruling implementation](test-report-net-3b-p2.md).
-See the [NET-3B-VIS regression and scale evidence](test-report-net-3b-vis.md).
+See the [NET-3B-VIS regression and scale evidence](test-report-net-3b-vis.md)
+and [NET-3B-VM queue diagnosis](test-report-net-3b-vm.md).
 
 For a reachable link let `C` be the budget, `M` the largest chunk, `B0` the
 admitted P0 burst, `r0` its maximum byte rate, `g` the P1 fraction, and `Q1` the

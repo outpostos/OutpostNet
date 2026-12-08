@@ -1,0 +1,509 @@
+{
+  "violation": {
+    "type": "batch_visibility_timeout",
+    "message": "complete batch exceeded max_batch_visibility_delay without becoming visible",
+    "node_time": "2026-12-08T01:17:07.456Z",
+    "node_id": "node0",
+    "reference": "node1/182718"
+  },
+  "window_start": "2026-12-08T01:17:01.456000+00:00",
+  "window_end": "2026-12-08T01:17:10.456000+00:00",
+  "nodes": {
+    "node1": {
+      "queue_maxima": [
+        {
+          "peer": "node0",
+          "traffic_class": 1,
+          "max_grant_wait_ms": 0,
+          "max_queued_chunks": 0,
+          "max_oldest_ms": 0,
+          "max_busy_ms": 0
+        },
+        {
+          "peer": "node0",
+          "traffic_class": 2,
+          "max_grant_wait_ms": 0,
+          "max_queued_chunks": 0,
+          "max_oldest_ms": 0,
+          "max_busy_ms": 0
+        },
+        {
+          "peer": "node3",
+          "traffic_class": 1,
+          "max_grant_wait_ms": 0,
+          "max_queued_chunks": 0,
+          "max_oldest_ms": 0,
+          "max_busy_ms": 2
+        },
+        {
+          "peer": "node3",
+          "traffic_class": 2,
+          "max_grant_wait_ms": 4,
+          "max_queued_chunks": 1,
+          "max_oldest_ms": 0,
+          "max_busy_ms": 2
+        },
+        {
+          "peer": "node4",
+          "traffic_class": 1,
+          "max_grant_wait_ms": 0,
+          "max_queued_chunks": 0,
+          "max_oldest_ms": 0,
+          "max_busy_ms": 2
+        },
+        {
+          "peer": "node4",
+          "traffic_class": 2,
+          "max_grant_wait_ms": 1,
+          "max_queued_chunks": 0,
+          "max_oldest_ms": 0,
+          "max_busy_ms": 2
+        }
+      ],
+      "slowest_large_frames": [
+        {
+          "peer": "node4",
+          "traffic_class": 2,
+          "frame_bytes": 1396091,
+          "elapsed_ms": 111
+        },
+        {
+          "peer": "node4",
+          "traffic_class": 2,
+          "frame_bytes": 1396439,
+          "elapsed_ms": 102
+        },
+        {
+          "peer": "node3",
+          "traffic_class": 1,
+          "frame_bytes": 933415,
+          "elapsed_ms": 39
+        }
+      ],
+      "slowest_callbacks": [
+        {
+          "time": "2026-12-08T01:17:07.611565+00:00",
+          "node": "node1",
+          "source": "node0",
+          "path": "/state/v1/push",
+          "request_bytes": 164444,
+          "response_bytes": 184,
+          "seconds": 3.494619369506836,
+          "request_frame_bytes": 292476,
+          "response_frame_bytes": 379,
+          "wire_request_bytes": 292459,
+          "service": "mesh.state",
+          "request_class": 1,
+          "status": 200
+        },
+        {
+          "time": "2026-12-08T01:17:07.708299+00:00",
+          "node": "node1",
+          "source": "node3",
+          "path": "/state/v1/push",
+          "request_bytes": 262499,
+          "response_bytes": 184,
+          "seconds": 3.373751401901245,
+          "request_frame_bytes": 466796,
+          "response_frame_bytes": 379,
+          "wire_request_bytes": 466779,
+          "service": "mesh.state",
+          "request_class": 1,
+          "status": 200
+        },
+        {
+          "time": "2026-12-08T01:17:07.816205+00:00",
+          "node": "node1",
+          "source": "node3",
+          "path": "/state/v1/pull",
+          "request_bytes": 331,
+          "response_bytes": 191,
+          "seconds": 3.3489174842834473,
+          "request_frame_bytes": 720,
+          "response_frame_bytes": 391,
+          "wire_request_bytes": 703,
+          "service": "mesh.state",
+          "request_class": 2,
+          "status": 200,
+          "start_key": "",
+          "end_key": "outpostmesh/entities/v3/published/urn:r:a:d070004",
+          "after_key": "",
+          "digest_keys": 0
+        }
+      ]
+    },
+    "node0": {
+      "queue_maxima": [
+        {
+          "peer": "node1",
+          "traffic_class": 1,
+          "max_grant_wait_ms": 4,
+          "max_queued_chunks": 0,
+          "max_oldest_ms": 0,
+          "max_busy_ms": 0
+        },
+        {
+          "peer": "node1",
+          "traffic_class": 2,
+          "max_grant_wait_ms": 1,
+          "max_queued_chunks": 0,
+          "max_oldest_ms": 0,
+          "max_busy_ms": 0
+        },
+        {
+          "peer": "node3",
+          "traffic_class": 1,
+          "max_grant_wait_ms": 0,
+          "max_queued_chunks": 0,
+          "max_oldest_ms": 0,
+          "max_busy_ms": 0
+        },
+        {
+          "peer": "node3",
+          "traffic_class": 2,
+          "max_grant_wait_ms": 3,
+          "max_queued_chunks": 0,
+          "max_oldest_ms": 0,
+          "max_busy_ms": 0
+        },
+        {
+          "peer": "node4",
+          "traffic_class": 1,
+          "max_grant_wait_ms": 2,
+          "max_queued_chunks": 0,
+          "max_oldest_ms": 0,
+          "max_busy_ms": 0
+        },
+        {
+          "peer": "node4",
+          "traffic_class": 2,
+          "max_grant_wait_ms": 1,
+          "max_queued_chunks": 0,
+          "max_oldest_ms": 0,
+          "max_busy_ms": 0
+        }
+      ],
+      "slowest_large_frames": [
+        {
+          "peer": "node4",
+          "traffic_class": 2,
+          "frame_bytes": 1396055,
+          "elapsed_ms": 59
+        },
+        {
+          "peer": "node4",
+          "traffic_class": 2,
+          "frame_bytes": 1396431,
+          "elapsed_ms": 16
+        },
+        {
+          "peer": "node3",
+          "traffic_class": 1,
+          "frame_bytes": 621919,
+          "elapsed_ms": 8
+        }
+      ],
+      "slowest_callbacks": [
+        {
+          "time": "2026-12-08T01:17:04.108674+00:00",
+          "node": "node0",
+          "source": "node1",
+          "path": "/state/v1/pull",
+          "request_bytes": 3942,
+          "response_bytes": 171607,
+          "seconds": 3.9559755325317383,
+          "request_frame_bytes": 7136,
+          "response_frame_bytes": 305131,
+          "wire_request_bytes": 7119,
+          "service": "mesh.state",
+          "request_class": 2,
+          "status": 200,
+          "start_key": "outpostmesh/entities/v3/published/urn:r:a:d068981",
+          "end_key": "",
+          "after_key": "outpostmesh/entities/v3/published/urn:r:a:d124551",
+          "digest_keys": 19
+        },
+        {
+          "time": "2026-12-08T01:17:03.891561+00:00",
+          "node": "node0",
+          "source": "node1",
+          "path": "/state/v1/push",
+          "request_bytes": 87987,
+          "response_bytes": 184,
+          "seconds": 3.4982657432556152,
+          "request_frame_bytes": 156548,
+          "response_frame_bytes": 379,
+          "wire_request_bytes": 156531,
+          "service": "mesh.state",
+          "request_class": 1,
+          "status": 200
+        },
+        {
+          "time": "2026-12-08T01:17:04.078676+00:00",
+          "node": "node0",
+          "source": "node3",
+          "path": "/state/v1/pull",
+          "request_bytes": 4940,
+          "response_bytes": 719,
+          "seconds": 3.323413133621216,
+          "request_frame_bytes": 8912,
+          "response_frame_bytes": 1327,
+          "wire_request_bytes": 8895,
+          "service": "mesh.state",
+          "request_class": 2,
+          "status": 200,
+          "start_key": "outpostmesh/entities/v3/published/urn:outpostos:asset:range2-backlog-007498",
+          "end_key": "outpostmesh/entities/v3/published/urn:outpostos:service-instance:node0~echo~3ce732c2-d256-4cac-aba6-a3e95a695a1f",
+          "after_key": "",
+          "digest_keys": 20
+        }
+      ]
+    },
+    "node3": {
+      "queue_maxima": [
+        {
+          "peer": "node0",
+          "traffic_class": 1,
+          "max_grant_wait_ms": 0,
+          "max_queued_chunks": 0,
+          "max_oldest_ms": 0,
+          "max_busy_ms": 0
+        },
+        {
+          "peer": "node0",
+          "traffic_class": 2,
+          "max_grant_wait_ms": 1,
+          "max_queued_chunks": 0,
+          "max_oldest_ms": 0,
+          "max_busy_ms": 0
+        },
+        {
+          "peer": "node1",
+          "traffic_class": 1,
+          "max_grant_wait_ms": 0,
+          "max_queued_chunks": 0,
+          "max_oldest_ms": 0,
+          "max_busy_ms": 0
+        },
+        {
+          "peer": "node1",
+          "traffic_class": 2,
+          "max_grant_wait_ms": 0,
+          "max_queued_chunks": 0,
+          "max_oldest_ms": 0,
+          "max_busy_ms": 0
+        },
+        {
+          "peer": "node4",
+          "traffic_class": 1,
+          "max_grant_wait_ms": 0,
+          "max_queued_chunks": 0,
+          "max_oldest_ms": 0,
+          "max_busy_ms": 0
+        },
+        {
+          "peer": "node4",
+          "traffic_class": 2,
+          "max_grant_wait_ms": 1,
+          "max_queued_chunks": 0,
+          "max_oldest_ms": 0,
+          "max_busy_ms": 0
+        }
+      ],
+      "slowest_large_frames": [
+        {
+          "peer": "node4",
+          "traffic_class": 2,
+          "frame_bytes": 1395999,
+          "elapsed_ms": 57
+        },
+        {
+          "peer": "node4",
+          "traffic_class": 2,
+          "frame_bytes": 1396423,
+          "elapsed_ms": 23
+        },
+        {
+          "peer": "node0",
+          "traffic_class": 1,
+          "frame_bytes": 772639,
+          "elapsed_ms": 13
+        }
+      ],
+      "slowest_callbacks": [
+        {
+          "time": "2026-12-08T01:17:04.766514+00:00",
+          "node": "node3",
+          "source": "node1",
+          "path": "/state/v1/push",
+          "request_bytes": 175249,
+          "response_bytes": 185,
+          "seconds": 0.8901984691619873,
+          "request_frame_bytes": 311684,
+          "response_frame_bytes": 379,
+          "wire_request_bytes": 311667,
+          "service": "mesh.state",
+          "request_class": 1,
+          "status": 200
+        },
+        {
+          "time": "2026-12-08T01:17:04.730783+00:00",
+          "node": "node3",
+          "source": "node1",
+          "path": "/state/v1/pull",
+          "request_bytes": 3942,
+          "response_bytes": 171557,
+          "seconds": 0.46662187576293945,
+          "request_frame_bytes": 7136,
+          "response_frame_bytes": 305039,
+          "wire_request_bytes": 7119,
+          "service": "mesh.state",
+          "request_class": 2,
+          "status": 200,
+          "start_key": "outpostmesh/entities/v3/published/urn:r:a:d068981",
+          "end_key": "",
+          "after_key": "outpostmesh/entities/v3/published/urn:r:a:d111495",
+          "digest_keys": 19
+        },
+        {
+          "time": "2026-12-08T01:17:04.164484+00:00",
+          "node": "node3",
+          "source": "node1",
+          "path": "/state/v1/pull",
+          "request_bytes": 3942,
+          "response_bytes": 171703,
+          "seconds": 0.3373446464538574,
+          "request_frame_bytes": 7136,
+          "response_frame_bytes": 305303,
+          "wire_request_bytes": 7119,
+          "service": "mesh.state",
+          "request_class": 2,
+          "status": 200,
+          "start_key": "outpostmesh/entities/v3/published/urn:r:a:d068981",
+          "end_key": "",
+          "after_key": "outpostmesh/entities/v3/published/urn:r:a:d111239",
+          "digest_keys": 19
+        }
+      ]
+    },
+    "node4": {
+      "queue_maxima": [
+        {
+          "peer": "node0",
+          "traffic_class": 1,
+          "max_grant_wait_ms": 0,
+          "max_queued_chunks": 0,
+          "max_oldest_ms": 0,
+          "max_busy_ms": 0
+        },
+        {
+          "peer": "node0",
+          "traffic_class": 2,
+          "max_grant_wait_ms": 3,
+          "max_queued_chunks": 0,
+          "max_oldest_ms": 0,
+          "max_busy_ms": 0
+        },
+        {
+          "peer": "node1",
+          "traffic_class": 1,
+          "max_grant_wait_ms": 0,
+          "max_queued_chunks": 0,
+          "max_oldest_ms": 0,
+          "max_busy_ms": 0
+        },
+        {
+          "peer": "node1",
+          "traffic_class": 2,
+          "max_grant_wait_ms": 0,
+          "max_queued_chunks": 0,
+          "max_oldest_ms": 0,
+          "max_busy_ms": 0
+        },
+        {
+          "peer": "node3",
+          "traffic_class": 1,
+          "max_grant_wait_ms": 0,
+          "max_queued_chunks": 0,
+          "max_oldest_ms": 0,
+          "max_busy_ms": 0
+        },
+        {
+          "peer": "node3",
+          "traffic_class": 2,
+          "max_grant_wait_ms": 3,
+          "max_queued_chunks": 0,
+          "max_oldest_ms": 0,
+          "max_busy_ms": 0
+        }
+      ],
+      "slowest_large_frames": [
+        {
+          "peer": "node0",
+          "traffic_class": 2,
+          "frame_bytes": 835403,
+          "elapsed_ms": 43
+        },
+        {
+          "peer": "node3",
+          "traffic_class": 2,
+          "frame_bytes": 835403,
+          "elapsed_ms": 38
+        },
+        {
+          "peer": "node1",
+          "traffic_class": 1,
+          "frame_bytes": 409275,
+          "elapsed_ms": 37
+        }
+      ],
+      "slowest_callbacks": [
+        {
+          "time": "2026-12-08T01:17:06.309898+00:00",
+          "node": "node4",
+          "source": "node3",
+          "path": "/state/v1/push",
+          "request_bytes": 785425,
+          "response_bytes": 188,
+          "seconds": 23.83560037612915,
+          "request_frame_bytes": 1396444,
+          "response_frame_bytes": 383,
+          "wire_request_bytes": 1396427,
+          "service": "mesh.state",
+          "request_class": 2,
+          "status": 200
+        },
+        {
+          "time": "2026-12-08T01:17:04.728034+00:00",
+          "node": "node4",
+          "source": "node1",
+          "path": "/state/v1/push",
+          "request_bytes": 785436,
+          "response_bytes": 188,
+          "seconds": 12.082666397094727,
+          "request_frame_bytes": 1396460,
+          "response_frame_bytes": 383,
+          "wire_request_bytes": 1396443,
+          "service": "mesh.state",
+          "request_class": 2,
+          "status": 200
+        },
+        {
+          "time": "2026-12-08T01:17:07.935346+00:00",
+          "node": "node4",
+          "source": "node0",
+          "path": "/state/v1/push",
+          "request_bytes": 785432,
+          "response_bytes": 188,
+          "seconds": 9.358656883239746,
+          "request_frame_bytes": 1396452,
+          "response_frame_bytes": 383,
+          "wire_request_bytes": 1396435,
+          "service": "mesh.state",
+          "request_class": 2,
+          "status": 200
+        }
+      ]
+    }
+  }
+}

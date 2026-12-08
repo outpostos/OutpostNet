@@ -1,0 +1,43 @@
+Running tests...
+go test -race -count=1 ./...
+?   	github.com/outpostos/OutpostNet/cmd/outpostnet-agent	[no test files]
+ok  	github.com/outpostos/OutpostNet/cmd/outpostnet-agent/app	1.466s
+?   	github.com/outpostos/OutpostNet/cmd/outpostnet-controller	[no test files]
+?   	github.com/outpostos/OutpostNet/cmd/outpostnet-controller/app	[no test files]
+?   	github.com/outpostos/OutpostNet/cmd/outpostnet-server	[no test files]
+?   	github.com/outpostos/OutpostNet/cmd/outpostnet-server/app	[no test files]
+?   	github.com/outpostos/OutpostNet/cmd/outpostnet-service	[no test files]
+?   	github.com/outpostos/OutpostNet/cmd/outpostnet-service/app	[no test files]
+?   	github.com/outpostos/OutpostNet/cmd/outpostnet-sidecar	[no test files]
+?   	github.com/outpostos/OutpostNet/cmd/outpostnet-sidecar/app	[no test files]
+ok  	github.com/outpostos/OutpostNet/cmd/outpostnet-state-reset	1.043s
+ok  	github.com/outpostos/OutpostNet/deploy/docker	1.634s
+?   	github.com/outpostos/OutpostNet/docs/artifacts/v2-net19/order-counterexample	[no test files]
+ok  	github.com/outpostos/OutpostNet/internal/agent	100.547s
+ok  	github.com/outpostos/OutpostNet/internal/chrony	30.130s
+ok  	github.com/outpostos/OutpostNet/internal/controller/reconciler	2.338s
+ok  	github.com/outpostos/OutpostNet/internal/controller/webhook	1.076s
+ok  	github.com/outpostos/OutpostNet/internal/meshdirectory	2.092s
+ok  	github.com/outpostos/OutpostNet/internal/observation	1.116s
+?   	github.com/outpostos/OutpostNet/internal/observation/observationtest	[no test files]
+?   	github.com/outpostos/OutpostNet/internal/peerredact	[no test files]
+ok  	github.com/outpostos/OutpostNet/internal/server	2.548s
+ok  	github.com/outpostos/OutpostNet/internal/servicehost	46.344s
+ok  	github.com/outpostos/OutpostNet/internal/sidecar	1.321s
+ok  	github.com/outpostos/OutpostNet/pkg/agentconfig	1.029s
+ok  	github.com/outpostos/OutpostNet/pkg/annotations	1.015s
+ok  	github.com/outpostos/OutpostNet/pkg/config	1.018s
+ok  	github.com/outpostos/OutpostNet/pkg/delivery	262.368s
+ok  	github.com/outpostos/OutpostNet/pkg/peer	11.063s
+?   	github.com/outpostos/OutpostNet/pkg/peerconfig	[no test files]
+ok  	github.com/outpostos/OutpostNet/pkg/protocol	1.023s
+ok  	github.com/outpostos/OutpostNet/pkg/service	6.225s
+ok  	github.com/outpostos/OutpostNet/pkg/state	278.007s
+?   	github.com/outpostos/OutpostNet/pkg/state/httpauth	[no test files]
+ok  	github.com/outpostos/OutpostNet/pkg/tunnel	14.842s
+ok  	github.com/outpostos/OutpostNet/pkg/tunnel/tlsutil	1.057s
+?   	github.com/outpostos/OutpostNet/pkg/version	[no test files]
+ok  	github.com/outpostos/OutpostNet/test/e2e	3.681s
+ok  	github.com/outpostos/OutpostNet/tools/digestcost	1.015s
+ok  	github.com/outpostos/OutpostNet/tools/egressload	1.016s
+?   	github.com/outpostos/OutpostNet/tools/replicost	[no test files]

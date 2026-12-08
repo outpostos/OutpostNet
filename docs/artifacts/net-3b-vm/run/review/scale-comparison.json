@@ -1,0 +1,82 @@
+{
+  "original_attribution_resolved": false,
+  "seed_restart_limitation": true,
+  "results": [
+    {
+      "run": "scale-clean",
+      "agent": "9216095 baseline stores",
+      "last_acknowledged": 200000,
+      "native_status": "pass",
+      "violations": [],
+      "convergence": {
+        "start": 1796689057.8607662,
+        "end": 1796689333.9747176,
+        "converged": true,
+        "published_at": 1796689057.8607662,
+        "elapsed_after_publication_seconds": 276.11395144462585,
+        "timing_limit_seconds": 600,
+        "content_ceiling_seconds": 600,
+        "timing_status": "qualified"
+      }
+    },
+    {
+      "run": "scale-seeded-9216095",
+      "agent": "9216095 traced seeded/restarted",
+      "last_acknowledged": 149300,
+      "native_status": "fail",
+      "violations": [
+        {
+          "type": "batch_visibility_timeout",
+          "message": "complete batch exceeded max_batch_visibility_delay without becoming visible",
+          "node_time": "2026-12-08T01:17:07.456Z",
+          "node_id": "node0",
+          "reference": "node1/182718"
+        }
+      ]
+    },
+    {
+      "run": "scale-shared-cursor",
+      "agent": "9216095 shared-cursor rollback",
+      "last_acknowledged": 120500,
+      "native_status": "fail",
+      "violations": [
+        {
+          "type": "batch_visibility_timeout",
+          "message": "complete batch exceeded max_batch_visibility_delay without becoming visible",
+          "node_time": "2026-12-08T01:28:57.993Z",
+          "node_id": "node0",
+          "reference": "node1/146816"
+        },
+        {
+          "type": "batch_visibility_timeout",
+          "message": "complete batch exceeded max_batch_visibility_delay without becoming visible",
+          "node_time": "2026-12-08T01:29:21.808Z",
+          "node_id": "node4",
+          "reference": "node1/144794"
+        }
+      ]
+    },
+    {
+      "run": "scale-e037769",
+      "agent": "e037769 exact pre-106",
+      "last_acknowledged": 127500,
+      "native_status": "fail",
+      "violations": [
+        {
+          "type": "batch_visibility_timeout",
+          "message": "complete batch exceeded max_batch_visibility_delay without becoming visible",
+          "node_time": "2026-12-08T01:45:20.656Z",
+          "node_id": "node0",
+          "reference": "node1/153204"
+        },
+        {
+          "type": "batch_visibility_timeout",
+          "message": "complete batch exceeded max_batch_visibility_delay without becoming visible",
+          "node_time": "2026-12-08T01:45:37.302Z",
+          "node_id": "node0",
+          "reference": "node1/154822"
+        }
+      ]
+    }
+  ]
+}
