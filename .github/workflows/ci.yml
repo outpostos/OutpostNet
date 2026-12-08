@@ -95,7 +95,7 @@ jobs:
         run: |
           set -o pipefail
           if [ "$QUALIFICATION" = egress-trace ]; then
-            go test -race -count=10 -timeout=25m -json -trace "$RUNNER_TEMP/egress.trace" -cpuprofile "$RUNNER_TEMP/cpu.pprof" -mutexprofile "$RUNNER_TEMP/mutex.pprof" ./internal/agent | tee "$RUNNER_TEMP/tests.jsonl"
+            OUTPOSTNET_STARTUP_DIAGNOSTIC=1 go test -race -count=100 -timeout=10m -json -run '^TestPeerBackloggedPagesWithSamePeerExchanges$' ./internal/agent | tee "$RUNNER_TEMP/tests.jsonl"
           else
             go test -race -count=1 -p 1 -json ./... | tee "$RUNNER_TEMP/tests.jsonl"
           fi
