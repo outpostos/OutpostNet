@@ -39,23 +39,23 @@ type writeJob struct {
 	size         int
 	grant        chan struct{}
 	p1Backlogged bool
+	sequence     uint64
 }
 
 // Scheduler arbitrates ready chunks across per-peer/per-class queues. It
 // never dials, waits for a response, or performs network IO under its lock.
 // A blocked write excludes only that peer until completion/cancellation.
 type Scheduler struct {
-	ctx    context.Context
-	cfg    EgressConfig
-	mu     sync.Mutex
-	wake   chan struct{}
-	queues map[egressKey][]*writeJob
-	busy   map[string]*writeJob
-	queued map[string]int
-	stats  map[egressKey]EgressSample
-	order  []string
-	last   [4]string // Peer rotation is independent for each traffic class.
-	next   time.Time
+	ctx      context.Context
+	cfg      EgressConfig
+	mu       sync.Mutex
+	wake     chan struct{}
+	queues   map[egressKey][]*writeJob
+	busy     map[string]*writeJob
+	queued   map[string]int
+	stats    map[egressKey]EgressSample
+	sequence uint64 // Monotonic enqueue order across peers, within each class.
+	next     time.Time
 	// P1 byte debt; P2/P3 weighted service since both were ready.
 	p1, p2, p3 float64
 	providedP1 int // Provided message bytes awaiting setup or transmission.
@@ -230,10 +230,8 @@ func (s *Scheduler) enqueue(j *writeJob) error {
 	if s.queued[j.node]+j.size > s.cfg.QueueBytesPerPeer {
 		return ErrEgressFull
 	}
-	if _, ok := s.queued[j.node]; !ok {
-		s.order = append(s.order, j.node)
-		sort.Strings(s.order)
-	}
+	s.sequence++
+	j.sequence = s.sequence
 	s.queued[j.node] += j.size
 	k := egressKey{j.node, j.class}
 	s.queues[k] = append(s.queues[k], j)
@@ -321,60 +319,66 @@ func (s *Scheduler) pick() *writeJob {
 		}
 		class = P1
 	}
-	// Round robin peers within a class; a failed/blocked peer is skipped.
-	start := sort.SearchStrings(s.order, s.last[class])
-	for i := 1; i <= len(s.order); i++ {
-		node := s.order[(start+i)%len(s.order)]
-		k := egressKey{node, class}
-		q := s.queues[k]
-		if s.busy[node] != nil || len(q) == 0 {
+	// Serve ready chunks in arrival order within the chosen class. A peer
+	// with several concurrent exchanges needs service for each exchange; a
+	// fixed share per peer can leave every page partially sent until timeout.
+	// Physical writes still exclude only their own peer.
+	var chosen *writeJob
+	for k, q := range s.queues {
+		if k.class != class || len(q) == 0 || s.busy[k.node] != nil {
 			continue
 		}
-		j := q[0]
-		// Capture demand before removing the selected chunk. Account only the
-		// bytes actually written, even if this grant is cancelled or short.
-		j.p1Backlogged = p1Pending > 0
-		s.queues[k] = q[1:]
-		s.queued[node] -= j.size
-		s.last[class] = node
-		// Only charge P1 for its guaranteed share while P2 competes for
-		// capacity. Borrowing an otherwise idle link must not build a debt
-		// that starves P1 when lower-priority traffic returns. P3 is paused
-		// whenever P1 is ready, so it cannot compete with P1 here.
-		if p1Pending > 0 && available[P2] {
-			s.p1 += float64(j.size) * float64(s.cfg.P1Percent) / 100
-			if class == P1 {
-				s.p1 -= float64(j.size)
-			}
-			// A physical write may briefly make every P1 chunk ineligible.
-			// Keep its share through that gap, bounded by provided messages
-			// and chunks, within the existing queue budget. Idle classes do
-			// not earn credit for future messages.
-			if !available[P1] {
-				s.p1 = min(s.p1, float64(min(p1Pending, s.cfg.QueueBytesPerPeer)))
-			}
-		} else {
-			// Do not earn credit or incur debt without competing P1/P2.
-			// Already earned credit survives gaps between ready chunks;
-			// idle P1 writes consume it without borrowing against the future.
-			if class == P1 {
-				s.p1 -= float64(j.size)
-			}
-			s.p1 = max(0, s.p1)
+		if chosen == nil || q[0].sequence < chosen.sequence {
+			chosen = q[0]
 		}
-		if !available[P3] || available[P1] {
-			s.p2 = 0
-			s.p3 = 0
-		}
-		switch class {
-		case P2:
-			s.p2 += float64(j.size)
-		case P3:
-			s.p3 += float64(j.size)
-		}
-		return j
 	}
-	return nil
+	if chosen == nil {
+		return nil
+	}
+	node := chosen.node
+	k := egressKey{node, class}
+	q := s.queues[k]
+	j := q[0]
+	// Capture demand before removing the selected chunk. Account only the
+	// bytes actually written, even if this grant is cancelled or short.
+	j.p1Backlogged = p1Pending > 0
+	s.queues[k] = q[1:]
+	s.queued[node] -= j.size
+	// Every class contributes to D8's denominator while P1 has demand,
+	// including P3 using a connection-setup gap with no ready P2 chunk.
+	if p1Pending > 0 {
+		s.p1 += float64(j.size) * float64(s.cfg.P1Percent) / 100
+		if class == P1 {
+			s.p1 -= float64(j.size)
+			// Borrowing the idle link must not build a debt that starves
+			// P1 when P2 returns. Retire earned credit at its share rate.
+			if !available[P2] {
+				s.p1 = max(0, s.p1)
+			}
+		}
+		// A physical write may briefly make every P1 chunk ineligible.
+		// Keep its share through that gap, bounded by provided messages
+		// and chunks, within the existing queue budget. Idle classes do
+		// not earn credit for future messages.
+		if !available[P1] {
+			s.p1 = min(s.p1, float64(min(p1Pending, s.cfg.QueueBytesPerPeer)))
+		}
+	} else {
+		// No new credit without demand. Already earned credit survives
+		// gaps between ready chunks, without borrowing from future P1.
+		s.p1 = max(0, s.p1)
+	}
+	if !available[P3] || available[P1] {
+		s.p2 = 0
+		s.p3 = 0
+	}
+	switch class {
+	case P2:
+		s.p2 += float64(j.size)
+	case P3:
+		s.p3 += float64(j.size)
+	}
+	return j
 }
 
 func (s *Scheduler) MessageSent(node string, class Class) {
