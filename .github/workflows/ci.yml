@@ -12,12 +12,22 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       # Attribution reopened after the failed ten-attempt NET-3B-LAT batch.
-      # Keep this diagnostic separate from qualification; retain every failure.
+      # Fixed diagnostic batch with execution traces, separate from qualification.
+      # Retain every attempt, including all failures.
       fail-fast: false
       matrix:
         include:
           - {goos: linux, goarch: amd64, transport: http, attempt: 1}
           - {goos: linux, goarch: amd64, transport: agent, attempt: 1}
+          - {goos: linux, goarch: amd64, transport: agent, attempt: 2}
+          - {goos: linux, goarch: amd64, transport: agent, attempt: 3}
+          - {goos: linux, goarch: amd64, transport: agent, attempt: 4}
+          - {goos: linux, goarch: amd64, transport: agent, attempt: 5}
+          - {goos: linux, goarch: amd64, transport: agent, attempt: 6}
+          - {goos: linux, goarch: amd64, transport: agent, attempt: 7}
+          - {goos: linux, goarch: amd64, transport: agent, attempt: 8}
+          - {goos: linux, goarch: amd64, transport: agent, attempt: 9}
+          - {goos: linux, goarch: amd64, transport: agent, attempt: 10}
 
     steps:
       - name: Checkout
