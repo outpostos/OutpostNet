@@ -10,6 +10,8 @@ VM candidate or the original scale sequence.
   the fix, with idle lending, failed setup and native metering checks.
 - `regression-final-credit.txt`: two passing real-agent runs after both fixes.
 - `mac-*.txt`: earlier Mac validation, including the failed full agent matrix.
+- `hosted-agent-attempt1.txt`: hosted same-peer latency failure, with source
+  URL and original failed-step log hash; retained separately from the VM archive.
 - `run/review/`: criterion mapping, native verdict summaries, queue/frame/callback
   window, receiver profile findings, operator hashes and final restoration.
 - `run/validation/`: final Linux CI gates and validated source/binary hashes.
