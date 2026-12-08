@@ -113,6 +113,17 @@ def summarize(args):
             'p99_ms': values[math.ceil(.99 * len(values)) - 1] / 1e6 if values else None,
             'max_ms': values[-1] / 1e6 if values else None,
         }
+        summary[source]['all_samples'] = {}
+        for class_name in ('P0', 'P1'):
+            samples = [s for r in rows for s in r['samples'] if s['class'] == class_name]
+            latencies = sorted(s['wall_ns'] for s in samples)
+            summary[source]['all_samples'][class_name] = {
+                'n': len(samples),
+                'response_errors': sum(s['result'] != 'remote-response' for s in samples),
+                'p50_ms': latencies[math.ceil(.50 * len(latencies)) - 1] / 1e6 if latencies else None,
+                'p99_ms': latencies[math.ceil(.99 * len(latencies)) - 1] / 1e6 if latencies else None,
+                'max_ms': latencies[-1] / 1e6 if latencies else None,
+            }
         if len(rows) != args.expected or len(values) != args.expected:
             raise ValueError(f'incomplete {source}: {summary[source]}')
     a, b = summary['main'], summary['pr']

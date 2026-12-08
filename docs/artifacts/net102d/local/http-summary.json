@@ -1,0 +1,57 @@
+{
+  "transport": "http",
+  "command": [
+    "go",
+    "test",
+    "-race",
+    "-count=1",
+    "-p",
+    "1",
+    "-json",
+    "./..."
+  ],
+  "environment": {
+    "TMPDIR": "short temporary directory",
+    "GOTOOLCHAIN": "go1.25.0",
+    "OUTPOSTNET_TEST_TRANSPORT": "http"
+  },
+  "timing_verdict": "invalid",
+  "command_exit_code": 0,
+  "nproc": 4,
+  "load_min": 2.13427734375,
+  "load_max": 72.423828125,
+  "log": {
+    "raw_bytes": 3734505,
+    "raw_sha256": "482ff1a026f2799ae4240e61f8533f5b1fdc7043cda8b3fb94877ffa565a04d3",
+    "sanitized_sha256": "482ff1a026f2799ae4240e61f8533f5b1fdc7043cda8b3fb94877ffa565a04d3",
+    "compressed_sha256": "7f40029db972d6cd563387f5ce816a796302f8be222b0b3c39e5c819dd2b1d13",
+    "parts": [
+      {
+        "name": "http.jsonl.gz",
+        "bytes": 190068,
+        "sha256": "7f40029db972d6cd563387f5ce816a796302f8be222b0b3c39e5c819dd2b1d13"
+      }
+    ]
+  },
+  "result": {
+    "failures": [],
+    "packages_passed": 26,
+    "queue_test_passes": 4,
+    "classes": {
+      "P0": {
+        "n": 301,
+        "p50_ms": 29.316261,
+        "p99_ms": 113.280269,
+        "max_ms": 145.510412,
+        "overruns": 0
+      },
+      "P1": {
+        "n": 153,
+        "p50_ms": 364.540735,
+        "p99_ms": 558.329825,
+        "max_ms": 634.11592,
+        "overruns": 0
+      }
+    }
+  }
+}
