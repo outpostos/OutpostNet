@@ -22,6 +22,18 @@ import (
 // Exercise the real socket -> agent -> inner TLS -> QUIC -> agent -> host
 // path at the unchanged Range #160 bandwidth and chunk budgets.
 func TestPeerBackloggedPagesAtRangeCapacity(t *testing.T) {
+	runPeerBackloggedPagesAtRangeCapacity(t, []string{"b", "c"})
+}
+
+// Real hosts can have push and pull exchanges active on the same destination
+// as the large priority probes. Both P2 pages must still finish before the
+// existing exchange deadline, with the original latency and share gates.
+func TestPeerBackloggedPagesWithSamePeerExchanges(t *testing.T) {
+	runPeerBackloggedPagesAtRangeCapacity(t, []string{"b", "c", "d", "d"})
+}
+
+func runPeerBackloggedPagesAtRangeCapacity(t *testing.T, competingPeers []string) {
+	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
 	dir, err := os.MkdirTemp("", "net-p2-")
@@ -128,9 +140,10 @@ func TestPeerBackloggedPagesAtRangeCapacity(t *testing.T) {
 	before := a.tunnels.EgressSamples()
 
 	var wg sync.WaitGroup
-	// Other reachable peers continuously offer P2 pages, as competing product
-	// replication does. No physical IO is mocked or performed under the arbiter.
-	for _, node := range []string{"b", "c"} {
+	// Concurrent exchanges continuously offer P2 pages, as product push and
+	// pull do, including exchanges to the priority destination. No physical
+	// IO is mocked or performed under the arbiter.
+	for _, node := range competingPeers {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
