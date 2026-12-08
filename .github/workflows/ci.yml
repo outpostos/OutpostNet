@@ -6,7 +6,7 @@ on:
       qualification:
         description: 'Fixed qualification batch (no retries)'
         type: choice
-        options: [agent-ten, share-stress, startup-interleaved]
+        options: [agent-ten, share-stress, startup-interleaved, startup-trace]
         default: agent-ten
   schedule:
     - cron: '17 8 * * *'
@@ -17,7 +17,7 @@ on:
 
 jobs:
   ci:
-    if: inputs.qualification != 'share-stress' && inputs.qualification != 'startup-interleaved'
+    if: inputs.qualification != 'share-stress' && inputs.qualification != 'startup-interleaved' && inputs.qualification != 'startup-trace'
     name: Build & Test (${{ matrix.goos }}, ${{ matrix.goarch }}, ${{ matrix.transport }}, attempt ${{ matrix.attempt }})
     runs-on: ubuntu-latest
     strategy:
@@ -195,15 +195,16 @@ jobs:
           retention-days: 90
 
   startup:
-    if: github.event_name == 'workflow_dispatch' && inputs.qualification == 'startup-interleaved'
-    name: First P0 interleaved (shard ${{ matrix.shard }}, 100 pairs)
+    if: github.event_name == 'workflow_dispatch' && (inputs.qualification == 'startup-interleaved' || inputs.qualification == 'startup-trace')
+    name: First P0 (${{ inputs.qualification }}, shard ${{ matrix.shard }})
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+        shard: ${{ fromJSON(inputs.qualification == 'startup-trace' && '[1,2,3,4]' || '[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]') }}
     env:
+      STARTUP_MODE: ${{ inputs.qualification }}
       STARTUP_MAIN: fe0683b7f40796b66a0fe944132df6bc1a78ded2
       STARTUP_PR: 46930c421b7cd428a8b8ddea58ce9c0069b79f4d
     steps:
@@ -259,16 +260,23 @@ jobs:
             git archive "$sha" | tar -x -C "$tree"
             gzip -dc hack/startup/first-response.patch.gz > "$RUNNER_TEMP/startup.patch"
             (cd "$tree" && git apply --check "$RUNNER_TEMP/startup.patch" && git apply "$RUNNER_TEMP/startup.patch")
+            if [ "$STARTUP_MODE" = startup-trace ]; then
+              gzip -dc hack/startup/stages.patch.gz > "$RUNNER_TEMP/stages.patch"
+              (cd "$tree" && git apply --check "$RUNNER_TEMP/stages.patch" && git apply "$RUNNER_TEMP/stages.patch")
+            fi
             (cd "$tree" && go test -c -race -o "$RUNNER_TEMP/$source.test" ./internal/agent)
           done
-      - name: Exactly 100 alternating pairs, retain failures and continue
+      - name: Fixed alternating pairs, retain failures and continue
         env:
           STARTUP_SHARD: ${{ matrix.shard }}
         run: |
-          python3 hack/startup-qualification.py run \
+          pairs=100
+          trace_args=()
+          if [ "$STARTUP_MODE" = startup-trace ]; then pairs=25; trace_args=(--trace); fi
+          python3 hack/startup-qualification.py run "${trace_args[@]}" \
             --main "$RUNNER_TEMP/main.test" --pr "$RUNNER_TEMP/pr.test" \
             --main-sha "$STARTUP_MAIN" --pr-sha "$STARTUP_PR" \
-            --controller "$GITHUB_SHA" --shard "$STARTUP_SHARD" --pairs 100 \
+            --controller "$GITHUB_SHA" --shard "$STARTUP_SHARD" --pairs "$pairs" \
             --output "$RUNNER_TEMP/startup-results"
       - name: Retain every original startup attempt
         if: always()

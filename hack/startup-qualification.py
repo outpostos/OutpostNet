@@ -64,6 +64,8 @@ def run(args):
                 command = ['go', 'tool', 'test2json', '-t', '-p', 'github.com/outpostos/OutpostNet/internal/agent',
                            binaries[source], '-test.v=test2json', '-test.count=1', '-test.timeout=75s',
                            '-test.run=^' + TEST + '$']
+                if args.trace:
+                    command.append('-test.trace=' + str(out / (name + '.trace')))
                 started = time.time_ns()
                 proc = subprocess.run(command, env={**os.environ, 'OUTPOSTNET_STARTUP_DIAGNOSTIC': '1'},
                                       stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -127,6 +129,7 @@ def main():
         runner.add_argument('--' + flag, required=True)
     runner.add_argument('--shard', type=int, required=True)
     runner.add_argument('--pairs', type=int, default=100)
+    runner.add_argument('--trace', action='store_true')
     aggregate = sub.add_parser('summarize')
     aggregate.add_argument('input')
     aggregate.add_argument('--expected', type=int, default=2000)

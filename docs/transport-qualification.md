@@ -110,3 +110,15 @@ missing or duplicate attempts invalidate the experiment. If triggered, run each
 of the three exact single-change reverts 2,000 times before choosing a fix.
 Otherwise open the architect's requested cold-start tail issue with stage trace
 attribution. The architect decides merging; the implementer leaves #109 unmerged.
+
+`qualification=startup-trace` is a separate, fixed diagnostic batch: four hosted
+runners × 25 alternating pairs (100 per source), with the same pinned sources
+and startup patch plus `hack/startup/stages.patch.gz`. Each attempt writes its
+own Go runtime trace. The patch marks local dial, routed stream opening, inner
+TLS handshake, scheduled frame write, each P0 enqueue/grant, decoded remote
+request, handler entry/exit and response completion. Caller markers retain the
+original UTC/sequence and elapsed time. Stage instrumentation exists only in
+these extracted diagnostic builds; it is excluded from the 2,000-attempt batch
+and from product source. Traced timing is reported separately and cannot replace
+the original unprofiled distribution. Retain all traces in the Actions artifacts
+and their hashes/stage timelines in the report.
