@@ -311,7 +311,12 @@ func (s *Scheduler) pick() *writeJob {
 	default:
 		if !available[P1] && !available[P2] && !available[P3] {
 			if len(s.queues) == 0 && len(s.busy) == 0 {
-				s.p1 = 0
+				// An empty ready queue can still have a provided P1 frame
+				// preparing its connection. Use the same demand snapshot as
+				// dispatch metering and credit accrual, under the same lock.
+				if p1Pending == 0 {
+					s.p1 = 0
+				}
 				s.p2 = 0
 				s.p3 = 0
 			}
