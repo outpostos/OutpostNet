@@ -2,6 +2,12 @@
 
 See the [report](../../test-report-net-3b-lat.md) for attribution and scope.
 
+- [Final isolated batch](isolated-batch/summary.json): all 4,879 samples pass
+  latency/share bounds in ten attempts; full jobs finish 9/10 because of the
+  retained observation-fixture port collision. Qualification remains blocked.
+- [Additional local isolated gate](local-isolated-agent-summary.json): failed
+  latency assertions under load up to 92.82 on four CPUs, plus a QUIC timeout;
+  complete sanitized log retained without rerun or relaxed bounds.
 - [First fixed ten-job batch](batch-1/summary.json): all 4,808 P0/P1 samples,
   six passing and four failed jobs; qualification failed and attribution reopened.
 - [Traced diagnostic batch](traced-batch/summary.json): all ten attempts,
@@ -29,7 +35,8 @@ Artifact names are `tests-agent-<matrix-attempt>-<run_id>-<workflow-attempt>`.
 Each contains `tests.jsonl`; traced runs also contain `same-peer.trace`.
 `go tool trace -d=parsed same-peer.trace` (Go 1.26) reproduces event headers.
 Go JSON may split one output line across events: concatenate `Output` fields
-per test before parsing sample lines. No sample selection or budget adjustment
+per test before parsing sample lines. Machine-specific test filesystem paths are replaced with `<test-path>`.
+No sample selection or budget adjustment
 is applied to the stored evidence.
 
 The final isolated qualification batch is linked from

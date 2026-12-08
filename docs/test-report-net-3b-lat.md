@@ -97,3 +97,33 @@ failed diagnostic, not qualification evidence. No e5box or VM access occurs
 in this step. VM A/B scale attribution remains gated on OutpostLet#147.
 
 Refs outpostos/OutpostOS#57, outpostos/OutpostNet#107.
+
+## Final scope stop
+
+On product/test head `da45da0`, the [isolated hosted batch](https://github.com/outpostos/OutpostNet/actions/runs/48092924143)
+passes every latency/share gate in all ten attempts: **4,879 samples**, maximum
+P0 **399.588 ms**, small P1 **671.042 ms**, minimum native share **30.01151%**.
+The complete agent jobs finish **9/10**. Attempt 10 fails the separate
+`TestObservationReportsNetAndServiceFactsThroughRangeContract` at
+`observation_test.go:31`: service-entry port bind returns `address already in use`.
+The [complete batch manifest](artifacts/net-3b-lat/isolated-batch/summary.json)
+retains every attempt and sample, and the
+[failure excerpt](artifacts/net-3b-lat/isolated-batch/attempt-10-observation-failure.txt)
+retains the exact failure. HTTP and Workers pass. `gh pr checks 108` confirms
+the agent failure; CI is not claimed green.
+
+The additional local full `-p 1` agent gate also finishes red: P0 reaches
+863.536 ms and small P1 1.824657 s while one-minute load reaches 92.82 on
+four CPUs; `TestReconnectReplacesRegistration` also hits its existing 5s QUIC
+connection timeout. All limits remain asserted. This local failure is not
+waived or rerun; its [summary](artifacts/net-3b-lat/local-isolated-agent-summary.json)
+and [complete sanitized log](artifacts/net-3b-lat/local-isolated-agent-failure.txt.gz)
+retain all 395 emitted samples. Earlier full local HTTP/agent passes remain
+separate evidence, not a replacement for this failed gate.
+
+Under the requested scope stop, implementation stops here: the unrelated
+observation/QUIC fixtures and external Mac workload are not changed. Full
+qualification remains blocked pending architect follow-up. This evidence-only
+commit does not erase the tested head's failed gates; any automatic subsequent
+checks are not a manual retry or a claim of completed qualification. All new
+commits use noreply identities. The PR remains unmerged and #107 remains open.

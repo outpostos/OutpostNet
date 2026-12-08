@@ -1,0 +1,16 @@
+{
+  "classification": "failed additional local isolated gate; no rerun or waiver",
+  "command": "TMPDIR=/tmp OUTPOSTNET_TEST_TRANSPORT=agent go test -race -count=1 -p 1 ./...",
+  "sample_count": 395,
+  "P0_max_ns": 863535641,
+  "P1_max_ns": 1824656819,
+  "failures": [
+    "--- FAIL: TestPeerBackloggedPagesAtRangeCapacity (45.22s)",
+    "--- FAIL: TestPeerBackloggedPagesWithSamePeerExchanges (45.25s)",
+    "--- FAIL: TestReconnectReplacesRegistration (5.02s)"
+  ],
+  "original_log_sha256": "c987635875e1491ec27db86222eb99749069c12e79bfe4c1b82da10f2821a1b0",
+  "sanitized_log_gzip_sha256": "63dc76a0a9601b7be13b8a12b844257b382f55fdd9ffe8b2e67dd7a00d9391ad",
+  "max_load_1min": 92.82,
+  "sanitization": "Machine-specific test filesystem paths replaced; all sample measurements unchanged."
+}
