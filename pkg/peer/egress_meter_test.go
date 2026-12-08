@@ -60,8 +60,8 @@ func TestEgressBackloggedCountersExcludeIdleLending(t *testing.T) {
 	case <-ctx.Done():
 		t.Fatal(ctx.Err())
 	}
-	// P1 remains demand during its last physical chunk, even though it has
-	// left the ready queue. No unwritten bytes may appear in either counter.
+	// Its physical write makes P1 ineligible. Other classes still progress,
+	// outside the share window. The P1 grant itself was eligible at dispatch.
 	writeOtherClasses()
 	for _, sample := range s.Samples() {
 		if sample.Class == peer.P1 && (sample.Bytes != 0 || sample.BytesWhileP1Backlogged != 0) {
@@ -82,7 +82,7 @@ func TestEgressBackloggedCountersExcludeIdleLending(t *testing.T) {
 			if sample.Bytes != 7 || sample.BytesWhileP1Backlogged != 7 || sample.Chunks != 1 || sample.Failures != 1 {
 				t.Fatal("partial write must count only sent bytes", sample)
 			}
-		} else if sample.Bytes != 51 || sample.BytesWhileP1Backlogged != 17 {
+		} else if sample.Bytes != 51 || sample.BytesWhileP1Backlogged != 0 {
 			t.Fatal("idle lending changed the backlogged counter", sample)
 		}
 	}

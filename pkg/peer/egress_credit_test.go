@@ -25,7 +25,7 @@ func TestEgressP1SetupCreditSurvivesEmptyReadyQueue(t *testing.T) {
 	s := &Scheduler{ctx: ctx, cfg: cfg, wake: make(chan struct{}, 1),
 		queues: map[egressKey][]*writeJob{}, busy: map[string]*writeJob{},
 		queued: map[string]int{}, stats: map[egressKey]EgressSample{}}
-	finish := s.beginMessage(P1, 768<<10)
+	finish := s.beginMessage("1", P1, 768<<10)
 	defer finish(false)
 	queue := func(class Class) (<-chan error, context.CancelFunc) {
 		t.Helper()
@@ -33,7 +33,7 @@ func TestEgressP1SetupCreditSurvivesEmptyReadyQueue(t *testing.T) {
 		done := make(chan error, 1)
 		node := string(rune('0' + class))
 		go func() {
-			w := s.Wrap(writeCtx, node, "page", class, creditSink{})
+			w := s.wrap(writeCtx, node, "page", class, creditSink{}, true)
 			defer w.Close()
 			_, err := w.Write(make([]byte, 4096))
 			done <- err
@@ -71,19 +71,23 @@ func TestEgressP1SetupCreditSurvivesEmptyReadyQueue(t *testing.T) {
 		t.Helper()
 		s.mu.Lock()
 		defer s.mu.Unlock()
-		// All ready chunks are gone, but P1 still waits for connection
-		// setup: D8 demand persists. This forces the bad interleaving.
+		// All ready chunks are gone, but the submitted frame persists.
+		// Keep its earned eligible-period debt: the LAT3 interleaving.
 		if j := s.pick(); j != nil {
 			t.Fatal("unexpected ready chunk")
 		}
 	}
 	for range 64 {
-		done, stop := queue(P3)
+		// P0 preempts a ready P1 chunk: genuine eligible-period debt.
+		p1Done, stopP1 := queue(P1)
+		done, stop := queue(P0)
 		dispatch()
 		if err := <-done; err != nil {
 			t.Fatal(err)
 		}
 		stop()
+		stopP1()
+		<-p1Done
 		idle()
 	}
 	// P1 becomes ready and spends catch-up credit alongside steady P2.

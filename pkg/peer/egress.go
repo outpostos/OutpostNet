@@ -22,10 +22,19 @@ type EgressSample struct {
 	Class                                         Class
 	Bytes, Messages, Chunks, Failures, Downgraded uint64
 	// BytesWhileP1Backlogged counts actual bytes written by chunks dispatched
-	// with known P1 demand (queued/in-flight chunks or provided message frames).
+	// while P1 has an eligible chunk (a live queue on a non-busy peer).
 	// All classes use the same dispatch boundary, including the last P1 chunk.
 	// Idle lending is excluded; share gates allow one chunk of error (ADR-0010 D8).
 	BytesWhileP1Backlogged uint64
+	// P1SubmittedIneligible is union time per peer, not summed across messages.
+	// Samples include an ongoing episode, so stuck setup remains observable.
+	P1SubmittedIneligible    time.Duration
+	P1SubmittedIneligibleMax time.Duration
+}
+
+type p1Wait struct {
+	submitted      int
+	start, sampled time.Time
 }
 
 type egressKey struct {
@@ -58,7 +67,8 @@ type Scheduler struct {
 	next     time.Time
 	// P1 byte debt; P2/P3 weighted service since both were ready.
 	p1, p2, p3 float64
-	providedP1 int // Provided message bytes awaiting setup or transmission.
+	providedP1 int // Pending demand retains already earned eligible-period debt.
+	p1Waits    map[string]*p1Wait
 	tokens     float64
 	refill     time.Time
 }
@@ -84,17 +94,27 @@ func (s *Scheduler) signal() {
 // beginMessage counts provided P1 data as demand until its frame is written.
 // It grants no permit and cannot block other peers. A failed message must
 // not leave credit for a future request that supplied none of these bytes.
-func (s *Scheduler) beginMessage(class Class, size int) func(bool) {
+func (s *Scheduler) beginMessage(node string, class Class, size int) func(bool) {
 	if class != P1 {
 		return func(bool) {}
 	}
 	size = min(size, MaxFrameBytes)
 	s.mu.Lock()
 	s.providedP1 += size
+	if s.p1Waits == nil {
+		s.p1Waits = map[string]*p1Wait{}
+	}
+	if s.p1Waits[node] == nil {
+		s.p1Waits[node] = &p1Wait{}
+	}
+	s.p1Waits[node].submitted++
+	s.updateP1Waits(time.Now(), s.eligibleP1())
 	s.mu.Unlock()
 	return func(sent bool) {
 		s.mu.Lock()
 		s.providedP1 -= size
+		s.p1Waits[node].submitted--
+		s.updateP1Waits(time.Now(), s.eligibleP1())
 		if !sent && s.providedP1 == 0 {
 			s.p1 = min(0, s.p1)
 		}
@@ -208,6 +228,7 @@ func (w *egressStream) Write(data []byte) (int, error) {
 			v.Failures++
 		}
 		s.stats[k] = v
+		s.updateP1Waits(time.Now(), s.eligibleP1())
 		s.mu.Unlock()
 		s.signal()
 		written += got
@@ -235,6 +256,7 @@ func (s *Scheduler) enqueue(j *writeJob) error {
 	s.queued[j.node] += j.size
 	k := egressKey{j.node, j.class}
 	s.queues[k] = append(s.queues[k], j)
+	s.updateP1Waits(time.Now(), s.eligibleP1())
 	s.signal()
 	return nil
 }
@@ -245,6 +267,7 @@ func (s *Scheduler) run() {
 		if wait <= 0 {
 			if j := s.pick(); j != nil {
 				s.busy[j.node] = j
+				s.updateP1Waits(time.Now(), s.eligibleP1())
 				if s.cfg.BytesPerSecond > 0 {
 					s.next = time.Now().Add(time.Duration(float64(time.Second) * float64(j.size) / float64(s.cfg.BytesPerSecond)))
 				}
@@ -298,6 +321,9 @@ func (s *Scheduler) pick() *writeJob {
 			}
 		}
 	}
+	eligible := s.eligibleP1()
+	available[P1] = len(eligible) > 0
+	s.updateP1Waits(time.Now(), eligible)
 	class := P3
 	switch {
 	case available[P0]:
@@ -313,7 +339,7 @@ func (s *Scheduler) pick() *writeJob {
 			if len(s.queues) == 0 && len(s.busy) == 0 {
 				// An empty ready queue can still have a provided P1 frame
 				// preparing its connection. Use the same demand snapshot as
-				// dispatch metering and credit accrual, under the same lock.
+				// debt retention, under the same lock. No credit accrues here.
 				if p1Pending == 0 {
 					s.p1 = 0
 				}
@@ -346,12 +372,12 @@ func (s *Scheduler) pick() *writeJob {
 	j := q[0]
 	// Capture demand before removing the selected chunk. Account only the
 	// bytes actually written, even if this grant is cancelled or short.
-	j.p1Backlogged = p1Pending > 0
+	j.p1Backlogged = available[P1]
 	s.queues[k] = q[1:]
 	s.queued[node] -= j.size
-	// Every class contributes to D8's denominator while P1 has demand,
-	// including P3 using a connection-setup gap with no ready P2 chunk.
-	if p1Pending > 0 {
+	// The native window and credit use the identical eligibility snapshot,
+	// before dequeue, under mu. Setup cannot create unpayable share debt.
+	if j.p1Backlogged {
 		s.p1 += float64(j.size) * float64(s.cfg.P1Percent) / 100
 		if class == P1 {
 			s.p1 -= float64(j.size)
@@ -361,17 +387,10 @@ func (s *Scheduler) pick() *writeJob {
 				s.p1 = max(0, s.p1)
 			}
 		}
-		// A physical write may briefly make every P1 chunk ineligible.
-		// Keep its share through that gap, bounded by provided messages
-		// and chunks, within the existing queue budget. Idle classes do
-		// not earn credit for future messages.
-		if !available[P1] {
-			s.p1 = min(s.p1, float64(min(p1Pending, s.cfg.QueueBytesPerPeer)))
-		}
 	} else {
-		// No new credit without demand. Already earned credit survives
-		// gaps between ready chunks, without borrowing from future P1.
-		s.p1 = max(0, s.p1)
+		// Preserve genuine debt across brief ineligible/idle gaps (LAT3),
+		// bounded by pending demand. Never earn new credit in those gaps.
+		s.p1 = min(max(0, s.p1), float64(min(p1Pending, s.cfg.QueueBytesPerPeer)))
 	}
 	if !available[P3] || available[P1] {
 		s.p2 = 0
@@ -397,6 +416,7 @@ func (s *Scheduler) MessageSent(node string, class Class) {
 func (s *Scheduler) Samples() []EgressSample {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	s.updateP1Waits(time.Now(), s.eligibleP1())
 	out := make([]EgressSample, 0, len(s.stats))
 	for k, v := range s.stats {
 		v.Peer = k.node
@@ -417,6 +437,76 @@ func (s *Scheduler) release(j *writeJob) {
 	if s.busy[j.node] == j {
 		delete(s.busy, j.node)
 	}
+	s.updateP1Waits(time.Now(), s.eligibleP1())
 	s.mu.Unlock()
 	s.signal()
+}
+
+// All callers hold mu. A queued chunk cannot send while its peer is busy.
+func (s *Scheduler) eligibleP1() map[string]bool {
+	eligible := map[string]bool{}
+	for k, q := range s.queues {
+		if k.class != P1 || s.busy[k.node] != nil {
+			continue
+		}
+		for _, j := range q {
+			if j.ctx.Err() == nil {
+				eligible[k.node] = true
+				break
+			}
+		}
+	}
+	return eligible
+}
+
+// Track union time for overlapping submitted P1 messages on each peer. Update
+// at every eligibility transition and sample; no timer or IO runs under mu.
+func (s *Scheduler) updateP1Waits(now time.Time, eligible map[string]bool) {
+	// Streams can submit chunks without a provided message frame.
+	pending := map[string]bool{}
+	for k, q := range s.queues {
+		if k.class == P1 {
+			for _, j := range q {
+				if j.ctx.Err() == nil {
+					pending[k.node] = true
+					break
+				}
+			}
+		}
+	}
+	for node, j := range s.busy {
+		if j.class == P1 && j.ctx.Err() == nil {
+			pending[node] = true
+		}
+	}
+	if s.p1Waits == nil {
+		s.p1Waits = map[string]*p1Wait{}
+	}
+	for node := range pending {
+		if s.p1Waits[node] == nil {
+			s.p1Waits[node] = &p1Wait{}
+		}
+	}
+	for node, w := range s.p1Waits {
+		hasDemand := w.submitted > 0 || pending[node]
+		k := egressKey{node, P1}
+		v := s.stats[k]
+		if !w.start.IsZero() {
+			v.P1SubmittedIneligible += now.Sub(w.sampled)
+			v.P1SubmittedIneligibleMax = max(v.P1SubmittedIneligibleMax, now.Sub(w.start))
+		}
+		if hasDemand && !eligible[node] && s.ctx.Err() == nil {
+			if w.start.IsZero() {
+				w.start = now
+			}
+			w.sampled = now
+		} else {
+			w.start = time.Time{}
+			w.sampled = time.Time{}
+		}
+		s.stats[k] = v
+		if !hasDemand {
+			delete(s.p1Waits, node)
+		}
+	}
 }

@@ -239,8 +239,7 @@ func TestEgressSmallP1ProgressWithP2OnAnotherPeer(t *testing.T) {
 	t.Logf("8KiB P1 completed in %s; samples=%+v", time.Since(start), s.Samples())
 }
 
-// A provided frame remains demand while its connection/TLS session is being
-// prepared. Only ready chunks get permits; other peers use the setup interval.
+// Setup is submitted but ineligible; only ready chunks enter the share window.
 func TestEgressP1ShareDuringConnectionPreparation(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 1300*time.Millisecond)
 	defer cancel()
@@ -298,8 +297,8 @@ func TestEgressP1ShareDuringConnectionPreparation(t *testing.T) {
 	t.Logf("P1=%d total=%d share=%.4f with 200ms setup", p1, total, float64(p1)/float64(total))
 }
 
-// P3 can use the link while a provided P1 frame prepares its connection.
-// Those bytes are in D8's native denominator even when no P2 chunk is ready.
+// D8 ruling 4: P3 uses the setup interval without entering P1's eligible
+// share window or earning catch-up credit. The eligible window still gets 30%.
 func TestEgressP1ShareAfterP3DuringConnectionPreparation(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
 	defer cancel()
@@ -335,8 +334,18 @@ func TestEgressP1ShareAfterP3DuringConnectionPreparation(t *testing.T) {
 	case <-ctx.Done():
 		t.Fatal("P1 did not start dialing")
 	}
+	setupStart := time.Now()
 	if _, err := s.Wrap(ctx, "bulk", "bulk", peer.P3, &chunkSink{}).Write(make([]byte, 256<<10)); err != nil {
 		t.Fatal(err)
+	}
+	setupElapsed := time.Since(setupStart)
+	for _, v := range s.Samples() {
+		if v.Class == peer.P1 && (v.P1SubmittedIneligible < setupElapsed || v.P1SubmittedIneligibleMax < setupElapsed) {
+			t.Fatalf("ongoing setup wait not observed: delay=%s sample=%+v", setupElapsed, v)
+		}
+		if v.BytesWhileP1Backlogged != 0 {
+			t.Fatalf("setup bytes entered eligible window: %+v", v)
+		}
 	}
 	wg.Add(1)
 	go func() {
@@ -354,9 +363,9 @@ func TestEgressP1ShareAfterP3DuringConnectionPreparation(t *testing.T) {
 		}
 		if total >= 512<<10 {
 			if float64(p1+4096) < .3*float64(total) {
-				t.Fatalf("P3 during P1 setup lost share credit: P1=%d total=%d", p1, total)
+				t.Fatalf("eligible P1 lost share: P1=%d total=%d", p1, total)
 			}
-			t.Logf("P1=%d total=%d share=%.4f after 256KiB P3 during setup", p1, total, float64(p1)/float64(total))
+			t.Logf("P1=%d total=%d share=%.4f after 256KiB P3 during setup; setup_delay=%s samples=%+v", p1, total, float64(p1)/float64(total), setupElapsed, s.Samples())
 			break
 		}
 		select {
