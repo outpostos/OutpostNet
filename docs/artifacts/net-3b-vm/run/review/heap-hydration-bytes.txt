@@ -1,0 +1,17 @@
+File: outpostmesh-gateway
+Build ID: 2cf02196a66e72a14f9f0fc0f92ebd1bca29370d
+Type: inuse_space
+Time: 2026-12-07 17:28:50 PST
+Active filters:
+   focus=hydrateEntityBatches
+Showing nodes accounting for 239398575B, 13.81% of 1733240068B total
+      flat  flat%   sum%        cum   cum%
+         0     0%     0% 239398575B 13.81%  github.com/google/btree.(*BTreeG[go.shape.struct { github.com/outpostos/OutpostNet/pkg/state.key string; github.com/outpostos/OutpostNet/pkg/state.position uint64 }]).AscendGreaterOrEqual
+         0     0%     0% 239398575B 13.81%  github.com/google/btree.(*node[go.shape.struct { github.com/outpostos/OutpostNet/pkg/state.key string; github.com/outpostos/OutpostNet/pkg/state.position uint64 }]).iterate
+         0     0%     0% 239398575B 13.81%  github.com/outpostos/OutpostMesh/gateway.(*Server).applyReplicaChanges
+         0     0%     0% 239398575B 13.81%  github.com/outpostos/OutpostMesh/gateway.(*Server).runReplicaApplier
+         0     0%     0% 239398575B 13.81%  github.com/outpostos/OutpostMesh/gateway.hydrateEntityBatches
+         0     0%     0% 239398575B 13.81%  github.com/outpostos/OutpostNet/pkg/state.(*storeCore).ReplicationChangesSince
+         0     0%     0% 239398575B 13.81%  github.com/outpostos/OutpostNet/pkg/state.(*storeCore).positionEntriesLocked
+  3420433B   0.2%   0.2% 239398575B 13.81%  github.com/outpostos/OutpostNet/pkg/state.(*storeCore).positionEntriesLocked.func1
+235978142B 13.61% 13.81% 235978142B 13.61%  github.com/outpostos/OutpostNet/pkg/state.copyEntry (inline)

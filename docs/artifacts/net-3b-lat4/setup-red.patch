@@ -1,0 +1,34 @@
+--- a/pkg/peer/egress_progress_test.go
++++ b/pkg/peer/egress_progress_test.go
+@@ -298,8 +298,8 @@
+ 	t.Logf("P1=%d total=%d share=%.4f with 200ms setup", p1, total, float64(p1)/float64(total))
+ }
+ 
+-// P3 can use the link while a provided P1 frame prepares its connection.
+-// Those bytes are in D8's native denominator even when no P2 chunk is ready.
++// D8 ruling 4: P3 uses the setup interval without entering P1's eligible
++// share window or earning catch-up credit. The eligible window still gets 30%.
+ func TestEgressP1ShareAfterP3DuringConnectionPreparation(t *testing.T) {
+ 	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
+ 	defer cancel()
+@@ -337,6 +337,11 @@
+ 	}
+ 	if _, err := s.Wrap(ctx, "bulk", "bulk", peer.P3, &chunkSink{}).Write(make([]byte, 256<<10)); err != nil {
+ 		t.Fatal(err)
++	}
++	for _, v := range s.Samples() {
++		if v.BytesWhileP1Backlogged != 0 {
++			t.Fatalf("setup bytes entered eligible window: %+v", v)
++		}
+ 	}
+ 	wg.Add(1)
+ 	go func() {
+@@ -354,7 +359,7 @@
+ 		}
+ 		if total >= 512<<10 {
+ 			if float64(p1+4096) < .3*float64(total) {
+-				t.Fatalf("P3 during P1 setup lost share credit: P1=%d total=%d", p1, total)
++				t.Fatalf("eligible P1 lost share: P1=%d total=%d", p1, total)
+ 			}
+ 			t.Logf("P1=%d total=%d share=%.4f after 256KiB P3 during setup", p1, total, float64(p1)/float64(total))
+ 			break

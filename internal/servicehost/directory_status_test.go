@@ -39,7 +39,7 @@ type directoryView struct {
 func TestDirectoryObservationAndLeaseRecovery(t *testing.T) {
 	mesh := newFakeMesh(t)
 	app := startCountingApp(t, "lease")
-	cfg := logicalNode(t, "node-a", freeAddr(t), mesh.url(), nil)
+	cfg := logicalNode(t, "node-a", "127.0.0.1:0", mesh.url(), nil)
 	host := startObservedHost(t, validated(t, cfg), "127.0.0.1:0", &logBuffer{})
 	client := unixHTTP(cfg.Management.SocketPath)
 	defer client.CloseIdleConnections()
@@ -79,7 +79,7 @@ func TestDirectoryObservationAndLeaseRecovery(t *testing.T) {
 		return len(v.Leases) == 1 && v.Leases[0].NodeID == "node-a" && v.Leases[0].State == "valid" && v.Leases[0].Seq == seq && v.Leases[0].TTL == 30 && v.Leases[0].Age != nil && *v.Leases[0].Age >= 0
 	})
 	valid := mustEvent(t, sub, "valid lease stream", metric("service_directory_lease_valid", 1, "valid"))
-	askEventually(t, cfg.Imports[0].ListenAddr, "lease:hello")
+	askEventually(t, entryAddr(t, host), "lease:hello")
 	waitFor(t, 35*time.Second, "lease expires without deleting registration", func() bool {
 		v := readDirectory(t, client)
 		return len(v.Leases) == 1 && v.Leases[0].State == "expired" && v.Leases[0].Age != nil && *v.Leases[0].Age > 30 && v.Stats.LeaseExpired == 1
@@ -89,7 +89,7 @@ func TestDirectoryObservationAndLeaseRecovery(t *testing.T) {
 	if expired.GetSeq() <= valid.GetSeq() {
 		t.Fatal("lease events out of order")
 	}
-	probe, err := dialEntry(cfg.Imports[0].ListenAddr)
+	probe, err := dialEntry(entryAddr(t, host))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -106,7 +106,7 @@ func TestDirectoryObservationAndLeaseRecovery(t *testing.T) {
 	mustEvent(t, sub, "recovery stream", func(e *observationv1alpha1.Event) bool {
 		return e.GetSeq() > expired.GetSeq() && metric("service_directory_lease_valid", 1, "valid")(e)
 	})
-	askEventually(t, cfg.Imports[0].ListenAddr, "lease:hello")
+	askEventually(t, entryAddr(t, host), "lease:hello")
 	assertDirectoryPrivate(t, client, sub)
 	if sub.Err() != nil {
 		t.Fatal(sub.Err())
@@ -164,7 +164,7 @@ func TestDirectoryStatusUnavailableGatewayIsStaleAndPrivate(t *testing.T) {
 	}))
 	defer gateway.Close()
 	url := strings.Replace(gateway.URL, "http://", "http://user:credential-secret-marker@", 1)
-	cfg := logicalNode(t, "node-a", freeAddr(t), url, nil)
+	cfg := logicalNode(t, "node-a", "127.0.0.1:0", url, nil)
 	logs := &logBuffer{}
 	host := startObservedHost(t, validated(t, cfg), "127.0.0.1:0", logs)
 	client := unixHTTP(cfg.Management.SocketPath)
@@ -183,7 +183,7 @@ func TestDirectoryStatusUnavailableGatewayIsStaleAndPrivate(t *testing.T) {
 }
 
 func TestDirectoryStatusWithoutMesh(t *testing.T) {
-	cfg := exportingNode(t, "node-a", freeAddr(t), token)
+	cfg := exportingNode(t, "node-a", "127.0.0.1:0", token)
 	startHost(t, validated(t, cfg))
 	client := unixHTTP(cfg.Management.SocketPath)
 	defer client.CloseIdleConnections()
@@ -230,7 +230,7 @@ func leaseRecord(node, writer string, seq uint64) string {
 
 func TestDirectoryManagementRejectsForgedWriters(t *testing.T) {
 	mesh := newFakeMesh(t)
-	cfg := logicalNode(t, "node-a", freeAddr(t), mesh.url(), nil)
+	cfg := logicalNode(t, "node-a", "127.0.0.1:0", mesh.url(), nil)
 	host := startHost(t, validated(t, cfg))
 	client := unixHTTP(cfg.Management.SocketPath)
 	defer client.CloseIdleConnections()
@@ -288,7 +288,7 @@ func TestDirectoryManagementRejectsForgedWriters(t *testing.T) {
 // A burst of directory deltas must not emit a full metric set per delta.
 func TestDirectoryObservationCoalescesBurst(t *testing.T) {
 	mesh := newFakeMesh(t)
-	cfg := logicalNode(t, "node-a", freeAddr(t), mesh.url(), nil)
+	cfg := logicalNode(t, "node-a", "127.0.0.1:0", mesh.url(), nil)
 	host := startObservedHost(t, validated(t, cfg), "127.0.0.1:0", &logBuffer{})
 	client := unixHTTP(cfg.Management.SocketPath)
 	defer client.CloseIdleConnections()

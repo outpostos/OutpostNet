@@ -84,7 +84,7 @@ func (c *Client) exchange(ctx context.Context, r Request) (net.Conn, []byte, err
 	defer cancel()
 	var finishMessage func(bool)
 	if c.Egress != nil {
-		finishMessage = c.Egress.beginMessage(r.Class, len(r.Data)+4)
+		finishMessage = c.Egress.beginMessage(r.Node, r.Class, len(r.Data)+4)
 		defer func() {
 			if finishMessage != nil {
 				finishMessage(false)

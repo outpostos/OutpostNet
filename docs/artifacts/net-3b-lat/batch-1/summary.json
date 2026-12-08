@@ -1,0 +1,190 @@
+{
+  "run_id": 48087076442,
+  "head_sha": "3feef50d2ac7ed2509f7bbc5112787831f39db0e",
+  "classification": "failed qualification; attribution reopened; no samples excluded",
+  "attempts": [
+    {
+      "attempt": 1,
+      "status": "failure",
+      "sample_count": 475,
+      "same_peer_samples": 236,
+      "same_peer_P0_max_ns": 775402980,
+      "same_peer_P1_max_ns": 1064362889,
+      "summary": "egress_progress_test.go:32: P0 max=775.40298ms small P1 max=1.064362889s P1 backlogged share=0.3006 P1=6171063 total=20531136 all bytes=20965525 remote P3 bytes=200704",
+      "failures": [
+        {
+          "test": "TestPeerBackloggedPagesAtRangeCapacity",
+          "output": "egress_progress_test.go:238: P0 latency 541.454098ms > 500ms"
+        },
+        {
+          "test": "TestPeerBackloggedPagesAtRangeCapacity",
+          "output": "--- FAIL: TestPeerBackloggedPagesAtRangeCapacity (45.17s)"
+        },
+        {
+          "test": "TestPeerBackloggedPagesWithSamePeerExchanges",
+          "output": "egress_progress_test.go:238: P0 latency 775.40298ms > 500ms"
+        },
+        {
+          "test": "TestPeerBackloggedPagesWithSamePeerExchanges",
+          "output": "egress_progress_test.go:211: small P1 latency 1.00453637s > 1s"
+        },
+        {
+          "test": "TestPeerBackloggedPagesWithSamePeerExchanges",
+          "output": "egress_progress_test.go:211: small P1 latency 1.064362889s > 1s"
+        },
+        {
+          "test": "TestPeerBackloggedPagesWithSamePeerExchanges",
+          "output": "--- FAIL: TestPeerBackloggedPagesWithSamePeerExchanges (45.18s)"
+        }
+      ],
+      "samples_file": "attempt-01.samples.jsonl.gz",
+      "samples_gzip_sha256": "34906b0ef4ecd7a111a1ad72ef4bb3d2ca1a07131b16d56616ec0ff1f3a6b0dc",
+      "original_tests_jsonl_sha256": "3e949ba06b5bb20b986c3e4fc13907cc9b3d080ee6e2ee1121c2fde95d898a62"
+    },
+    {
+      "attempt": 2,
+      "status": "success",
+      "sample_count": 479,
+      "same_peer_samples": 236,
+      "same_peer_P0_max_ns": 453720213,
+      "same_peer_P1_max_ns": 902229000,
+      "summary": "egress_progress_test.go:32: P0 max=453.720213ms small P1 max=902.229ms P1 backlogged share=0.3017 P1=6191539 total=20518986 all bytes=20932824 remote P3 bytes=188416",
+      "failures": [],
+      "samples_file": "attempt-02.samples.jsonl.gz",
+      "samples_gzip_sha256": "23b663c78143576e4c655c29c7a9f7bc389fe16a85c2d99acb235aecfa42b076",
+      "original_tests_jsonl_sha256": "d84ca71ef639dc8916b742e93da1c1bb8a9b2c24c8ac18838cf29caa9c9b2072"
+    },
+    {
+      "attempt": 3,
+      "status": "failure",
+      "sample_count": 475,
+      "same_peer_samples": 233,
+      "same_peer_P0_max_ns": 742797632,
+      "same_peer_P1_max_ns": 828455658,
+      "summary": "egress_progress_test.go:32: P0 max=742.797632ms small P1 max=828.455658ms P1 backlogged share=0.3040 P1=6074056 total=19983356 all bytes=20684127 remote P3 bytes=249856",
+      "failures": [
+        {
+          "test": "TestPeerBackloggedPagesWithSamePeerExchanges",
+          "output": "egress_progress_test.go:238: P0 latency 742.797632ms > 500ms"
+        },
+        {
+          "test": "TestPeerBackloggedPagesWithSamePeerExchanges",
+          "output": "--- FAIL: TestPeerBackloggedPagesWithSamePeerExchanges (45.16s)"
+        }
+      ],
+      "samples_file": "attempt-03.samples.jsonl.gz",
+      "samples_gzip_sha256": "94d35c1173af4e8b8ecea1875e0f372a0a3476cb29911079168052a4e57389f5",
+      "original_tests_jsonl_sha256": "9fb279b2e2836ccb76faaeb45ed5642dec40489fabf54307b0fba0f21dbfb8fc"
+    },
+    {
+      "attempt": 4,
+      "status": "success",
+      "sample_count": 478,
+      "same_peer_samples": 237,
+      "same_peer_P0_max_ns": 444985107,
+      "same_peer_P1_max_ns": 825276240,
+      "summary": "egress_progress_test.go:32: P0 max=444.985107ms small P1 max=825.27624ms P1 backlogged share=0.3021 P1=6296734 total=20841198 all bytes=21160899 remote P3 bytes=131072",
+      "failures": [],
+      "samples_file": "attempt-04.samples.jsonl.gz",
+      "samples_gzip_sha256": "6c3718297d10ba43c426a71a26f2b79e27acdf0821f19e2a9b6bfe08c30b8011",
+      "original_tests_jsonl_sha256": "0a77c15b5de7f8c3407c95349b1eaa7a7c91e4a8f77889dca9c74e18f6a78af2"
+    },
+    {
+      "attempt": 5,
+      "status": "failure",
+      "sample_count": 484,
+      "same_peer_samples": 240,
+      "same_peer_P0_max_ns": 516329521,
+      "same_peer_P1_max_ns": 842954990,
+      "summary": "egress_progress_test.go:32: P0 max=516.329521ms small P1 max=842.95499ms P1 backlogged share=0.3013 P1=6203827 total=20588902 all bytes=20781485 remote P3 bytes=139264",
+      "failures": [
+        {
+          "test": "TestPeerBackloggedPagesWithSamePeerExchanges",
+          "output": "egress_progress_test.go:238: P0 latency 516.329521ms > 500ms"
+        },
+        {
+          "test": "TestPeerBackloggedPagesWithSamePeerExchanges",
+          "output": "--- FAIL: TestPeerBackloggedPagesWithSamePeerExchanges (45.17s)"
+        }
+      ],
+      "samples_file": "attempt-05.samples.jsonl.gz",
+      "samples_gzip_sha256": "63d5dd159004ee2f9b9156402c0e82c55311bb5074f5839aa0cc1d68ead084f2",
+      "original_tests_jsonl_sha256": "dc98b37c29011bda5bc61ac607a36831b8cad5bbe127a7464deed220ae144497"
+    },
+    {
+      "attempt": 6,
+      "status": "success",
+      "sample_count": 485,
+      "same_peer_samples": 240,
+      "same_peer_P0_max_ns": 371833284,
+      "same_peer_P1_max_ns": 573409822,
+      "summary": "egress_progress_test.go:32: P0 max=371.833284ms small P1 max=573.409822ms P1 backlogged share=0.3014 P1=6224311 total=20650417 all bytes=20670897 remote P3 bytes=77824",
+      "failures": [],
+      "samples_file": "attempt-06.samples.jsonl.gz",
+      "samples_gzip_sha256": "2d83420ef4844fdabd2797c8f06b3f8c64739353e37f51444200035fb03be9f8",
+      "original_tests_jsonl_sha256": "900aad5011f2e460a8903e520984513206d4bf55114ffd711012332f3f4dad51"
+    },
+    {
+      "attempt": 7,
+      "status": "success",
+      "sample_count": 486,
+      "same_peer_samples": 242,
+      "same_peer_P0_max_ns": 401535290,
+      "same_peer_P1_max_ns": 619114154,
+      "summary": "egress_progress_test.go:32: P0 max=401.53529ms small P1 max=619.114154ms P1 backlogged share=0.3011 P1=6386850 total=21210339 all bytes=21263587 remote P3 bytes=61440",
+      "failures": [],
+      "samples_file": "attempt-07.samples.jsonl.gz",
+      "samples_gzip_sha256": "7eb98e4fd9b7dcaf5557218a83441a17c024c453c19b36abe1051bcf56abbfa4",
+      "original_tests_jsonl_sha256": "6480efd98d842903f1dca2746368fe53d1ec50eb331fb0080149f1b9969f760e"
+    },
+    {
+      "attempt": 8,
+      "status": "failure",
+      "sample_count": 474,
+      "same_peer_samples": 233,
+      "same_peer_P0_max_ns": 580168302,
+      "same_peer_P1_max_ns": 971973537,
+      "summary": "egress_progress_test.go:32: P0 max=580.168302ms small P1 max=971.973537ms P1 backlogged share=0.3010 P1=6168264 total=20495640 all bytes=20811103 remote P3 bytes=217088",
+      "failures": [
+        {
+          "test": "TestPeerBackloggedPagesWithSamePeerExchanges",
+          "output": "egress_progress_test.go:238: P0 latency 580.168302ms > 500ms"
+        },
+        {
+          "test": "TestPeerBackloggedPagesWithSamePeerExchanges",
+          "output": "--- FAIL: TestPeerBackloggedPagesWithSamePeerExchanges (45.17s)"
+        }
+      ],
+      "samples_file": "attempt-08.samples.jsonl.gz",
+      "samples_gzip_sha256": "4fb0896dce64c4846a6b7e6b6eb5ac7cf7c59a11a82020c5b9a347f435326f87",
+      "original_tests_jsonl_sha256": "e0391ee363297ee2703f84a215a26b10ebd9cef398001a443ad9a52f315308b7"
+    },
+    {
+      "attempt": 9,
+      "status": "success",
+      "sample_count": 486,
+      "same_peer_samples": 241,
+      "same_peer_P0_max_ns": 370553274,
+      "same_peer_P1_max_ns": 644535523,
+      "summary": "egress_progress_test.go:32: P0 max=370.553274ms small P1 max=644.535523ms P1 backlogged share=0.3013 P1=6285751 total=20863409 all bytes=21055992 remote P3 bytes=131072",
+      "failures": [],
+      "samples_file": "attempt-09.samples.jsonl.gz",
+      "samples_gzip_sha256": "ee58d798935703d71a1b64b67598c3376e6d7a90232f4d95d7c3bc084ce7e640",
+      "original_tests_jsonl_sha256": "f743e783f42379323a41a253bc67b7879ecdb0df95b3e3fe23cde8a26d72d733"
+    },
+    {
+      "attempt": 10,
+      "status": "success",
+      "sample_count": 486,
+      "same_peer_samples": 242,
+      "same_peer_P0_max_ns": 295827933,
+      "same_peer_P1_max_ns": 563360070,
+      "summary": "egress_progress_test.go:32: P0 max=295.827933ms small P1 max=563.36007ms P1 backlogged share=0.3014 P1=6252983 total=20744763 all bytes=20793919 remote P3 bytes=57344",
+      "failures": [],
+      "samples_file": "attempt-10.samples.jsonl.gz",
+      "samples_gzip_sha256": "50fbbea8d91041c6db547febd6fd650b1dbaca52cca614036f052faab8fabb51",
+      "original_tests_jsonl_sha256": "70ee415c9bf00c0eddfc1eba1c629c284e75d9ac570fe7fd473d5a779bb7b8b3"
+    }
+  ],
+  "sanitization": "Machine-specific test filesystem paths replaced; all sample measurements unchanged; original source hashes retained."
+}

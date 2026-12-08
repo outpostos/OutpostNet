@@ -1,0 +1,135 @@
+M=3912 P=2 G=4778 TaskBegin Time=158222487168 ID=863 Parent=18446744073709551615 Type="peer.exchange.P0"
+M=3912 P=2 G=4778 Log Time=158222489472 Task=863 Category="egress" Message="true"
+M=3912 P=2 G=4778 Metric Time=158222492352 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(9144720)}
+M=3912 P=2 G=4778 Metric Time=158222511872 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(9147664)}
+M=3912 P=2 G=4778 RegionBegin Time=158222548928 Task=863 Type="peer.dial"
+M=3912 P=2 G=4778 StateTransition Time=158222562816 GoID=4778 Running->Waiting Reason="preempted"
+M=4084 P=0 G=4764 StateTransition Time=158223085824 GoID=4778 Waiting->Runnable Reason=""
+M=4084 P=0 G=-1 StateTransition Time=158223151104 GoID=4778 Runnable->Running Reason=""
+M=4084 P=0 G=4778 Metric Time=158223173760 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(9149616)}
+M=4084 P=0 G=4778 Metric Time=158223178752 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(9152544)}
+M=4084 P=0 G=4778 Metric Time=158223198656 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(9163376)}
+M=4084 P=0 G=4778 StateTransition Time=158223228800 GoID=4694 Waiting->Runnable Reason=""
+M=4084 P=0 G=4778 Metric Time=158223267520 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(9165808)}
+M=4084 P=0 G=4778 RangeBegin Time=158223271808 Name="GC mark assist" Scope=Goroutine(4778)
+M=4084 P=0 G=4778 StateTransition Time=158223280448 GoID=4778 Running->Waiting Reason="GC mark assist wait for work"
+M=3902 P=3 G=68 StateTransition Time=158223449088 GoID=4778 Waiting->Runnable Reason=""
+M=4084 P=0 G=-1 StateTransition Time=158223575744 GoID=4778 Runnable->Running Reason=""
+M=4084 P=0 G=4778 RangeEnd Time=158223575936 Name="GC mark assist" Scope=Goroutine(4778) Attributes=[]
+M=4084 P=0 G=4778 Metric Time=158223576832 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(9186800)}
+M=4084 P=0 G=4778 RangeBegin Time=158223579840 Name="GC mark assist" Scope=Goroutine(4778)
+M=4084 P=0 G=4778 StateTransition Time=158223581696 GoID=4778 Running->Waiting Reason="GC mark assist wait for work"
+M=3902 P=3 G=68 StateTransition Time=158223808512 GoID=4778 Waiting->Runnable Reason=""
+M=3903 P=1 G=-1 StateTransition Time=158223835520 GoID=4778 Runnable->Running Reason=""
+M=3903 P=1 G=4778 RangeEnd Time=158223835648 Name="GC mark assist" Scope=Goroutine(4778) Attributes=[]
+M=3903 P=1 G=4778 RangeBegin Time=158223837632 Name="GC mark assist" Scope=Goroutine(4778)
+M=3903 P=1 G=4778 RangeEnd Time=158223841408 Name="GC mark assist" Scope=Goroutine(4778) Attributes=[]
+M=3903 P=1 G=4778 RangeBegin Time=158223842304 Name="GC mark assist" Scope=Goroutine(4778)
+M=3903 P=1 G=4778 RangeBegin Time=158223918144 Name="stop-the-world (GC mark termination)" Scope=Goroutine(4778)
+M=3903 P=1 G=4778 StateTransition Time=158223920128 GoID=4675 Waiting->Runnable Reason=""
+M=3903 P=1 G=4778 StateTransition Time=158223920512 GoID=4769 Waiting->Runnable Reason=""
+M=3903 P=1 G=4778 StateTransition Time=158223920704 GoID=4763 Waiting->Runnable Reason=""
+M=3903 P=1 G=4778 StateTransition Time=158223920896 GoID=4767 Waiting->Runnable Reason=""
+M=3903 P=1 G=4778 StateTransition Time=158223921152 GoID=4789 Waiting->Runnable Reason=""
+M=3903 P=1 G=4778 StateTransition Time=158223921344 GoID=4787 Waiting->Runnable Reason=""
+M=3903 P=1 G=4778 StateTransition Time=158223921536 GoID=4764 Waiting->Runnable Reason=""
+M=3903 P=1 G=4778 StateTransition Time=158223921792 GoID=4765 Waiting->Runnable Reason=""
+M=3903 P=1 G=4778 StateTransition Time=158223922112 GoID=4786 Waiting->Runnable Reason=""
+M=3903 P=1 G=4778 StateTransition Time=158223922304 GoID=4768 Waiting->Runnable Reason=""
+M=3903 P=1 G=4778 StateTransition Time=158223923584 GoID=4766 Waiting->Runnable Reason=""
+M=3903 P=1 G=4778 Metric Time=158223924864 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(7766104)}
+M=3903 P=1 G=4778 StateTransition Time=158223925696 GoID=3 Waiting->Runnable Reason=""
+M=3903 P=1 G=4778 RangeEnd Time=158223925952 Name="GC concurrent mark phase" Scope=None Attributes=[]
+M=3903 P=1 G=4778 Metric Time=158223926592 Name="/gc/heap/goal:bytes" Value=Value{Uint64(15940938)}
+M=3903 P=1 G=4778 Metric Time=158223929088 Name="/sched/gomaxprocs:threads" Value=Value{Uint64(4)}
+M=3903 P=1 G=4778 RangeEnd Time=158223981376 Name="stop-the-world (GC mark termination)" Scope=Goroutine(4778) Attributes=[]
+M=3903 P=1 G=4778 RangeEnd Time=158224620736 Name="GC mark assist" Scope=Goroutine(4778) Attributes=[]
+M=3903 P=1 G=4778 Metric Time=158224621632 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(7777224)}
+M=3903 P=1 G=4778 Metric Time=158224625600 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(7783848)}
+M=3903 P=1 G=4778 Metric Time=158224631104 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(7785848)}
+M=3903 P=1 G=4778 Metric Time=158224632320 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(7791960)}
+M=3903 P=1 G=4778 Metric Time=158224633472 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(7799256)}
+M=3903 P=1 G=4778 Metric Time=158224641664 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(7808856)}
+M=3903 P=1 G=4778 StateTransition Time=158224649216 GoID=4731 NotExist->Runnable Reason=""
+M=3903 P=1 G=4778 Metric Time=158224673280 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(7826648)}
+M=3903 P=1 G=4778 Metric Time=158224675776 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(7832696)}
+M=3903 P=1 G=4778 RangeBegin Time=158224682496 Name="GC incremental sweep" Scope=Proc(1)
+M=3903 P=1 G=4778 RangeEnd Time=158224682880 Name="GC incremental sweep" Scope=Proc(1) Attributes=["bytes swept"=Value{Uint64(8192)} "bytes reclaimed"=Value{Uint64(0)}]
+M=3903 P=1 G=4778 Metric Time=158224683008 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(7838328)}
+M=3903 P=1 G=4778 Metric Time=158224685696 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(7845320)}
+M=3903 P=1 G=4778 Metric Time=158224710144 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(7894568)}
+M=3903 P=1 G=4778 Metric Time=158224717888 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(7917808)}
+M=3903 P=1 G=4778 Metric Time=158225558016 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(9917264)}
+M=3903 P=1 G=4778 Metric Time=158225559808 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(9923024)}
+M=3903 P=1 G=4778 RangeBegin Time=158225565760 Name="GC incremental sweep" Scope=Proc(1)
+M=3903 P=1 G=4778 RangeEnd Time=158225566464 Name="GC incremental sweep" Scope=Proc(1) Attributes=["bytes swept"=Value{Uint64(8192)} "bytes reclaimed"=Value{Uint64(0)}]
+M=3903 P=1 G=4778 Metric Time=158225567168 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(9931216)}
+M=3903 P=1 G=4778 RangeBegin Time=158226076480 Name="GC incremental sweep" Scope=Proc(1)
+M=3903 P=1 G=4778 RangeEnd Time=158226079168 Name="GC incremental sweep" Scope=Proc(1) Attributes=["bytes swept"=Value{Uint64(1048576)} "bytes reclaimed"=Value{Uint64(0)}]
+M=3903 P=1 G=4778 RangeBegin Time=158226080000 Name="GC incremental sweep" Scope=Proc(1)
+M=3903 P=1 G=4778 RangeEnd Time=158226080384 Name="GC incremental sweep" Scope=Proc(1) Attributes=["bytes swept"=Value{Uint64(8192)} "bytes reclaimed"=Value{Uint64(0)}]
+M=3903 P=1 G=4778 Metric Time=158226080512 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(10993616)}
+M=3903 P=1 G=4778 Metric Time=158226100096 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(10999792)}
+M=3903 P=1 G=4778 Metric Time=158226103680 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(11016176)}
+M=3903 P=1 G=4778 Metric Time=158226104768 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(11022544)}
+M=3903 P=1 G=4778 Metric Time=158226111936 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(11026512)}
+M=3903 P=1 G=4778 Metric Time=158226135232 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(11033168)}
+M=3903 P=1 G=4778 Metric Time=158226157056 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(11048144)}
+M=3903 P=1 G=4778 Metric Time=158226173504 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(11055952)}
+M=3903 P=1 G=4778 Metric Time=158226181824 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(11061072)}
+M=3903 P=1 G=4778 StateTransition Time=158226220096 GoID=4778 Running->Waiting Reason="select"
+M=4084 P=3 G=4694 StateTransition Time=158299968896 GoID=4778 Waiting->Runnable Reason=""
+M=4084 P=3 G=-1 StateTransition Time=158301040896 GoID=4778 Runnable->Running Reason=""
+M=4084 P=3 G=4778 RangeBegin Time=158301059584 Name="GC incremental sweep" Scope=Proc(3)
+M=4084 P=3 G=4778 RangeEnd Time=158301060288 Name="GC incremental sweep" Scope=Proc(3) Attributes=["bytes swept"=Value{Uint64(8192)} "bytes reclaimed"=Value{Uint64(0)}]
+M=4084 P=3 G=4778 Metric Time=158301060480 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(20737672)}
+M=4084 P=3 G=4778 StateTransition Time=158301081472 GoID=4778 Running->Waiting Reason="select"
+M=3912 P=2 G=4694 StateTransition Time=158555301888 GoID=4778 Waiting->Runnable Reason=""
+M=3912 P=2 G=-1 StateTransition Time=158555488640 GoID=4778 Runnable->Running Reason=""
+M=3912 P=2 G=4778 Metric Time=158555540864 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(38395760)}
+M=3912 P=2 G=4778 Metric Time=158555609088 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(38403696)}
+M=3912 P=2 G=4778 Metric Time=158555627264 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(38405744)}
+M=3912 P=2 G=4778 Metric Time=158557481344 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(39469424)}
+M=3912 P=2 G=4778 Metric Time=158557591936 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(39474928)}
+M=3912 P=2 G=4778 Metric Time=158557661696 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(39480432)}
+M=3912 P=2 G=4778 Metric Time=158557704832 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(39482480)}
+M=3912 P=2 G=4778 Metric Time=158557792768 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(39486192)}
+M=3912 P=2 G=4778 Metric Time=158564621824 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(39492560)}
+M=3912 P=2 G=4778 Metric Time=158564818752 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(39500272)}
+M=3912 P=2 G=4778 Metric Time=158565000128 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(39506096)}
+M=3912 P=2 G=4778 Metric Time=158565171136 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(39510704)}
+M=3912 P=2 G=4778 StateTransition Time=158565278016 GoID=4694 Waiting->Runnable Reason=""
+M=3912 P=2 G=4778 StateTransition Time=158565293888 GoID=4731 Waiting->Runnable Reason=""
+M=3912 P=2 G=4778 StateTransition Time=158565295616 GoID=4778 Running->Waiting Reason="chan receive"
+M=3904 P=2 G=4731 StateTransition Time=158608419776 GoID=4778 Waiting->Runnable Reason=""
+M=3904 P=2 G=-1 StateTransition Time=158608424384 GoID=4778 Runnable->Running Reason=""
+M=3904 P=2 G=4778 RegionEnd Time=158608477760 Task=863 Type="peer.dial"
+M=3904 P=2 G=4778 RegionBegin Time=158608514816 Task=863 Type="peer.writeFrame"
+M=3904 P=2 G=4778 Metric Time=158608578112 Name="/memory/classes/heap/objects:bytes" Value=Value{Uint64(44520544)}
+M=3904 P=2 G=4778 RegionBegin Time=158608607296 Task=863 Type="peer.egress.grant"
+M=3904 P=2 G=4778 StateTransition Time=158608618816 GoID=4647 Waiting->Runnable Reason=""
+M=3904 P=2 G=4778 StateTransition Time=158608631424 GoID=4778 Running->Waiting Reason="select"
+M=3904 P=2 G=4647 StateTransition Time=158618087552 GoID=4778 Waiting->Runnable Reason=""
+M=3904 P=2 G=-1 StateTransition Time=158618138048 GoID=4778 Runnable->Running Reason=""
+M=3904 P=2 G=4778 RegionEnd Time=158618156800 Task=863 Type="peer.egress.grant"
+M=3904 P=2 G=4778 RegionBegin Time=158618158720 Task=863 Type="peer.egress.write"
+M=3904 P=2 G=4778 StateTransition Time=158618200256 GoID=4694 Waiting->Runnable Reason=""
+M=3904 P=2 G=4778 RegionEnd Time=158618207680 Task=863 Type="peer.egress.write"
+M=3904 P=2 G=4778 StateTransition Time=158618211840 GoID=4647 Waiting->Runnable Reason=""
+M=3904 P=2 G=4778 RegionBegin Time=158618217536 Task=863 Type="peer.egress.grant"
+M=3904 P=2 G=4778 StateTransition Time=158618233152 GoID=4778 Running->Waiting Reason="select"
+M=3904 P=2 G=4647 StateTransition Time=158619104768 GoID=4778 Waiting->Runnable Reason=""
+M=3904 P=2 G=-1 StateTransition Time=158619116608 GoID=4778 Runnable->Running Reason=""
+M=3904 P=2 G=4778 RegionEnd Time=158619129472 Task=863 Type="peer.egress.grant"
+M=3904 P=2 G=4778 RegionBegin Time=158619131392 Task=863 Type="peer.egress.write"
+M=3904 P=2 G=4778 StateTransition Time=158619154496 GoID=4694 Waiting->Runnable Reason=""
+M=3904 P=2 G=4778 RegionEnd Time=158619158656 Task=863 Type="peer.egress.write"
+M=3904 P=2 G=4778 StateTransition Time=158619163264 GoID=4647 Waiting->Runnable Reason=""
+M=3904 P=2 G=4778 RegionEnd Time=158619165056 Task=863 Type="peer.writeFrame"
+M=3904 P=2 G=4778 RegionBegin Time=158619169408 Task=863 Type="peer.readFrame"
+M=3904 P=2 G=4778 StateTransition Time=158619187648 GoID=4778 Running->Waiting Reason="select"
+M=3904 P=3 G=4694 StateTransition Time=158692844224 GoID=4778 Waiting->Runnable Reason=""
+M=3904 P=3 G=-1 StateTransition Time=158712842304 GoID=4778 Runnable->Running Reason=""
+M=3904 P=3 G=4778 RegionEnd Time=158712938496 Task=863 Type="peer.readFrame"
+M=3904 P=3 G=4778 StateTransition Time=158712985152 GoID=4847 NotExist->Runnable Reason=""
+M=3904 P=3 G=4778 TaskEnd Time=158712998016 ID=863 Parent=18446744073709551615 Type="peer.exchange.P0"

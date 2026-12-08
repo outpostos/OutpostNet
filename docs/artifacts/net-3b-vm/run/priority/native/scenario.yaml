@@ -1,0 +1,54 @@
+{
+  "metadata": {
+    "name": "v2-range-4-priority"
+  },
+  "collector": {
+    "listen_addr": "172.31.240.1:18190"
+  },
+  "nodes": {
+    "node1": {
+      "agent_url": "http://172.31.240.11:18081",
+      "business_interface": "enp1s0",
+      "peers": {
+        "node0": "192.168.122.155",
+        "node3": "192.168.122.218",
+        "node4": "192.168.122.44"
+      }
+    },
+    "node0": {
+      "agent_url": "http://172.31.240.12:18081",
+      "business_interface": "enp1s0",
+      "peers": {
+        "node1": "192.168.122.119",
+        "node3": "192.168.122.218",
+        "node4": "192.168.122.44"
+      }
+    },
+    "node3": {
+      "agent_url": "http://172.31.240.13:18081",
+      "business_interface": "enp1s0",
+      "peers": {
+        "node1": "192.168.122.119",
+        "node0": "192.168.122.155",
+        "node4": "192.168.122.44"
+      }
+    },
+    "node4": {
+      "agent_url": "http://172.31.240.14:18081",
+      "business_interface": "enp1s0",
+      "peers": {
+        "node1": "192.168.122.119",
+        "node0": "192.168.122.155",
+        "node3": "192.168.122.218"
+      }
+    }
+  },
+  "timeline": [],
+  "slo": {
+    "settle_duration": "30s",
+    "max_t_converge": "120s",
+    "max_batch_visibility_delay": "2s",
+    "max_catchup_batch_visibility_delay": "5s",
+    "catchup_batch_visibility_percentile": 0.99
+  }
+}

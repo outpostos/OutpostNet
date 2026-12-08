@@ -1,0 +1,31 @@
+{
+  "attempts": {
+    "TestEgressP1SetupCreditSurvivesEmptyReadyQueue": {
+      "run": 2000,
+      "output": 6000,
+      "pass": 2000
+    },
+    "TestEgressP1SetupDoesNotEarnCredit": {
+      "run": 2000,
+      "output": 4000,
+      "pass": 2000
+    },
+    "TestEgressP1ShareAfterP3DuringConnectionPreparation": {
+      "run": 2000,
+      "output": 6000,
+      "pass": 2000
+    }
+  },
+  "min_share_percent": 30.46875,
+  "share_assertions": 4000,
+  "ineligible_wait_samples": 6000,
+  "zero_failures": true,
+  "retained_source": {
+    "original_sha256": "aa0c2399c20718551dad73ccf0b07d59759a3c95bb73b7d066b47b5a0138c0fc",
+    "sanitized_sha256": "aa0c2399c20718551dad73ccf0b07d59759a3c95bb73b7d066b47b5a0138c0fc",
+    "gzip_sha256": "0b7a9ae5df34bf642db0b326ca28334d9ec97101217cc20773cd17373e8c5746",
+    "files": [
+      "stress-contended.complete.gz"
+    ]
+  }
+}

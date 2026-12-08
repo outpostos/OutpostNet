@@ -1008,15 +1008,10 @@ func TestStartImportListener_TCP(t *testing.T) {
 	// Use newTestSidecar so codec is not nil (the accept goroutine will use it).
 	sc, _, _ := newTestSidecar(t, Config{SidecarID: "imp-tcp"})
 
-	// Find a free port.
-	ln, _ := net.Listen("tcp", "127.0.0.1:0")
-	port := ln.Addr().(*net.TCPAddr).Port
-	ln.Close()
-
 	err := sc.startImportListener(ImportEntry{
 		Name:       "test-import",
 		Protocol:   protocol.ProtoTCP,
-		ListenPort: uint16(port),
+		ListenPort: 0,
 	})
 	if err != nil {
 		t.Fatalf("startImportListener: %v", err)
@@ -1030,14 +1025,10 @@ func TestStartImportListener_TCP(t *testing.T) {
 func TestStartImportListener_UDP(t *testing.T) {
 	sc, _, _ := newTestSidecar(t, Config{SidecarID: "imp-udp"})
 
-	tmpPC, _ := net.ListenPacket("udp", "127.0.0.1:0")
-	port := tmpPC.LocalAddr().(*net.UDPAddr).Port
-	tmpPC.Close()
-
 	err := sc.startImportListener(ImportEntry{
 		Name:       "test-udp-import",
 		Protocol:   protocol.ProtoUDP,
-		ListenPort: uint16(port),
+		ListenPort: 0,
 	})
 	if err != nil {
 		t.Fatalf("startImportListener UDP: %v", err)

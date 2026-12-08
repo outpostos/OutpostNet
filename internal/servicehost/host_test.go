@@ -69,14 +69,13 @@ func sockDir(t *testing.T) string {
 	return d
 }
 
-func freeAddr(t *testing.T) string {
+func entryAddr(t *testing.T, r *runningHost) string {
 	t.Helper()
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatal(err)
+	addrs := r.h.EntryAddrs()
+	if len(addrs) != 1 || addrs[0] == nil {
+		t.Fatalf("entry addresses = %v", addrs)
 	}
-	defer ln.Close()
-	return ln.Addr().String()
+	return addrs[0].String()
 }
 
 type runningHost struct {
@@ -261,9 +260,10 @@ func TestStableEntryFollowsReplacedInstance(t *testing.T) {
 	appV3 := startApp(t, "v3")
 
 	nodeB1 := startHost(t, exportingNode(t, "node-b", appV1, token))
-	entry := freeAddr(t)
+	entry := "127.0.0.1:0"
 	nodeACfg := consumingNode(t, "node-a", entry, tunnelAddr(t, nodeB1), token)
 	nodeA := startHost(t, nodeACfg)
+	entry = entryAddr(t, nodeA)
 
 	askEventually(t, entry, "v1:hello")
 
@@ -420,14 +420,16 @@ func TestStableEntryRejectedWithoutValidToken(t *testing.T) {
 	peerAddr := tunnelAddr(t, nodeB)
 
 	// Positive control: right token, same exporting node.
-	goodEntry := freeAddr(t)
-	startHost(t, consumingNode(t, "node-a", goodEntry, peerAddr, token))
+	goodEntry := "127.0.0.1:0"
+	good := startHost(t, consumingNode(t, "node-a", goodEntry, peerAddr, token))
+	goodEntry = entryAddr(t, good)
 	askEventually(t, goodEntry, "v1:hello")
 
 	// Wrong token. node-a2 sorts before node-b, so it is the dialing side.
-	badEntry := freeAddr(t)
+	badEntry := "127.0.0.1:0"
 	badCfg := consumingNode(t, "node-a2", badEntry, peerAddr, "wrong-token")
-	startHostWithLogger(t, badCfg, badLog.logger())
+	bad := startHostWithLogger(t, badCfg, badLog.logger())
+	badEntry = entryAddr(t, bad)
 
 	defer func() {
 		if t.Failed() {
@@ -473,9 +475,10 @@ func TestStableEntryRejectedWithoutValidToken(t *testing.T) {
 func TestManagementStatusReportsPeer(t *testing.T) {
 	app := startApp(t, "v1")
 	nodeB := startHost(t, exportingNode(t, "node-b", app, token))
-	entry := freeAddr(t)
+	entry := "127.0.0.1:0"
 	cfg := consumingNode(t, "node-a", entry, tunnelAddr(t, nodeB), token)
-	startHost(t, cfg)
+	nodeA := startHost(t, cfg)
+	entry = entryAddr(t, nodeA)
 	askEventually(t, entry, "v1:hello")
 
 	resp, err := unixHTTP(cfg.Management.SocketPath).Get("http://unix/v1/peers")
@@ -525,8 +528,9 @@ func TestConfigFileExportMoveAppliesWithoutRestart(t *testing.T) {
 	defer cancel()
 	go nodeB.h.WatchConfig(ctx, path, 50*time.Millisecond, nil)
 
-	entry := freeAddr(t)
-	startHost(t, consumingNode(t, "node-a", entry, tunnelAddr(t, nodeB), token))
+	entry := "127.0.0.1:0"
+	nodeA := startHost(t, consumingNode(t, "node-a", entry, tunnelAddr(t, nodeB), token))
+	entry = entryAddr(t, nodeA)
 	askEventually(t, entry, "v1:hello")
 
 	time.Sleep(100 * time.Millisecond) // let the watcher record the initial stat
@@ -545,9 +549,7 @@ func entryGoroutines() int {
 // goroutine is left and the entry address can be bound again.
 func assertEntriesReleased(t *testing.T, entry string) {
 	t.Helper()
-	if n := entryGoroutines(); n != 0 {
-		t.Errorf("%d service entry goroutine frame(s) still running after Run returned", n)
-	}
+	assertNoEntriesRunning(t)
 	ln, err := net.Listen("tcp", entry)
 	if err != nil {
 		t.Errorf("entry address %s still bound after Run returned: %v", entry, err)
@@ -556,14 +558,22 @@ func assertEntriesReleased(t *testing.T, entry string) {
 	ln.Close()
 }
 
+func assertNoEntriesRunning(t *testing.T) {
+	t.Helper()
+	if n := entryGoroutines(); n != 0 {
+		t.Errorf("%d service entry goroutine frame(s) still running after Run returned", n)
+	}
+}
+
 // TestRunStopsEntriesBeforeReturning: on normal shutdown Run cancels the
 // entries and waits for them (including an in-flight application
 // connection) before stopping the tunnels, so nothing outlives Run.
 func TestRunStopsEntriesBeforeReturning(t *testing.T) {
 	app := startApp(t, "v1")
 	nodeB := startHost(t, exportingNode(t, "node-b", app, token))
-	entry := freeAddr(t)
+	entry := "127.0.0.1:0"
 	nodeA := startHost(t, consumingNode(t, "node-a", entry, tunnelAddr(t, nodeB), token))
+	entry = entryAddr(t, nodeA)
 	askEventually(t, entry, "v1:hello")
 
 	inflight, err := dialEntry(entry)
@@ -600,7 +610,7 @@ func TestRunReleasesEntriesOnStartupError(t *testing.T) {
 
 	app := startApp(t, "v1")
 	nodeB := startHost(t, exportingNode(t, "node-b", app, token))
-	entry := freeAddr(t)
+	entry := "127.0.0.1:0"
 	cfg := consumingNode(t, "node-a", entry, tunnelAddr(t, nodeB), token)
 	cfg.HealthAddr = busy.Addr().String()
 
@@ -614,7 +624,7 @@ func TestRunReleasesEntriesOnStartupError(t *testing.T) {
 	case <-time.After(10 * time.Second):
 		t.Fatal("Run did not return after the health server failed to start")
 	}
-	assertEntriesReleased(t, entry)
+	assertNoEntriesRunning(t)
 }
 
 // TestRunReportsEntryBindError: an entry whose listen address is taken
@@ -629,7 +639,7 @@ func TestRunReportsEntryBindError(t *testing.T) {
 
 	app := startApp(t, "v1")
 	nodeB := startHost(t, exportingNode(t, "node-b", app, token))
-	okEntry := freeAddr(t)
+	okEntry := "127.0.0.1:0"
 	cfg := consumingNode(t, "node-a", okEntry, tunnelAddr(t, nodeB), token)
 	cfg.Imports = append(cfg.Imports, agentconfig.ImportConfig{
 		Service: "echo@node-b", Name: "echo", RemoteRegion: "node-b", ListenAddr: busy.Addr().String(), Protocol: "tcp",
@@ -649,7 +659,7 @@ func TestRunReportsEntryBindError(t *testing.T) {
 	if d := time.Since(start); d > 2*time.Second {
 		t.Errorf("bind error reported after %v; want it immediately", d)
 	}
-	assertEntriesReleased(t, okEntry)
+	assertNoEntriesRunning(t)
 }
 
 // writeServiceFile writes a node-b Service config with the given export
@@ -737,4 +747,23 @@ func TestReloadIgnoresCommandLineOverrides(t *testing.T) {
 	if strings.Contains(logs.String(), restartWarning) {
 		t.Fatalf("export-only change reported as restart scope; log:\n%s", logs.String())
 	}
+}
+
+// A competing process may claim any address a test released before startup.
+// The host must bind its own ephemeral port and report that bound address.
+func TestEntryFixtureDoesNotReleasePortBeforeStartup(t *testing.T) {
+	app := startApp(t, "v1")
+	nodeB := startHost(t, exportingNode(t, "node-b", app, token))
+	cfg := consumingNode(t, "node-a", "127.0.0.1:0", tunnelAddr(t, nodeB), token)
+	competitor, err := net.Listen("tcp", cfg.Imports[0].ListenAddr)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer competitor.Close()
+	nodeA := startHost(t, cfg)
+	entry := nodeA.h.EntryAddrs()[0].String()
+	if entry == competitor.Addr().String() {
+		t.Fatal("entry uses competing listener")
+	}
+	askEventually(t, entry, "v1:hello")
 }

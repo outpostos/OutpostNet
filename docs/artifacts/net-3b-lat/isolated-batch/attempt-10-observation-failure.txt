@@ -1,0 +1,12 @@
+=== RUN   TestObservationReportsNetAndServiceFactsThroughRangeContract
+2026/12/08 15:27:52 INFO tunnel server listening component=outpostnet-service node_id=node-b tunnel=server listen_addr=127.0.0.1:0 addr=127.0.0.1:58261
+2026/12/08 15:27:52 INFO tunnel server started component=outpostnet-service node_id=node-b tunnel=server listen_addr=127.0.0.1:0 addr=127.0.0.1:58261
+2026/12/08 15:27:52 INFO added route component=outpostnet-service node_id=node-b tunnel=server listen_addr=127.0.0.1:0 service=echo addr=127.0.0.1:38069
+2026/12/08 15:27:52 INFO management server started component=outpostnet-service node_id=node-b socket_path=<test-path>
+2026/12/08 15:27:52 INFO service host ready component=outpostnet-service node_id=node-b exports=1 entries=0 peers=0
+2026/12/08 15:27:52 INFO accepted connection component=outpostnet-service node_id=node-b tunnel=server listen_addr=127.0.0.1:0 remote=127.0.0.1:33444
+2026/12/08 15:27:52 INFO accepted peer connection registered component=outpostnet-service node_id=node-b tunnel=server listen_addr=127.0.0.1:0 node_id=node-a remote=127.0.0.1:33444
+    observation_test.go:31: host exited: service entry echo@node-b: listen 127.0.0.1:38179: listen tcp 127.0.0.1:38179: bind: address already in use
+2026/12/08 15:27:52 INFO service host shutting down component=outpostnet-service node_id=node-b
+2026/12/08 15:27:52 INFO all tunnels stopped component=outpostnet-service node_id=node-b
+--- FAIL: TestObservationReportsNetAndServiceFactsThroughRangeContract (0.04s)

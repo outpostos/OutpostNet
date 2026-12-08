@@ -16,7 +16,7 @@ func TestEntryReachesServiceOnDialingPeer(t *testing.T) {
 	app := startApp(t, "a")
 
 	// node-b: accepting side, consumes echo@node-a.
-	entry := freeAddr(t)
+	entry := "127.0.0.1:0"
 	nodeBCfg := &service.Config{Config: agentconfig.Config{
 		NodeID:     "node-b",
 		HealthAddr: "127.0.0.1:0",
@@ -27,6 +27,7 @@ func TestEntryReachesServiceOnDialingPeer(t *testing.T) {
 		Management: agentconfig.ManagementConfig{SocketPath: filepath.Join(sockDir(t), "node-b.sock")},
 	}}
 	nodeB := startHost(t, nodeBCfg)
+	entry = entryAddr(t, nodeB)
 
 	// node-a: dialing side, exports echo.
 	nodeACfg := exportingNode(t, "node-a", app, token)

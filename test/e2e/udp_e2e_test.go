@@ -1,7 +1,6 @@
 package e2e
 
 import (
-	"fmt"
 	"net"
 	"path/filepath"
 	"testing"
@@ -63,27 +62,21 @@ func TestUDPEndToEnd(t *testing.T) {
 	time.Sleep(100 * time.Millisecond)
 
 	// --- Start Sidecar A (importer) ---
-	tmpLn, err := net.ListenPacket("udp", "127.0.0.1:0")
-	if err != nil {
-		t.Fatalf("find free port: %v", err)
-	}
-	importPort := tmpLn.LocalAddr().(*net.UDPAddr).Port
-	tmpLn.Close()
 
 	sidecarA := sidecar.New(sidecar.Config{
 		ServerSocket:      sockPath,
 		SidecarID:         "sidecar-a-udp",
 		HeartbeatInterval: 10 * time.Second,
 		Imports: []sidecar.ImportEntry{
-			{Name: "udp-echo", Protocol: protocol.ProtoUDP, ListenPort: uint16(importPort)},
+			{Name: "udp-echo", Protocol: protocol.ProtoUDP, ListenPort: 0},
 		},
 	})
 	go sidecarA.Run()
 	defer sidecarA.Stop()
-	time.Sleep(200 * time.Millisecond)
+	importAddr := sidecarImportAddr(t, sidecarA)
 
 	// --- App A: send UDP datagram to import port ---
-	conn, err := net.Dial("udp", fmt.Sprintf("127.0.0.1:%d", importPort))
+	conn, err := net.Dial("udp", importAddr)
 	if err != nil {
 		t.Fatalf("app A dial: %v", err)
 	}

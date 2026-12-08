@@ -1,0 +1,23 @@
+2026/12/08 07:51:44 INFO tunnel server listening component=outpostnet-service node_id=node-b tunnel=server listen_addr=127.0.0.1:0 addr=127.0.0.1:60080
+2026/12/08 07:51:44 INFO tunnel server started component=outpostnet-service node_id=node-b tunnel=server listen_addr=127.0.0.1:0 addr=127.0.0.1:60080
+2026/12/08 07:51:44 INFO added route component=outpostnet-service node_id=node-b tunnel=server listen_addr=127.0.0.1:0 service=echo addr=127.0.0.1:63711
+2026/12/08 07:51:44 INFO management server started component=outpostnet-service node_id=node-b socket_path=<test-path>
+2026/12/08 07:51:44 INFO service host ready component=outpostnet-service node_id=node-b exports=1 entries=0 peers=0
+2026/12/08 07:51:44 INFO tunnel state changed component=outpostnet-service node_id=node-a remote=node-b state=connecting
+2026/12/08 07:51:44 INFO accepted connection component=outpostnet-service node_id=node-b tunnel=server listen_addr=127.0.0.1:0 remote=127.0.0.1:49196
+2026/12/08 07:51:44 INFO accepted peer connection registered component=outpostnet-service node_id=node-b tunnel=server listen_addr=127.0.0.1:0 node_id=node-a remote=127.0.0.1:49196
+2026/12/08 07:51:44 INFO tunnel state changed component=outpostnet-service node_id=node-a remote=node-b state=connected
+2026/12/08 07:51:44 INFO managed client connected component=outpostnet-service node_id=node-a tunnel=client remote=node-b addr=127.0.0.1:60080
+2026/12/08 07:51:44 INFO peer client ensured component=outpostnet-service node_id=node-a node_id=node-b addr=127.0.0.1:60080
+2026/12/08 07:51:44 INFO management server started component=outpostnet-service node_id=node-a socket_path=<test-path>
+2026/12/08 07:51:44 INFO graceful shutdown initiated component=outpostnet-service node_id=node-a tunnel=client remote=node-b timeout=5s
+2026/12/08 07:51:44 INFO all streams completed, closing connection component=outpostnet-service node_id=node-a tunnel=client remote=node-b
+2026/12/08 07:51:44 INFO tunnel state changed component=outpostnet-service node_id=node-a remote=node-b state=disconnected
+2026/12/08 07:51:44 INFO all tunnels stopped component=outpostnet-service node_id=node-a
+2026/12/08 07:51:44 INFO service host shutting down component=outpostnet-service node_id=node-b
+2026/12/08 07:51:44 INFO all tunnels stopped component=outpostnet-service node_id=node-b
+--- FAIL: TestEntryFixtureDoesNotReleasePortBeforeStartup (0.06s)
+    host_test.go:751: host exited: service entry echo@node-b: listen 127.0.0.1:63713: listen tcp 127.0.0.1:63713: bind: address already in use
+FAIL
+FAIL	github.com/outpostos/OutpostNet/internal/servicehost	1.902s
+FAIL

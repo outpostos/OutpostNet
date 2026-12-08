@@ -1,0 +1,64 @@
+{
+  "sample_count": 448,
+  "failures": [
+    {
+      "package": "github.com/outpostos/OutpostNet/internal/agent",
+      "test": "TestPeerBackloggedPagesWithSamePeerExchanges"
+    },
+    {
+      "package": "github.com/outpostos/OutpostNet/internal/agent",
+      "test": null
+    }
+  ],
+  "passed_packages": 25,
+  "latency_violations": [
+    {
+      "test": "TestPeerBackloggedPagesWithSamePeerExchanges",
+      "class": "P1",
+      "producer": 0,
+      "sequence": 8,
+      "wall_ns": 1025086989,
+      "result": "remote-response"
+    }
+  ],
+  "P0_max_ms": 315.406725,
+  "P1_max_ms": 1025.086989,
+  "shares": {
+    "TestPeerBackloggedPagesAtRangeCapacity": 0.31219908742334607,
+    "TestPeerBackloggedPagesWithSamePeerExchanges": 0.31375098146497415
+  },
+  "min_share_percent": 31.219908742334606,
+  "completions": {
+    "TestPeerBackloggedPagesAtRangeCapacity": [
+      2,
+      2,
+      3,
+      3
+    ],
+    "TestPeerBackloggedPagesWithSamePeerExchanges": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "TestEgressBackloggedLargePages": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "tests_jsonl_sha256": "4161fe4a9076ccede80166cec9a797aafbd4b179b92bc87f5799c8782de5e608",
+  "samples_file": "local-http.samples.jsonl.gz",
+  "samples_gzip_sha256": "16ae8fc7581ba44ab2feb61e60a28bc888e6966c5326e6d9452eb6e3e71541bc",
+  "sanitized_log_file": "local-http.tests.jsonl.gz",
+  "sanitized_log_sha256": "bb1198d9431432a76bccd43f63372bb46488ca358aec7df33da41e4cc60236b1",
+  "retained_source": {
+    "original_sha256": "4161fe4a9076ccede80166cec9a797aafbd4b179b92bc87f5799c8782de5e608",
+    "sanitized_sha256": "bb1198d9431432a76bccd43f63372bb46488ca358aec7df33da41e4cc60236b1",
+    "gzip_sha256": "fafcd2ecc6571f494277889573babedef60b0f667995795493a071013cc959da",
+    "files": [
+      "local-http.complete.gz"
+    ]
+  }
+}

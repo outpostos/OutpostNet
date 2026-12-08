@@ -1,0 +1,19 @@
+$ make fmt
+Formatting code...
+go fmt ./...
+$ python3 -m unittest discover -s hack -p test_*.py -v
+test_below_capacity_pass (test_local_test_gate.LocalTimingGateTest.test_below_capacity_pass) ... ok
+test_below_capacity_preserves_failure (test_local_test_gate.LocalTimingGateTest.test_below_capacity_preserves_failure) ... ok
+test_equal_or_over_capacity_invalidates_even_success (test_local_test_gate.LocalTimingGateTest.test_equal_or_over_capacity_invalidates_even_success) ... ok
+test_mid_run_overload_is_retained_after_recovery (test_local_test_gate.LocalTimingGateTest.test_mid_run_overload_is_retained_after_recovery) ... ok
+test_unreadable_load_is_invalid (test_local_test_gate.LocalTimingGateTest.test_unreadable_load_is_invalid) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.429s
+
+OK
+$ go build ./...
+$ go vet ./...
+$ make build-agent
+Building outpostnet-agent...
+go build -buildvcs=false -ldflags "-X github.com/outpostos/OutpostNet/pkg/version.gitVersion=v3.0.1-34-g4461c88-dirty -X github.com/outpostos/OutpostNet/pkg/version.gitCommit=4461c88 -X github.com/outpostos/OutpostNet/pkg/version.buildDate=2026-12-08T08:36:23-0800" -o build/outpostnet-agent ./cmd/outpostnet-agent

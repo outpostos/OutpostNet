@@ -22,6 +22,18 @@ import (
 // Exercise the real socket -> agent -> inner TLS -> QUIC -> agent -> host
 // path at the unchanged Range #160 bandwidth and chunk budgets.
 func TestPeerBackloggedPagesAtRangeCapacity(t *testing.T) {
+	runPeerBackloggedPagesAtRangeCapacity(t, []string{"b", "c"})
+}
+
+// Real hosts can have push and pull exchanges active on the same destination
+// as the large priority probes. Both P2 pages must still finish before the
+// existing exchange deadline, with the original latency and share gates.
+func TestPeerBackloggedPagesWithSamePeerExchanges(t *testing.T) {
+	runPeerBackloggedPagesAtRangeCapacity(t, []string{"b", "c", "d", "d"})
+}
+
+func runPeerBackloggedPagesAtRangeCapacity(t *testing.T, competingPeers []string) {
+	t.Helper()
 	ctx, cancel := context.WithTimeout(context.Background(), 60*time.Second)
 	defer cancel()
 	dir, err := os.MkdirTemp("", "net-p2-")
@@ -126,11 +138,13 @@ func TestPeerBackloggedPagesAtRangeCapacity(t *testing.T) {
 		time.Sleep(time.Millisecond)
 	}
 	before := a.tunnels.EgressSamples()
+	latency := newEgressLatencyProbe(t)
 
 	var wg sync.WaitGroup
-	// Other reachable peers continuously offer P2 pages, as competing product
-	// replication does. No physical IO is mocked or performed under the arbiter.
-	for _, node := range []string{"b", "c"} {
+	// Concurrent exchanges continuously offer P2 pages, as product push and
+	// pull do, including exchanges to the priority destination. No physical
+	// IO is mocked or performed under the arbiter.
+	for _, node := range competingPeers {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -183,23 +197,25 @@ func TestPeerBackloggedPagesAtRangeCapacity(t *testing.T) {
 			}
 		}()
 	}
-	for range 4 {
+	for producer := range 4 {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			for !ended() {
-				start := time.Now()
+			for sequence := 0; !ended(); sequence++ {
+				start := latency.begin()
 				_, err := wire.Message(loadCtx, "d", "range.priority", peer.P1, make([]byte, 8<<10))
+				elapsed := time.Since(start.at)
+				latency.end(start, elapsed, "P1", producer, sequence, err)
+				recordMax(&p1Max, elapsed)
+				if elapsed > time.Second {
+					t.Errorf("small P1 latency %s > 1s", elapsed)
+				}
 				if ended() {
 					return
 				}
 				if err != nil {
 					t.Error(err)
 					return
-				}
-				recordMax(&p1Max, time.Since(start))
-				if elapsed := time.Since(start); elapsed > time.Second {
-					t.Errorf("small P1 latency %s > 1s", elapsed)
 				}
 				select {
 				case <-loadCtx.Done():
@@ -212,19 +228,21 @@ func TestPeerBackloggedPagesAtRangeCapacity(t *testing.T) {
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		for !ended() {
-			start := time.Now()
+		for sequence := 0; !ended(); sequence++ {
+			start := latency.begin()
 			_, err := wire.Message(loadCtx, "d", "range.priority", peer.P0, []byte("stop"))
+			elapsed := time.Since(start.at)
+			latency.end(start, elapsed, "P0", 0, sequence, err)
+			recordMax(&p0Max, elapsed)
+			if elapsed > 500*time.Millisecond {
+				t.Errorf("P0 latency %s > 500ms", elapsed)
+			}
 			if ended() {
 				return
 			}
 			if err != nil {
 				t.Error(err)
 				return
-			}
-			recordMax(&p0Max, time.Since(start))
-			if elapsed := time.Since(start); elapsed > 500*time.Millisecond {
-				t.Errorf("P0 latency %s > 500ms", elapsed)
 			}
 			select {
 			case <-loadCtx.Done():

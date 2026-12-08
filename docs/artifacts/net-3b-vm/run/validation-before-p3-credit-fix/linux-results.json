@@ -1,0 +1,85 @@
+[
+  {
+    "gate": "linux-format",
+    "command": [
+      "make",
+      "fmt"
+    ],
+    "exit_code": 0,
+    "seconds": 1.6063892841339111,
+    "env": {}
+  },
+  {
+    "gate": "linux-build",
+    "command": [
+      "go",
+      "build",
+      "./..."
+    ],
+    "exit_code": 0,
+    "seconds": 7.627158880233765,
+    "env": {}
+  },
+  {
+    "gate": "linux-vet",
+    "command": [
+      "make",
+      "vet"
+    ],
+    "exit_code": 0,
+    "seconds": 4.433749675750732,
+    "env": {}
+  },
+  {
+    "gate": "linux-real-nts",
+    "command": [
+      "go",
+      "test",
+      "-race",
+      "-count=1",
+      "-v",
+      "./internal/chrony"
+    ],
+    "exit_code": 0,
+    "seconds": 36.98081398010254,
+    "env": {
+      "OUTPOSTNET_CHRONY_TEST": "1"
+    }
+  },
+  {
+    "gate": "linux-http-race",
+    "command": [
+      "make",
+      "test"
+    ],
+    "exit_code": 0,
+    "seconds": 338.56289625167847,
+    "env": {
+      "OUTPOSTNET_TEST_TRANSPORT": "http"
+    }
+  },
+  {
+    "gate": "linux-agent-race",
+    "command": [
+      "make",
+      "test"
+    ],
+    "exit_code": 2,
+    "seconds": 341.215220451355,
+    "env": {
+      "OUTPOSTNET_TEST_TRANSPORT": "agent"
+    }
+  },
+  {
+    "gate": "linux-agent-build",
+    "command": [
+      "make",
+      "build-agent",
+      "VERSION=net3b-vm-validation",
+      "COMMIT=worktree"
+    ],
+    "exit_code": 0,
+    "seconds": 1.264251947402954,
+    "env": {}
+  }
+]

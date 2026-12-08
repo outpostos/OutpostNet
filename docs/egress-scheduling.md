@@ -44,8 +44,10 @@ request P0. The protected socket is the trust boundary; `Request.Source` cannot
 grant admission. Non-allowlisted or excess P0 messages become P1 before opening
 the routed connection. Stream writes are capped again as they arrive.
 
-Every peer has separate queues for each class. Peers rotate independently within
-each class; a P0/P1 dispatch cannot restart P2's peer rotation.
+Every peer has separate queues for each class. Within the selected class, the
+oldest ready chunk across eligible peers receives the next permit. Concurrent
+exchanges retain their enqueue order, including when several target the same
+peer.
 Only a ready byte chunk enters scheduling; dialing, host retries/backoff and
 waiting for remote persistence never occupy the arbiter. A blocked physical
 write excludes that peer until it finishes or is cancelled. Other peers keep
@@ -61,21 +63,29 @@ fraction of **all** permits, including P0. This guarantees its share up to
 packetization error while P0 stays inside its admission budget. P2/P3 split
 unused capacity by byte weight. P3 pauses while ready P0/P1 work is queued;
 this is the explicit congestion signal. Idle classes accrue no new credit.
-P1 borrowing idle capacity also incurs no future debt: its share accounting applies only while P2 competes. This preserves
-P1's guarantee when lower-priority traffic becomes backlogged after an idle period.
-Queued and in-flight P1 chunks retain share credit while their peer has a
-physical write in progress. Credit retained while all P1 peers are ineligible
-is capped by provided P1 frames and queued/in-flight chunks, within the existing
-queue byte budget, so a stalled peer cannot bank an unbounded future burst.
-Provided message payloads count as demand from the beginning of connection
-setup through outgoing frame completion. Dialing/encoding never receives a
-permit or blocks other peers. Failed setup or transmission releases that demand
-and discards its unused credit when no other provided P1 message remains. Already earned credit survives brief
-gaps between chunks; no new credit accrues without P1 demand, and borrowing
-idle capacity never incurs future debt. ADR-0010 D8 judges the share only while
-P1 is backlogged: lending capacity without known P1 demand is excluded. See the
-[NET-3B-P2 diagnosis and ruling implementation](test-report-net-3b-p2.md).
-See the [NET-3B-VIS regression and scale evidence](test-report-net-3b-vis.md).
+Backlogged means P1 has a live chunk on a peer that is not busy writing.
+The same eligibility snapshot under the scheduler lock controls both share
+credit and dispatch attribution. Submitted messages still dialing, handshaking,
+or awaiting peer readiness earn no credit; other classes' bytes then stay
+outside the share window. This is ADR-0010 D8's 2026-12-08 ruling 4 definition.
+Already earned eligible-period debt survives brief empty-queue and physical
+write gaps while pending demand remains, bounded by the existing queue budget.
+Borrowing idle capacity creates no future debt. Failed messages release their
+pending demand. The LAT3 forced idle-reset regression retains that protection,
+with its prelude earning genuine eligible-period debt.
+
+Setup is constrained by the unchanged small-P1 response budget (1 s), and is
+observable independently: `EgressSample.P1SubmittedIneligible` and
+`P1SubmittedIneligibleMax` report cumulative and maximum episode duration.
+Each peer measures the union of submitted-but-ineligible periods, including
+in-flight writer blocking and ongoing episodes; overlapping messages do not
+double count. A new eligible chunk closes the current episode; cancellation,
+failed setup and outgoing frame completion release their demand. Stream chunks
+waiting behind a busy peer are included. Process restart resets the counters.
+See the [LAT4 report](test-report-net-3b-lat4.md) for qualification evidence.
+Earlier [LAT](test-report-net-3b-lat.md), [LAT2](test-report-net-3b-lat2.md),
+[LAT3](test-report-net-3b-lat3.md) and [VM](test-report-net-3b-vm.md) reports
+retain their historical definitions and failed attempts.
 
 For a reachable link let `C` be the budget, `M` the largest chunk, `B0` the
 admitted P0 burst, `r0` its maximum byte rate, `g` the P1 fraction, and `Q1` the
@@ -159,9 +169,13 @@ second, labelled `peer_node_id` and `class=P0..P3`:
 - `net_egress_bytes_total`: bytes actually accepted by the transport writer,
   including framing and codec/base64 overhead; partial writes count actual bytes.
 - `net_egress_bytes_while_p1_backlogged_total`: actual bytes written by chunks
-  dispatched while P1 has known queued/in-flight chunks or provided message
-  frames. Demand is captured before dequeue, including the last P1 chunk;
-  completion timing does not change attribution. Idle lending is excluded.
+  dispatched while P1 has an eligible chunk on a non-busy peer. Eligibility
+  is captured before dequeue, including the last P1 chunk; completion timing
+  does not change attribution. Setup and other ineligible intervals are excluded.
+- `net_egress_p1_submitted_ineligible_nanoseconds_total` and
+  `net_egress_p1_submitted_ineligible_nanoseconds_max`: cumulative union time
+  and longest single episode per peer, in nanoseconds (P1 rows). Ongoing episodes
+  are included at sample time, so stalled setup remains visible to Range.
 - `net_egress_messages_total`: complete outgoing message/reply frames or stream
   openings; chunks and retries do not masquerade as durable acknowledgements.
 - `net_egress_chunks_total`, `net_egress_failures_total` and

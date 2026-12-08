@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/outpostos/OutpostNet/internal/testnet"
 	"github.com/outpostos/OutpostNet/pkg/agentconfig"
 	"github.com/outpostos/OutpostNet/pkg/service"
 )
@@ -42,9 +43,9 @@ func validated(t *testing.T, cfg *service.Config) *service.Config {
 func twoNodes(t *testing.T, mesh *fakeMesh, appB string) (entry string, nodeA, nodeB *runningHost) {
 	t.Helper()
 	nodeB = startHost(t, exportingNode(t, "node-b", appB, token))
-	entry = freeAddr(t)
+	entry = "127.0.0.1:0"
 	nodeA = startHost(t, validated(t, logicalNode(t, "node-a", entry, mesh.url(), []service.Peer{{NodeID: "node-b", Addr: tunnelAddr(t, nodeB)}})))
-	return entry, nodeA, nodeB
+	return entryAddr(t, nodeA), nodeA, nodeB
 }
 
 // Acceptance 1 + 2: the logical entry reaches the instance on node-b; when
@@ -93,7 +94,7 @@ func TestLogicalFailoverOnlyBeforeBytes(t *testing.T) {
 	mesh.register(reg{service: "echo", uid: "pod-b", node: "node-b", port: portOf(t, appB.addr)})
 	// A local registration whose backend is not listening: preferred (local
 	// first) but unreachable.
-	deadA := freeAddr(t)
+	deadA := testnet.RefusedTCP(t)
 	mesh.register(reg{service: "echo", uid: "pod-a-dead", node: "node-a", port: portOf(t, deadA)})
 	entry, nodeA, _ := twoNodes(t, mesh, appB.addr)
 
@@ -147,12 +148,13 @@ func TestLogicalFailureReasonsCounted(t *testing.T) {
 		// node-b is reachable but exports no "echo" route for this name:
 		// it answers "no route". The local registration has no listener.
 		mesh.register(reg{service: "echo", uid: "pod-b", node: "node-b", port: 1})
-		mesh.register(reg{service: "echo", uid: "pod-a", node: "node-a", port: portOf(t, freeAddr(t))})
+		mesh.register(reg{service: "echo", uid: "pod-a", node: "node-a", port: portOf(t, testnet.RefusedTCP(t))})
 		nodeB := startHost(t, exportingNode(t, "node-b", appB.addr, token))
 		nodeB.h.ApplyExports(nil) // no exports at all on node-b
-		entry := freeAddr(t)
+		entry := "127.0.0.1:0"
 		cfgA := validated(t, logicalNode(t, "node-a", entry, mesh.url(), []service.Peer{{NodeID: "node-b", Addr: tunnelAddr(t, nodeB)}}))
 		nodeA := startHost(t, cfgA)
+		entry = entryAddr(t, nodeA)
 		waitFor(t, 5*time.Second, "tunnel up", func() bool { return peerStatus(t, cfgA.Management.SocketPath, "node-b") == "connected" })
 		// Without this wait the connection can arrive before the first
 		// snapshot and is (correctly) counted as directory_stale.
@@ -171,8 +173,9 @@ func TestLogicalFailureReasonsCounted(t *testing.T) {
 	})
 	t.Run("directory_stale", func(t *testing.T) {
 		// Mesh is not reachable at all and there is no cache.
-		entry := freeAddr(t)
-		nodeA := startHost(t, validated(t, logicalNode(t, "node-a", entry, "http://"+freeAddr(t), nil)))
+		entry := "127.0.0.1:0"
+		nodeA := startHost(t, validated(t, logicalNode(t, "node-a", entry, "http://"+testnet.RefusedTCP(t), nil)))
+		entry = entryAddr(t, nodeA)
 		expectRefused(t, entry)
 		waitFor(t, 5*time.Second, "directory_stale counted", func() bool {
 			st, _ := nodeA.h.LogicalStats("echo")
@@ -186,10 +189,12 @@ func TestNodeBoundImportUnchangedWithLogical(t *testing.T) {
 	mesh := newFakeMesh(t)
 	appB := startCountingApp(t, "b")
 	nodeB := startHost(t, exportingNode(t, "node-b", appB.addr, token))
-	logicalEntry, boundEntry := freeAddr(t), freeAddr(t)
+	logicalEntry, boundEntry := "127.0.0.1:0", "127.0.0.1:0"
 	cfg := logicalNode(t, "node-a", logicalEntry, mesh.url(), []service.Peer{{NodeID: "node-b", Addr: tunnelAddr(t, nodeB)}})
 	cfg.Imports = append(cfg.Imports, agentconfig.ImportConfig{Service: "echo@node-b", ListenAddr: boundEntry, Protocol: "tcp"})
-	startHost(t, validated(t, cfg))
+	nodeA := startHost(t, validated(t, cfg))
+	addrs := nodeA.h.EntryAddrs()
+	logicalEntry, boundEntry = addrs[0].String(), addrs[1].String()
 	askEventually(t, boundEntry, "b:hello")
 }
 

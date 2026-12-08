@@ -1,0 +1,1882 @@
+{
+  "status": "pass",
+  "violations": [],
+  "slos": [
+    {
+      "name": "T_resched",
+      "status": "unknown",
+      "message": "not enough events to measure"
+    },
+    {
+      "name": "T_converge",
+      "status": "unknown",
+      "message": "not enough events to measure"
+    },
+    {
+      "name": "Entity_sync_p95",
+      "status": "measured, no threshold",
+      "value_ms": 220551,
+      "message": "600750 matched cross-node arrivals"
+    },
+    {
+      "name": "Batch_visibility_catchup_p99",
+      "status": "pass",
+      "value_ms": 184,
+      "message": "1411 visible, 0 complete hidden; nearest-rank pooled across all nodes"
+    },
+    {
+      "name": "Batch_visibility_catchup_p99.9",
+      "status": "unknown",
+      "value_ms": 2203,
+      "message": "1411 visible, 0 complete hidden; nearest-rank pooled across all nodes; reported only, not a criterion"
+    },
+    {
+      "name": "Batch_visibility_catchup_max",
+      "status": "unknown",
+      "value_ms": 2561,
+      "message": "1411 visible, 0 complete hidden; nearest-rank pooled across all nodes; per-batch ceiling judged separately"
+    }
+  ],
+  "notes": [],
+  "diagnostics": {
+    "entity_arrived_before_publish": 5,
+    "pod_binding_bound_not_active": 7,
+    "pod_binding_retiring_until_dematerialized": 1
+  },
+  "event_count": 1275172,
+  "layers": {
+    "tracks": [
+      {
+        "layer": "net",
+        "component": "outpostlet",
+        "node_id": "node0",
+        "subject": "outpostlet.metadata",
+        "fact": "local_ready",
+        "state": "ready",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.09Z",
+            "state": "ready",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "net",
+        "component": "outpostlet",
+        "node_id": "node0",
+        "subject": "outpostlet.metadata/peer:node1",
+        "fact": "caught_up",
+        "state": "caught_up",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.09Z",
+            "state": "caught_up",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "net",
+        "component": "outpostlet",
+        "node_id": "node0",
+        "subject": "outpostlet.metadata/peer:node3",
+        "fact": "caught_up",
+        "state": "caught_up",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.09Z",
+            "state": "caught_up",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "net",
+        "component": "outpostlet",
+        "node_id": "node0",
+        "subject": "outpostlet.metadata/peer:node4",
+        "fact": "caught_up",
+        "state": "caught_up",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.09Z",
+            "state": "caught_up",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "net",
+        "component": "outpostnet",
+        "node_id": "node0",
+        "subject": "peer:node1",
+        "fact": "peer_link",
+        "state": "connected",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.077291514Z",
+            "state": "connected",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "net",
+        "component": "outpostnet",
+        "node_id": "node0",
+        "subject": "peer:node3",
+        "fact": "peer_link",
+        "state": "connected",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.077291514Z",
+            "state": "connected",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "net",
+        "component": "outpostnet",
+        "node_id": "node0",
+        "subject": "peer:node4",
+        "fact": "peer_link",
+        "state": "connected",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.077291514Z",
+            "state": "connected",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "net",
+        "component": "outpostservice",
+        "node_id": "node0",
+        "subject": "peer:node1",
+        "fact": "peer_link",
+        "state": "connected",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.072971531Z",
+            "state": "connected",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "net",
+        "component": "outpostservice",
+        "node_id": "node0",
+        "subject": "peer:node3",
+        "fact": "peer_link",
+        "state": "connected",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.072971531Z",
+            "state": "connected",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "net",
+        "component": "outpostservice",
+        "node_id": "node0",
+        "subject": "peer:node4",
+        "fact": "peer_link",
+        "state": "connected",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.072971531Z",
+            "state": "connected",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "net",
+        "component": "outpostlet",
+        "node_id": "node1",
+        "subject": "outpostlet.metadata",
+        "fact": "local_ready",
+        "state": "ready",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.058Z",
+            "state": "ready",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "net",
+        "component": "outpostlet",
+        "node_id": "node1",
+        "subject": "outpostlet.metadata/peer:node0",
+        "fact": "caught_up",
+        "state": "caught_up",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.058Z",
+            "state": "caught_up",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "net",
+        "component": "outpostlet",
+        "node_id": "node1",
+        "subject": "outpostlet.metadata/peer:node3",
+        "fact": "caught_up",
+        "state": "caught_up",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.058Z",
+            "state": "caught_up",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "net",
+        "component": "outpostlet",
+        "node_id": "node1",
+        "subject": "outpostlet.metadata/peer:node4",
+        "fact": "caught_up",
+        "state": "caught_up",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.058Z",
+            "state": "caught_up",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "net",
+        "component": "outpostnet",
+        "node_id": "node1",
+        "subject": "peer:node3",
+        "fact": "peer_link",
+        "state": "connected",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.040891372Z",
+            "state": "connected",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "net",
+        "component": "outpostnet",
+        "node_id": "node1",
+        "subject": "peer:node4",
+        "fact": "peer_link",
+        "state": "connected",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.040891372Z",
+            "state": "connected",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "net",
+        "component": "outpostservice",
+        "node_id": "node1",
+        "subject": "peer:node3",
+        "fact": "peer_link",
+        "state": "connected",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.040392481Z",
+            "state": "connected",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "net",
+        "component": "outpostservice",
+        "node_id": "node1",
+        "subject": "peer:node4",
+        "fact": "peer_link",
+        "state": "connected",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.040392481Z",
+            "state": "connected",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "net",
+        "component": "outpostlet",
+        "node_id": "node3",
+        "subject": "outpostlet.metadata",
+        "fact": "local_ready",
+        "state": "ready",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.085Z",
+            "state": "ready",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "net",
+        "component": "outpostlet",
+        "node_id": "node3",
+        "subject": "outpostlet.metadata/peer:node0",
+        "fact": "caught_up",
+        "state": "caught_up",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.085Z",
+            "state": "caught_up",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "net",
+        "component": "outpostlet",
+        "node_id": "node3",
+        "subject": "outpostlet.metadata/peer:node1",
+        "fact": "caught_up",
+        "state": "caught_up",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.085Z",
+            "state": "caught_up",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "net",
+        "component": "outpostlet",
+        "node_id": "node3",
+        "subject": "outpostlet.metadata/peer:node4",
+        "fact": "caught_up",
+        "state": "caught_up",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.085Z",
+            "state": "caught_up",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "net",
+        "component": "outpostnet",
+        "node_id": "node3",
+        "subject": "peer:node4",
+        "fact": "peer_link",
+        "state": "connected",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.069236581Z",
+            "state": "connected",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "net",
+        "component": "outpostservice",
+        "node_id": "node3",
+        "subject": "peer:node4",
+        "fact": "peer_link",
+        "state": "connected",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.063965723Z",
+            "state": "connected",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "net",
+        "component": "outpostlet",
+        "node_id": "node4",
+        "subject": "outpostlet.metadata",
+        "fact": "local_ready",
+        "state": "ready",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.103Z",
+            "state": "ready",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "net",
+        "component": "outpostlet",
+        "node_id": "node4",
+        "subject": "outpostlet.metadata/peer:node0",
+        "fact": "caught_up",
+        "state": "caught_up",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.103Z",
+            "state": "caught_up",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "net",
+        "component": "outpostlet",
+        "node_id": "node4",
+        "subject": "outpostlet.metadata/peer:node1",
+        "fact": "caught_up",
+        "state": "caught_up",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.103Z",
+            "state": "caught_up",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "net",
+        "component": "outpostlet",
+        "node_id": "node4",
+        "subject": "outpostlet.metadata/peer:node3",
+        "fact": "caught_up",
+        "state": "caught_up",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.103Z",
+            "state": "caught_up",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "mesh",
+        "component": "outpostmesh",
+        "node_id": "node0",
+        "subject": "outpostmesh.entities",
+        "fact": "local_ready",
+        "state": "ready",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.077Z",
+            "state": "ready",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "mesh",
+        "component": "outpostmesh",
+        "node_id": "node0",
+        "subject": "outpostmesh.entities/peer:addr:node1",
+        "fact": "caught_up",
+        "state": "caught_up",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.077Z",
+            "state": "caught_up",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "mesh",
+        "component": "outpostmesh",
+        "node_id": "node0",
+        "subject": "outpostmesh.entities/peer:addr:node3",
+        "fact": "caught_up",
+        "state": "caught_up",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.077Z",
+            "state": "caught_up",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "mesh",
+        "component": "outpostmesh",
+        "node_id": "node0",
+        "subject": "outpostmesh.entities/peer:addr:node4",
+        "fact": "caught_up",
+        "state": "caught_up",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.077Z",
+            "state": "caught_up",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "mesh",
+        "component": "outpostmesh",
+        "node_id": "node0",
+        "subject": "service:entities",
+        "fact": "service_ready",
+        "state": "ready",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.077Z",
+            "state": "ready",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "mesh",
+        "component": "outpostmesh",
+        "node_id": "node0",
+        "subject": "service:objects",
+        "fact": "service_ready",
+        "state": "ready",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.077Z",
+            "state": "ready",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "mesh",
+        "component": "outpostmesh",
+        "node_id": "node0",
+        "subject": "service:tasks",
+        "fact": "service_ready",
+        "state": "ready",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.077Z",
+            "state": "ready",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "mesh",
+        "component": "outpostmesh",
+        "node_id": "node1",
+        "subject": "outpostmesh.entities",
+        "fact": "local_ready",
+        "state": "ready",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.041Z",
+            "state": "ready",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "mesh",
+        "component": "outpostmesh",
+        "node_id": "node1",
+        "subject": "outpostmesh.entities/peer:addr:node0",
+        "fact": "caught_up",
+        "state": "caught_up",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.041Z",
+            "state": "caught_up",
+            "health": "ok",
+            "source": "snapshot"
+          },
+          {
+            "node_time": "2026-12-08T17:33:37.354Z",
+            "state": "lagging",
+            "health": "degraded"
+          },
+          {
+            "node_time": "2026-12-08T17:44:11.644Z",
+            "state": "caught_up",
+            "health": "ok"
+          }
+        ],
+        "outages": [
+          {
+            "start": "2026-12-08T17:33:37.354Z",
+            "end": "2026-12-08T17:44:11.644Z",
+            "duration_ms": 634290,
+            "recovered": true
+          }
+        ]
+      },
+      {
+        "layer": "mesh",
+        "component": "outpostmesh",
+        "node_id": "node1",
+        "subject": "outpostmesh.entities/peer:addr:node3",
+        "fact": "caught_up",
+        "state": "caught_up",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.041Z",
+            "state": "caught_up",
+            "health": "ok",
+            "source": "snapshot"
+          },
+          {
+            "node_time": "2026-12-08T17:33:31.268Z",
+            "state": "lagging",
+            "health": "degraded"
+          },
+          {
+            "node_time": "2026-12-08T17:43:46.997Z",
+            "state": "caught_up",
+            "health": "ok"
+          }
+        ],
+        "outages": [
+          {
+            "start": "2026-12-08T17:33:31.268Z",
+            "end": "2026-12-08T17:43:46.997Z",
+            "duration_ms": 615729,
+            "recovered": true
+          }
+        ]
+      },
+      {
+        "layer": "mesh",
+        "component": "outpostmesh",
+        "node_id": "node1",
+        "subject": "outpostmesh.entities/peer:addr:node4",
+        "fact": "caught_up",
+        "state": "caught_up",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.041Z",
+            "state": "caught_up",
+            "health": "ok",
+            "source": "snapshot"
+          },
+          {
+            "node_time": "2026-12-08T17:33:41.22Z",
+            "state": "lagging",
+            "health": "degraded"
+          },
+          {
+            "node_time": "2026-12-08T17:44:14.552Z",
+            "state": "caught_up",
+            "health": "ok"
+          }
+        ],
+        "outages": [
+          {
+            "start": "2026-12-08T17:33:41.22Z",
+            "end": "2026-12-08T17:44:14.552Z",
+            "duration_ms": 633332,
+            "recovered": true
+          }
+        ]
+      },
+      {
+        "layer": "mesh",
+        "component": "outpostmesh",
+        "node_id": "node1",
+        "subject": "service:entities",
+        "fact": "service_ready",
+        "state": "ready",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.041Z",
+            "state": "ready",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "mesh",
+        "component": "outpostmesh",
+        "node_id": "node1",
+        "subject": "service:objects",
+        "fact": "service_ready",
+        "state": "ready",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.041Z",
+            "state": "ready",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "mesh",
+        "component": "outpostmesh",
+        "node_id": "node1",
+        "subject": "service:tasks",
+        "fact": "service_ready",
+        "state": "ready",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.041Z",
+            "state": "ready",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "mesh",
+        "component": "outpostmesh",
+        "node_id": "node3",
+        "subject": "outpostmesh.entities",
+        "fact": "local_ready",
+        "state": "ready",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.064Z",
+            "state": "ready",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "mesh",
+        "component": "outpostmesh",
+        "node_id": "node3",
+        "subject": "outpostmesh.entities/peer:addr:node0",
+        "fact": "caught_up",
+        "state": "caught_up",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.064Z",
+            "state": "caught_up",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "mesh",
+        "component": "outpostmesh",
+        "node_id": "node3",
+        "subject": "outpostmesh.entities/peer:addr:node1",
+        "fact": "caught_up",
+        "state": "caught_up",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.064Z",
+            "state": "caught_up",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "mesh",
+        "component": "outpostmesh",
+        "node_id": "node3",
+        "subject": "outpostmesh.entities/peer:addr:node4",
+        "fact": "caught_up",
+        "state": "caught_up",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.064Z",
+            "state": "caught_up",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "mesh",
+        "component": "outpostmesh",
+        "node_id": "node3",
+        "subject": "service:entities",
+        "fact": "service_ready",
+        "state": "ready",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.064Z",
+            "state": "ready",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "mesh",
+        "component": "outpostmesh",
+        "node_id": "node3",
+        "subject": "service:objects",
+        "fact": "service_ready",
+        "state": "ready",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.064Z",
+            "state": "ready",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "mesh",
+        "component": "outpostmesh",
+        "node_id": "node3",
+        "subject": "service:tasks",
+        "fact": "service_ready",
+        "state": "ready",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.064Z",
+            "state": "ready",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "mesh",
+        "component": "outpostmesh",
+        "node_id": "node4",
+        "subject": "outpostmesh.entities",
+        "fact": "local_ready",
+        "state": "ready",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.089Z",
+            "state": "ready",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "mesh",
+        "component": "outpostmesh",
+        "node_id": "node4",
+        "subject": "outpostmesh.entities/peer:addr:node0",
+        "fact": "caught_up",
+        "state": "caught_up",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.089Z",
+            "state": "caught_up",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "mesh",
+        "component": "outpostmesh",
+        "node_id": "node4",
+        "subject": "outpostmesh.entities/peer:addr:node1",
+        "fact": "caught_up",
+        "state": "caught_up",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.089Z",
+            "state": "caught_up",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "mesh",
+        "component": "outpostmesh",
+        "node_id": "node4",
+        "subject": "outpostmesh.entities/peer:addr:node3",
+        "fact": "caught_up",
+        "state": "caught_up",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.089Z",
+            "state": "caught_up",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "mesh",
+        "component": "outpostmesh",
+        "node_id": "node4",
+        "subject": "service:entities",
+        "fact": "service_ready",
+        "state": "ready",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.089Z",
+            "state": "ready",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "mesh",
+        "component": "outpostmesh",
+        "node_id": "node4",
+        "subject": "service:objects",
+        "fact": "service_ready",
+        "state": "ready",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.089Z",
+            "state": "ready",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "mesh",
+        "component": "outpostmesh",
+        "node_id": "node4",
+        "subject": "service:tasks",
+        "fact": "service_ready",
+        "state": "ready",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.089Z",
+            "state": "ready",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "let",
+        "component": "outpostlet",
+        "node_id": "node0",
+        "subject": "runtime/local-connectivity-domain",
+        "fact": "autonomy",
+        "state": "connected",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.09Z",
+            "state": "isolated",
+            "health": "degraded",
+            "detail": "domain=node0",
+            "source": "snapshot"
+          },
+          {
+            "node_time": "2026-12-08T17:32:23.817Z",
+            "state": "autonomous",
+            "health": "degraded",
+            "detail": "domain=node0,node1,node3"
+          },
+          {
+            "node_time": "2026-12-08T17:32:26.696Z",
+            "state": "connected",
+            "health": "ok"
+          }
+        ],
+        "outages": [
+          {
+            "start": "2026-12-08T17:32:13.09Z",
+            "end": "2026-12-08T17:32:26.696Z",
+            "duration_ms": 13606,
+            "recovered": true
+          }
+        ]
+      },
+      {
+        "layer": "let",
+        "component": "outpostlet",
+        "node_id": "node0",
+        "subject": "runtime/local-connectivity-domain",
+        "fact": "runtime_ready",
+        "state": "ready",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.09Z",
+            "state": "ready",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "let",
+        "component": "outpostlet",
+        "node_id": "node0",
+        "subject": "runtime/local-connectivity-domain",
+        "fact": "scheduling_active",
+        "state": "idle",
+        "health": "info",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.09Z",
+            "state": "idle",
+            "health": "info",
+            "detail": "phase=converging",
+            "source": "snapshot"
+          },
+          {
+            "node_time": "2026-12-08T17:32:23.817Z",
+            "state": "missing",
+            "health": "missing"
+          },
+          {
+            "node_time": "2026-12-08T17:32:26.696Z",
+            "state": "idle",
+            "health": "info",
+            "detail": "phase=converging"
+          }
+        ]
+      },
+      {
+        "layer": "let",
+        "component": "outpostlet",
+        "node_id": "node0",
+        "subject": "runtime/local-connectivity-domain",
+        "fact": "scheduling_role",
+        "state": "follower",
+        "health": "info",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.09Z",
+            "state": "follower",
+            "health": "info",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "let",
+        "component": "outpostlet",
+        "node_id": "node1",
+        "subject": "runtime/local-connectivity-domain",
+        "fact": "autonomy",
+        "state": "connected",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.058Z",
+            "state": "isolated",
+            "health": "degraded",
+            "detail": "domain=node1",
+            "source": "snapshot"
+          },
+          {
+            "node_time": "2026-12-08T17:32:23.494Z",
+            "state": "autonomous",
+            "health": "degraded",
+            "detail": "domain=node0,node1,node3"
+          },
+          {
+            "node_time": "2026-12-08T17:32:26.781Z",
+            "state": "connected",
+            "health": "ok"
+          }
+        ],
+        "outages": [
+          {
+            "start": "2026-12-08T17:32:13.058Z",
+            "end": "2026-12-08T17:32:26.781Z",
+            "duration_ms": 13723,
+            "recovered": true
+          }
+        ]
+      },
+      {
+        "layer": "let",
+        "component": "outpostlet",
+        "node_id": "node1",
+        "subject": "runtime/local-connectivity-domain",
+        "fact": "runtime_ready",
+        "state": "ready",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.058Z",
+            "state": "ready",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "let",
+        "component": "outpostlet",
+        "node_id": "node1",
+        "subject": "runtime/local-connectivity-domain",
+        "fact": "scheduling_active",
+        "state": "idle",
+        "health": "info",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.058Z",
+            "state": "idle",
+            "health": "info",
+            "detail": "phase=converging",
+            "source": "snapshot"
+          },
+          {
+            "node_time": "2026-12-08T17:32:23.494Z",
+            "state": "missing",
+            "health": "missing"
+          },
+          {
+            "node_time": "2026-12-08T17:32:26.781Z",
+            "state": "idle",
+            "health": "info",
+            "detail": "phase=converging"
+          }
+        ]
+      },
+      {
+        "layer": "let",
+        "component": "outpostlet",
+        "node_id": "node1",
+        "subject": "runtime/local-connectivity-domain",
+        "fact": "scheduling_role",
+        "state": "follower",
+        "health": "info",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.058Z",
+            "state": "follower",
+            "health": "info",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "let",
+        "component": "outpostlet",
+        "node_id": "node3",
+        "subject": "runtime/local-connectivity-domain",
+        "fact": "autonomy",
+        "state": "connected",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.085Z",
+            "state": "isolated",
+            "health": "degraded",
+            "detail": "domain=node3",
+            "source": "snapshot"
+          },
+          {
+            "node_time": "2026-12-08T17:32:24.222Z",
+            "state": "autonomous",
+            "health": "degraded",
+            "detail": "domain=node0,node1,node3"
+          },
+          {
+            "node_time": "2026-12-08T17:32:26.785Z",
+            "state": "connected",
+            "health": "ok"
+          }
+        ],
+        "outages": [
+          {
+            "start": "2026-12-08T17:32:13.085Z",
+            "end": "2026-12-08T17:32:26.785Z",
+            "duration_ms": 13700,
+            "recovered": true
+          }
+        ]
+      },
+      {
+        "layer": "let",
+        "component": "outpostlet",
+        "node_id": "node3",
+        "subject": "runtime/local-connectivity-domain",
+        "fact": "runtime_ready",
+        "state": "ready",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.085Z",
+            "state": "ready",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "let",
+        "component": "outpostlet",
+        "node_id": "node3",
+        "subject": "runtime/local-connectivity-domain",
+        "fact": "scheduling_active",
+        "state": "idle",
+        "health": "info",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.085Z",
+            "state": "idle",
+            "health": "info",
+            "detail": "phase=converging",
+            "source": "snapshot"
+          },
+          {
+            "node_time": "2026-12-08T17:32:24.222Z",
+            "state": "missing",
+            "health": "missing"
+          },
+          {
+            "node_time": "2026-12-08T17:32:26.785Z",
+            "state": "idle",
+            "health": "info",
+            "detail": "phase=converging"
+          }
+        ]
+      },
+      {
+        "layer": "let",
+        "component": "outpostlet",
+        "node_id": "node3",
+        "subject": "runtime/local-connectivity-domain",
+        "fact": "scheduling_role",
+        "state": "follower",
+        "health": "info",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.085Z",
+            "state": "leader",
+            "health": "info",
+            "source": "snapshot"
+          },
+          {
+            "node_time": "2026-12-08T17:32:26.785Z",
+            "state": "follower",
+            "health": "info"
+          }
+        ]
+      },
+      {
+        "layer": "let",
+        "component": "outpostlet",
+        "node_id": "node4",
+        "subject": "runtime/local-connectivity-domain",
+        "fact": "autonomy",
+        "state": "connected",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.103Z",
+            "state": "isolated",
+            "health": "degraded",
+            "detail": "domain=node4",
+            "source": "snapshot"
+          },
+          {
+            "node_time": "2026-12-08T17:32:24.632Z",
+            "state": "connected",
+            "health": "ok"
+          }
+        ],
+        "outages": [
+          {
+            "start": "2026-12-08T17:32:13.103Z",
+            "end": "2026-12-08T17:32:24.632Z",
+            "duration_ms": 11529,
+            "recovered": true
+          }
+        ]
+      },
+      {
+        "layer": "let",
+        "component": "outpostlet",
+        "node_id": "node4",
+        "subject": "runtime/local-connectivity-domain",
+        "fact": "runtime_ready",
+        "state": "ready",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.103Z",
+            "state": "ready",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "let",
+        "component": "outpostlet",
+        "node_id": "node4",
+        "subject": "runtime/local-connectivity-domain",
+        "fact": "scheduling_active",
+        "state": "scheduling",
+        "health": "info",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.103Z",
+            "state": "idle",
+            "health": "info",
+            "detail": "phase=converging",
+            "source": "snapshot"
+          },
+          {
+            "node_time": "2026-12-08T17:32:14.64Z",
+            "state": "scheduling",
+            "health": "info",
+            "detail": "phase=stable"
+          },
+          {
+            "node_time": "2026-12-08T17:32:24.632Z",
+            "state": "idle",
+            "health": "info",
+            "detail": "phase=converging"
+          },
+          {
+            "node_time": "2026-12-08T17:33:14.634Z",
+            "state": "scheduling",
+            "health": "info",
+            "detail": "phase=converging"
+          },
+          {
+            "node_time": "2026-12-08T17:33:24.656Z",
+            "state": "idle",
+            "health": "info",
+            "detail": "phase=converging"
+          },
+          {
+            "node_time": "2026-12-08T17:33:54.623Z",
+            "state": "scheduling",
+            "health": "info",
+            "detail": "phase=stable"
+          }
+        ]
+      },
+      {
+        "layer": "let",
+        "component": "outpostlet",
+        "node_id": "node4",
+        "subject": "runtime/local-connectivity-domain",
+        "fact": "scheduling_role",
+        "state": "leader",
+        "health": "info",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.103Z",
+            "state": "follower",
+            "health": "info",
+            "source": "snapshot"
+          },
+          {
+            "node_time": "2026-12-08T17:32:14.64Z",
+            "state": "leader",
+            "health": "info"
+          }
+        ]
+      },
+      {
+        "layer": "service",
+        "component": "outpostservice",
+        "node_id": "node0",
+        "subject": "service:echo (logical)",
+        "fact": "access",
+        "state": "reachable",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.072971531Z",
+            "state": "reachable",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "service",
+        "component": "outpostservice",
+        "node_id": "node0",
+        "subject": "service:echo (logical)",
+        "fact": "backend",
+        "state": "node0@127.0.0.1:19080",
+        "health": "info",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.072971531Z",
+            "state": "node0@127.0.0.1:19080",
+            "health": "info",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "service",
+        "component": "outpostservice",
+        "node_id": "node1",
+        "subject": "service:echo (logical)",
+        "fact": "access",
+        "state": "reachable",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.040392481Z",
+            "state": "reachable",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "service",
+        "component": "outpostservice",
+        "node_id": "node1",
+        "subject": "service:echo (logical)",
+        "fact": "backend",
+        "state": "node0@node0/echo",
+        "health": "info",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.040392481Z",
+            "state": "node0@node0/echo",
+            "health": "info",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "service",
+        "component": "outpostservice",
+        "node_id": "node3",
+        "subject": "service:echo (logical)",
+        "fact": "access",
+        "state": "reachable",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.063965723Z",
+            "state": "reachable",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "service",
+        "component": "outpostservice",
+        "node_id": "node3",
+        "subject": "service:echo (logical)",
+        "fact": "backend",
+        "state": "node0@node0/echo",
+        "health": "info",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.063965723Z",
+            "state": "node0@node0/echo",
+            "health": "info",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "service",
+        "component": "outpostservice",
+        "node_id": "node4",
+        "subject": "service:echo (logical)",
+        "fact": "access",
+        "state": "reachable",
+        "health": "ok",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.085371697Z",
+            "state": "reachable",
+            "health": "ok",
+            "source": "snapshot"
+          }
+        ]
+      },
+      {
+        "layer": "service",
+        "component": "outpostservice",
+        "node_id": "node4",
+        "subject": "service:echo (logical)",
+        "fact": "backend",
+        "state": "node0@node0/echo",
+        "health": "info",
+        "transitions": [
+          {
+            "node_time": "2026-12-08T17:32:13.085371697Z",
+            "state": "node0@node0/echo",
+            "health": "info",
+            "source": "snapshot"
+          }
+        ]
+      }
+    ],
+    "coverage": [
+      {
+        "node_id": "node0",
+        "net": "reported",
+        "mesh": "reported",
+        "let": "reported",
+        "service": "reported"
+      },
+      {
+        "node_id": "node1",
+        "net": "reported",
+        "mesh": "reported",
+        "let": "reported",
+        "service": "reported"
+      },
+      {
+        "node_id": "node3",
+        "net": "reported",
+        "mesh": "reported",
+        "let": "reported",
+        "service": "reported"
+      },
+      {
+        "node_id": "node4",
+        "net": "reported",
+        "mesh": "reported",
+        "let": "reported",
+        "service": "reported"
+      }
+    ]
+  }
+}
+
+# OutpostRange Judge Verdict
+
+Status: pass
+
+Events: 1275172
+
+## Violations
+
+- none
+
+## Notes
+
+- none
+
+## Diagnostics
+
+- entity_arrived_before_publish: 5
+- pod_binding_bound_not_active: 7
+- pod_binding_retiring_until_dematerialized: 1
+
+## SLOs
+
+- T_resched: unknown (not enough events to measure)
+- T_converge: unknown (not enough events to measure)
+- Entity_sync_p95: measured, no threshold 220551ms (600750 matched cross-node arrivals)
+- Batch_visibility_catchup_p99: pass 184ms (1411 visible, 0 complete hidden; nearest-rank pooled across all nodes)
+- Batch_visibility_catchup_p99.9: unknown 2203ms (1411 visible, 0 complete hidden; nearest-rank pooled across all nodes; reported only, not a criterion)
+- Batch_visibility_catchup_max: unknown 2561ms (1411 visible, 0 complete hidden; nearest-rank pooled across all nodes; per-batch ceiling judged separately)
+
+## Four-Layer Timeline
+
+Coverage per node (reported = four-layer facts, legacy_only = pre-four-layer events only, missing = no facts):
+
+| node | net | mesh | let | service |
+| --- | --- | --- | --- | --- |
+| node0 | reported | reported | reported | reported |
+| node1 | reported | reported | reported | reported |
+| node3 | reported | reported | reported | reported |
+| node4 | reported | reported | reported | reported |
+
+Tracks (layer node/component subject fact: state (health); missing marks measurements the producer did not provide):
+
+- net node0/outpostlet outpostlet.metadata local_ready: ready (ok)
+  - 2026-12-08T17:32:13.09Z ready
+- net node0/outpostlet outpostlet.metadata/peer:node1 caught_up: caught_up (ok)
+  - 2026-12-08T17:32:13.09Z caught_up
+- net node0/outpostlet outpostlet.metadata/peer:node3 caught_up: caught_up (ok)
+  - 2026-12-08T17:32:13.09Z caught_up
+- net node0/outpostlet outpostlet.metadata/peer:node4 caught_up: caught_up (ok)
+  - 2026-12-08T17:32:13.09Z caught_up
+- net node0/outpostnet peer:node1 peer_link: connected (ok)
+  - 2026-12-08T17:32:13.077291514Z connected
+- net node0/outpostnet peer:node3 peer_link: connected (ok)
+  - 2026-12-08T17:32:13.077291514Z connected
+- net node0/outpostnet peer:node4 peer_link: connected (ok)
+  - 2026-12-08T17:32:13.077291514Z connected
+- net node0/outpostservice peer:node1 peer_link: connected (ok)
+  - 2026-12-08T17:32:13.072971531Z connected
+- net node0/outpostservice peer:node3 peer_link: connected (ok)
+  - 2026-12-08T17:32:13.072971531Z connected
+- net node0/outpostservice peer:node4 peer_link: connected (ok)
+  - 2026-12-08T17:32:13.072971531Z connected
+- net node1/outpostlet outpostlet.metadata local_ready: ready (ok)
+  - 2026-12-08T17:32:13.058Z ready
+- net node1/outpostlet outpostlet.metadata/peer:node0 caught_up: caught_up (ok)
+  - 2026-12-08T17:32:13.058Z caught_up
+- net node1/outpostlet outpostlet.metadata/peer:node3 caught_up: caught_up (ok)
+  - 2026-12-08T17:32:13.058Z caught_up
+- net node1/outpostlet outpostlet.metadata/peer:node4 caught_up: caught_up (ok)
+  - 2026-12-08T17:32:13.058Z caught_up
+- net node1/outpostnet peer:node3 peer_link: connected (ok)
+  - 2026-12-08T17:32:13.040891372Z connected
+- net node1/outpostnet peer:node4 peer_link: connected (ok)
+  - 2026-12-08T17:32:13.040891372Z connected
+- net node1/outpostservice peer:node3 peer_link: connected (ok)
+  - 2026-12-08T17:32:13.040392481Z connected
+- net node1/outpostservice peer:node4 peer_link: connected (ok)
+  - 2026-12-08T17:32:13.040392481Z connected
+- net node3/outpostlet outpostlet.metadata local_ready: ready (ok)
+  - 2026-12-08T17:32:13.085Z ready
+- net node3/outpostlet outpostlet.metadata/peer:node0 caught_up: caught_up (ok)
+  - 2026-12-08T17:32:13.085Z caught_up
+- net node3/outpostlet outpostlet.metadata/peer:node1 caught_up: caught_up (ok)
+  - 2026-12-08T17:32:13.085Z caught_up
+- net node3/outpostlet outpostlet.metadata/peer:node4 caught_up: caught_up (ok)
+  - 2026-12-08T17:32:13.085Z caught_up
+- net node3/outpostnet peer:node4 peer_link: connected (ok)
+  - 2026-12-08T17:32:13.069236581Z connected
+- net node3/outpostservice peer:node4 peer_link: connected (ok)
+  - 2026-12-08T17:32:13.063965723Z connected
+- net node4/outpostlet outpostlet.metadata local_ready: ready (ok)
+  - 2026-12-08T17:32:13.103Z ready
+- net node4/outpostlet outpostlet.metadata/peer:node0 caught_up: caught_up (ok)
+  - 2026-12-08T17:32:13.103Z caught_up
+- net node4/outpostlet outpostlet.metadata/peer:node1 caught_up: caught_up (ok)
+  - 2026-12-08T17:32:13.103Z caught_up
+- net node4/outpostlet outpostlet.metadata/peer:node3 caught_up: caught_up (ok)
+  - 2026-12-08T17:32:13.103Z caught_up
+- mesh node0/outpostmesh outpostmesh.entities local_ready: ready (ok)
+  - 2026-12-08T17:32:13.077Z ready
+- mesh node0/outpostmesh outpostmesh.entities/peer:addr:node1 caught_up: caught_up (ok)
+  - 2026-12-08T17:32:13.077Z caught_up
+- mesh node0/outpostmesh outpostmesh.entities/peer:addr:node3 caught_up: caught_up (ok)
+  - 2026-12-08T17:32:13.077Z caught_up
+- mesh node0/outpostmesh outpostmesh.entities/peer:addr:node4 caught_up: caught_up (ok)
+  - 2026-12-08T17:32:13.077Z caught_up
+- mesh node0/outpostmesh service:entities service_ready: ready (ok)
+  - 2026-12-08T17:32:13.077Z ready
+- mesh node0/outpostmesh service:objects service_ready: ready (ok)
+  - 2026-12-08T17:32:13.077Z ready
+- mesh node0/outpostmesh service:tasks service_ready: ready (ok)
+  - 2026-12-08T17:32:13.077Z ready
+- mesh node1/outpostmesh outpostmesh.entities local_ready: ready (ok)
+  - 2026-12-08T17:32:13.041Z ready
+- mesh node1/outpostmesh outpostmesh.entities/peer:addr:node0 caught_up: caught_up (ok)
+  - 2026-12-08T17:32:13.041Z caught_up
+  - 2026-12-08T17:33:37.354Z lagging
+  - 2026-12-08T17:44:11.644Z caught_up
+  - outage 2026-12-08T17:33:37.354Z -> 2026-12-08T17:44:11.644Z recovered after 634290ms
+- mesh node1/outpostmesh outpostmesh.entities/peer:addr:node3 caught_up: caught_up (ok)
+  - 2026-12-08T17:32:13.041Z caught_up
+  - 2026-12-08T17:33:31.268Z lagging
+  - 2026-12-08T17:43:46.997Z caught_up
+  - outage 2026-12-08T17:33:31.268Z -> 2026-12-08T17:43:46.997Z recovered after 615729ms
+- mesh node1/outpostmesh outpostmesh.entities/peer:addr:node4 caught_up: caught_up (ok)
+  - 2026-12-08T17:32:13.041Z caught_up
+  - 2026-12-08T17:33:41.22Z lagging
+  - 2026-12-08T17:44:14.552Z caught_up
+  - outage 2026-12-08T17:33:41.22Z -> 2026-12-08T17:44:14.552Z recovered after 633332ms
+- mesh node1/outpostmesh service:entities service_ready: ready (ok)
+  - 2026-12-08T17:32:13.041Z ready
+- mesh node1/outpostmesh service:objects service_ready: ready (ok)
+  - 2026-12-08T17:32:13.041Z ready
+- mesh node1/outpostmesh service:tasks service_ready: ready (ok)
+  - 2026-12-08T17:32:13.041Z ready
+- mesh node3/outpostmesh outpostmesh.entities local_ready: ready (ok)
+  - 2026-12-08T17:32:13.064Z ready
+- mesh node3/outpostmesh outpostmesh.entities/peer:addr:node0 caught_up: caught_up (ok)
+  - 2026-12-08T17:32:13.064Z caught_up
+- mesh node3/outpostmesh outpostmesh.entities/peer:addr:node1 caught_up: caught_up (ok)
+  - 2026-12-08T17:32:13.064Z caught_up
+- mesh node3/outpostmesh outpostmesh.entities/peer:addr:node4 caught_up: caught_up (ok)
+  - 2026-12-08T17:32:13.064Z caught_up
+- mesh node3/outpostmesh service:entities service_ready: ready (ok)
+  - 2026-12-08T17:32:13.064Z ready
+- mesh node3/outpostmesh service:objects service_ready: ready (ok)
+  - 2026-12-08T17:32:13.064Z ready
+- mesh node3/outpostmesh service:tasks service_ready: ready (ok)
+  - 2026-12-08T17:32:13.064Z ready
+- mesh node4/outpostmesh outpostmesh.entities local_ready: ready (ok)
+  - 2026-12-08T17:32:13.089Z ready
+- mesh node4/outpostmesh outpostmesh.entities/peer:addr:node0 caught_up: caught_up (ok)
+  - 2026-12-08T17:32:13.089Z caught_up
+- mesh node4/outpostmesh outpostmesh.entities/peer:addr:node1 caught_up: caught_up (ok)
+  - 2026-12-08T17:32:13.089Z caught_up
+- mesh node4/outpostmesh outpostmesh.entities/peer:addr:node3 caught_up: caught_up (ok)
+  - 2026-12-08T17:32:13.089Z caught_up
+- mesh node4/outpostmesh service:entities service_ready: ready (ok)
+  - 2026-12-08T17:32:13.089Z ready
+- mesh node4/outpostmesh service:objects service_ready: ready (ok)
+  - 2026-12-08T17:32:13.089Z ready
+- mesh node4/outpostmesh service:tasks service_ready: ready (ok)
+  - 2026-12-08T17:32:13.089Z ready
+- let node0/outpostlet runtime/local-connectivity-domain autonomy: connected (ok)
+  - 2026-12-08T17:32:13.09Z isolated (domain=node0)
+  - 2026-12-08T17:32:23.817Z autonomous (domain=node0,node1,node3)
+  - 2026-12-08T17:32:26.696Z connected
+  - outage 2026-12-08T17:32:13.09Z -> 2026-12-08T17:32:26.696Z recovered after 13606ms
+- let node0/outpostlet runtime/local-connectivity-domain runtime_ready: ready (ok)
+  - 2026-12-08T17:32:13.09Z ready
+- let node0/outpostlet runtime/local-connectivity-domain scheduling_active: idle (info)
+  - 2026-12-08T17:32:13.09Z idle (phase=converging)
+  - 2026-12-08T17:32:23.817Z missing
+  - 2026-12-08T17:32:26.696Z idle (phase=converging)
+- let node0/outpostlet runtime/local-connectivity-domain scheduling_role: follower (info)
+  - 2026-12-08T17:32:13.09Z follower
+- let node1/outpostlet runtime/local-connectivity-domain autonomy: connected (ok)
+  - 2026-12-08T17:32:13.058Z isolated (domain=node1)
+  - 2026-12-08T17:32:23.494Z autonomous (domain=node0,node1,node3)
+  - 2026-12-08T17:32:26.781Z connected
+  - outage 2026-12-08T17:32:13.058Z -> 2026-12-08T17:32:26.781Z recovered after 13723ms
+- let node1/outpostlet runtime/local-connectivity-domain runtime_ready: ready (ok)
+  - 2026-12-08T17:32:13.058Z ready
+- let node1/outpostlet runtime/local-connectivity-domain scheduling_active: idle (info)
+  - 2026-12-08T17:32:13.058Z idle (phase=converging)
+  - 2026-12-08T17:32:23.494Z missing
+  - 2026-12-08T17:32:26.781Z idle (phase=converging)
+- let node1/outpostlet runtime/local-connectivity-domain scheduling_role: follower (info)
+  - 2026-12-08T17:32:13.058Z follower
+- let node3/outpostlet runtime/local-connectivity-domain autonomy: connected (ok)
+  - 2026-12-08T17:32:13.085Z isolated (domain=node3)
+  - 2026-12-08T17:32:24.222Z autonomous (domain=node0,node1,node3)
+  - 2026-12-08T17:32:26.785Z connected
+  - outage 2026-12-08T17:32:13.085Z -> 2026-12-08T17:32:26.785Z recovered after 13700ms
+- let node3/outpostlet runtime/local-connectivity-domain runtime_ready: ready (ok)
+  - 2026-12-08T17:32:13.085Z ready
+- let node3/outpostlet runtime/local-connectivity-domain scheduling_active: idle (info)
+  - 2026-12-08T17:32:13.085Z idle (phase=converging)
+  - 2026-12-08T17:32:24.222Z missing
+  - 2026-12-08T17:32:26.785Z idle (phase=converging)
+- let node3/outpostlet runtime/local-connectivity-domain scheduling_role: follower (info)
+  - 2026-12-08T17:32:13.085Z leader
+  - 2026-12-08T17:32:26.785Z follower
+- let node4/outpostlet runtime/local-connectivity-domain autonomy: connected (ok)
+  - 2026-12-08T17:32:13.103Z isolated (domain=node4)
+  - 2026-12-08T17:32:24.632Z connected
+  - outage 2026-12-08T17:32:13.103Z -> 2026-12-08T17:32:24.632Z recovered after 11529ms
+- let node4/outpostlet runtime/local-connectivity-domain runtime_ready: ready (ok)
+  - 2026-12-08T17:32:13.103Z ready
+- let node4/outpostlet runtime/local-connectivity-domain scheduling_active: scheduling (info)
+  - 2026-12-08T17:32:13.103Z idle (phase=converging)
+  - 2026-12-08T17:32:14.64Z scheduling (phase=stable)
+  - 2026-12-08T17:32:24.632Z idle (phase=converging)
+  - 2026-12-08T17:33:14.634Z scheduling (phase=converging)
+  - 2026-12-08T17:33:24.656Z idle (phase=converging)
+  - 2026-12-08T17:33:54.623Z scheduling (phase=stable)
+- let node4/outpostlet runtime/local-connectivity-domain scheduling_role: leader (info)
+  - 2026-12-08T17:32:13.103Z follower
+  - 2026-12-08T17:32:14.64Z leader
+- service node0/outpostservice service:echo (logical) access: reachable (ok)
+  - 2026-12-08T17:32:13.072971531Z reachable
+- service node0/outpostservice service:echo (logical) backend: node0@127.0.0.1:19080 (info)
+  - 2026-12-08T17:32:13.072971531Z node0@127.0.0.1:19080
+- service node1/outpostservice service:echo (logical) access: reachable (ok)
+  - 2026-12-08T17:32:13.040392481Z reachable
+- service node1/outpostservice service:echo (logical) backend: node0@node0/echo (info)
+  - 2026-12-08T17:32:13.040392481Z node0@node0/echo
+- service node3/outpostservice service:echo (logical) access: reachable (ok)
+  - 2026-12-08T17:32:13.063965723Z reachable
+- service node3/outpostservice service:echo (logical) backend: node0@node0/echo (info)
+  - 2026-12-08T17:32:13.063965723Z node0@node0/echo
+- service node4/outpostservice service:echo (logical) access: reachable (ok)
+  - 2026-12-08T17:32:13.085371697Z reachable
+- service node4/outpostservice service:echo (logical) backend: node0@node0/echo (info)
+  - 2026-12-08T17:32:13.085371697Z node0@node0/echo

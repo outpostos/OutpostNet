@@ -179,8 +179,8 @@ func TestEgressEightMiBQueueRejectsWithoutDroppingAcceptedChunks(t *testing.T) {
 	}
 }
 
-// Each reachable peer must rotate within its own class. Higher-priority
-// traffic to another peer must not repeatedly restart the P2 rotation.
+// Each reachable peer must progress within its own class. Higher-priority
+// traffic to another peer must not repeatedly restart the P2 selection.
 func TestEgressP2PeerProgressWithP1OnAnotherPeer(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
@@ -239,8 +239,7 @@ func TestEgressSmallP1ProgressWithP2OnAnotherPeer(t *testing.T) {
 	t.Logf("8KiB P1 completed in %s; samples=%+v", time.Since(start), s.Samples())
 }
 
-// A provided frame remains demand while its connection/TLS session is being
-// prepared. Only ready chunks get permits; other peers use the setup interval.
+// Setup is submitted but ineligible; only ready chunks enter the share window.
 func TestEgressP1ShareDuringConnectionPreparation(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 1300*time.Millisecond)
 	defer cancel()
@@ -296,6 +295,85 @@ func TestEgressP1ShareDuringConnectionPreparation(t *testing.T) {
 		t.Fatalf("provided P1 lost its share during setup: %d/%d", p1, total)
 	}
 	t.Logf("P1=%d total=%d share=%.4f with 200ms setup", p1, total, float64(p1)/float64(total))
+}
+
+// D8 ruling 4: P3 uses the setup interval without entering P1's eligible
+// share window or earning catch-up credit. The eligible window still gets 30%.
+func TestEgressP1ShareAfterP3DuringConnectionPreparation(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
+	defer cancel()
+	s, err := peer.NewScheduler(ctx, peer.EgressConfig{BytesPerSecond: 524288, ChunkBytes: 4096, P1Percent: 30})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := peer.Serve(ctx, ln, nil, func(context.Context, peer.Request) ([]byte, error) { return []byte("remote-ack"), nil }, nil)
+	defer srv.Close()
+	dialing, ready := make(chan struct{}), make(chan struct{})
+	wire := &peer.Client{Egress: s, Dial: func(ctx context.Context, _ string) (net.Conn, error) {
+		close(dialing)
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-ready:
+		}
+		return (&net.Dialer{}).DialContext(ctx, "tcp", ln.Addr().String())
+	}}
+	var wg sync.WaitGroup
+	defer func() { cancel(); wg.Wait() }()
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		_, _ = wire.Message(ctx, "d", "page", peer.P1, make([]byte, 768<<10))
+	}()
+	select {
+	case <-dialing:
+	case <-ctx.Done():
+		t.Fatal("P1 did not start dialing")
+	}
+	setupStart := time.Now()
+	if _, err := s.Wrap(ctx, "bulk", "bulk", peer.P3, &chunkSink{}).Write(make([]byte, 256<<10)); err != nil {
+		t.Fatal(err)
+	}
+	setupElapsed := time.Since(setupStart)
+	for _, v := range s.Samples() {
+		if v.Class == peer.P1 && (v.P1SubmittedIneligible < setupElapsed || v.P1SubmittedIneligibleMax < setupElapsed) {
+			t.Fatalf("ongoing setup wait not observed: delay=%s sample=%+v", setupElapsed, v)
+		}
+		if v.BytesWhileP1Backlogged != 0 {
+			t.Fatalf("setup bytes entered eligible window: %+v", v)
+		}
+	}
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		_, _ = s.Wrap(ctx, "b", "page", peer.P2, &chunkSink{}).Write(make([]byte, 8<<20))
+	}()
+	close(ready)
+	for {
+		var total, p1 uint64
+		for _, v := range s.Samples() {
+			total += v.BytesWhileP1Backlogged
+			if v.Class == peer.P1 {
+				p1 += v.BytesWhileP1Backlogged
+			}
+		}
+		if total >= 512<<10 {
+			if float64(p1+4096) < .3*float64(total) {
+				t.Fatalf("eligible P1 lost share: P1=%d total=%d", p1, total)
+			}
+			t.Logf("P1=%d total=%d share=%.4f after 256KiB P3 during setup; setup_delay=%s samples=%+v", p1, total, float64(p1)/float64(total), setupElapsed, s.Samples())
+			break
+		}
+		select {
+		case <-ctx.Done():
+			t.Fatal(ctx.Err())
+		case <-time.After(time.Millisecond):
+		}
+	}
 }
 
 func TestEgressFailedPreparationDoesNotBankCredit(t *testing.T) {

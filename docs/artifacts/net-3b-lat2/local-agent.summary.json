@@ -1,0 +1,106 @@
+{
+  "sample_count": 418,
+  "failures": [
+    {
+      "package": "github.com/outpostos/OutpostNet/internal/agent",
+      "test": "TestPeerBackloggedPagesAtRangeCapacity"
+    },
+    {
+      "package": "github.com/outpostos/OutpostNet/internal/agent",
+      "test": "TestPeerBackloggedPagesWithSamePeerExchanges"
+    },
+    {
+      "package": "github.com/outpostos/OutpostNet/internal/agent",
+      "test": null
+    },
+    {
+      "package": "github.com/outpostos/OutpostNet/pkg/tunnel",
+      "test": "TestServerStreamFallbackRelay"
+    },
+    {
+      "package": "github.com/outpostos/OutpostNet/pkg/tunnel",
+      "test": "TestIntegrationMultiServiceConcurrent"
+    },
+    {
+      "package": "github.com/outpostos/OutpostNet/pkg/tunnel",
+      "test": null
+    }
+  ],
+  "passed_packages": 24,
+  "latency_violations": [
+    {
+      "test": "TestPeerBackloggedPagesAtRangeCapacity",
+      "class": "P1",
+      "producer": 2,
+      "sequence": 0,
+      "wall_ns": 1392188034,
+      "result": "remote-response"
+    },
+    {
+      "test": "TestPeerBackloggedPagesAtRangeCapacity",
+      "class": "P1",
+      "producer": 1,
+      "sequence": 0,
+      "wall_ns": 1351414739,
+      "result": "remote-response"
+    },
+    {
+      "test": "TestPeerBackloggedPagesAtRangeCapacity",
+      "class": "P0",
+      "producer": 0,
+      "sequence": 1,
+      "wall_ns": 937287434,
+      "result": "remote-response"
+    },
+    {
+      "test": "TestPeerBackloggedPagesAtRangeCapacity",
+      "class": "P1",
+      "producer": 0,
+      "sequence": 0,
+      "wall_ns": 1728675271,
+      "result": "remote-response"
+    },
+    {
+      "test": "TestPeerBackloggedPagesWithSamePeerExchanges",
+      "class": "P1",
+      "producer": 0,
+      "sequence": 10,
+      "wall_ns": 1285297349,
+      "result": "remote-response"
+    }
+  ],
+  "P0_max_ms": 937.287434,
+  "P1_max_ms": 1728.675271,
+  "shares": {
+    "TestPeerBackloggedPagesAtRangeCapacity": 0.318762384777359,
+    "TestPeerBackloggedPagesWithSamePeerExchanges": 0.3016637326017065
+  },
+  "min_share_percent": 30.166373260170648,
+  "completions": {
+    "TestPeerBackloggedPagesAtRangeCapacity": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "TestPeerBackloggedPagesWithSamePeerExchanges": [
+      2,
+      2,
+      1,
+      1
+    ],
+    "TestEgressBackloggedLargePages": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "tests_jsonl_sha256": "0e94a891ceb0e6bba2a5dcbf67c7aa73007d8f6c50fa5f2fc6cf28f883c430e9",
+  "samples_file": "local-agent.samples.jsonl.gz",
+  "samples_gzip_sha256": "f3a9b2034be4c4f8c3e45319e4db15ab11c1547c895e9a3a6a7bbd17f7269263",
+  "sanitized_log_file": "local-agent.tests.jsonl.gz",
+  "sanitized_log_sha256": "a7ab95ad39ebbbce4c92d4cb5921d0af21c274af97e979199319394cd4de9145",
+  "suite_completed": true,
+  "timing_verdict": "invalid"
+}

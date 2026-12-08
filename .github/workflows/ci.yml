@@ -1,6 +1,15 @@
 name: CI
 
 on:
+  workflow_dispatch:
+    inputs:
+      qualification:
+        description: 'Fixed qualification batch (no retries)'
+        type: choice
+        options: [agent-ten, share-stress]
+        default: agent-ten
+  schedule:
+    - cron: '17 8 * * *'
   push:
     branches: [main]
   pull_request:
@@ -8,13 +17,18 @@ on:
 
 jobs:
   ci:
-    name: Build & Test
+    if: inputs.qualification != 'share-stress'
+    name: Build & Test (${{ matrix.goos }}, ${{ matrix.goarch }}, ${{ matrix.transport }}, attempt ${{ matrix.attempt }})
     runs-on: ubuntu-latest
     strategy:
+      # One HTTP + one agent job per PR. Manual/nightly qualification runs
+      # exactly ten full agent jobs; keep failures and never retry a sibling.
+      fail-fast: false
       matrix:
         goos: [linux]
         goarch: [amd64]
-        transport: [http, agent]
+        transport: ${{ fromJSON((github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && '["agent"]' || '["http", "agent"]') }}
+        attempt: ${{ fromJSON((github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && '[1,2,3,4,5,6,7,8,9,10]' || '[1]') }}
 
     steps:
       - name: Checkout
@@ -67,11 +81,20 @@ jobs:
       - name: Format check
         run: make fmt && git diff --exit-code
 
+      - name: Local gate classification tests
+        run: python3 -m unittest discover -s hack -p "test_*.py" -v
+
+      - name: Build all packages
+        run: go build ./...
+
       - name: Vet
         run: make vet
 
       - name: Test (race)
-        run: make test
+        shell: bash
+        run: |
+          set -o pipefail
+          go test -race -count=1 -p 1 -json ./... | tee "$RUNNER_TEMP/tests.jsonl"
         env:
           OUTPOSTNET_TEST_TRANSPORT: ${{ matrix.transport }}
 
@@ -80,3 +103,93 @@ jobs:
         env:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
+
+      - name: Retain all test samples and failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tests-${{ matrix.transport }}-${{ matrix.attempt }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/tests.jsonl
+          if-no-files-found: error
+          retention-days: 90
+
+  share-stress:
+    if: github.event_name == 'workflow_dispatch' && inputs.qualification == 'share-stress'
+    name: P1 share stress (${{ matrix.mode }}, 2000 attempts)
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        mode: [normal, contended]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Configure private Go module access
+        env:
+          OUTPOSTRANGE_DEPLOY_KEY: ${{ secrets.OUTPOSTRANGE_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${OUTPOSTRANGE_DEPLOY_KEY:-}" ]; then
+            echo "::error::secret OUTPOSTRANGE_DEPLOY_KEY is empty or unavailable (fork PRs do not receive secrets). It must hold the private half of the read-only deploy key on outpostos/OutpostRange." >&2
+            exit 1
+          fi
+          install -d -m 700 ~/.ssh
+          ( umask 077; printf '%s\n' "$OUTPOSTRANGE_DEPLOY_KEY" > ~/.ssh/outpostrange_deploy_key )
+          # GitHub official SSH host keys (pinned, no ssh-keyscan TOFU). Source:
+          # https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints
+          cat > ~/.ssh/known_hosts_github <<'KNOWN_HOSTS'
+          github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+          github.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg=
+          github.com ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCj7ndNxQowgcQnjshcLrqPEiiphnt+VTTvDP6mHBL9j1aNUkY4Ue1gvwnGLVlOhGeYrnZaMgRK6+PKCUXaDbC7qtbW8gIkhL7aGCsOr/C56SJMy/BCZfxd1nWzAOxSDPgVsmerOBYfNqltV9/hWCqBywINIR+5dIg6JTJ72pcEpEjcYgXkE2YEFXV1JHnsKgbLWNlhScqb2UmyRkQyytRLtL+38TGxkxCflmO+5Z8CSSNY7GidjMIZ7Q4zMjA2n1nGrlTDkzwDCsw+wqFPGQA179cnfGWOWRVruj16z6XyvxvjJwbz0wQZ75XK5tKSb7FNyeIEs4TT4jk+S4dhPeAUC5y+bDYirYgM4GC7uEnztnZyaVWQ7B381AK4Qdrwt51ZqExKbQpTUNn+EjqoTwvqNj4kqx5QUCI0ThS/YkOxJCXmPUWZbhjpCg56i+2aB6CmK2JGhn57K5mj0MNdBXA4/WnwH6XoPWJzK5Nyu2zB3nAZp+S5hpQs+p1vN1/wsjk=
+          KNOWN_HOSTS
+          chmod 600 ~/.ssh/known_hosts_github
+          {
+            echo "Host github-outpostrange"
+            echo "  HostName github.com"
+            echo "  User git"
+            echo "  IdentityFile ~/.ssh/outpostrange_deploy_key"
+            echo "  IdentitiesOnly yes"
+            echo "  UserKnownHostsFile ~/.ssh/known_hosts_github"
+            echo "  StrictHostKeyChecking yes"
+          } >> ~/.ssh/config
+          chmod 600 ~/.ssh/config
+          git config --global url."git@github-outpostrange:outpostos/OutpostRange".insteadOf "https://github.com/outpostos/OutpostRange"
+          echo "GOPRIVATE=github.com/outpostos" >> "$GITHUB_ENV"
+          echo "GONOSUMDB=github.com/outpostos" >> "$GITHUB_ENV"
+
+
+      - name: Fixed 2000-count race stress
+        shell: bash
+        env:
+          STRESS_MODE: ${{ matrix.mode }}
+        run: |
+          set -euo pipefail
+          { nproc; uptime; go version; } | tee "$RUNNER_TEMP/runner.txt"
+          tests='^(TestEgressP1ShareAfterP3DuringConnectionPreparation|TestEgressP1SetupCreditSurvivesEmptyReadyQueue|TestEgressP1SetupDoesNotEarnCredit)$'
+          if [ "$STRESS_MODE" = contended ]; then
+            cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
+            taskset -c "$cpu" python3 -c 'while True: pass' &
+            burner=$!
+            trap 'kill "$burner" 2>/dev/null || true; wait "$burner" 2>/dev/null || true' EXIT
+            GOMAXPROCS=1 taskset -c "$cpu" go test -race -count=2000 -timeout=150m -p 1 -json ./pkg/peer -run "$tests" | tee "$RUNNER_TEMP/stress.jsonl"
+          else
+            go test -race -count=2000 -timeout=150m -p 1 -json ./pkg/peer -run "$tests" | tee "$RUNNER_TEMP/stress.jsonl"
+          fi
+
+      - name: Retain every stress attempt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: share-stress-${{ matrix.mode }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/stress.jsonl
+            ${{ runner.temp }}/runner.txt
+          if-no-files-found: error
+          retention-days: 90

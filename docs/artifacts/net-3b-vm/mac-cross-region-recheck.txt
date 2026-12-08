@@ -1,0 +1,40 @@
+=== RUN   TestCrossRegionEndToEnd
+    cross_region_test.go:26: echo server on 127.0.0.1:58374
+2026/12/07 16:54:43 INFO agent starting tunnels=1 exports=1 imports=0
+2026/12/07 16:54:43 INFO metrics server started addr=127.0.0.1:58376
+2026/12/07 16:54:43 INFO config persisted version=1 path=<tmp>
+2026/12/07 16:54:43 INFO added route tunnel=server listen_addr=127.0.0.1:0 remote_region=edge-a service=echo-svc addr=127.0.0.1:58374
+2026/12/07 16:54:43 INFO tunnel server listening tunnel=server listen_addr=127.0.0.1:0 remote_region=edge-a addr=127.0.0.1:50503
+2026/12/07 16:54:43 INFO tunnel server started tunnel=server listen_addr=127.0.0.1:0 remote_region=edge-a addr=127.0.0.1:50503
+2026/12/07 16:54:43 INFO agent ready health_addr=127.0.0.1:58375
+    cross_region_test.go:52: Agent A (cloud) ready
+2026/12/07 16:54:43 INFO agent starting tunnels=1 exports=0 imports=1
+2026/12/07 16:54:43 INFO metrics server started addr=127.0.0.1:58379
+2026/12/07 16:54:43 INFO config persisted version=1 path=<tmp>
+2026/12/07 16:54:43 INFO tunnel state changed remote=cloud state=connecting
+2026/12/07 16:54:43 INFO tunnel state changed remote=cloud state=connected
+2026/12/07 16:54:43 INFO managed client connected tunnel=client remote=cloud addr=127.0.0.1:50503
+2026/12/07 16:54:43 INFO tunnel client connected remote_region=cloud addr=127.0.0.1:50503
+2026/12/07 16:54:43 INFO agent ready health_addr=127.0.0.1:58378
+2026/12/07 16:54:43 INFO serving service entry service="echo-svc via region cloud" listen=127.0.0.1:0
+2026/12/07 16:54:43 INFO accepted connection tunnel=server listen_addr=127.0.0.1:0 remote_region=edge-a remote=127.0.0.1:57576
+    cross_region_test.go:80: Agent B (edge) ready
+=== RUN   TestCrossRegionEndToEnd/SC-1_CrossRegionConnectivity
+    cross_region_test.go:99: cross-region echo successful
+=== RUN   TestCrossRegionEndToEnd/SC-2_SingleTunnelMultiStream
+    cross_region_test.go:139: 10 concurrent streams through single tunnel successful
+=== RUN   TestCrossRegionEndToEnd/LargeDataTransfer
+    cross_region_test.go:165: transferred 262144 bytes through cross-region tunnel
+2026/12/07 16:54:43 INFO agent shutting down
+2026/12/07 16:54:43 INFO graceful shutdown initiated tunnel=client remote=cloud timeout=5s
+2026/12/07 16:54:43 INFO all streams completed, closing connection tunnel=client remote=cloud
+2026/12/07 16:54:43 INFO agent shutting down
+2026/12/07 16:54:43 INFO tunnel state changed remote=cloud state=disconnected
+2026/12/07 16:54:43 INFO all tunnels stopped
+2026/12/07 16:54:43 INFO all tunnels stopped
+--- PASS: TestCrossRegionEndToEnd (0.09s)
+    --- PASS: TestCrossRegionEndToEnd/SC-1_CrossRegionConnectivity (0.00s)
+    --- PASS: TestCrossRegionEndToEnd/SC-2_SingleTunnelMultiStream (0.01s)
+    --- PASS: TestCrossRegionEndToEnd/LargeDataTransfer (0.03s)
+PASS
+ok  	github.com/outpostos/OutpostNet/internal/agent	2.225s

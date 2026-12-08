@@ -1,0 +1,13 @@
+=== RUN   TestPeerBackloggedPagesWithSamePeerExchanges
+    egress_progress_test.go:155: background d: "" read unix -><tmp> use of closed network connection
+    egress_progress_test.go:155: background d: "" read unix -><tmp> use of closed network connection
+    egress_progress_test.go:191: producer 2 class 2 after 30.009637219s: "" read unix -><tmp> use of closed network connection
+    egress_progress_test.go:191: producer 3 class 2 after 30.011163205s: "" read unix -><tmp> use of closed network connection
+    egress_progress_test.go:32: producer 2 completed no remote exchanges
+    egress_progress_test.go:32: producer 3 completed no remote exchanges
+    egress_progress_test.go:32: P0 max=28.388346ms small P1 max=507.014255ms P1 backlogged share=0.3021 P1=6309026 total=20883172 all bytes=20903652 remote P3 bytes=24576
+    egress_progress_test.go:32: remote completions=[2 2 0 0], samples=[{Peer:b Class:1 Bytes:53 Messages:1 Chunks:2 Failures:0 Downgraded:0 BytesWhileP1Backlogged:53} {Peer:b Class:2 Bytes:5673279 Messages:5 Chunks:1396 Failures:0 Downgraded:0 BytesWhileP1Backlogged:5669183} {Peer:c Class:1 Bytes:53 Messages:1 Chunks:2 Failures:0 Downgraded:0 BytesWhileP1Backlogged:53} {Peer:c Class:2 Bytes:5677375 Messages:5 Chunks:1397 Failures:0 Downgraded:0 BytesWhileP1Backlogged:5673279} {Peer:d Class:0 Bytes:12212 Messages:172 Chunks:344 Failures:0 Downgraded:0 BytesWhileP1Backlogged:12212} {Peer:d Class:1 Bytes:6309079 Messages:83 Chunks:1656 Failures:0 Downgraded:0 BytesWhileP1Backlogged:6309079} {Peer:d Class:2 Bytes:3223568 Messages:0 Chunks:791 Failures:0 Downgraded:0 BytesWhileP1Backlogged:3219472} {Peer:d Class:3 Bytes:24643 Messages:1 Chunks:8 Failures:0 Downgraded:0 BytesWhileP1Backlogged:0}]
+--- FAIL: TestPeerBackloggedPagesWithSamePeerExchanges (45.13s)
+FAIL
+FAIL	github.com/outpostos/OutpostNet/internal/agent	45.980s
+FAIL

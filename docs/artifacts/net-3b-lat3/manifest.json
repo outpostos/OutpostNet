@@ -1,0 +1,342 @@
+{
+  "scope": "NET-3B-LAT3; architect ruling 3 only",
+  "status": "blocked; no qualification claimed",
+  "baseline_head": "4461c88a379ffb0f7c5abe6e137b2b4217763909",
+  "runs": {
+    "after-contention": {
+      "started": 435,
+      "completed": 434,
+      "failed": 0,
+      "failure_rate_of_completed": 0.0,
+      "failure_tests": [],
+      "interrupted": true,
+      "complete_2000": false,
+      "share_assertions": []
+    },
+    "after-normal": {
+      "started": 481,
+      "completed": 480,
+      "failed": 31,
+      "failure_rate_of_completed": 0.06458333333333334,
+      "failure_tests": [
+        "TestEgressP1ShareAfterP3DuringConnectionPreparation"
+      ],
+      "interrupted": true,
+      "complete_2000": false,
+      "share_assertions": [
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=49156 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=143364 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=131076 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=143364 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=110596 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=110596 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=139268 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=40964 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=77828 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=4100 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=65540 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=81924 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=135172 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=36868 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=94212 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=114692 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=73732 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=122884 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=131076 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=106500 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=139268 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=147460 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=151556 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=131076 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=131076 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=73732 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=147460 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=126980 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=126980 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=98308 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=102404 total=524292"
+      ]
+    },
+    "before-contention": {
+      "started": 595,
+      "completed": 594,
+      "failed": 2,
+      "failure_rate_of_completed": 0.003367003367003367,
+      "failure_tests": [
+        "TestEgressP1ShareAfterP3DuringConnectionPreparation"
+      ],
+      "interrupted": true,
+      "complete_2000": false,
+      "share_assertions": [
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=77828 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=77828 total=524292"
+      ]
+    },
+    "before-normal": {
+      "started": 671,
+      "completed": 670,
+      "failed": 38,
+      "failure_rate_of_completed": 0.056716417910447764,
+      "failure_tests": [
+        "TestEgressP1ShareAfterP3DuringConnectionPreparation"
+      ],
+      "interrupted": true,
+      "complete_2000": false,
+      "share_assertions": [
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=81924 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=73732 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=143364 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=114692 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=77828 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=53252 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=147460 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=143364 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=53252 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=114692 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=98308 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=135172 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=69636 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=135172 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=49156 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=114692 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=4 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=98308 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=135172 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=114692 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=16388 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=122884 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=118788 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=143364 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=151556 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=110596 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=139268 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=90116 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=151556 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=77828 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=114692 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=147460 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=65540 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=118788 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=114692 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=135172 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=49156 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=135172 total=524292"
+      ]
+    },
+    "local-agent": {
+      "started": 371,
+      "completed": 370,
+      "failed": 5,
+      "failure_rate_of_completed": 0.013513513513513514,
+      "failure_tests": [
+        "TestPeerBackloggedPagesAtRangeCapacity",
+        "TestPeerBackloggedPagesWithSamePeerExchanges",
+        "TestTimeReadyLocalDwellResets",
+        "TestTimeReadyLocalDwellResets/query_failure",
+        "TestTimeReadyOrphan"
+      ],
+      "interrupted": true,
+      "complete_2000": false,
+      "share_assertions": []
+    },
+    "probe-credit": {
+      "started": 200,
+      "completed": 200,
+      "failed": 15,
+      "failure_rate_of_completed": 0.075,
+      "failure_tests": [
+        "TestEgressP1ShareAfterP3DuringConnectionPreparation"
+      ],
+      "interrupted": false,
+      "complete_2000": false,
+      "share_assertions": [
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=98308 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=102404 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=65540 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=94212 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=94212 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=106500 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=126980 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=118788 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=110596 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=135172 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=126980 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=135172 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=151556 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=139268 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=110596 total=524292"
+      ]
+    },
+    "probe-dispatch": {
+      "started": 10,
+      "completed": 10,
+      "failed": 0,
+      "failure_rate_of_completed": 0.0,
+      "failure_tests": [],
+      "interrupted": false,
+      "complete_2000": false,
+      "share_assertions": []
+    },
+    "probe-summary": {
+      "started": 200,
+      "completed": 200,
+      "failed": 6,
+      "failure_rate_of_completed": 0.03,
+      "failure_tests": [
+        "TestEgressP1ShareAfterP3DuringConnectionPreparation"
+      ],
+      "interrupted": false,
+      "complete_2000": false,
+      "share_assertions": [
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=122884 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=139268 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=143364 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=114692 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=49156 total=524292",
+        "egress_progress_test.go:357: P3 during P1 setup lost share credit: P1=151556 total=524292"
+      ]
+    }
+  },
+  "files": [
+    {
+      "file": "after-contention.jsonl.gz",
+      "bytes": 14910,
+      "original_sha256": "a3c21f62f79821e303eeed6faa7331f30d4b589c6275673b8641156bb4611bbb",
+      "sanitized_sha256": "a3c21f62f79821e303eeed6faa7331f30d4b589c6275673b8641156bb4611bbb",
+      "file_sha256": "a1d029de378cec5b74854f17766e3d7aed987f0e0b1e09a0020879f8accc9623"
+    },
+    {
+      "file": "after-contention.meta.json.gz",
+      "bytes": 6333,
+      "original_sha256": "24e65ded589177059e2eaa9c049c5289c7dc5d8dded678416017465d5c99f6e1",
+      "sanitized_sha256": "24e65ded589177059e2eaa9c049c5289c7dc5d8dded678416017465d5c99f6e1",
+      "file_sha256": "0b772b20f98bab3a26f2dee64a8e92fe2b32c8e793844811e3ded5418ad83b7f"
+    },
+    {
+      "file": "after-normal.jsonl.gz",
+      "bytes": 16481,
+      "original_sha256": "5a8e59338058badf6f13ff1eb21ed356f4145daa318e842c4d7c0ca6e38859e8",
+      "sanitized_sha256": "5a8e59338058badf6f13ff1eb21ed356f4145daa318e842c4d7c0ca6e38859e8",
+      "file_sha256": "a86b91bfdeb3cad9b73f773a855490cb62f954e74fbce6029b4956bf3dbce05d"
+    },
+    {
+      "file": "after-normal.load.json.gz",
+      "bytes": 7032,
+      "original_sha256": "369d5ad1e5fa6d5fe56ba74ab301afd3929f6a95f0d4410e79d633f375deed4d",
+      "sanitized_sha256": "369d5ad1e5fa6d5fe56ba74ab301afd3929f6a95f0d4410e79d633f375deed4d",
+      "file_sha256": "7aa00b49cad9e4c679a8cb03ea62ba759d48d00060949d6639d2fb50f6324b26"
+    },
+    {
+      "file": "before-contention.jsonl.gz",
+      "bytes": 20205,
+      "original_sha256": "43a454ccd96e4e1f783604aec879cd2d8842ec236f760990a8eb46ad4c297069",
+      "sanitized_sha256": "43a454ccd96e4e1f783604aec879cd2d8842ec236f760990a8eb46ad4c297069",
+      "file_sha256": "7f3fa9d42be3a846ff5a97630f44a12a0ca22227cbf9004b8b9793940d2bb33f"
+    },
+    {
+      "file": "before-contention.meta.json.gz",
+      "bytes": 8250,
+      "original_sha256": "f473da191e35745ed0de2874e9919f922e1883f178deb04a6102fdf0dad96863",
+      "sanitized_sha256": "f473da191e35745ed0de2874e9919f922e1883f178deb04a6102fdf0dad96863",
+      "file_sha256": "f0f88f00170b7d2054060a94c0d6556ae981e8124ee96ca10a27487a4b8b1329"
+    },
+    {
+      "file": "before-normal.jsonl.gz",
+      "bytes": 22665,
+      "original_sha256": "aa1ccfc7f5883c49c39ab4c0d4a25d86d05391c8ed8bd718cc0b39ca44a06c7b",
+      "sanitized_sha256": "aa1ccfc7f5883c49c39ab4c0d4a25d86d05391c8ed8bd718cc0b39ca44a06c7b",
+      "file_sha256": "5c4928682ab60e4bab428f203421fb52852a2e4fa1029902e4133870787d8d47"
+    },
+    {
+      "file": "deterministic-green-final.txt",
+      "bytes": 4458,
+      "original_sha256": "80a4dc898cd33c0bedc8c9437a909fb99f2da2737d960e1c77ec5885081d8e6e",
+      "sanitized_sha256": "80a4dc898cd33c0bedc8c9437a909fb99f2da2737d960e1c77ec5885081d8e6e",
+      "file_sha256": "80a4dc898cd33c0bedc8c9437a909fb99f2da2737d960e1c77ec5885081d8e6e"
+    },
+    {
+      "file": "deterministic-green.txt",
+      "bytes": 4458,
+      "original_sha256": "200503c0f6f2dd3fbd301181baff2b68fe5a2d09cd177d2c4e9d2a915efe57be",
+      "sanitized_sha256": "200503c0f6f2dd3fbd301181baff2b68fe5a2d09cd177d2c4e9d2a915efe57be",
+      "file_sha256": "200503c0f6f2dd3fbd301181baff2b68fe5a2d09cd177d2c4e9d2a915efe57be"
+    },
+    {
+      "file": "deterministic-red.txt",
+      "bytes": 286,
+      "original_sha256": "09b80c9c52fbfa31d7b3e8067fad8cf96be6d6e1b2030e65ae822ec52ec5c5ff",
+      "sanitized_sha256": "09b80c9c52fbfa31d7b3e8067fad8cf96be6d6e1b2030e65ae822ec52ec5c5ff",
+      "file_sha256": "09b80c9c52fbfa31d7b3e8067fad8cf96be6d6e1b2030e65ae822ec52ec5c5ff"
+    },
+    {
+      "file": "late-readiness-diagnostic.go.txt",
+      "bytes": 3447,
+      "original_sha256": "d25c0d2a77fbb3275f35844ac5d1941e5014acb3e0c376dde29b1605dd80ca23",
+      "sanitized_sha256": "d25c0d2a77fbb3275f35844ac5d1941e5014acb3e0c376dde29b1605dd80ca23",
+      "file_sha256": "d25c0d2a77fbb3275f35844ac5d1941e5014acb3e0c376dde29b1605dd80ca23"
+    },
+    {
+      "file": "late-readiness-diagnostic.txt",
+      "bytes": 379,
+      "original_sha256": "8dc7253eab61f74bb34d3ad1735d48d27305c512a3bc3b6fadbf6f2b281f8cfa",
+      "sanitized_sha256": "8dc7253eab61f74bb34d3ad1735d48d27305c512a3bc3b6fadbf6f2b281f8cfa",
+      "file_sha256": "8dc7253eab61f74bb34d3ad1735d48d27305c512a3bc3b6fadbf6f2b281f8cfa"
+    },
+    {
+      "file": "local-agent.jsonl.gz",
+      "bytes": 87262,
+      "original_sha256": "95f836759cd30d76d0d382e8fc812c8963e317f8852096ae5e13b6ff62f33e9b",
+      "sanitized_sha256": "95f836759cd30d76d0d382e8fc812c8963e317f8852096ae5e13b6ff62f33e9b",
+      "file_sha256": "9cfe8c9a534363e9548f5678550679633a24cf71b282beee3b80632ba03b6e43"
+    },
+    {
+      "file": "local-agent.load.json.gz",
+      "bytes": 5533,
+      "original_sha256": "e2b83eb48a0304bfdb839928aa8837d32773078ff926394b19e8e0ed72b7c85d",
+      "sanitized_sha256": "e2b83eb48a0304bfdb839928aa8837d32773078ff926394b19e8e0ed72b7c85d",
+      "file_sha256": "ea1ba093e3dbe327f03db7f7547fef87c5f86107c3ea9d1e901e6c994b03d56f"
+    },
+    {
+      "file": "probe-credit.jsonl.gz",
+      "bytes": 7244,
+      "original_sha256": "fedb2b264bfea200c39610757ed030e5cc3f81ab6480a4f8ee7a55ac8b67e5af",
+      "sanitized_sha256": "fedb2b264bfea200c39610757ed030e5cc3f81ab6480a4f8ee7a55ac8b67e5af",
+      "file_sha256": "d15f55e7ef114056aa6ee5ca30c7025d4f0c008b908d97cdf90e3e58a64d204a"
+    },
+    {
+      "file": "probe-dispatch.jsonl.gz",
+      "bytes": 19246,
+      "original_sha256": "178639810563e34c6aec2aa4061de860c37391188364fd752b9001e4b93baf48",
+      "sanitized_sha256": "178639810563e34c6aec2aa4061de860c37391188364fd752b9001e4b93baf48",
+      "file_sha256": "4497155e22be943deb361d5328243d8ee14556edad043fe3c20d578c08015cff"
+    },
+    {
+      "file": "probe-summary.jsonl.gz",
+      "bytes": 9351,
+      "original_sha256": "029feb715b8fd7f74a991ca293163eecc3787780933308c10563bc17d2d1d7fa",
+      "sanitized_sha256": "029feb715b8fd7f74a991ca293163eecc3787780933308c10563bc17d2d1d7fa",
+      "file_sha256": "d56d2ad0028f8ad651db8f98f633c93b4f6d32c6cc2922dd875a2b430748e315"
+    },
+    {
+      "file": "stress-runner.py.txt",
+      "bytes": 1200,
+      "original_sha256": "51365579ca6bfafc1be9312051f7724a8f2ebbe6cce3f96f7a9f61831fbf61ff",
+      "sanitized_sha256": "51365579ca6bfafc1be9312051f7724a8f2ebbe6cce3f96f7a9f61831fbf61ff",
+      "file_sha256": "51365579ca6bfafc1be9312051f7724a8f2ebbe6cce3f96f7a9f61831fbf61ff"
+    },
+    {
+      "file": "validation.json.gz",
+      "bytes": 175,
+      "original_sha256": "0f4dec23b5da4a208c1b61b612f8168f4617784b7326897fab78508e34ccd9a2",
+      "sanitized_sha256": "0f4dec23b5da4a208c1b61b612f8168f4617784b7326897fab78508e34ccd9a2",
+      "file_sha256": "18e9e729f9a7c9e24b437f71da6997d0863adba77ea51535662051d51b630211"
+    },
+    {
+      "file": "validation.txt",
+      "bytes": 1235,
+      "original_sha256": "055cf697d0ba89bdc49a0edb380d487efa60e50ee9f534c7a1fcc6d0261aef28",
+      "sanitized_sha256": "055cf697d0ba89bdc49a0edb380d487efa60e50ee9f534c7a1fcc6d0261aef28",
+      "file_sha256": "055cf697d0ba89bdc49a0edb380d487efa60e50ee9f534c7a1fcc6d0261aef28"
+    }
+  ]
+}

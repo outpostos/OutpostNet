@@ -63,6 +63,7 @@ type Sidecar struct {
 	connectMu sync.Mutex
 	connectCh chan *protocol.ConnectAckPayload
 
+	importMu        sync.RWMutex
 	importListeners []net.Listener
 	importUDPConns  []net.PacketConn
 
@@ -135,6 +136,7 @@ func (s *Sidecar) Stop() {
 		close(s.done)
 	}
 
+	s.importMu.RLock()
 	for _, ln := range s.importListeners {
 		ln.Close()
 	}
@@ -142,6 +144,7 @@ func (s *Sidecar) Stop() {
 		pc.Close()
 	}
 
+	s.importMu.RUnlock()
 	s.mu.Lock()
 	for sid, conn := range s.streams {
 		conn.Close()
@@ -219,6 +222,21 @@ func (s *Sidecar) registerExport(exp ExportEntry) error {
 	return nil
 }
 
+// ImportAddrs returns a snapshot of the bound TCP and UDP import addresses.
+// Port zero in Config lets the OS assign a port; the listener retains ownership.
+func (s *Sidecar) ImportAddrs() []net.Addr {
+	s.importMu.RLock()
+	defer s.importMu.RUnlock()
+	addrs := make([]net.Addr, 0, len(s.importListeners)+len(s.importUDPConns))
+	for _, ln := range s.importListeners {
+		addrs = append(addrs, ln.Addr())
+	}
+	for _, pc := range s.importUDPConns {
+		addrs = append(addrs, pc.LocalAddr())
+	}
+	return addrs
+}
+
 // --- Import side (S3) ---
 
 func (s *Sidecar) startImportListener(imp ImportEntry) error {
@@ -230,7 +248,9 @@ func (s *Sidecar) startImportListener(imp ImportEntry) error {
 		if err != nil {
 			return fmt.Errorf("listen tcp %s: %w", addr, err)
 		}
+		s.importMu.Lock()
 		s.importListeners = append(s.importListeners, ln)
+		s.importMu.Unlock()
 		log.Printf("[sidecar] import listener (tcp): %s -> %s", imp.Name, addr)
 		go s.acceptImportConnections(ln, imp)
 
@@ -239,7 +259,9 @@ func (s *Sidecar) startImportListener(imp ImportEntry) error {
 		if err != nil {
 			return fmt.Errorf("listen udp %s: %w", addr, err)
 		}
+		s.importMu.Lock()
 		s.importUDPConns = append(s.importUDPConns, pc)
+		s.importMu.Unlock()
 		log.Printf("[sidecar] import listener (udp): %s -> %s", imp.Name, addr)
 		go s.handleUDPImport(pc, imp)
 		s.udpCleanupOnce.Do(func() { go s.udpCleanupLoop() })
