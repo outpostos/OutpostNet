@@ -1,0 +1,20 @@
+package peer
+
+import (
+ "context"
+ "testing"
+ "time"
+)
+
+func BenchmarkNET102Enqueue(b *testing.B) {
+ ctx,cancel:=context.WithCancel(context.Background()); defer cancel()
+ s,err:=NewScheduler(ctx,EgressConfig{});if err!=nil { b.Fatal(err) }
+ s.mu.Lock();s.next=time.Now().Add(24*time.Hour);s.mu.Unlock()
+ job:=&writeJob{ctx:ctx,node:"peer",class:P2,size:4096}
+ key:=egressKey{"peer",P2}
+ b.ReportAllocs();b.ResetTimer()
+ for i:=0;i<b.N;i++ {
+  if err:=s.enqueue(job);err!=nil {b.Fatal(err)}
+  s.mu.Lock();s.queues[key]=s.queues[key][:0];s.queued["peer"]=0;s.mu.Unlock()
+ }
+}

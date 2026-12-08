@@ -1,0 +1,38 @@
+{
+  "run_id": "local-smoke-traced",
+  "expected_per_source": 1,
+  "shards": [
+    {
+      "metadata": {
+        "shard": 1,
+        "pairs": 1,
+        "controller": "trace-smoke",
+        "main_sha": "fe0683b7",
+        "pr_sha": "46930c4",
+        "go": "go version go1.25.0 darwin/amd64",
+        "cpus": 4,
+        "binary_sha256": {
+          "main": "349b268e8a4c82737a69a148673f9125b199d4e624db4117925a6a4d43079ce3",
+          "pr": "edf30094d72c9d63cf4ddaed250885a3c53da5797dfb27aa02eb10523443d870"
+        }
+      },
+      "files": {
+        "manifest": "shard-01.manifest.json",
+        "bytes": 2545,
+        "sha256": "409a279e79c024a9944e8b406a97d04201edf9d1a3a745c3777ba05db307b955"
+      },
+      "archive": {
+        "name": "shard-01.tar.gz",
+        "bytes": 7217,
+        "sha256": "3c00b713952b1348ebd836c33137c0a097656e3feb4ca7e11da8bb8dd4cf9c26",
+        "parts": [
+          {
+            "name": "shard-01.tar.gz",
+            "bytes": 7217,
+            "sha256": "3c00b713952b1348ebd836c33137c0a097656e3feb4ca7e11da8bb8dd4cf9c26"
+          }
+        ]
+      }
+    }
+  ]
+}

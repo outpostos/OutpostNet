@@ -1,0 +1,10 @@
+One diagnostic run with a short temporary-directory path; no code changes.
+$ TMPDIR=<short-temporary-directory> go test -race -count=1 -p 1 ./cmd/outpostnet-agent/app ./internal/agent -run '^(TestChronyCLIRendersLiveNetPeerSet|TestAgentObservationReportsTunnelPeer|TestObservationListenFailureDoesNotStopAgent)$'
+ok  	github.com/outpostos/OutpostNet/cmd/outpostnet-agent/app	2.130s
+ok  	github.com/outpostos/OutpostNet/internal/agent	2.078s
+Original exit: 0
+
+Additional socket fixture from the completed agent matrix:
+$ TMPDIR=<short-temporary-directory> go test -race -count=1 ./internal/server -run ^TestConnectExporterDisconnected$
+ok  	github.com/outpostos/OutpostNet/internal/server	2.121s
+Original exit: 0

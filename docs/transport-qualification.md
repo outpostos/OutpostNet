@@ -75,3 +75,50 @@ for (const [event, qualification, expected] of [
 if (jobs.ci.strategy['fail-fast'] !== false) throw new Error('fail-fast enabled');
 JS
 ```
+
+## NET-102 ruling 2: interleaved first-response experiment
+
+This supersedes the earlier defect-ownership inference for #109. Dispatch the
+`startup-interleaved` option on #109's branch. It builds race binaries from pinned
+main `fe0683b7` and #109 `46930c4`, applying the **same** retained startup patch to
+each. Product sources and the ordinary full suites are unchanged. The fixture
+always exercises agent/QUIC; HTTP/agent workflow labels are not transport variants
+for this fixture.
+
+Twenty hosted jobs each execute 100 pairs in fresh test processes, alternating
+main/PR and PR/main order by pair and shard. Thus each source has exactly 2,000
+attempts; no attempts overlap within a runner. The existing first P0 measurement,
+500 ms assertion, connection setup and offered load are preserved. Only after
+that response is measured does the harness cancel load and skip later completion
+and share assertions. This diagnostic experiment does not replace full suites.
+Every failure continues to the next scheduled attempt, and makes its job fail.
+Nothing is retried. Each artifact retains per-attempt complete test JSON, all
+samples, exits, pair/order, source SHAs, binary hashes and runner CPU/Go metadata.
+
+```sh
+gh workflow run ci.yml -R outpostos/OutpostNet --ref feat/NET-102-queued-bytes -f qualification=startup-interleaved
+# Record run ID, download every startup artifact, then:
+python3 hack/startup-qualification.py summarize <download-directory> --expected 2000
+```
+
+Percentiles use nearest rank. Both two-sided and directional (PR worse) Fisher
+exact p-values are reported; the architect's earlier p≈0.25 for 0/200 versus
+2/200 is directional (two-sided p≈0.499). The predeclared ablation trigger is PR
+having more >500 ms first-P0 responses with directional p<0.01. Missing samples,
+nonresponse errors and all non-latency test failures are retained separately;
+missing or duplicate attempts invalidate the experiment. If triggered, run each
+of the three exact single-change reverts 2,000 times before choosing a fix.
+Otherwise open the architect's requested cold-start tail issue with stage trace
+attribution. The architect decides merging; the implementer leaves #109 unmerged.
+
+`qualification=startup-trace` is a separate, fixed diagnostic batch: four hosted
+runners × 25 alternating pairs (100 per source), with the same pinned sources
+and startup patch plus `hack/startup/stages.patch.gz`. Each attempt writes its
+own Go runtime trace. The patch marks local dial, routed stream opening, inner
+TLS handshake, scheduled frame write, each P0 enqueue/grant, decoded remote
+request, handler entry/exit and response completion. Caller markers retain the
+original UTC/sequence and elapsed time. Stage instrumentation exists only in
+these extracted diagnostic builds; it is excluded from the 2,000-attempt batch
+and from product source. Traced timing is reported separately and cannot replace
+the original unprofiled distribution. Retain all traces in the Actions artifacts
+and their hashes/stage timelines in the report.

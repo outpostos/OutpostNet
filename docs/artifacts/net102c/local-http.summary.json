@@ -1,0 +1,65 @@
+{
+  "sample_count": 450,
+  "failures": [
+    {
+      "package": "github.com/outpostos/OutpostNet/pkg/tunnel",
+      "test": "TestIntegrationLargeDataTransfer"
+    },
+    {
+      "package": "github.com/outpostos/OutpostNet/pkg/tunnel",
+      "test": null
+    }
+  ],
+  "passed_packages": 25,
+  "latency_violations": [],
+  "P0_max_ms": 197.746164,
+  "P1_max_ms": 638.228615,
+  "shares": {
+    "TestPeerBackloggedPagesAtRangeCapacity": 0.31326528909332957,
+    "TestPeerBackloggedPagesWithSamePeerExchanges": 0.314220531698046
+  },
+  "min_share_percent": 31.326528909332957,
+  "completions": {
+    "TestPeerBackloggedPagesAtRangeCapacity": [
+      2,
+      2,
+      3,
+      3
+    ],
+    "TestPeerBackloggedPagesWithSamePeerExchanges": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "TestEgressBackloggedLargePages": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "tests_jsonl_sha256": "09dda688ff6b92c058553ed9b2a915f89ebc7005d1e971d25bb7a2e510b4dca2",
+  "samples_file": "local-http.samples.jsonl.gz",
+  "samples_gzip_sha256": "6e5c1509a6d33d7063e38ba343c77e2f0ad312c9bb6522bc1a81bdde675d995c",
+  "sanitized_log_file": "local-http.tests.jsonl.gz",
+  "sanitized_log_sha256": "5fb8b94d8157ce60d3aa37cbfc771f82a53c111f80c02d9989b29a05b1d4030c",
+  "distributions": {
+    "P0": {
+      "n": 298,
+      "p50_ms": 29.620781,
+      "p99_ms": 122.809967,
+      "max_ms": 197.746164
+    },
+    "P1": {
+      "n": 152,
+      "p50_ms": 375.81817,
+      "p99_ms": 608.043802,
+      "max_ms": 638.228615
+    }
+  },
+  "timing_verdict": "invalid",
+  "original_exit": 1,
+  "load_min": 2.49853515625,
+  "load_max": 4.2685546875
+}

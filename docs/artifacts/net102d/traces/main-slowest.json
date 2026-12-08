@@ -1,0 +1,1519 @@
+{
+  "trace": "014-0-main.jsonl.gz.trace",
+  "bytes": 267192,
+  "sha256": "207c4cf4e8197e203279081eda6d218bb02dd3586e6a287608a4d9f7619c60a8",
+  "start_utc": "2026-12-08T22:45:59.148953402Z",
+  "wall_ms": 524.566057,
+  "first_p0_grant_wait_ms": 0.2515839999999798,
+  "stage_durations": {
+    "caller_to_agent_dial_ms": 257.470464,
+    "route_open_ms": 0.05824000000001206,
+    "inner_tls_ms": 56.12588800000003,
+    "scheduled_frame_ms": 0.539071999999976,
+    "frame_to_remote_decode_ms": 109.22918400000003,
+    "remote_host_roundtrip_ms": 52.11366399999997,
+    "remote_reply_to_source_ms": 26.629760000000033,
+    "agent_to_caller_response_ms": 21.89542399999999,
+    "other_ms": 0.5043610000000172
+  },
+  "goroutine_states": {
+    "caller": {
+      "goroutine": 299,
+      "durations_ms": {
+        "Running": 0.304192,
+        "Syscall": 0.04883199999999999,
+        "Waiting": 503.877056,
+        "Runnable": 20.337216
+      },
+      "transitions": [
+        {
+          "time_ns": 294510983168,
+          "goroutine": 299,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 0.072832
+        },
+        {
+          "time_ns": 294510996224,
+          "goroutine": 299,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 0.085888
+        },
+        {
+          "time_ns": 294511118784,
+          "goroutine": 299,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 0.208448
+        },
+        {
+          "time_ns": 294511127104,
+          "goroutine": 299,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 0.216768
+        },
+        {
+          "time_ns": 294511130368,
+          "goroutine": 299,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 0.220032
+        },
+        {
+          "time_ns": 294511135680,
+          "goroutine": 299,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 0.225344
+        },
+        {
+          "time_ns": 294511147584,
+          "goroutine": 299,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 0.237248
+        },
+        {
+          "time_ns": 294511151680,
+          "goroutine": 299,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 0.241344
+        },
+        {
+          "time_ns": 294511153152,
+          "goroutine": 299,
+          "reason": "network",
+          "old": "Running",
+          "new": "Waiting",
+          "offset_ms": 0.242816
+        },
+        {
+          "time_ns": 295015030208,
+          "goroutine": 299,
+          "reason": "",
+          "old": "Waiting",
+          "new": "Runnable",
+          "offset_ms": 504.119872
+        },
+        {
+          "time_ns": 295035367424,
+          "goroutine": 299,
+          "reason": "",
+          "old": "Runnable",
+          "new": "Running",
+          "offset_ms": 524.457088
+        },
+        {
+          "time_ns": 295035369728,
+          "goroutine": 299,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 524.459392
+        },
+        {
+          "time_ns": 295035377280,
+          "goroutine": 299,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 524.466944
+        },
+        {
+          "time_ns": 295035382272,
+          "goroutine": 299,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 524.471936
+        },
+        {
+          "time_ns": 295035385344,
+          "goroutine": 299,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 524.475008
+        },
+        {
+          "time_ns": 295035441792,
+          "goroutine": 299,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 524.531456
+        },
+        {
+          "time_ns": 295035449216,
+          "goroutine": 299,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 524.53888
+        }
+      ]
+    },
+    "source_agent": {
+      "goroutine": 286,
+      "durations_ms": {
+        "NotExist": 235.420544,
+        "Runnable": 33.234559999999995,
+        "Running": 5.538239999999999,
+        "Syscall": 0.018623999999999998,
+        "Waiting": 250.355328
+      },
+      "transitions": [
+        {
+          "time_ns": 294746330880,
+          "goroutine": 286,
+          "reason": "",
+          "old": "NotExist",
+          "new": "Runnable",
+          "offset_ms": 235.420544
+        },
+        {
+          "time_ns": 294768242816,
+          "goroutine": 286,
+          "reason": "",
+          "old": "Runnable",
+          "new": "Running",
+          "offset_ms": 257.33248
+        },
+        {
+          "time_ns": 294768257792,
+          "goroutine": 286,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 257.347456
+        },
+        {
+          "time_ns": 294768263360,
+          "goroutine": 286,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 257.353024
+        },
+        {
+          "time_ns": 294768266944,
+          "goroutine": 286,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 257.356608
+        },
+        {
+          "time_ns": 294768270272,
+          "goroutine": 286,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 257.359936
+        },
+        {
+          "time_ns": 294769878336,
+          "goroutine": 286,
+          "reason": "select",
+          "old": "Running",
+          "new": "Waiting",
+          "offset_ms": 258.968
+        },
+        {
+          "time_ns": 294769998848,
+          "goroutine": 286,
+          "reason": "",
+          "old": "Waiting",
+          "new": "Runnable",
+          "offset_ms": 259.088512
+        },
+        {
+          "time_ns": 294770189440,
+          "goroutine": 286,
+          "reason": "",
+          "old": "Runnable",
+          "new": "Running",
+          "offset_ms": 259.279104
+        },
+        {
+          "time_ns": 294770208192,
+          "goroutine": 286,
+          "reason": "select",
+          "old": "Running",
+          "new": "Waiting",
+          "offset_ms": 259.297856
+        },
+        {
+          "time_ns": 294813364800,
+          "goroutine": 286,
+          "reason": "",
+          "old": "Waiting",
+          "new": "Runnable",
+          "offset_ms": 302.454464
+        },
+        {
+          "time_ns": 294820457472,
+          "goroutine": 286,
+          "reason": "",
+          "old": "Runnable",
+          "new": "Running",
+          "offset_ms": 309.547136
+        },
+        {
+          "time_ns": 294823565824,
+          "goroutine": 286,
+          "reason": "chan receive",
+          "old": "Running",
+          "new": "Waiting",
+          "offset_ms": 312.655488
+        },
+        {
+          "time_ns": 294824567168,
+          "goroutine": 286,
+          "reason": "",
+          "old": "Waiting",
+          "new": "Runnable",
+          "offset_ms": 313.656832
+        },
+        {
+          "time_ns": 294824569216,
+          "goroutine": 286,
+          "reason": "",
+          "old": "Runnable",
+          "new": "Running",
+          "offset_ms": 313.65888
+        },
+        {
+          "time_ns": 294824689024,
+          "goroutine": 286,
+          "reason": "select",
+          "old": "Running",
+          "new": "Waiting",
+          "offset_ms": 313.778688
+        },
+        {
+          "time_ns": 294824850304,
+          "goroutine": 286,
+          "reason": "",
+          "old": "Waiting",
+          "new": "Runnable",
+          "offset_ms": 313.939968
+        },
+        {
+          "time_ns": 294824902912,
+          "goroutine": 286,
+          "reason": "",
+          "old": "Runnable",
+          "new": "Running",
+          "offset_ms": 313.992576
+        },
+        {
+          "time_ns": 294824976512,
+          "goroutine": 286,
+          "reason": "select",
+          "old": "Running",
+          "new": "Waiting",
+          "offset_ms": 314.066176
+        },
+        {
+          "time_ns": 294825079616,
+          "goroutine": 286,
+          "reason": "",
+          "old": "Waiting",
+          "new": "Runnable",
+          "offset_ms": 314.16928
+        },
+        {
+          "time_ns": 294825115584,
+          "goroutine": 286,
+          "reason": "",
+          "old": "Runnable",
+          "new": "Running",
+          "offset_ms": 314.205248
+        },
+        {
+          "time_ns": 294825185408,
+          "goroutine": 286,
+          "reason": "select",
+          "old": "Running",
+          "new": "Waiting",
+          "offset_ms": 314.275072
+        },
+        {
+          "time_ns": 295009148864,
+          "goroutine": 286,
+          "reason": "",
+          "old": "Waiting",
+          "new": "Runnable",
+          "offset_ms": 498.238528
+        },
+        {
+          "time_ns": 295013097600,
+          "goroutine": 286,
+          "reason": "",
+          "old": "Runnable",
+          "new": "Running",
+          "offset_ms": 502.187264
+        },
+        {
+          "time_ns": 295013603072,
+          "goroutine": 286,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 502.692736
+        },
+        {
+          "time_ns": 295013610432,
+          "goroutine": 286,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 502.700096
+        },
+        {
+          "time_ns": 295013613248,
+          "goroutine": 286,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 502.702912
+        },
+        {
+          "time_ns": 295013615616,
+          "goroutine": 286,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 502.70528
+        },
+        {
+          "time_ns": 295013628608,
+          "goroutine": 286,
+          "reason": "sync",
+          "old": "Running",
+          "new": "Waiting",
+          "offset_ms": 502.718272
+        }
+      ]
+    },
+    "remote_agent": {
+      "goroutine": 343,
+      "durations_ms": {
+        "NotExist": 321.335488,
+        "Runnable": 91.083712,
+        "Running": 5.354945000000001,
+        "Syscall": 0.151551,
+        "Waiting": 106.6416
+      },
+      "transitions": [
+        {
+          "time_ns": 294784239552,
+          "goroutine": 343,
+          "reason": "",
+          "old": "NotExist",
+          "new": "Runnable",
+          "offset_ms": 273.329216
+        },
+        {
+          "time_ns": 294784253056,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Runnable",
+          "new": "Running",
+          "offset_ms": 273.34272
+        },
+        {
+          "time_ns": 294784356288,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 273.445952
+        },
+        {
+          "time_ns": 294784362624,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 273.452288
+        },
+        {
+          "time_ns": 294784386112,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 273.475776
+        },
+        {
+          "time_ns": 294784388736,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 273.4784
+        },
+        {
+          "time_ns": 294786798464,
+          "goroutine": 343,
+          "reason": "preempted",
+          "old": "Running",
+          "new": "Runnable",
+          "offset_ms": 275.888128
+        },
+        {
+          "time_ns": 294788273984,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Runnable",
+          "new": "Running",
+          "offset_ms": 277.363648
+        },
+        {
+          "time_ns": 294789501440,
+          "goroutine": 343,
+          "reason": "preempted",
+          "old": "Running",
+          "new": "Waiting",
+          "offset_ms": 278.591104
+        },
+        {
+          "time_ns": 294789533824,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Waiting",
+          "new": "Runnable",
+          "offset_ms": 278.623488
+        },
+        {
+          "time_ns": 294796041792,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Runnable",
+          "new": "Running",
+          "offset_ms": 285.131456
+        },
+        {
+          "time_ns": 294796277696,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 285.36736
+        },
+        {
+          "time_ns": 294796305600,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 285.395264
+        },
+        {
+          "time_ns": 294796313089,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 285.402753
+        },
+        {
+          "time_ns": 294796314752,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 285.404416
+        },
+        {
+          "time_ns": 294796315840,
+          "goroutine": 343,
+          "reason": "network",
+          "old": "Running",
+          "new": "Waiting",
+          "offset_ms": 285.405504
+        },
+        {
+          "time_ns": 294872615040,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Waiting",
+          "new": "Runnable",
+          "offset_ms": 361.704704
+        },
+        {
+          "time_ns": 294921559936,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Runnable",
+          "new": "Running",
+          "offset_ms": 410.6496
+        },
+        {
+          "time_ns": 294921562048,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 410.651712
+        },
+        {
+          "time_ns": 294921565952,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 410.655616
+        },
+        {
+          "time_ns": 294922229184,
+          "goroutine": 343,
+          "reason": "chan receive",
+          "old": "Running",
+          "new": "Waiting",
+          "offset_ms": 411.318848
+        },
+        {
+          "time_ns": 294922237760,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Waiting",
+          "new": "Runnable",
+          "offset_ms": 411.327424
+        },
+        {
+          "time_ns": 294934282368,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Runnable",
+          "new": "Running",
+          "offset_ms": 423.372032
+        },
+        {
+          "time_ns": 294934513024,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 423.602688
+        },
+        {
+          "time_ns": 294934528384,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 423.618048
+        },
+        {
+          "time_ns": 294934612288,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 423.701952
+        },
+        {
+          "time_ns": 294934617664,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 423.707328
+        },
+        {
+          "time_ns": 294934620224,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 423.709888
+        },
+        {
+          "time_ns": 294934622208,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 423.711872
+        },
+        {
+          "time_ns": 294934630528,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 423.720192
+        },
+        {
+          "time_ns": 294934632640,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 423.722304
+        },
+        {
+          "time_ns": 294934633792,
+          "goroutine": 343,
+          "reason": "network",
+          "old": "Running",
+          "new": "Waiting",
+          "offset_ms": 423.723456
+        },
+        {
+          "time_ns": 294964550848,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Waiting",
+          "new": "Runnable",
+          "offset_ms": 453.640512
+        },
+        {
+          "time_ns": 294986441280,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Runnable",
+          "new": "Running",
+          "offset_ms": 475.530944
+        },
+        {
+          "time_ns": 294986443712,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 475.533376
+        },
+        {
+          "time_ns": 294986452288,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 475.541952
+        },
+        {
+          "time_ns": 294986457280,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 475.546944
+        },
+        {
+          "time_ns": 294986459584,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 475.549248
+        },
+        {
+          "time_ns": 294986527424,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 475.617088
+        },
+        {
+          "time_ns": 294986540480,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 475.630144
+        },
+        {
+          "time_ns": 294986659392,
+          "goroutine": 343,
+          "reason": "select",
+          "old": "Running",
+          "new": "Waiting",
+          "offset_ms": 475.749056
+        },
+        {
+          "time_ns": 294986998336,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Waiting",
+          "new": "Runnable",
+          "offset_ms": 476.088
+        },
+        {
+          "time_ns": 294987171200,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Runnable",
+          "new": "Running",
+          "offset_ms": 476.260864
+        },
+        {
+          "time_ns": 294987198016,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 476.28768
+        },
+        {
+          "time_ns": 294987220800,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 476.310464
+        },
+        {
+          "time_ns": 294987251584,
+          "goroutine": 343,
+          "reason": "select",
+          "old": "Running",
+          "new": "Waiting",
+          "offset_ms": 476.341248
+        },
+        {
+          "time_ns": 294987272768,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Waiting",
+          "new": "Runnable",
+          "offset_ms": 476.362432
+        },
+        {
+          "time_ns": 294987295936,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Runnable",
+          "new": "Running",
+          "offset_ms": 476.3856
+        },
+        {
+          "time_ns": 294987314496,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 476.40416
+        },
+        {
+          "time_ns": 294987336000,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 476.425664
+        },
+        {
+          "time_ns": 294987404288,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 476.493952
+        },
+        {
+          "time_ns": 294987420352,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 476.510016
+        },
+        {
+          "time_ns": 294987432320,
+          "goroutine": 343,
+          "reason": "sync",
+          "old": "Running",
+          "new": "Waiting",
+          "offset_ms": 476.521984
+        },
+        {
+          "time_ns": 294987456576,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Waiting",
+          "new": "Runnable",
+          "offset_ms": 476.54624
+        },
+        {
+          "time_ns": 294987467328,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Runnable",
+          "new": "Running",
+          "offset_ms": 476.556992
+        },
+        {
+          "time_ns": 294987471360,
+          "goroutine": 343,
+          "reason": "",
+          "old": "Running",
+          "new": "NotExist",
+          "offset_ms": 476.561024
+        }
+      ]
+    },
+    "remote_host": {
+      "goroutine": 363,
+      "durations_ms": {
+        "NotExist": 524.350784,
+        "Runnable": 0.020928,
+        "Running": 0.17120000000000002,
+        "Syscall": 0.024384
+      },
+      "transitions": [
+        {
+          "time_ns": 294963705024,
+          "goroutine": 363,
+          "reason": "",
+          "old": "NotExist",
+          "new": "Runnable",
+          "offset_ms": 452.794688
+        },
+        {
+          "time_ns": 294963725952,
+          "goroutine": 363,
+          "reason": "",
+          "old": "Runnable",
+          "new": "Running",
+          "offset_ms": 452.815616
+        },
+        {
+          "time_ns": 294963748288,
+          "goroutine": 363,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 452.837952
+        },
+        {
+          "time_ns": 294963755136,
+          "goroutine": 363,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 452.8448
+        },
+        {
+          "time_ns": 294963758400,
+          "goroutine": 363,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 452.848064
+        },
+        {
+          "time_ns": 294963761024,
+          "goroutine": 363,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 452.850688
+        },
+        {
+          "time_ns": 294963870080,
+          "goroutine": 363,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 452.959744
+        },
+        {
+          "time_ns": 294963875712,
+          "goroutine": 363,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 452.965376
+        },
+        {
+          "time_ns": 294963881152,
+          "goroutine": 363,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 452.970816
+        },
+        {
+          "time_ns": 294963883776,
+          "goroutine": 363,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 452.97344
+        },
+        {
+          "time_ns": 294963910656,
+          "goroutine": 363,
+          "reason": "",
+          "old": "Running",
+          "new": "Syscall",
+          "offset_ms": 453.00032
+        },
+        {
+          "time_ns": 294963917312,
+          "goroutine": 363,
+          "reason": "",
+          "old": "Syscall",
+          "new": "Running",
+          "offset_ms": 453.006976
+        },
+        {
+          "time_ns": 294963921536,
+          "goroutine": 363,
+          "reason": "",
+          "old": "Running",
+          "new": "NotExist",
+          "offset_ms": 453.0112
+        }
+      ]
+    }
+  },
+  "events": [
+    {
+      "goroutine": 299,
+      "time_ns": 294510948096,
+      "category": "NET102d",
+      "message": "dial.begin scheduled=false node=d",
+      "offset_ms": 0.03776
+    },
+    {
+      "goroutine": 299,
+      "time_ns": 294511039552,
+      "category": "NET102d",
+      "message": "dial.end scheduled=false node=d",
+      "offset_ms": 0.129216
+    },
+    {
+      "goroutine": 299,
+      "time_ns": 294511059968,
+      "category": "NET102d",
+      "message": "frame.begin scheduled=false node=d",
+      "offset_ms": 0.149632
+    },
+    {
+      "goroutine": 299,
+      "time_ns": 294511145280,
+      "category": "NET102d",
+      "message": "frame.end scheduled=false node=d",
+      "offset_ms": 0.234944
+    },
+    {
+      "goroutine": 286,
+      "time_ns": 294768323520,
+      "category": "NET102d",
+      "message": "remote.frame source= authenticated=false",
+      "offset_ms": 257.413184
+    },
+    {
+      "goroutine": 286,
+      "time_ns": 294768337984,
+      "category": "NET102d",
+      "message": "handler.begin authenticated=false",
+      "offset_ms": 257.427648
+    },
+    {
+      "goroutine": 286,
+      "time_ns": 294768380800,
+      "category": "NET102d",
+      "message": "dial.begin scheduled=true node=d",
+      "offset_ms": 257.470464
+    },
+    {
+      "goroutine": 286,
+      "time_ns": 294768382528,
+      "category": "NET102d",
+      "message": "route.begin",
+      "offset_ms": 257.472192
+    },
+    {
+      "goroutine": 286,
+      "time_ns": 294768440768,
+      "category": "NET102d",
+      "message": "route.end",
+      "offset_ms": 257.530432
+    },
+    {
+      "goroutine": 286,
+      "time_ns": 294768454400,
+      "category": "NET102d",
+      "message": "handshake.begin",
+      "offset_ms": 257.544064
+    },
+    {
+      "goroutine": 286,
+      "time_ns": 294824580288,
+      "category": "NET102d",
+      "message": "handshake.end",
+      "offset_ms": 313.669952
+    },
+    {
+      "goroutine": 286,
+      "time_ns": 294824607872,
+      "category": "NET102d",
+      "message": "dial.end scheduled=true node=d",
+      "offset_ms": 313.697536
+    },
+    {
+      "goroutine": 286,
+      "time_ns": 294824630144,
+      "category": "NET102d",
+      "message": "frame.begin scheduled=true node=d",
+      "offset_ms": 313.719808
+    },
+    {
+      "goroutine": 286,
+      "time_ns": 294824673728,
+      "category": "NET102d",
+      "message": "enqueue node=d size=4",
+      "offset_ms": 313.763392
+    },
+    {
+      "goroutine": 286,
+      "time_ns": 294824925312,
+      "category": "NET102d",
+      "message": "grant node=d size=4",
+      "offset_ms": 314.014976
+    },
+    {
+      "goroutine": 286,
+      "time_ns": 294824963072,
+      "category": "NET102d",
+      "message": "enqueue node=d size=67",
+      "offset_ms": 314.052736
+    },
+    {
+      "goroutine": 286,
+      "time_ns": 294825131328,
+      "category": "NET102d",
+      "message": "grant node=d size=67",
+      "offset_ms": 314.220992
+    },
+    {
+      "goroutine": 286,
+      "time_ns": 294825169216,
+      "category": "NET102d",
+      "message": "frame.end scheduled=true node=d",
+      "offset_ms": 314.25888
+    },
+    {
+      "goroutine": 343,
+      "time_ns": 294934398400,
+      "category": "NET102d",
+      "message": "remote.frame source=a authenticated=true",
+      "offset_ms": 423.488064
+    },
+    {
+      "goroutine": 343,
+      "time_ns": 294934434240,
+      "category": "NET102d",
+      "message": "handler.begin authenticated=true",
+      "offset_ms": 423.523904
+    },
+    {
+      "goroutine": 343,
+      "time_ns": 294934457728,
+      "category": "NET102d",
+      "message": "dial.begin scheduled=false node=d",
+      "offset_ms": 423.547392
+    },
+    {
+      "goroutine": 343,
+      "time_ns": 294934562624,
+      "category": "NET102d",
+      "message": "dial.end scheduled=false node=d",
+      "offset_ms": 423.652288
+    },
+    {
+      "goroutine": 343,
+      "time_ns": 294934575680,
+      "category": "NET102d",
+      "message": "frame.begin scheduled=false node=d",
+      "offset_ms": 423.665344
+    },
+    {
+      "goroutine": 343,
+      "time_ns": 294934628288,
+      "category": "NET102d",
+      "message": "frame.end scheduled=false node=d",
+      "offset_ms": 423.717952
+    },
+    {
+      "goroutine": 363,
+      "time_ns": 294963829504,
+      "category": "NET102d",
+      "message": "remote.frame source= authenticated=false",
+      "offset_ms": 452.919168
+    },
+    {
+      "goroutine": 363,
+      "time_ns": 294963839040,
+      "category": "NET102d",
+      "message": "handler.begin authenticated=false",
+      "offset_ms": 452.928704
+    },
+    {
+      "goroutine": 363,
+      "time_ns": 294963843712,
+      "category": "NET102d",
+      "message": "handler.end authenticated=false",
+      "offset_ms": 452.933376
+    },
+    {
+      "goroutine": 343,
+      "time_ns": 294986493824,
+      "category": "NET102d",
+      "message": "response.end scheduled=false node=d",
+      "offset_ms": 475.583488
+    },
+    {
+      "goroutine": 343,
+      "time_ns": 294986547904,
+      "category": "NET102d",
+      "message": "handler.end authenticated=true",
+      "offset_ms": 475.637568
+    },
+    {
+      "goroutine": 286,
+      "time_ns": 295013177664,
+      "category": "NET102d",
+      "message": "response.end scheduled=true node=d",
+      "offset_ms": 502.267328
+    },
+    {
+      "goroutine": 286,
+      "time_ns": 295013520320,
+      "category": "NET102d",
+      "message": "handler.end authenticated=false",
+      "offset_ms": 502.609984
+    },
+    {
+      "goroutine": 299,
+      "time_ns": 295035415744,
+      "category": "NET102d",
+      "message": "response.end scheduled=false node=d",
+      "offset_ms": 524.505408
+    }
+  ],
+  "source": "main",
+  "shard": 2,
+  "pair": 14,
+  "sample": {
+    "class": "P0",
+    "cpu_per_wall": 3.8625221227381092,
+    "gomaxprocs": 4,
+    "load_after": "1.16 0.60 0.27 5/287 4193",
+    "load_before": "1.16 0.60 0.27 4/287 4192",
+    "nproc": "4",
+    "process_cpu_ns": 2026148000,
+    "producer": 0,
+    "result": "remote-response",
+    "runtime_cpus": 4,
+    "sched_latency_delta": [
+      {
+        "lower_seconds": "0",
+        "upper_seconds": "6.4e-08",
+        "count": 139
+      },
+      {
+        "lower_seconds": "1.28e-07",
+        "upper_seconds": "1.92e-07",
+        "count": 1
+      },
+      {
+        "lower_seconds": "1.92e-07",
+        "upper_seconds": "2.56e-07",
+        "count": 5
+      },
+      {
+        "lower_seconds": "2.56e-07",
+        "upper_seconds": "3.2e-07",
+        "count": 4
+      },
+      {
+        "lower_seconds": "3.2e-07",
+        "upper_seconds": "3.84e-07",
+        "count": 2
+      },
+      {
+        "lower_seconds": "3.84e-07",
+        "upper_seconds": "4.48e-07",
+        "count": 1
+      },
+      {
+        "lower_seconds": "5.12e-07",
+        "upper_seconds": "6.4e-07",
+        "count": 3
+      },
+      {
+        "lower_seconds": "6.4e-07",
+        "upper_seconds": "7.68e-07",
+        "count": 1
+      },
+      {
+        "lower_seconds": "1.024e-06",
+        "upper_seconds": "1.28e-06",
+        "count": 2
+      },
+      {
+        "lower_seconds": "1.28e-06",
+        "upper_seconds": "1.536e-06",
+        "count": 1
+      },
+      {
+        "lower_seconds": "2.048e-06",
+        "upper_seconds": "2.56e-06",
+        "count": 2
+      },
+      {
+        "lower_seconds": "2.56e-06",
+        "upper_seconds": "3.072e-06",
+        "count": 3
+      },
+      {
+        "lower_seconds": "3.072e-06",
+        "upper_seconds": "3.584e-06",
+        "count": 1
+      },
+      {
+        "lower_seconds": "3.584e-06",
+        "upper_seconds": "4.096e-06",
+        "count": 1
+      },
+      {
+        "lower_seconds": "4.096e-06",
+        "upper_seconds": "5.12e-06",
+        "count": 1
+      },
+      {
+        "lower_seconds": "6.144e-06",
+        "upper_seconds": "7.168e-06",
+        "count": 1
+      },
+      {
+        "lower_seconds": "8.192e-06",
+        "upper_seconds": "1.024e-05",
+        "count": 3
+      },
+      {
+        "lower_seconds": "1.024e-05",
+        "upper_seconds": "1.2288e-05",
+        "count": 2
+      },
+      {
+        "lower_seconds": "1.2288e-05",
+        "upper_seconds": "1.4336e-05",
+        "count": 2
+      },
+      {
+        "lower_seconds": "1.6384e-05",
+        "upper_seconds": "2.048e-05",
+        "count": 2
+      },
+      {
+        "lower_seconds": "2.048e-05",
+        "upper_seconds": "2.4576e-05",
+        "count": 3
+      },
+      {
+        "lower_seconds": "2.4576e-05",
+        "upper_seconds": "2.8672e-05",
+        "count": 6
+      },
+      {
+        "lower_seconds": "2.8672e-05",
+        "upper_seconds": "3.2768e-05",
+        "count": 3
+      },
+      {
+        "lower_seconds": "3.2768e-05",
+        "upper_seconds": "4.096e-05",
+        "count": 2
+      },
+      {
+        "lower_seconds": "4.096e-05",
+        "upper_seconds": "4.9152e-05",
+        "count": 5
+      },
+      {
+        "lower_seconds": "4.9152e-05",
+        "upper_seconds": "5.7344e-05",
+        "count": 5
+      },
+      {
+        "lower_seconds": "5.7344e-05",
+        "upper_seconds": "6.5536e-05",
+        "count": 2
+      },
+      {
+        "lower_seconds": "6.5536e-05",
+        "upper_seconds": "8.192e-05",
+        "count": 1
+      },
+      {
+        "lower_seconds": "9.8304e-05",
+        "upper_seconds": "0.000114688",
+        "count": 3
+      },
+      {
+        "lower_seconds": "0.000114688",
+        "upper_seconds": "0.000131072",
+        "count": 5
+      },
+      {
+        "lower_seconds": "0.000131072",
+        "upper_seconds": "0.00016384",
+        "count": 4
+      },
+      {
+        "lower_seconds": "0.00016384",
+        "upper_seconds": "0.000196608",
+        "count": 3
+      },
+      {
+        "lower_seconds": "0.000196608",
+        "upper_seconds": "0.000229376",
+        "count": 1
+      },
+      {
+        "lower_seconds": "0.000229376",
+        "upper_seconds": "0.000262144",
+        "count": 5
+      },
+      {
+        "lower_seconds": "0.000262144",
+        "upper_seconds": "0.00032768",
+        "count": 1
+      },
+      {
+        "lower_seconds": "0.00032768",
+        "upper_seconds": "0.000393216",
+        "count": 3
+      },
+      {
+        "lower_seconds": "0.000458752",
+        "upper_seconds": "0.000524288",
+        "count": 1
+      },
+      {
+        "lower_seconds": "0.000524288",
+        "upper_seconds": "0.00065536",
+        "count": 2
+      },
+      {
+        "lower_seconds": "0.00065536",
+        "upper_seconds": "0.000786432",
+        "count": 7
+      },
+      {
+        "lower_seconds": "0.000786432",
+        "upper_seconds": "0.000917504",
+        "count": 1
+      },
+      {
+        "lower_seconds": "0.000917504",
+        "upper_seconds": "0.001048576",
+        "count": 1
+      },
+      {
+        "lower_seconds": "0.00131072",
+        "upper_seconds": "0.001572864",
+        "count": 3
+      },
+      {
+        "lower_seconds": "0.001572864",
+        "upper_seconds": "0.001835008",
+        "count": 3
+      },
+      {
+        "lower_seconds": "0.001835008",
+        "upper_seconds": "0.002097152",
+        "count": 2
+      },
+      {
+        "lower_seconds": "0.002097152",
+        "upper_seconds": "0.00262144",
+        "count": 2
+      },
+      {
+        "lower_seconds": "0.00262144",
+        "upper_seconds": "0.003145728",
+        "count": 1
+      },
+      {
+        "lower_seconds": "0.003145728",
+        "upper_seconds": "0.003670016",
+        "count": 5
+      },
+      {
+        "lower_seconds": "0.003670016",
+        "upper_seconds": "0.004194304",
+        "count": 2
+      },
+      {
+        "lower_seconds": "0.00524288",
+        "upper_seconds": "0.006291456",
+        "count": 4
+      },
+      {
+        "lower_seconds": "0.008388608",
+        "upper_seconds": "0.01048576",
+        "count": 1
+      },
+      {
+        "lower_seconds": "0.01048576",
+        "upper_seconds": "0.012582912",
+        "count": 5
+      },
+      {
+        "lower_seconds": "0.012582912",
+        "upper_seconds": "0.014680064",
+        "count": 3
+      },
+      {
+        "lower_seconds": "0.014680064",
+        "upper_seconds": "0.016777216",
+        "count": 3
+      },
+      {
+        "lower_seconds": "0.016777216",
+        "upper_seconds": "0.02097152",
+        "count": 7
+      },
+      {
+        "lower_seconds": "0.02097152",
+        "upper_seconds": "0.025165824",
+        "count": 2
+      },
+      {
+        "lower_seconds": "0.025165824",
+        "upper_seconds": "0.029360128",
+        "count": 1
+      },
+      {
+        "lower_seconds": "0.033554432",
+        "upper_seconds": "0.04194304",
+        "count": 2
+      }
+    ],
+    "sequence": 0,
+    "start_utc": "2026-12-08T22:45:59.148953402Z",
+    "wall_ns": 524566057
+  },
+  "run_id": 48179088158
+}

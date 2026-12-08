@@ -1,0 +1,60 @@
+[
+  {
+    "command": [
+      "make",
+      "fmt"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "git",
+      "diff",
+      "--exit-code",
+      "--",
+      "*.go"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "hack",
+      "-p",
+      "test_*.py",
+      "-v"
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "go",
+      "build",
+      "./..."
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "go",
+      "vet",
+      "./..."
+    ],
+    "exit_code": 0
+  },
+  {
+    "command": [
+      "go",
+      "build",
+      "-buildvcs=false",
+      "-o",
+      "<linux-agent-binary>",
+      "./cmd/outpostnet-agent"
+    ],
+    "exit_code": 0
+  }
+]

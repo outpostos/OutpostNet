@@ -16,7 +16,7 @@ func TestEgressP1SetupDoesNotEarnCredit(t *testing.T) {
 	}
 	s := &Scheduler{ctx: ctx, cfg: cfg, wake: make(chan struct{}, 1),
 		queues: map[egressKey][]*writeJob{}, busy: map[string]*writeJob{},
-		queued: map[string]int{}, stats: map[egressKey]EgressSample{}}
+		queued: map[string]int{}, queuedHighWater: map[string]int{}, stats: map[egressKey]EgressSample{}}
 	finish := s.beginMessage("p1", P1, 768<<10)
 	for i := range 64 {
 		class := P2

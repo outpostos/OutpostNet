@@ -1,0 +1,18 @@
+Base: 0ba03eea47256e74456d6dd4710d3630597b78e0 (#108 merged).
+First add the queue test and EgressSample fields only (no accounting).
+$ go test -race -count=1 ./pkg/peer -run '^TestEgressQueueHighWaterRetainsDrainedPeakAndResets$'
+--- FAIL: TestEgressQueueHighWaterRetainsDrainedPeakAndResets (0.00s)
+    egress_queue_test.go:28: drained peak: [{Peer:b Class:2 Bytes:84 Messages:0 Chunks:2 Failures:0 Downgraded:0 QueuedBytes:0 QueuedBytesHighWater:0 BytesWhileP1Backlogged:0 P1SubmittedIneligible:0s P1SubmittedIneligibleMax:0s}]
+FAIL
+Exit: 1
+
+Then implement queue accounting; add observation regression before reporter changes.
+$ go test -race -count=1 ./internal/observation -run '^TestEgressQueueGaugesUsePeerObservationEvents$'
+--- FAIL: TestEgressQueueGaugesUsePeerObservationEvents (0.00s)
+    egress_test.go:69: b/net_egress_queued_bytes: got [], want [100 0] (one gauge per peer per sample)
+FAIL
+Exit: 1
+
+Both behavioral failures were observed before the respective implementation.
+The initial compile failure before adding the fields is omitted here; this record
+retains the subsequent assertion failures with the new fields declared.

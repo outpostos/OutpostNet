@@ -24,7 +24,7 @@ func TestEgressP1SetupCreditSurvivesEmptyReadyQueue(t *testing.T) {
 	// each physical write completes, before the next chunk can be enqueued.
 	s := &Scheduler{ctx: ctx, cfg: cfg, wake: make(chan struct{}, 1),
 		queues: map[egressKey][]*writeJob{}, busy: map[string]*writeJob{},
-		queued: map[string]int{}, stats: map[egressKey]EgressSample{}}
+		queued: map[string]int{}, queuedHighWater: map[string]int{}, stats: map[egressKey]EgressSample{}}
 	finish := s.beginMessage("1", P1, 768<<10)
 	defer finish(false)
 	queue := func(class Class) (<-chan error, context.CancelFunc) {

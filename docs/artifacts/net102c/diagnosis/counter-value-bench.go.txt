@@ -1,0 +1,15 @@
+package peer
+import("testing";"unsafe")
+func BenchmarkNET102CounterValue(b *testing.B) {
+ key:=egressKey{"node",P1}
+ b.Run("snapshot",func(b *testing.B){
+  values:=map[egressKey]EgressSample{key:{}};b.ReportAllocs();b.ReportMetric(float64(unsafe.Sizeof(values[key])),"value_B")
+  for i:=0;i<b.N;i++{v:=values[key];v.Bytes++;values[key]=v}
+  if values[key].Bytes!=uint64(b.N){b.Fatal("lost update")}
+ })
+ b.Run("counters",func(b *testing.B){
+  values:=map[egressKey]egressCounters{key:{}};b.ReportAllocs();b.ReportMetric(float64(unsafe.Sizeof(values[key])),"value_B")
+  for i:=0;i<b.N;i++{v:=values[key];v.Bytes++;values[key]=v}
+  if values[key].Bytes!=uint64(b.N){b.Fatal("lost update")}
+ })
+}

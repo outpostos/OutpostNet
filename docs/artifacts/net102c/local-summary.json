@@ -1,0 +1,57 @@
+{
+  "http": {
+    "sample_count": 450,
+    "original_exit": 1,
+    "timing_verdict": "invalid",
+    "load_min": 2.49853515625,
+    "load_max": 4.2685546875,
+    "distributions": {
+      "P0": {
+        "n": 298,
+        "p50_ms": 29.620781,
+        "p99_ms": 122.809967,
+        "max_ms": 197.746164
+      },
+      "P1": {
+        "n": 152,
+        "p50_ms": 375.81817,
+        "p99_ms": 608.043802,
+        "max_ms": 638.228615
+      }
+    },
+    "failures": [
+      {
+        "package": "github.com/outpostos/OutpostNet/pkg/tunnel",
+        "test": "TestIntegrationLargeDataTransfer"
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/pkg/tunnel",
+        "test": null
+      }
+    ],
+    "latency_violations": []
+  },
+  "agent": {
+    "sample_count": 453,
+    "original_exit": 0,
+    "timing_verdict": "invalid",
+    "load_min": 1.9326171875,
+    "load_max": 5.98681640625,
+    "distributions": {
+      "P0": {
+        "n": 300,
+        "p50_ms": 29.568227,
+        "p99_ms": 81.180511,
+        "max_ms": 147.986835
+      },
+      "P1": {
+        "n": 153,
+        "p50_ms": 371.368167,
+        "p99_ms": 595.04197,
+        "max_ms": 622.037313
+      }
+    },
+    "failures": [],
+    "latency_violations": []
+  }
+}

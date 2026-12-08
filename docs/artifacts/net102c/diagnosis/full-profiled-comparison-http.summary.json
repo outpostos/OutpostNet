@@ -1,0 +1,68 @@
+{
+  "sample_count": 4886,
+  "failures": [],
+  "passed_packages": 1,
+  "latency_violations": [],
+  "P0_max_ms": 322.76004,
+  "P1_max_ms": 626.118029,
+  "shares": {
+    "TestPeerBackloggedPagesAtRangeCapacity": 0.3093655241168873,
+    "TestPeerBackloggedPagesWithSamePeerExchanges": 0.310041834530507
+  },
+  "min_share_percent": 30.936552411688726,
+  "completions": {
+    "TestPeerBackloggedPagesAtRangeCapacity": [
+      2,
+      2,
+      3,
+      3
+    ],
+    "TestPeerBackloggedPagesWithSamePeerExchanges": [
+      2,
+      2,
+      2,
+      2
+    ]
+  },
+  "tests_jsonl_sha256": "988fb4228f2f0025ebfa3a18ab994e19a9cd687a0e195aa6e329a119fa50827b",
+  "samples_file": "full-profiled-comparison-http.samples.jsonl.gz",
+  "samples_gzip_sha256": "158e5585807fd5afb90dd1d1207ad41fdc27e808fef4334eba4152a367f32441",
+  "sanitized_log_file": "full-profiled-comparison-http.tests.jsonl.gz",
+  "sanitized_log_sha256": "320a048d3a4ddecd2e2a283b7fb698fcc612b4a17fd1d26f31d4ec4dfb52dac9",
+  "distributions": {
+    "P0": {
+      "n": 3326,
+      "p50_ms": 19.237584,
+      "p99_ms": 38.223088,
+      "max_ms": 322.76004
+    },
+    "P1": {
+      "n": 1560,
+      "p50_ms": 335.159785,
+      "p99_ms": 554.91395,
+      "max_ms": 626.118029
+    }
+  },
+  "run_id": 48168864457,
+  "label": "http",
+  "diagnostic_only": true,
+  "test_passes": 540,
+  "test_failures": 0,
+  "raw_profiles": [
+    {
+      "file": "cpu.pprof",
+      "bytes": 287842,
+      "sha256": "a150783dd44999d2f7438058b36440b6a1579aa6374875a8350b42cf63f3c20e"
+    },
+    {
+      "file": "egress.trace",
+      "bytes": 137964862,
+      "sha256": "14b1f317889154bfe96c9799331bad49df0736ec9b006f62348dbf04cb9713b8"
+    },
+    {
+      "file": "mutex.pprof",
+      "bytes": 44890,
+      "sha256": "be8b96eb3e79c7ca812588b523c1694c96379359c73f3a78823a5f7874034804"
+    }
+  ]
+}

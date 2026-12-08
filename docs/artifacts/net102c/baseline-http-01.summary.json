@@ -1,0 +1,59 @@
+{
+  "sample_count": 484,
+  "failures": [],
+  "passed_packages": 26,
+  "latency_violations": [],
+  "P0_max_ms": 453.962431,
+  "P1_max_ms": 630.784679,
+  "shares": {
+    "TestPeerBackloggedPagesAtRangeCapacity": 0.30902650872662296,
+    "TestPeerBackloggedPagesWithSamePeerExchanges": 0.30752381931014106
+  },
+  "min_share_percent": 30.752381931014106,
+  "completions": {
+    "TestPeerBackloggedPagesAtRangeCapacity": [
+      2,
+      2,
+      3,
+      3
+    ],
+    "TestPeerBackloggedPagesWithSamePeerExchanges": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "TestEgressBackloggedLargePages": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "tests_jsonl_sha256": "b11acc4be540ba55dc527beb21e788454b1582647380bd47ee62c39e2a617b90",
+  "samples_file": "baseline-http-01.samples.jsonl.gz",
+  "samples_gzip_sha256": "aa7168d7dc72461212a813c9a6853761a9b89ecc2be6a5761b0c671ed508d3f0",
+  "sanitized_log_file": "baseline-http-01.tests.jsonl.gz",
+  "sanitized_log_sha256": "02340888fb4d29eb0484ba5707702e9635f9a95490ab19cc1de92c8a71d275ed",
+  "distribution": {
+    "P0": {
+      "n": 329,
+      "p50_ms": 19.127809,
+      "p99_ms": 103.410384,
+      "max_ms": 453.962431
+    },
+    "P1": {
+      "n": 155,
+      "p50_ms": 341.522839,
+      "p99_ms": 601.521019,
+      "max_ms": 630.784679
+    }
+  },
+  "job": {
+    "databaseId": 147809708439,
+    "name": "Build & Test (linux, amd64, http, attempt 1)",
+    "conclusion": "success",
+    "url": "https://github.com/outpostos/OutpostNet/actions/runs/48160007919/job/147809708439"
+  },
+  "outliers": []
+}

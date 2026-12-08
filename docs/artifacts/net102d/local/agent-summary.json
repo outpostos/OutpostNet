@@ -1,0 +1,57 @@
+{
+  "transport": "agent",
+  "command": [
+    "go",
+    "test",
+    "-race",
+    "-count=1",
+    "-p",
+    "1",
+    "-json",
+    "./..."
+  ],
+  "environment": {
+    "TMPDIR": "short temporary directory",
+    "GOTOOLCHAIN": "go1.25.0",
+    "OUTPOSTNET_TEST_TRANSPORT": "agent"
+  },
+  "timing_verdict": "invalid",
+  "command_exit_code": 0,
+  "nproc": 4,
+  "load_min": 2.13427734375,
+  "load_max": 5.14599609375,
+  "log": {
+    "raw_bytes": 3725973,
+    "raw_sha256": "46779bbee4cb087b36cdba9ab576e635b7844f41d250fd837de8f318c40605d9",
+    "sanitized_sha256": "46779bbee4cb087b36cdba9ab576e635b7844f41d250fd837de8f318c40605d9",
+    "compressed_sha256": "d308246acc974c32bcfddcd2fc6826604bab845e30aed2073089c091fcab10a7",
+    "parts": [
+      {
+        "name": "agent.jsonl.gz",
+        "bytes": 189299,
+        "sha256": "d308246acc974c32bcfddcd2fc6826604bab845e30aed2073089c091fcab10a7"
+      }
+    ]
+  },
+  "result": {
+    "failures": [],
+    "packages_passed": 26,
+    "queue_test_passes": 4,
+    "classes": {
+      "P0": {
+        "n": 299,
+        "p50_ms": 28.747698,
+        "p99_ms": 176.802794,
+        "max_ms": 261.824283,
+        "overruns": 0
+      },
+      "P1": {
+        "n": 154,
+        "p50_ms": 355.998722,
+        "p99_ms": 582.047003,
+        "max_ms": 585.042257,
+        "overruns": 0
+      }
+    }
+  }
+}
