@@ -11,8 +11,6 @@ import (
 	"errors"
 	"io"
 	"net"
-	"runtime/trace"
-	"strconv"
 	"time"
 
 	"github.com/outpostos/OutpostNet/pkg/peerconfig"
@@ -69,10 +67,6 @@ func NewSocketClient(path string) *Client {
 	}}
 }
 func (c *Client) exchange(ctx context.Context, r Request) (net.Conn, []byte, error) {
-	// [DEBUG-net3blat] Temporary request phases for hosted attribution.
-	ctx, task := trace.NewTask(ctx, "peer.exchange.P"+strconv.Itoa(int(r.Class)))
-	defer task.End()
-	trace.Log(ctx, "egress", strconv.FormatBool(c.Egress != nil))
 	if r.Node == "" || r.Service == "" || r.Class > P3 {
 		return nil, nil, errors.New("invalid peer request")
 	}
@@ -97,9 +91,7 @@ func (c *Client) exchange(ctx context.Context, r Request) (net.Conn, []byte, err
 			}
 		}()
 	}
-	dialRegion := trace.StartRegion(ctx, "peer.dial")
 	conn, err := c.Dial(exchangeCtx, r.Node)
-	dialRegion.End()
 	if err != nil {
 		return nil, nil, err
 	}
@@ -120,10 +112,7 @@ func (c *Client) exchange(ctx context.Context, r Request) (net.Conn, []byte, err
 	if c.Egress != nil {
 		conn = &scheduledConn{Conn: conn, writer: c.Egress.wrap(exchangeCtx, r.Node, r.Service, r.Class, conn, true)}
 	}
-	writeRegion := trace.StartRegion(ctx, "peer.writeFrame")
-	err = writeFrame(conn, r)
-	writeRegion.End()
-	if err != nil {
+	if err = writeFrame(conn, r); err != nil {
 		return nil, nil, err
 	}
 	if finishMessage != nil {
@@ -134,10 +123,7 @@ func (c *Client) exchange(ctx context.Context, r Request) (net.Conn, []byte, err
 		c.Egress.MessageSent(r.Node, r.Class)
 	}
 	var out response
-	readRegion := trace.StartRegion(ctx, "peer.readFrame")
-	err = readFrame(conn, &out)
-	readRegion.End()
-	if err != nil {
+	if err = readFrame(conn, &out); err != nil {
 		return nil, nil, err
 	}
 	if out.Error != "" {

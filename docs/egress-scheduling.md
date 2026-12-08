@@ -80,7 +80,8 @@ idle capacity never incurs future debt. ADR-0010 D8 judges the share only while
 P1 is backlogged: lending capacity without known P1 demand is excluded. See the
 [NET-3B-P2 diagnosis and ruling implementation](test-report-net-3b-p2.md).
 See the [NET-3B-VIS regression and scale evidence](test-report-net-3b-vis.md)
-and [NET-3B-VM queue diagnosis](test-report-net-3b-vm.md).
+and [NET-3B-VM queue diagnosis](test-report-net-3b-vm.md) and the
+[NET-3B-LAT hosted measurements and isolation](test-report-net-3b-lat.md).
 
 For a reachable link let `C` be the budget, `M` the largest chunk, `B0` the
 admitted P0 burst, `r0` its maximum byte rate, `g` the P1 fraction, and `Q1` the

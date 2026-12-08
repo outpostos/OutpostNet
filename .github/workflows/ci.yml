@@ -11,9 +11,8 @@ jobs:
     name: Build & Test (${{ matrix.goos }}, ${{ matrix.goarch }}, ${{ matrix.transport }}, attempt ${{ matrix.attempt }})
     runs-on: ubuntu-latest
     strategy:
-      # Attribution reopened after the failed ten-attempt NET-3B-LAT batch.
-      # Fixed diagnostic batch with execution traces, separate from qualification.
-      # Retain every attempt, including all failures.
+      # Fixed ten-attempt hosted qualification (NET-3B-LAT). No retries;
+      # retain every attempt and never cancel siblings after a failure.
       fail-fast: false
       matrix:
         include:
@@ -87,10 +86,9 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          go test -race -count=1 -json ./... | tee "$RUNNER_TEMP/tests.jsonl"
+          go test -race -count=1 -p 1 -json ./... | tee "$RUNNER_TEMP/tests.jsonl"
         env:
           OUTPOSTNET_TEST_TRANSPORT: ${{ matrix.transport }}
-          OUTPOSTNET_LATENCY_TRACE_DIR: ${{ runner.temp }}
 
       - name: Build agent
         run: make build-agent
@@ -103,8 +101,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: tests-${{ matrix.transport }}-${{ matrix.attempt }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            ${{ runner.temp }}/tests.jsonl
-            ${{ runner.temp }}/same-peer.trace
+          path: ${{ runner.temp }}/tests.jsonl
           if-no-files-found: error
           retention-days: 90

@@ -1,0 +1,225 @@
+{
+  "run_id": 48090018895,
+  "head_sha": "6a79d557d3b9bd94f2bc41ac6bba8717c263fae7",
+  "classification": "diagnostic traces; not qualification; all attempts retained",
+  "attempts": [
+    {
+      "attempt": 1,
+      "status": "success",
+      "sample_count": 488,
+      "same_peer_samples": 243,
+      "same_peer_P0_max_ns": 479594041,
+      "same_peer_P1_max_ns": 649511062,
+      "summary": "egress_progress_test.go:46: P0 max=479.594041ms small P1 max=649.511062ms P1 backlogged share=0.3014 P1=6375863 total=21154438 all bytes=21187206 remote P3 bytes=49152",
+      "failures": [],
+      "samples_file": "attempt-01.samples.jsonl.gz",
+      "samples_gzip_sha256": "960e9229779547811cab2d0f7135d103175a2ccad3e9fda4d0325e8fd6829bf3",
+      "original_tests_jsonl_sha256": "1bd4c6da2a2a8894eaa816d77cec1914bd97f8e008ea734330201574ab3c10d0",
+      "original_trace_sha256": "a68761f1a4189fbf31c1e26352936b24c5cccd357ebe1d1d446fc742245d235d",
+      "original_trace_bytes": 5990289
+    },
+    {
+      "attempt": 2,
+      "status": "failure",
+      "sample_count": 478,
+      "same_peer_samples": 236,
+      "same_peer_P0_max_ns": 263230281,
+      "same_peer_P1_max_ns": 917508150,
+      "summary": "egress_progress_test.go:46: P0 max=263.230281ms small P1 max=917.50815ms P1 backlogged share=0.3012 P1=6318515 total=20977738 all bytes=21190872 remote P3 bytes=118784",
+      "failures": [
+        {
+          "test": "TestPeerBackloggedPagesAtRangeCapacity",
+          "output": "egress_progress_test.go:252: P0 latency 501.064433ms > 500ms"
+        },
+        {
+          "test": "TestPeerBackloggedPagesAtRangeCapacity",
+          "output": "--- FAIL: TestPeerBackloggedPagesAtRangeCapacity (45.15s)"
+        }
+      ],
+      "samples_file": "attempt-02.samples.jsonl.gz",
+      "samples_gzip_sha256": "8c9178657f088d9a9c8a8d3b98d14e514a53e9f360b0c10e79bb32a44b802b86",
+      "original_tests_jsonl_sha256": "287bbcddb0df2c00d87cccfd84817fa8f354fa4e98d6cc64381243fe816419c3",
+      "original_trace_sha256": "d05c69791dd7c3f2aebcb3947310a29eee6dccd933c70a7691e2d12b6ea560ec",
+      "original_trace_bytes": 5868542
+    },
+    {
+      "attempt": 3,
+      "status": "success",
+      "sample_count": 489,
+      "same_peer_samples": 243,
+      "same_peer_P0_max_ns": 381905824,
+      "same_peer_P1_max_ns": 587237915,
+      "summary": "egress_progress_test.go:46: P0 max=381.905824ms small P1 max=587.237915ms P1 backlogged share=0.3012 P1=6304930 total=20935978 all bytes=21009706 remote P3 bytes=65536",
+      "failures": [],
+      "samples_file": "attempt-03.samples.jsonl.gz",
+      "samples_gzip_sha256": "e3ac638af4697008ffdb25bd86e37372835965a2ccfb6ac242505befb94efe5b",
+      "original_tests_jsonl_sha256": "7e2b7c8f71aa9b815a1dbf5b41412cfe1478797fdbaf2e7f9f81518c89af9d98",
+      "original_trace_sha256": "9471703f2a3de46f1a63ff68f25ce80fd457adb954a4fa892d71b5498243b93e",
+      "original_trace_bytes": 5802106
+    },
+    {
+      "attempt": 4,
+      "status": "success",
+      "sample_count": 476,
+      "same_peer_samples": 235,
+      "same_peer_P0_max_ns": 491244660,
+      "same_peer_P1_max_ns": 852416868,
+      "summary": "egress_progress_test.go:46: P0 max=491.24466ms small P1 max=852.416868ms P1 backlogged share=0.3015 P1=6266572 total=20786531 all bytes=21118378 remote P3 bytes=204800",
+      "failures": [],
+      "samples_file": "attempt-04.samples.jsonl.gz",
+      "samples_gzip_sha256": "87668dd6940f0678c6c8b9a33e1b4f2314d14a8417fb20d7c27c9772090c8055",
+      "original_tests_jsonl_sha256": "535b96bed00a98cde067fb2fd50e4550b3e46ff30446545430c7940fc2f80d27",
+      "original_trace_sha256": "07f2c5d16b2b1f37fa969a12103e39cea04ec53809c8ad34e0e53e25bf060119",
+      "original_trace_bytes": 5763617
+    },
+    {
+      "attempt": 5,
+      "status": "failure",
+      "sample_count": 472,
+      "same_peer_samples": 232,
+      "same_peer_P0_max_ns": 512348202,
+      "same_peer_P1_max_ns": 835196612,
+      "summary": "egress_progress_test.go:46: P0 max=512.348202ms small P1 max=835.196612ms P1 backlogged share=0.3011 P1=6168268 total=20483143 all bytes=20770005 remote P3 bytes=188416",
+      "failures": [
+        {
+          "test": "TestPeerBackloggedPagesAtRangeCapacity",
+          "output": "egress_progress_test.go:252: P0 latency 528.643487ms > 500ms"
+        },
+        {
+          "test": "TestPeerBackloggedPagesAtRangeCapacity",
+          "output": "--- FAIL: TestPeerBackloggedPagesAtRangeCapacity (45.19s)"
+        },
+        {
+          "test": "TestPeerBackloggedPagesWithSamePeerExchanges",
+          "output": "egress_progress_test.go:252: P0 latency 512.348202ms > 500ms"
+        },
+        {
+          "test": "TestPeerBackloggedPagesWithSamePeerExchanges",
+          "output": "--- FAIL: TestPeerBackloggedPagesWithSamePeerExchanges (45.21s)"
+        }
+      ],
+      "samples_file": "attempt-05.samples.jsonl.gz",
+      "samples_gzip_sha256": "e696b161c71f89187d19a217984123027222f3262a772c819e3343d17099d3f1",
+      "original_tests_jsonl_sha256": "580e1ced63e20d3eb0a511fd476978d38db378779afef0f723144281dd95711f",
+      "original_trace_sha256": "bc2df126b822c6499e8a90c707ead0fa8ab6b2ddfb1c8c5b5534f281a1d64424",
+      "original_trace_bytes": 5730345
+    },
+    {
+      "attempt": 6,
+      "status": "failure",
+      "sample_count": 483,
+      "same_peer_samples": 239,
+      "same_peer_P0_max_ns": 413741148,
+      "same_peer_P1_max_ns": 823749836,
+      "summary": "egress_progress_test.go:46: P0 max=413.741148ms small P1 max=823.749836ms P1 backlogged share=0.3011 P1=6191543 total=20560163 all bytes=20736362 remote P3 bytes=131072",
+      "failures": [
+        {
+          "test": "TestColdStartFromCache",
+          "output": "--- FAIL: TestColdStartFromCache (0.01s)"
+        }
+      ],
+      "samples_file": "attempt-06.samples.jsonl.gz",
+      "samples_gzip_sha256": "91fee46d0cf87fc68048a40482099aeb6f05d702390441322484c92532e15dc3",
+      "original_tests_jsonl_sha256": "00ccc960216122f4b08dea0ab0fa2c89a6d9ebab79aeced14de9f19aa21acec4",
+      "original_trace_sha256": "85b2a685080af54a4e8cead2c8c8d34de7aec4295025a5c4dcf79867ea5cd36c",
+      "original_trace_bytes": 5791003
+    },
+    {
+      "attempt": 7,
+      "status": "success",
+      "sample_count": 475,
+      "same_peer_samples": 235,
+      "same_peer_P0_max_ns": 382119492,
+      "same_peer_P1_max_ns": 732125305,
+      "summary": "egress_progress_test.go:46: P0 max=382.119492ms small P1 max=732.125305ms P1 backlogged share=0.3010 P1=6191539 total=20567996 all bytes=20895818 remote P3 bytes=212992",
+      "failures": [],
+      "samples_file": "attempt-07.samples.jsonl.gz",
+      "samples_gzip_sha256": "71ca9e2ca4baf7e72cbeee5693abe579dc0d8c3a74da1c77e4f75ba66a16f5a8",
+      "original_tests_jsonl_sha256": "ab5c16ed7a5e3233c636a0b1ecbfdffad8840e885e739a098ebe04c766fb932b",
+      "original_trace_sha256": "6aec717bfae84f9e71a757fd1921a265aaf8acb1bdd364747e1d8fb4b2580acc",
+      "original_trace_bytes": 5751589
+    },
+    {
+      "attempt": 8,
+      "status": "success",
+      "sample_count": 484,
+      "same_peer_samples": 241,
+      "same_peer_P0_max_ns": 363609823,
+      "same_peer_P1_max_ns": 662256801,
+      "summary": "egress_progress_test.go:46: P0 max=363.609823ms small P1 max=662.256801ms P1 backlogged share=0.3005 P1=6411422 total=21333144 all bytes=21415135 remote P3 bytes=69632",
+      "failures": [],
+      "samples_file": "attempt-08.samples.jsonl.gz",
+      "samples_gzip_sha256": "8ca32069ed4368406e7aeae5a9a5cef2c9746972ab17fb80d1a18e9dd4be456f",
+      "original_tests_jsonl_sha256": "ab78c2e46c9d7a4ee19e2eac77981b6da52345100a07fb0412763c141946cf8d",
+      "original_trace_sha256": "f4da4c34b1a4656b71bd3c34f6a1b456fe4eb4455d80bc6cc879178a105c92b0",
+      "original_trace_bytes": 5870811
+    },
+    {
+      "attempt": 9,
+      "status": "success",
+      "sample_count": 476,
+      "same_peer_samples": 235,
+      "same_peer_P0_max_ns": 422604637,
+      "same_peer_P1_max_ns": 738994673,
+      "summary": "egress_progress_test.go:46: P0 max=422.604637ms small P1 max=738.994673ms P1 backlogged share=0.3015 P1=6184652 total=20511957 all bytes=20794723 remote P3 bytes=167936",
+      "failures": [],
+      "samples_file": "attempt-09.samples.jsonl.gz",
+      "samples_gzip_sha256": "f600eaa25a04a86f0450f3f6d107436966315b03979657da46a8a27432dc64ae",
+      "original_tests_jsonl_sha256": "e6e2ae66adc751b9cc8f39a272d714d31251716bcc533fbf4da8b9846c0c6da6",
+      "original_trace_sha256": "518a89c81a264ccd93825c19ce16cb3f58a7b8910902d9be4080a3cbf2ed19d8",
+      "original_trace_bytes": 5723750
+    },
+    {
+      "attempt": 10,
+      "status": "failure",
+      "sample_count": 474,
+      "same_peer_samples": 232,
+      "same_peer_P0_max_ns": 525708334,
+      "same_peer_P1_max_ns": 916881470,
+      "summary": "egress_progress_test.go:46: P0 max=525.708334ms small P1 max=916.88147ms P1 backlogged share=0.3016 P1=6166963 total=20449141 all bytes=20727740 remote P3 bytes=155648",
+      "failures": [
+        {
+          "test": "TestPeerBackloggedPagesWithSamePeerExchanges",
+          "output": "egress_progress_test.go:252: P0 latency 525.708334ms > 500ms"
+        },
+        {
+          "test": "TestPeerBackloggedPagesWithSamePeerExchanges",
+          "output": "--- FAIL: TestPeerBackloggedPagesWithSamePeerExchanges (45.19s)"
+        }
+      ],
+      "samples_file": "attempt-10.samples.jsonl.gz",
+      "samples_gzip_sha256": "8c58d97746b20b73d4a6c56a895d429433445098b84b331270f7fc30cd9160e1",
+      "original_tests_jsonl_sha256": "1697d5555c974163e8f73af926a4cb6f8bad5eb0bf92ea1e4a87c95ae423e43e",
+      "original_trace_sha256": "415bb4f630b82f5eabb717fdbd1f85b72a3f3373afce4fa9d607a7a8ff0e677e",
+      "original_trace_bytes": 5822016
+    }
+  ],
+  "critical_path_attribution": [
+    {
+      "attempt": 5,
+      "task": 863,
+      "goroutine": 4778,
+      "wall_ns": 512348202,
+      "process_cpu_ns": 992953000,
+      "response_ready_trace_ns": 158692844224,
+      "reader_running_trace_ns": 158712842304,
+      "response_ready_delay_ns": 19998080,
+      "read_region_end_trace_ns": 158712938496,
+      "wall_minus_terminal_runnable_ns": 492350122,
+      "budget_ns": 500000000
+    },
+    {
+      "attempt": 10,
+      "task": 884,
+      "goroutine": 4796,
+      "wall_ns": 525708334,
+      "process_cpu_ns": 1414504000,
+      "response_ready_trace_ns": 345599670656,
+      "reader_running_trace_ns": 345635307584,
+      "response_ready_delay_ns": 35636928,
+      "read_region_end_trace_ns": 345635410432,
+      "wall_minus_terminal_runnable_ns": 490071406,
+      "budget_ns": 500000000
+    }
+  ]
+}

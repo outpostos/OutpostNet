@@ -9,7 +9,6 @@ import (
 	"net"
 	"os"
 	"path/filepath"
-	"runtime/trace"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -30,19 +29,6 @@ func TestPeerBackloggedPagesAtRangeCapacity(t *testing.T) {
 // as the large priority probes. Both P2 pages must still finish before the
 // existing exchange deadline, with the original latency and share gates.
 func TestPeerBackloggedPagesWithSamePeerExchanges(t *testing.T) {
-	// [DEBUG-net3blat] A single nonparallel test owns the process trace.
-	if dir := os.Getenv("OUTPOSTNET_LATENCY_TRACE_DIR"); dir != "" {
-		f, err := os.Create(filepath.Join(dir, "same-peer.trace"))
-		if err != nil {
-			t.Fatal(err)
-		}
-		if err := trace.Start(f); err != nil {
-			f.Close()
-			t.Fatal(err)
-		}
-		defer f.Close()
-		defer trace.Stop()
-	}
 	runPeerBackloggedPagesAtRangeCapacity(t, []string{"b", "c", "d", "d"})
 }
 

@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"io"
-	"runtime/trace"
 	"sort"
 	"sync"
 	"time"
@@ -175,32 +174,24 @@ func (w *egressStream) Write(data []byte) (int, error) {
 		if !w.admitted {
 			class = s.Admit(w.node, w.source, class, n)
 		}
-		// [DEBUG-net3blat] Separate permit waiting from physical IO.
-		grantRegion := trace.StartRegion(w.ctx, "peer.egress.grant")
 		j := &writeJob{ctx: w.ctx, node: w.node, class: class, size: n, grant: make(chan struct{})}
 		if err := s.enqueue(j); err != nil {
-			grantRegion.End()
 			return written, err
 		}
 		stop := context.AfterFunc(w.ctx, s.signal)
 		select {
 		case <-j.grant:
 		case <-w.ctx.Done():
-			grantRegion.End()
 			stop()
 			s.release(j)
 			return written, w.ctx.Err()
 		case <-s.ctx.Done():
-			grantRegion.End()
 			stop()
 			s.release(j)
 			return written, s.ctx.Err()
 		}
 		stop()
-		grantRegion.End()
-		writeRegion := trace.StartRegion(w.ctx, "peer.egress.write")
 		got, err := w.ReadWriteCloser.Write(data[:n])
-		writeRegion.End()
 		if got < n && err == nil {
 			err = io.ErrShortWrite
 		}

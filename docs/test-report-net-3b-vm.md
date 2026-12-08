@@ -144,7 +144,7 @@ All final local Linux gates pass on Go 1.26.2: formatting (source hashes unchang
 [earlier failed agent matrix](artifacts/net-3b-vm/run/validation-before-p3-credit-fix/linux-agent-race.txt).
 The final validated source/binary hashes are retained alongside the logs.
 
-**Hosted qualification remains blocked.** The first hosted
+**Historical hosted failure (before NET-3B-LAT).** The first hosted
 [agent matrix](https://github.com/outpostos/OutpostNet/actions/runs/47973011443/job/147163512208)
 fails the new same-peer regression: P0 reaches 681.676 ms >500 ms and small P1
 reaches 1.023885s >1s, while all four producers complete two exchanges and native
@@ -153,7 +153,9 @@ The [failed log](artifacts/net-3b-vm/hosted-agent-attempt1.txt) is retained with
 its original hash. Passing local runs do not resolve this latency failure.
 Under the issue's stop rule, implementation stops with these bounds unresolved;
 no limit, native check or offered load is relaxed, and no additional VM
-experiment follows restoration. Later checks do not erase this failed run.
+experiment follows restoration. Later checks do not erase this failed run. The subsequent 2026-12-08 architect
+ruling, per-request measurements, trace attribution and isolated hosted
+qualification protocol are recorded in [NET-3B-LAT](test-report-net-3b-lat.md).
 
 After the last VM attempt, the original protocol-4.0 baseline is restored with
 fresh [600/600 on each node](artifacts/net-3b-vm/run/restoration/restored-probes.json).
