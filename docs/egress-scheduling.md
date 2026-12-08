@@ -75,7 +75,11 @@ Provided message payloads count as demand from the beginning of connection
 setup through outgoing frame completion. Dialing/encoding never receives a
 permit or blocks other peers. Failed setup or transmission releases that demand
 and discards its unused credit when no other provided P1 message remains. Already earned credit survives brief
-gaps between chunks; no new credit accrues without P1 demand, and borrowing
+gaps between chunks, including when every ready queue is empty during connection
+setup. The idle reset uses the same pending-demand snapshot as dispatch
+metering and credit accrual, under the scheduler lock; provided P1 demand
+prevents it from discarding catch-up credit. No new credit accrues without P1
+demand, and borrowing
 idle capacity never incurs future debt. ADR-0010 D8 judges the share only while
 P1 is backlogged: lending capacity without known P1 demand is excluded. See the
 [NET-3B-P2 diagnosis and ruling implementation](test-report-net-3b-p2.md).
@@ -83,6 +87,8 @@ See the [NET-3B-VIS regression and scale evidence](test-report-net-3b-vis.md)
 and [NET-3B-VM queue diagnosis](test-report-net-3b-vm.md) and the
 [NET-3B-LAT hosted measurements and isolation](test-report-net-3b-lat.md)
 and [NET-3B-LAT2 port audit, local timing validity and nightly qualification](test-report-net-3b-lat2.md).
+The [NET-3B-LAT3 report](test-report-net-3b-lat3.md) covers the deterministic
+setup-credit regression and ruling 3 qualification.
 
 For a reachable link let `C` be the budget, `M` the largest chunk, `B0` the
 admitted P0 burst, `r0` its maximum byte rate, `g` the P1 fraction, and `Q1` the

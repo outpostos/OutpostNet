@@ -1,0 +1,20 @@
+import json, os, subprocess, sys, time
+from pathlib import Path
+root, name, cwd = Path(__file__).parent, sys.argv[1], sys.argv[2]
+env = dict(os.environ, GOMAXPROCS="1", TMPDIR="/tmp")
+cmd = ["go", "test", "-race", "-count=2000", "-timeout=120m", "-json", "./pkg/peer", "-run", "^TestEgressP1ShareAfterP3DuringConnectionPreparation$"]
+burner = subprocess.Popen([sys.executable, "-c", "while True: pass"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+report = {"command":cmd,"GOMAXPROCS":1,"nproc":os.cpu_count(),"burner":"one parallel Python CPU loop","load_samples":[],"start_unix":time.time()}
+try:
+    with (root / (name + ".jsonl")).open("w") as out:
+        child = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=out, stderr=subprocess.STDOUT)
+        while child.poll() is None:
+            report["load_samples"].append({"time_unix":time.time(),"load":os.getloadavg()})
+            time.sleep(1)
+        report["exit_code"] = child.returncode
+finally:
+    burner.terminate()
+    burner.wait()
+    report["end_unix"] = time.time()
+    (root / (name + ".meta.json")).write_text(json.dumps(report, indent=2)+"\n")
+print(json.dumps({k:v for k,v in report.items() if k != "load_samples"}))
