@@ -138,6 +138,7 @@ func runPeerBackloggedPagesAtRangeCapacity(t *testing.T, competingPeers []string
 		time.Sleep(time.Millisecond)
 	}
 	before := a.tunnels.EgressSamples()
+	latency := newEgressLatencyProbe(t)
 
 	var wg sync.WaitGroup
 	// Concurrent exchanges continuously offer P2 pages, as product push and
@@ -196,23 +197,25 @@ func runPeerBackloggedPagesAtRangeCapacity(t *testing.T, competingPeers []string
 			}
 		}()
 	}
-	for range 4 {
+	for producer := range 4 {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			for !ended() {
-				start := time.Now()
+			for sequence := 0; !ended(); sequence++ {
+				start := latency.begin()
 				_, err := wire.Message(loadCtx, "d", "range.priority", peer.P1, make([]byte, 8<<10))
+				elapsed := time.Since(start.at)
+				latency.end(start, elapsed, "P1", producer, sequence, err)
+				recordMax(&p1Max, elapsed)
+				if elapsed > time.Second {
+					t.Errorf("small P1 latency %s > 1s", elapsed)
+				}
 				if ended() {
 					return
 				}
 				if err != nil {
 					t.Error(err)
 					return
-				}
-				recordMax(&p1Max, time.Since(start))
-				if elapsed := time.Since(start); elapsed > time.Second {
-					t.Errorf("small P1 latency %s > 1s", elapsed)
 				}
 				select {
 				case <-loadCtx.Done():
@@ -225,19 +228,21 @@ func runPeerBackloggedPagesAtRangeCapacity(t *testing.T, competingPeers []string
 	wg.Add(1)
 	go func() {
 		defer wg.Done()
-		for !ended() {
-			start := time.Now()
+		for sequence := 0; !ended(); sequence++ {
+			start := latency.begin()
 			_, err := wire.Message(loadCtx, "d", "range.priority", peer.P0, []byte("stop"))
+			elapsed := time.Since(start.at)
+			latency.end(start, elapsed, "P0", 0, sequence, err)
+			recordMax(&p0Max, elapsed)
+			if elapsed > 500*time.Millisecond {
+				t.Errorf("P0 latency %s > 500ms", elapsed)
+			}
 			if ended() {
 				return
 			}
 			if err != nil {
 				t.Error(err)
 				return
-			}
-			recordMax(&p0Max, time.Since(start))
-			if elapsed := time.Since(start); elapsed > 500*time.Millisecond {
-				t.Errorf("P0 latency %s > 500ms", elapsed)
 			}
 			select {
 			case <-loadCtx.Done():

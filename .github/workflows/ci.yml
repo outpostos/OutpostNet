@@ -71,7 +71,10 @@ jobs:
         run: make vet
 
       - name: Test (race)
-        run: make test
+        shell: bash
+        run: |
+          set -o pipefail
+          go test -race -count=1 -json ./... | tee "$RUNNER_TEMP/tests.jsonl"
         env:
           OUTPOSTNET_TEST_TRANSPORT: ${{ matrix.transport }}
 
@@ -80,3 +83,12 @@ jobs:
         env:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
+
+      - name: Retain all test samples and failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tests-${{ matrix.transport }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/tests.jsonl
+          if-no-files-found: error
+          retention-days: 90
