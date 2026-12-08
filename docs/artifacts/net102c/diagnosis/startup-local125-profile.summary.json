@@ -1,0 +1,55 @@
+{
+  "sample_count": 495,
+  "failures": [
+    {
+      "package": "github.com/outpostos/OutpostNet/internal/agent",
+      "test": "TestPeerBackloggedPagesWithSamePeerExchanges"
+    },
+    {
+      "package": "github.com/outpostos/OutpostNet/internal/agent",
+      "test": "TestPeerBackloggedPagesWithSamePeerExchanges"
+    },
+    {
+      "package": "github.com/outpostos/OutpostNet/internal/agent",
+      "test": null
+    }
+  ],
+  "passed_packages": 0,
+  "latency_violations": [
+    {
+      "test": "TestPeerBackloggedPagesWithSamePeerExchanges",
+      "class": "P0",
+      "producer": 0,
+      "sequence": 0,
+      "wall_ns": 525559355,
+      "result": "remote-response"
+    }
+  ],
+  "P0_max_ms": 525.559355,
+  "P1_max_ms": 486.161501,
+  "shares": {},
+  "min_share_percent": 0,
+  "completions": {},
+  "tests_jsonl_sha256": "bc7e4948bd9c4a9fb074b5415b6373fbe776af0f6d1cc56d3acc2bbb6b5133e4",
+  "samples_file": "startup-local125-profile.samples.jsonl.gz",
+  "samples_gzip_sha256": "1a3a2a2063247a95c0b2e91c992609c08c9545c601c8f50b191839e51a8ef8f0",
+  "sanitized_log_file": "startup-local125-profile.tests.jsonl.gz",
+  "sanitized_log_sha256": "b4853bd6b075d85536c3aafe6522f3a96e43fdb258e0a417db9a5306a94835d3",
+  "distributions": {
+    "P0": {
+      "n": 99,
+      "p50_ms": 150.806953,
+      "p99_ms": 525.559355,
+      "max_ms": 525.559355
+    },
+    "P1": {
+      "n": 396,
+      "p50_ms": 163.121645,
+      "p99_ms": 454.098741,
+      "max_ms": 486.161501
+    }
+  },
+  "timing_verdict": "invalid",
+  "original_exit": 1,
+  "load_max": 5.6552734375
+}

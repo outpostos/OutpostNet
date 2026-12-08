@@ -99,8 +99,10 @@ product code or budgets. Fixed ten-fixture jobs per label run on
 [#109 plus tracing](https://github.com/outpostos/OutpostNet/actions/runs/48166561488)
 and [exact main plus identical tracing](https://github.com/outpostos/OutpostNet/actions/runs/48167216111).
 These focused fixtures use the agent path under both labels; they do not
-qualify HTTP state/delivery or replace either twenty-job batch. Results and
-root-cause attribution remain pending.
+qualify HTTP state/delivery or replace either twenty-job batch. The completed
+[diagnostic handoff](test-report-net102c-diagnosis.md) retains all additional
+batches, including two further startup P0 failures. Causal attribution remains
+blocked; no latency fix is claimed.
 
 ## Local gates
 

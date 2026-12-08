@@ -1,0 +1,95 @@
+diff --git a/pkg/peer/egress.go b/pkg/peer/egress.go
+index 2b251b4..562c173 100644
+--- a/pkg/peer/egress.go
++++ b/pkg/peer/egress.go
+@@ -36,6 +36,15 @@ type EgressSample struct {
+ 	P1SubmittedIneligibleMax time.Duration
+ }
+ 
++// egressCounters is the hot counter-map value. Peer/class labels and queue
++// gauges belong to the exported snapshot, not each per-chunk counter update.
++// Keeping them out avoids copying gauge-only fields on every physical write.
++type egressCounters struct {
++	Bytes, Messages, Chunks, Failures, Downgraded   uint64
++	BytesWhileP1Backlogged                          uint64
++	P1SubmittedIneligible, P1SubmittedIneligibleMax time.Duration
++}
++
+ type p1Wait struct {
+ 	submitted      int
+ 	start, sampled time.Time
+@@ -67,7 +76,7 @@ type Scheduler struct {
+ 	busy            map[string]*writeJob
+ 	queued          map[string]int
+ 	queuedHighWater map[string]int
+-	stats           map[egressKey]EgressSample
++	stats           map[egressKey]egressCounters
+ 	sequence        uint64 // Monotonic enqueue order across peers, within each class.
+ 	next            time.Time
+ 	// P1 byte debt; P2/P3 weighted service since both were ready.
+@@ -84,7 +93,7 @@ func NewScheduler(ctx context.Context, cfg EgressConfig) (*Scheduler, error) {
+ 		return nil, err
+ 	}
+ 	cfg.P0Sources = append([]string(nil), cfg.P0Sources...)
+-	s := &Scheduler{ctx: ctx, cfg: cfg, wake: make(chan struct{}, 1), queues: map[egressKey][]*writeJob{}, busy: map[string]*writeJob{}, queued: map[string]int{}, queuedHighWater: map[string]int{}, stats: map[egressKey]EgressSample{}, tokens: float64(cfg.P0BurstBytes), refill: time.Now()}
++	s := &Scheduler{ctx: ctx, cfg: cfg, wake: make(chan struct{}, 1), queues: map[egressKey][]*writeJob{}, busy: map[string]*writeJob{}, queued: map[string]int{}, queuedHighWater: map[string]int{}, stats: map[egressKey]egressCounters{}, tokens: float64(cfg.P0BurstBytes), refill: time.Now()}
+ 	go s.run()
+ 	return s, nil
+ }
+@@ -263,7 +272,7 @@ func (s *Scheduler) enqueue(j *writeJob) error {
+ 	k := egressKey{j.node, j.class}
+ 	// A newly queued class must be visible even before its first write completes.
+ 	if _, ok := s.stats[k]; !ok {
+-		s.stats[k] = EgressSample{}
++		s.stats[k] = egressCounters{}
+ 	}
+ 	s.queues[k] = append(s.queues[k], j)
+ 	s.updateP1Waits(time.Now(), s.eligibleP1())
+@@ -432,11 +441,16 @@ func (s *Scheduler) Samples() []EgressSample {
+ 	s.updateP1Waits(time.Now(), s.eligibleP1())
+ 	out := make([]EgressSample, 0, len(s.stats))
+ 	for k, v := range s.stats {
+-		v.Peer = k.node
+-		v.Class = k.class
+-		v.QueuedBytes = uint64(s.queued[k.node])
+-		v.QueuedBytesHighWater = uint64(s.queuedHighWater[k.node])
+-		out = append(out, v)
++		out = append(out, EgressSample{
++			Peer: k.node, Class: k.class,
++			Bytes: v.Bytes, Messages: v.Messages, Chunks: v.Chunks,
++			Failures: v.Failures, Downgraded: v.Downgraded,
++			BytesWhileP1Backlogged:   v.BytesWhileP1Backlogged,
++			P1SubmittedIneligible:    v.P1SubmittedIneligible,
++			P1SubmittedIneligibleMax: v.P1SubmittedIneligibleMax,
++			QueuedBytes:              uint64(s.queued[k.node]),
++			QueuedBytesHighWater:     uint64(s.queuedHighWater[k.node]),
++		})
+ 	}
+ 	for node := range s.queuedHighWater {
+ 		s.queuedHighWater[node] = s.queued[node]
+diff --git a/pkg/peer/egress_credit_test.go b/pkg/peer/egress_credit_test.go
+index a4923e8..43578fc 100644
+--- a/pkg/peer/egress_credit_test.go
++++ b/pkg/peer/egress_credit_test.go
+@@ -24,7 +24,7 @@ func TestEgressP1SetupCreditSurvivesEmptyReadyQueue(t *testing.T) {
+ 	// each physical write completes, before the next chunk can be enqueued.
+ 	s := &Scheduler{ctx: ctx, cfg: cfg, wake: make(chan struct{}, 1),
+ 		queues: map[egressKey][]*writeJob{}, busy: map[string]*writeJob{},
+-		queued: map[string]int{}, queuedHighWater: map[string]int{}, stats: map[egressKey]EgressSample{}}
++		queued: map[string]int{}, queuedHighWater: map[string]int{}, stats: map[egressKey]egressCounters{}}
+ 	finish := s.beginMessage("1", P1, 768<<10)
+ 	defer finish(false)
+ 	queue := func(class Class) (<-chan error, context.CancelFunc) {
+diff --git a/pkg/peer/egress_setup_test.go b/pkg/peer/egress_setup_test.go
+index 5eef6b7..7c0ba62 100644
+--- a/pkg/peer/egress_setup_test.go
++++ b/pkg/peer/egress_setup_test.go
+@@ -16,7 +16,7 @@ func TestEgressP1SetupDoesNotEarnCredit(t *testing.T) {
+ 	}
+ 	s := &Scheduler{ctx: ctx, cfg: cfg, wake: make(chan struct{}, 1),
+ 		queues: map[egressKey][]*writeJob{}, busy: map[string]*writeJob{},
+-		queued: map[string]int{}, queuedHighWater: map[string]int{}, stats: map[egressKey]EgressSample{}}
++		queued: map[string]int{}, queuedHighWater: map[string]int{}, stats: map[egressKey]egressCounters{}}
+ 	finish := s.beginMessage("p1", P1, 768<<10)
+ 	for i := range 64 {
+ 		class := P2
