@@ -6,7 +6,7 @@ on:
       qualification:
         description: 'Fixed qualification batch (no retries)'
         type: choice
-        options: [agent-ten, share-stress]
+        options: [agent-ten, share-stress, startup-interleaved]
         default: agent-ten
   schedule:
     - cron: '17 8 * * *'
@@ -17,7 +17,7 @@ on:
 
 jobs:
   ci:
-    if: inputs.qualification != 'share-stress'
+    if: inputs.qualification != 'share-stress' && inputs.qualification != 'startup-interleaved'
     name: Build & Test (${{ matrix.goos }}, ${{ matrix.goarch }}, ${{ matrix.transport }}, attempt ${{ matrix.attempt }})
     runs-on: ubuntu-latest
     strategy:
@@ -191,5 +191,90 @@ jobs:
           path: |
             ${{ runner.temp }}/stress.jsonl
             ${{ runner.temp }}/runner.txt
+          if-no-files-found: error
+          retention-days: 90
+
+  startup:
+    if: github.event_name == 'workflow_dispatch' && inputs.qualification == 'startup-interleaved'
+    name: First P0 interleaved (shard ${{ matrix.shard }}, 100 pairs)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+    env:
+      STARTUP_MAIN: fe0683b7f40796b66a0fe944132df6bc1a78ded2
+      STARTUP_PR: 46930c421b7cd428a8b8ddea58ce9c0069b79f4d
+    steps:
+      - name: Checkout experiment controller
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Configure private Go module access
+        env:
+          OUTPOSTRANGE_DEPLOY_KEY: ${{ secrets.OUTPOSTRANGE_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${OUTPOSTRANGE_DEPLOY_KEY:-}" ]; then
+            echo "::error::secret OUTPOSTRANGE_DEPLOY_KEY is empty or unavailable (fork PRs do not receive secrets). It must hold the private half of the read-only deploy key on outpostos/OutpostRange." >&2
+            exit 1
+          fi
+          install -d -m 700 ~/.ssh
+          ( umask 077; printf '%s\n' "$OUTPOSTRANGE_DEPLOY_KEY" > ~/.ssh/outpostrange_deploy_key )
+          # GitHub official SSH host keys (pinned, no ssh-keyscan TOFU). Source:
+          # https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints
+          cat > ~/.ssh/known_hosts_github <<'KNOWN_HOSTS'
+          github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+          github.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg=
+          github.com ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCj7ndNxQowgcQnjshcLrqPEiiphnt+VTTvDP6mHBL9j1aNUkY4Ue1gvwnGLVlOhGeYrnZaMgRK6+PKCUXaDbC7qtbW8gIkhL7aGCsOr/C56SJMy/BCZfxd1nWzAOxSDPgVsmerOBYfNqltV9/hWCqBywINIR+5dIg6JTJ72pcEpEjcYgXkE2YEFXV1JHnsKgbLWNlhScqb2UmyRkQyytRLtL+38TGxkxCflmO+5Z8CSSNY7GidjMIZ7Q4zMjA2n1nGrlTDkzwDCsw+wqFPGQA179cnfGWOWRVruj16z6XyvxvjJwbz0wQZ75XK5tKSb7FNyeIEs4TT4jk+S4dhPeAUC5y+bDYirYgM4GC7uEnztnZyaVWQ7B381AK4Qdrwt51ZqExKbQpTUNn+EjqoTwvqNj4kqx5QUCI0ThS/YkOxJCXmPUWZbhjpCg56i+2aB6CmK2JGhn57K5mj0MNdBXA4/WnwH6XoPWJzK5Nyu2zB3nAZp+S5hpQs+p1vN1/wsjk=
+          KNOWN_HOSTS
+          chmod 600 ~/.ssh/known_hosts_github
+          {
+            echo "Host github-outpostrange"
+            echo "  HostName github.com"
+            echo "  User git"
+            echo "  IdentityFile ~/.ssh/outpostrange_deploy_key"
+            echo "  IdentitiesOnly yes"
+            echo "  UserKnownHostsFile ~/.ssh/known_hosts_github"
+            echo "  StrictHostKeyChecking yes"
+          } >> ~/.ssh/config
+          chmod 600 ~/.ssh/config
+          git config --global url."git@github-outpostrange:outpostos/OutpostRange".insteadOf "https://github.com/outpostos/OutpostRange"
+          echo "GOPRIVATE=github.com/outpostos" >> "$GITHUB_ENV"
+          echo "GONOSUMDB=github.com/outpostos" >> "$GITHUB_ENV"
+
+      - name: Build both pinned race binaries with the identical startup harness
+        shell: bash
+        run: |
+          set -euo pipefail
+          for source in main pr; do
+            if [ "$source" = main ]; then sha="$STARTUP_MAIN"; else sha="$STARTUP_PR"; fi
+            tree="$RUNNER_TEMP/startup-$source"
+            mkdir "$tree"
+            git archive "$sha" | tar -x -C "$tree"
+            gzip -dc hack/startup/first-response.patch.gz > "$RUNNER_TEMP/startup.patch"
+            (cd "$tree" && git apply --check "$RUNNER_TEMP/startup.patch" && git apply "$RUNNER_TEMP/startup.patch")
+            (cd "$tree" && go test -c -race -o "$RUNNER_TEMP/$source.test" ./internal/agent)
+          done
+      - name: Exactly 100 alternating pairs, retain failures and continue
+        env:
+          STARTUP_SHARD: ${{ matrix.shard }}
+        run: |
+          python3 hack/startup-qualification.py run \
+            --main "$RUNNER_TEMP/main.test" --pr "$RUNNER_TEMP/pr.test" \
+            --main-sha "$STARTUP_MAIN" --pr-sha "$STARTUP_PR" \
+            --controller "$GITHUB_SHA" --shard "$STARTUP_SHARD" --pairs 100 \
+            --output "$RUNNER_TEMP/startup-results"
+      - name: Retain every original startup attempt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: startup-${{ matrix.shard }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/startup-results/
           if-no-files-found: error
           retention-days: 90
