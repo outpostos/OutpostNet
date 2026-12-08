@@ -1,5 +1,9 @@
 # NET-102: per-peer egress queue observations
 
+Current two-transport qualification and the architect's decision are recorded
+in the [NET-102c report](test-report-net102c.md). The local and hosted runs
+below are the original implementation evidence, including their limitations.
+
 Implements [OutpostNet#102](https://github.com/outpostos/OutpostNet/issues/102)
 on merged #108 (`0ba03eea47256e74456d6dd4710d3630597b78e0`), following
 [ADR-0010](https://github.com/outpostos/OutpostOS/blob/main/docs/adr/0010-unified-peer-transport.md)
@@ -80,7 +84,7 @@ No fixture was filtered, budget widened, or failed run replaced. The Linux-only
 real chrony/NTS gate is delegated to hosted CI on this local Mac. The short-temp
 checks diagnose the platform path limit; they do not qualify the full matrices.
 
-**Hosted gate passes.** Source `12ac702` has full HTTP and agent jobs green in
+**Historical source gate passes.** Source `12ac702` has full HTTP and agent jobs green in
 [CI 48144371609](https://github.com/outpostos/OutpostNet/actions/runs/48144371609),
 including real chrony/NTS, format/build/vet and agent build. Workers is green.
 [Source evidence](artifacts/net102/hosted-source.json) retains all eight selected
@@ -89,3 +93,11 @@ events. All 980 native P0/P1 samples are within budget: worst P0 229.861 ms,
 small P1 571.619 ms. This is the ordinary NET-102 CI gate, not another #107
 stress or VM qualification campaign. The final evidence commit changes only
 documentation/artifacts; final-head check URLs are recorded in the PR.
+
+The original evidence head `30f0280` subsequently failed HTTP CI at
+[48150171833](https://github.com/outpostos/OutpostNet/actions/runs/48150171833):
+one P0 sample was **503.806171 ms**, above 500 ms. CPU/wall was 3.8113 and load1
+was 1.45 →1.82 on four CPUs. The process histogram does not identify the
+request's critical goroutine; starvation was not established and no waiver
+was accepted. That failure led to the architect's fixed main/comparison
+batches in NET-102c; the historical green source pair does not override it.

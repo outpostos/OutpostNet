@@ -1,0 +1,2494 @@
+{
+  "batch": "comparison",
+  "run": {
+    "databaseId": 48163889994,
+    "url": "https://github.com/outpostos/OutpostNet/actions/runs/48163889994",
+    "headSha": "4686fbd25d6f495aa17ea0acf2d0944f30c0d459",
+    "conclusion": "failure",
+    "attempt": 1
+  },
+  "percentile_method": "nearest rank ceil(p*n); every logged sample; P1 probes are small requests",
+  "jobs": {
+    "agent-01": {
+      "sample_count": 487,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 221.583191,
+      "P1_max_ms": 578.837841,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.30906323738611263,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.3129916222423161
+      },
+      "min_share_percent": 30.906323738611263,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          2,
+          2,
+          3,
+          3
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "tests_jsonl_sha256": "a3ce64f38680d9fca7dedfc3e3b20ccd0cfa0ef44b324882c70446dafd2dbe10",
+      "samples_file": "comparison-agent-01.samples.jsonl.gz",
+      "samples_gzip_sha256": "9b0f929d86e4814f4e40c635a01cab3b4b1256caea148ff3b5d1076d69e8622b",
+      "sanitized_log_file": "comparison-agent-01.tests.jsonl.gz",
+      "sanitized_log_sha256": "c7b11b7ac01186df13de439d21d7b052ed037453a2ed1069429e1b9cd4b0a08f",
+      "distribution": {
+        "P0": {
+          "n": 331,
+          "p50_ms": 20.543447,
+          "p99_ms": 35.961034,
+          "max_ms": 221.583191
+        },
+        "P1": {
+          "n": 156,
+          "p50_ms": 331.890639,
+          "p99_ms": 566.33142,
+          "max_ms": 578.837841
+        }
+      },
+      "job": {
+        "databaseId": 147823431583,
+        "name": "Build & Test (linux, amd64, agent, attempt 1)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48163889994/job/147823431583"
+      },
+      "outliers": []
+    },
+    "agent-02": {
+      "sample_count": 481,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 457.755978,
+      "P1_max_ms": 716.451271,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.31214827138553836,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.3100803614309094
+      },
+      "min_share_percent": 31.00803614309094,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          2,
+          2,
+          3,
+          3
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "tests_jsonl_sha256": "5dbad715f97122788c8d2d19f1a023e59233143d55a8f8fc362bb4fdeb3f5f1e",
+      "samples_file": "comparison-agent-02.samples.jsonl.gz",
+      "samples_gzip_sha256": "d188ac82026d5038b8963a44cff48a14bc774981fc6394c79dac149197d8e810",
+      "sanitized_log_file": "comparison-agent-02.tests.jsonl.gz",
+      "sanitized_log_sha256": "d19815823b4d55fdeb8f4fa094ddfa66d33365d3e23dc3e6b0d7ae292b149f8e",
+      "distribution": {
+        "P0": {
+          "n": 327,
+          "p50_ms": 21.323581,
+          "p99_ms": 98.458993,
+          "max_ms": 457.755978
+        },
+        "P1": {
+          "n": 154,
+          "p50_ms": 348.468432,
+          "p99_ms": 691.061424,
+          "max_ms": 716.451271
+        }
+      },
+      "job": {
+        "databaseId": 147823431710,
+        "name": "Build & Test (linux, amd64, agent, attempt 2)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48163889994/job/147823431710"
+      },
+      "outliers": []
+    },
+    "agent-03": {
+      "sample_count": 489,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 316.099145,
+      "P1_max_ms": 602.052914,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.3074143265616187,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.30728866995063914
+      },
+      "min_share_percent": 30.728866995063914,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          2,
+          2,
+          3,
+          3
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          1,
+          2
+        ]
+      },
+      "tests_jsonl_sha256": "801a627329ffd15ff66d0f709fd60448447999dc02275680a079c8133944520f",
+      "samples_file": "comparison-agent-03.samples.jsonl.gz",
+      "samples_gzip_sha256": "b0baba2f51a0218b694365c17cb56c7b2894644ec6d537292eeb20dfcf89938b",
+      "sanitized_log_file": "comparison-agent-03.tests.jsonl.gz",
+      "sanitized_log_sha256": "c16e39da0c0551ba5123f9caa904c33bd66ebb4f3f8d563b7c0d0fba371f6108",
+      "distribution": {
+        "P0": {
+          "n": 333,
+          "p50_ms": 17.929134,
+          "p99_ms": 59.382054,
+          "max_ms": 316.099145
+        },
+        "P1": {
+          "n": 156,
+          "p50_ms": 335.977562,
+          "p99_ms": 583.817214,
+          "max_ms": 602.052914
+        }
+      },
+      "job": {
+        "databaseId": 147823431729,
+        "name": "Build & Test (linux, amd64, agent, attempt 3)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48163889994/job/147823431729"
+      },
+      "outliers": []
+    },
+    "agent-04": {
+      "sample_count": 488,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 202.969235,
+      "P1_max_ms": 593.034476,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.30727404896631605,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.31082947119703663
+      },
+      "min_share_percent": 30.727404896631604,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          2,
+          2,
+          3,
+          3
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "tests_jsonl_sha256": "2554d16db60531251e6247dc00aa6736ba3a83600c80d3f2f9b1ae643fdb8e61",
+      "samples_file": "comparison-agent-04.samples.jsonl.gz",
+      "samples_gzip_sha256": "bd65982c4aedf10bdb58621d454204250c2d4e3f1c974b4dfd029606009a1e77",
+      "sanitized_log_file": "comparison-agent-04.tests.jsonl.gz",
+      "sanitized_log_sha256": "ebcefff3c0e8074e1b02144a57d004e843ec487377ba54611eecca83f47a6fe0",
+      "distribution": {
+        "P0": {
+          "n": 333,
+          "p50_ms": 18.552706,
+          "p99_ms": 28.534593,
+          "max_ms": 202.969235
+        },
+        "P1": {
+          "n": 155,
+          "p50_ms": 339.250986,
+          "p99_ms": 566.816638,
+          "max_ms": 593.034476
+        }
+      },
+      "job": {
+        "databaseId": 147823431991,
+        "name": "Build & Test (linux, amd64, agent, attempt 4)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48163889994/job/147823431991"
+      },
+      "outliers": []
+    },
+    "agent-05": {
+      "sample_count": 484,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 360.714695,
+      "P1_max_ms": 608.308628,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.31103749266522224,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.3071900900869221
+      },
+      "min_share_percent": 30.71900900869221,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          2,
+          2,
+          3,
+          3
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "tests_jsonl_sha256": "2ef28b4214e09c4b58389369cb30bd0eabd928cc27b6269dae292d3d0e2c5470",
+      "samples_file": "comparison-agent-05.samples.jsonl.gz",
+      "samples_gzip_sha256": "880fabc5fab0f023f6f379a5938f725579654ade5b5b381a4c28298b540d4239",
+      "sanitized_log_file": "comparison-agent-05.tests.jsonl.gz",
+      "sanitized_log_sha256": "22d7a69c820fe31ca3e5351ff45202c7028cec9c33b9a2ff842beee078609f89",
+      "distribution": {
+        "P0": {
+          "n": 329,
+          "p50_ms": 19.427397,
+          "p99_ms": 75.98173,
+          "max_ms": 360.714695
+        },
+        "P1": {
+          "n": 155,
+          "p50_ms": 337.455598,
+          "p99_ms": 602.686633,
+          "max_ms": 608.308628
+        }
+      },
+      "job": {
+        "databaseId": 147823431898,
+        "name": "Build & Test (linux, amd64, agent, attempt 5)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48163889994/job/147823431898"
+      },
+      "outliers": []
+    },
+    "agent-06": {
+      "sample_count": 488,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 289.031841,
+      "P1_max_ms": 566.663407,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.3132316785955658,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.3121263039502849
+      },
+      "min_share_percent": 31.21263039502849,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          2,
+          2,
+          3,
+          3
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "tests_jsonl_sha256": "ff0684bb34435cf63b73046edd4d473ef47ee5d510d930695b0696369636776c",
+      "samples_file": "comparison-agent-06.samples.jsonl.gz",
+      "samples_gzip_sha256": "e22adcacc553bb5801beeb918a38e0d009c52a233d6e47afd9e224f9fec43a99",
+      "sanitized_log_file": "comparison-agent-06.tests.jsonl.gz",
+      "sanitized_log_sha256": "57695aabc20e7cc5d606aa9e94d8cc0e1037dbf90c430318a9eb8155c18bc219",
+      "distribution": {
+        "P0": {
+          "n": 332,
+          "p50_ms": 19.643403,
+          "p99_ms": 27.503538,
+          "max_ms": 289.031841
+        },
+        "P1": {
+          "n": 156,
+          "p50_ms": 332.377599,
+          "p99_ms": 565.220407,
+          "max_ms": 566.663407
+        }
+      },
+      "job": {
+        "databaseId": 147823431970,
+        "name": "Build & Test (linux, amd64, agent, attempt 6)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48163889994/job/147823431970"
+      },
+      "outliers": []
+    },
+    "agent-07": {
+      "sample_count": 487,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 210.506849,
+      "P1_max_ms": 584.336527,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.31005827022701316,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.3081706437092235
+      },
+      "min_share_percent": 30.81706437092235,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          2,
+          2,
+          3,
+          3
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "tests_jsonl_sha256": "1689e6cb705201e48eb8e83ad20cb2379feba787faa7c9cab6dceb3cf4aae9b3",
+      "samples_file": "comparison-agent-07.samples.jsonl.gz",
+      "samples_gzip_sha256": "9da5ee8a31595128e56d229a19b3a09b267792a4cfccaf1961dcd918ff8e5337",
+      "sanitized_log_file": "comparison-agent-07.tests.jsonl.gz",
+      "sanitized_log_sha256": "eef8b0d76e26cf5440f53367c1f7adbce56c7cddffd44fad98ef3c60a14097e9",
+      "distribution": {
+        "P0": {
+          "n": 332,
+          "p50_ms": 18.646289,
+          "p99_ms": 31.191734,
+          "max_ms": 210.506849
+        },
+        "P1": {
+          "n": 155,
+          "p50_ms": 346.308489,
+          "p99_ms": 571.934168,
+          "max_ms": 584.336527
+        }
+      },
+      "job": {
+        "databaseId": 147823431814,
+        "name": "Build & Test (linux, amd64, agent, attempt 7)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48163889994/job/147823431814"
+      },
+      "outliers": []
+    },
+    "agent-08": {
+      "sample_count": 484,
+      "failures": [
+        {
+          "package": "github.com/outpostos/OutpostNet/internal/agent",
+          "test": "TestPeerBackloggedPagesWithSamePeerExchanges"
+        },
+        {
+          "package": "github.com/outpostos/OutpostNet/internal/agent",
+          "test": null
+        }
+      ],
+      "passed_packages": 25,
+      "latency_violations": [
+        {
+          "test": "TestPeerBackloggedPagesWithSamePeerExchanges",
+          "class": "P0",
+          "producer": 0,
+          "sequence": 0,
+          "wall_ns": 510607445,
+          "result": "remote-response"
+        }
+      ],
+      "P0_max_ms": 510.607445,
+      "P1_max_ms": 703.92792,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.31077708679725774,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.3072988960325497
+      },
+      "min_share_percent": 30.729889603254968,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          2,
+          2,
+          3,
+          3
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "tests_jsonl_sha256": "b33ae801ba37927bb90a5d21137a26e23911ee795a05ce175bd8c776060b46a4",
+      "samples_file": "comparison-agent-08.samples.jsonl.gz",
+      "samples_gzip_sha256": "9a43f1e2863553db39617a350f62540ae3b3b483a1198a60cbf8034c4d59ead5",
+      "sanitized_log_file": "comparison-agent-08.tests.jsonl.gz",
+      "sanitized_log_sha256": "f1c5bcbce0815a0556f72865a2441ead607e11fdbd85bff403d53fab2a2d0cb7",
+      "distribution": {
+        "P0": {
+          "n": 329,
+          "p50_ms": 18.982868,
+          "p99_ms": 101.86017,
+          "max_ms": 510.607445
+        },
+        "P1": {
+          "n": 155,
+          "p50_ms": 340.037206,
+          "p99_ms": 684.545943,
+          "max_ms": 703.92792
+        }
+      },
+      "job": {
+        "databaseId": 147823431911,
+        "name": "Build & Test (linux, amd64, agent, attempt 8)",
+        "conclusion": "failure",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48163889994/job/147823431911"
+      },
+      "outliers": [
+        {
+          "class": "P0",
+          "cpu_per_wall": 3.8081642150752426,
+          "gomaxprocs": 4,
+          "load_after": "1.48 0.76 0.29 5/292 4130",
+          "load_before": "1.48 0.76 0.29 5/291 4129",
+          "nproc": "4",
+          "process_cpu_ns": 1944477000,
+          "producer": 0,
+          "result": "remote-response",
+          "runtime_cpus": 4,
+          "sched_latency_delta": [
+            {
+              "lower_seconds": "0",
+              "upper_seconds": "6.4e-08",
+              "count": 109
+            },
+            {
+              "lower_seconds": "6.4e-08",
+              "upper_seconds": "1.28e-07",
+              "count": 2
+            },
+            {
+              "lower_seconds": "1.28e-07",
+              "upper_seconds": "1.92e-07",
+              "count": 9
+            },
+            {
+              "lower_seconds": "1.92e-07",
+              "upper_seconds": "2.56e-07",
+              "count": 8
+            },
+            {
+              "lower_seconds": "2.56e-07",
+              "upper_seconds": "3.2e-07",
+              "count": 6
+            },
+            {
+              "lower_seconds": "3.2e-07",
+              "upper_seconds": "3.84e-07",
+              "count": 3
+            },
+            {
+              "lower_seconds": "3.84e-07",
+              "upper_seconds": "4.48e-07",
+              "count": 4
+            },
+            {
+              "lower_seconds": "4.48e-07",
+              "upper_seconds": "5.12e-07",
+              "count": 3
+            },
+            {
+              "lower_seconds": "8.96e-07",
+              "upper_seconds": "1.024e-06",
+              "count": 1
+            },
+            {
+              "lower_seconds": "1.024e-06",
+              "upper_seconds": "1.28e-06",
+              "count": 1
+            },
+            {
+              "lower_seconds": "1.536e-06",
+              "upper_seconds": "1.792e-06",
+              "count": 1
+            },
+            {
+              "lower_seconds": "2.56e-06",
+              "upper_seconds": "3.072e-06",
+              "count": 2
+            },
+            {
+              "lower_seconds": "3.584e-06",
+              "upper_seconds": "4.096e-06",
+              "count": 1
+            },
+            {
+              "lower_seconds": "4.096e-06",
+              "upper_seconds": "5.12e-06",
+              "count": 1
+            },
+            {
+              "lower_seconds": "5.12e-06",
+              "upper_seconds": "6.144e-06",
+              "count": 1
+            },
+            {
+              "lower_seconds": "8.192e-06",
+              "upper_seconds": "1.024e-05",
+              "count": 1
+            },
+            {
+              "lower_seconds": "1.2288e-05",
+              "upper_seconds": "1.4336e-05",
+              "count": 1
+            },
+            {
+              "lower_seconds": "1.4336e-05",
+              "upper_seconds": "1.6384e-05",
+              "count": 3
+            },
+            {
+              "lower_seconds": "1.6384e-05",
+              "upper_seconds": "2.048e-05",
+              "count": 2
+            },
+            {
+              "lower_seconds": "2.048e-05",
+              "upper_seconds": "2.4576e-05",
+              "count": 3
+            },
+            {
+              "lower_seconds": "2.4576e-05",
+              "upper_seconds": "2.8672e-05",
+              "count": 2
+            },
+            {
+              "lower_seconds": "2.8672e-05",
+              "upper_seconds": "3.2768e-05",
+              "count": 1
+            },
+            {
+              "lower_seconds": "3.2768e-05",
+              "upper_seconds": "4.096e-05",
+              "count": 3
+            },
+            {
+              "lower_seconds": "4.096e-05",
+              "upper_seconds": "4.9152e-05",
+              "count": 3
+            },
+            {
+              "lower_seconds": "4.9152e-05",
+              "upper_seconds": "5.7344e-05",
+              "count": 3
+            },
+            {
+              "lower_seconds": "5.7344e-05",
+              "upper_seconds": "6.5536e-05",
+              "count": 2
+            },
+            {
+              "lower_seconds": "6.5536e-05",
+              "upper_seconds": "8.192e-05",
+              "count": 2
+            },
+            {
+              "lower_seconds": "8.192e-05",
+              "upper_seconds": "9.8304e-05",
+              "count": 3
+            },
+            {
+              "lower_seconds": "0.000114688",
+              "upper_seconds": "0.000131072",
+              "count": 4
+            },
+            {
+              "lower_seconds": "0.000131072",
+              "upper_seconds": "0.00016384",
+              "count": 3
+            },
+            {
+              "lower_seconds": "0.00016384",
+              "upper_seconds": "0.000196608",
+              "count": 11
+            },
+            {
+              "lower_seconds": "0.000196608",
+              "upper_seconds": "0.000229376",
+              "count": 3
+            },
+            {
+              "lower_seconds": "0.000229376",
+              "upper_seconds": "0.000262144",
+              "count": 5
+            },
+            {
+              "lower_seconds": "0.000262144",
+              "upper_seconds": "0.00032768",
+              "count": 5
+            },
+            {
+              "lower_seconds": "0.00032768",
+              "upper_seconds": "0.000393216",
+              "count": 4
+            },
+            {
+              "lower_seconds": "0.000393216",
+              "upper_seconds": "0.000458752",
+              "count": 3
+            },
+            {
+              "lower_seconds": "0.000524288",
+              "upper_seconds": "0.00065536",
+              "count": 2
+            },
+            {
+              "lower_seconds": "0.00065536",
+              "upper_seconds": "0.000786432",
+              "count": 2
+            },
+            {
+              "lower_seconds": "0.000786432",
+              "upper_seconds": "0.000917504",
+              "count": 1
+            },
+            {
+              "lower_seconds": "0.001048576",
+              "upper_seconds": "0.00131072",
+              "count": 1
+            },
+            {
+              "lower_seconds": "0.00131072",
+              "upper_seconds": "0.001572864",
+              "count": 3
+            },
+            {
+              "lower_seconds": "0.002097152",
+              "upper_seconds": "0.00262144",
+              "count": 2
+            },
+            {
+              "lower_seconds": "0.00262144",
+              "upper_seconds": "0.003145728",
+              "count": 2
+            },
+            {
+              "lower_seconds": "0.003670016",
+              "upper_seconds": "0.004194304",
+              "count": 2
+            },
+            {
+              "lower_seconds": "0.00524288",
+              "upper_seconds": "0.006291456",
+              "count": 1
+            },
+            {
+              "lower_seconds": "0.006291456",
+              "upper_seconds": "0.007340032",
+              "count": 4
+            },
+            {
+              "lower_seconds": "0.007340032",
+              "upper_seconds": "0.008388608",
+              "count": 1
+            },
+            {
+              "lower_seconds": "0.008388608",
+              "upper_seconds": "0.01048576",
+              "count": 2
+            },
+            {
+              "lower_seconds": "0.01048576",
+              "upper_seconds": "0.012582912",
+              "count": 2
+            },
+            {
+              "lower_seconds": "0.012582912",
+              "upper_seconds": "0.014680064",
+              "count": 1
+            },
+            {
+              "lower_seconds": "0.014680064",
+              "upper_seconds": "0.016777216",
+              "count": 1
+            },
+            {
+              "lower_seconds": "0.016777216",
+              "upper_seconds": "0.02097152",
+              "count": 1
+            }
+          ],
+          "sequence": 0,
+          "start_utc": "2026-12-08T21:21:54.609643237Z",
+          "wall_ns": 510607445,
+          "test": "TestPeerBackloggedPagesWithSamePeerExchanges"
+        }
+      ]
+    },
+    "agent-09": {
+      "sample_count": 488,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 235.144767,
+      "P1_max_ms": 578.818982,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.3065633830668149,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.30578691067964886
+      },
+      "min_share_percent": 30.578691067964886,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          2,
+          2,
+          3,
+          3
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "tests_jsonl_sha256": "df67fc8e9e671ddc0931281288a4a38d4c74d7d4a4ca08ac0930483cbfbad0d7",
+      "samples_file": "comparison-agent-09.samples.jsonl.gz",
+      "samples_gzip_sha256": "600671cea8b892f10dafef5793e3240535b9c87318c0f76c1111a21c950a9e49",
+      "sanitized_log_file": "comparison-agent-09.tests.jsonl.gz",
+      "sanitized_log_sha256": "925cf0b34709d1d8c4f2f666ed7ad424d298b8835ecfa194dfe51e9038d006eb",
+      "distribution": {
+        "P0": {
+          "n": 332,
+          "p50_ms": 18.361628,
+          "p99_ms": 39.589455,
+          "max_ms": 235.144767
+        },
+        "P1": {
+          "n": 156,
+          "p50_ms": 344.450707,
+          "p99_ms": 560.562512,
+          "max_ms": 578.818982
+        }
+      },
+      "job": {
+        "databaseId": 147823431915,
+        "name": "Build & Test (linux, amd64, agent, attempt 9)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48163889994/job/147823431915"
+      },
+      "outliers": []
+    },
+    "agent-10": {
+      "sample_count": 488,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 345.371622,
+      "P1_max_ms": 582.267223,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.3069608141595318,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.30733207172373533
+      },
+      "min_share_percent": 30.69608141595318,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          2,
+          2,
+          3,
+          3
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "tests_jsonl_sha256": "5622c28a1f449445c3adb720769de2b5dd2820ef5d0d0445c559a95d1eee80d5",
+      "samples_file": "comparison-agent-10.samples.jsonl.gz",
+      "samples_gzip_sha256": "4bba6fdf774a8a7b5ff4af9250a6674f28a01f60262dd8e4cf547ad90bfe98b9",
+      "sanitized_log_file": "comparison-agent-10.tests.jsonl.gz",
+      "sanitized_log_sha256": "bd877719d33713083f11ccfe42ed59400cc656183bf0e9d686c2d1c16d55e5cd",
+      "distribution": {
+        "P0": {
+          "n": 333,
+          "p50_ms": 18.224723,
+          "p99_ms": 43.533152,
+          "max_ms": 345.371622
+        },
+        "P1": {
+          "n": 155,
+          "p50_ms": 343.536784,
+          "p99_ms": 582.140406,
+          "max_ms": 582.267223
+        }
+      },
+      "job": {
+        "databaseId": 147823431920,
+        "name": "Build & Test (linux, amd64, agent, attempt 10)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48163889994/job/147823431920"
+      },
+      "outliers": []
+    },
+    "http-01": {
+      "sample_count": 490,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 203.876948,
+      "P1_max_ms": 567.093768,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.30640125879962643,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.3065547799609972
+      },
+      "min_share_percent": 30.640125879962643,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          2,
+          2,
+          3,
+          3
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "tests_jsonl_sha256": "ad64525c0171c906959a341e476c149da2ab8925faecaef0319def4621c6d177",
+      "samples_file": "comparison-http-01.samples.jsonl.gz",
+      "samples_gzip_sha256": "b959dd8356df54fb493068a44e563a1bf954c00a4f4cf050e6e57bd7464071ce",
+      "sanitized_log_file": "comparison-http-01.tests.jsonl.gz",
+      "sanitized_log_sha256": "bb8f808353e6598eb89e7d4f5181694ef965326a7b1135bfecf66e99e794f4f6",
+      "distribution": {
+        "P0": {
+          "n": 335,
+          "p50_ms": 16.792397,
+          "p99_ms": 45.077478,
+          "max_ms": 203.876948
+        },
+        "P1": {
+          "n": 155,
+          "p50_ms": 329.595862,
+          "p99_ms": 566.316305,
+          "max_ms": 567.093768
+        }
+      },
+      "job": {
+        "databaseId": 147823431785,
+        "name": "Build & Test (linux, amd64, http, attempt 1)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48163889994/job/147823431785"
+      },
+      "outliers": []
+    },
+    "http-02": {
+      "sample_count": 481,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 474.655704,
+      "P1_max_ms": 687.52661,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.3102613295005624,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.30676672300847685
+      },
+      "min_share_percent": 30.676672300847684,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          2,
+          2,
+          3,
+          3
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "tests_jsonl_sha256": "206924d1f6569da1b6d4ac641330e5977701b0d4e362b772cebb55904bf2bc87",
+      "samples_file": "comparison-http-02.samples.jsonl.gz",
+      "samples_gzip_sha256": "457799981759cd07a74a3931996228165920a36d162a0dd1153f391934c4e404",
+      "sanitized_log_file": "comparison-http-02.tests.jsonl.gz",
+      "sanitized_log_sha256": "7976e3ca2dbccb5062a1c5c559bfdea379ff839135a038e7862c7beb167b292e",
+      "distribution": {
+        "P0": {
+          "n": 328,
+          "p50_ms": 19.068639,
+          "p99_ms": 124.875384,
+          "max_ms": 474.655704
+        },
+        "P1": {
+          "n": 153,
+          "p50_ms": 365.54959,
+          "p99_ms": 651.277486,
+          "max_ms": 687.52661
+        }
+      },
+      "job": {
+        "databaseId": 147823431787,
+        "name": "Build & Test (linux, amd64, http, attempt 2)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48163889994/job/147823431787"
+      },
+      "outliers": []
+    },
+    "http-03": {
+      "sample_count": 490,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 452.403,
+      "P1_max_ms": 692.571748,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.3080131131866784,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.30650418612216346
+      },
+      "min_share_percent": 30.650418612216345,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          2,
+          2,
+          3,
+          3
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "tests_jsonl_sha256": "99022410e1fac10bbee132f32670b66bdeeda22929aba37146c56a534830cff7",
+      "samples_file": "comparison-http-03.samples.jsonl.gz",
+      "samples_gzip_sha256": "58450afdce65739452629e99705783086d825076e7491e9b237c486697a597e4",
+      "sanitized_log_file": "comparison-http-03.tests.jsonl.gz",
+      "sanitized_log_sha256": "d2cdff16eab7699735765c93d24ebbb448a7fb6321eab567494c41f7900001f4",
+      "distribution": {
+        "P0": {
+          "n": 333,
+          "p50_ms": 17.652854,
+          "p99_ms": 24.660141,
+          "max_ms": 452.403
+        },
+        "P1": {
+          "n": 157,
+          "p50_ms": 335.288991,
+          "p99_ms": 527.081401,
+          "max_ms": 692.571748
+        }
+      },
+      "job": {
+        "databaseId": 147823431776,
+        "name": "Build & Test (linux, amd64, http, attempt 3)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48163889994/job/147823431776"
+      },
+      "outliers": []
+    },
+    "http-04": {
+      "sample_count": 490,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 260.869721,
+      "P1_max_ms": 574.440191,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.313672210010595,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.313558423772601
+      },
+      "min_share_percent": 31.355842377260103,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          2,
+          2,
+          3,
+          3
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "tests_jsonl_sha256": "d751701f9001feed1a087c9a72d34f7d669eab5f3740462fd67373014760b644",
+      "samples_file": "comparison-http-04.samples.jsonl.gz",
+      "samples_gzip_sha256": "38382cf91ddc02444d941027487e082471419e43c62e9447f91f17fb94bd8fc3",
+      "sanitized_log_file": "comparison-http-04.tests.jsonl.gz",
+      "sanitized_log_sha256": "ee2b08a0096415d758b6ea6a9c4a4174177a67d2e80bd3242b3b6af0c8dd4bf2",
+      "distribution": {
+        "P0": {
+          "n": 333,
+          "p50_ms": 19.540277,
+          "p99_ms": 21.683254,
+          "max_ms": 260.869721
+        },
+        "P1": {
+          "n": 157,
+          "p50_ms": 331.118082,
+          "p99_ms": 549.276728,
+          "max_ms": 574.440191
+        }
+      },
+      "job": {
+        "databaseId": 147823431181,
+        "name": "Build & Test (linux, amd64, http, attempt 4)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48163889994/job/147823431181"
+      },
+      "outliers": []
+    },
+    "http-05": {
+      "sample_count": 487,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 278.297766,
+      "P1_max_ms": 570.959351,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.3080758591611197,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.3081196521905391
+      },
+      "min_share_percent": 30.807585916111968,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          2,
+          2,
+          3,
+          3
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "tests_jsonl_sha256": "bb7b3d1f63ddc257555dd59ce62b984d18effe8951df35634d6314b5c77cf15d",
+      "samples_file": "comparison-http-05.samples.jsonl.gz",
+      "samples_gzip_sha256": "2c849649786be9c57bff510319650a09dff05fabf008ec1936f1a8d7bf85f627",
+      "sanitized_log_file": "comparison-http-05.tests.jsonl.gz",
+      "sanitized_log_sha256": "ff92038cc660597c8e32a1fff602915174ff6fa9a7c653baf1e257440a47d1c6",
+      "distribution": {
+        "P0": {
+          "n": 331,
+          "p50_ms": 17.34209,
+          "p99_ms": 111.510141,
+          "max_ms": 278.297766
+        },
+        "P1": {
+          "n": 156,
+          "p50_ms": 338.015751,
+          "p99_ms": 562.961148,
+          "max_ms": 570.959351
+        }
+      },
+      "job": {
+        "databaseId": 147823431933,
+        "name": "Build & Test (linux, amd64, http, attempt 5)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48163889994/job/147823431933"
+      },
+      "outliers": []
+    },
+    "http-06": {
+      "sample_count": 483,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 347.212199,
+      "P1_max_ms": 731.455729,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.30975344276801314,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.3080477337069816
+      },
+      "min_share_percent": 30.804773370698157,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          2,
+          2,
+          3,
+          3
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "tests_jsonl_sha256": "a867727132cebaaa9a8eb53d4a5c9af8d0a419cda6a4f64e2bf8db17ba591af2",
+      "samples_file": "comparison-http-06.samples.jsonl.gz",
+      "samples_gzip_sha256": "c210236b069fbe7278d6f748962363604a80b04d3610644b4de699b49ee42a62",
+      "sanitized_log_file": "comparison-http-06.tests.jsonl.gz",
+      "sanitized_log_sha256": "6d65f8a59d891ea76212e01885e3adccc3f41ddd43a7a50240625420341f8af3",
+      "distribution": {
+        "P0": {
+          "n": 328,
+          "p50_ms": 18.904324,
+          "p99_ms": 140.602635,
+          "max_ms": 347.212199
+        },
+        "P1": {
+          "n": 155,
+          "p50_ms": 359.555761,
+          "p99_ms": 711.822869,
+          "max_ms": 731.455729
+        }
+      },
+      "job": {
+        "databaseId": 147823431999,
+        "name": "Build & Test (linux, amd64, http, attempt 6)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48163889994/job/147823431999"
+      },
+      "outliers": []
+    },
+    "http-07": {
+      "sample_count": 486,
+      "failures": [
+        {
+          "package": "github.com/outpostos/OutpostNet/internal/agent",
+          "test": "TestPeerBackloggedPagesWithSamePeerExchanges"
+        },
+        {
+          "package": "github.com/outpostos/OutpostNet/internal/agent",
+          "test": null
+        }
+      ],
+      "passed_packages": 25,
+      "latency_violations": [
+        {
+          "test": "TestPeerBackloggedPagesWithSamePeerExchanges",
+          "class": "P0",
+          "producer": 0,
+          "sequence": 0,
+          "wall_ns": 514879359,
+          "result": "remote-response"
+        }
+      ],
+      "P0_max_ms": 514.879359,
+      "P1_max_ms": 600.625832,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.30836965598162025,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.30727257104946004
+      },
+      "min_share_percent": 30.727257104946005,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          2,
+          2,
+          3,
+          3
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "tests_jsonl_sha256": "c2558c4113b56f31511991d57772b57955d4acbf6c2a07d088d9b8abe261386e",
+      "samples_file": "comparison-http-07.samples.jsonl.gz",
+      "samples_gzip_sha256": "71552bf759b102a7e57671f724be55a8bc7060ba0cc07ed7e33324713ff3b90f",
+      "sanitized_log_file": "comparison-http-07.tests.jsonl.gz",
+      "sanitized_log_sha256": "cdb76103423e713ae1293ab3d89c8a3164ffe5df9fe20d5e2eaa7c48e62a7faa",
+      "distribution": {
+        "P0": {
+          "n": 330,
+          "p50_ms": 18.97272,
+          "p99_ms": 32.423272,
+          "max_ms": 514.879359
+        },
+        "P1": {
+          "n": 156,
+          "p50_ms": 344.493716,
+          "p99_ms": 577.052237,
+          "max_ms": 600.625832
+        }
+      },
+      "job": {
+        "databaseId": 147823431500,
+        "name": "Build & Test (linux, amd64, http, attempt 7)",
+        "conclusion": "failure",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48163889994/job/147823431500"
+      },
+      "outliers": [
+        {
+          "class": "P0",
+          "cpu_per_wall": 3.7720175921831816,
+          "gomaxprocs": 4,
+          "load_after": "0.57 0.44 0.19 8/292 4202",
+          "load_before": "0.57 0.44 0.19 5/292 4202",
+          "nproc": "4",
+          "process_cpu_ns": 1942134000,
+          "producer": 0,
+          "result": "remote-response",
+          "runtime_cpus": 4,
+          "sched_latency_delta": [
+            {
+              "lower_seconds": "0",
+              "upper_seconds": "6.4e-08",
+              "count": 136
+            },
+            {
+              "lower_seconds": "6.4e-08",
+              "upper_seconds": "1.28e-07",
+              "count": 1
+            },
+            {
+              "lower_seconds": "1.28e-07",
+              "upper_seconds": "1.92e-07",
+              "count": 7
+            },
+            {
+              "lower_seconds": "1.92e-07",
+              "upper_seconds": "2.56e-07",
+              "count": 4
+            },
+            {
+              "lower_seconds": "3.2e-07",
+              "upper_seconds": "3.84e-07",
+              "count": 1
+            },
+            {
+              "lower_seconds": "5.12e-07",
+              "upper_seconds": "6.4e-07",
+              "count": 2
+            },
+            {
+              "lower_seconds": "8.96e-07",
+              "upper_seconds": "1.024e-06",
+              "count": 1
+            },
+            {
+              "lower_seconds": "1.024e-06",
+              "upper_seconds": "1.28e-06",
+              "count": 2
+            },
+            {
+              "lower_seconds": "1.536e-06",
+              "upper_seconds": "1.792e-06",
+              "count": 1
+            },
+            {
+              "lower_seconds": "1.792e-06",
+              "upper_seconds": "2.048e-06",
+              "count": 1
+            },
+            {
+              "lower_seconds": "2.048e-06",
+              "upper_seconds": "2.56e-06",
+              "count": 1
+            },
+            {
+              "lower_seconds": "3.072e-06",
+              "upper_seconds": "3.584e-06",
+              "count": 1
+            },
+            {
+              "lower_seconds": "3.584e-06",
+              "upper_seconds": "4.096e-06",
+              "count": 1
+            },
+            {
+              "lower_seconds": "5.12e-06",
+              "upper_seconds": "6.144e-06",
+              "count": 1
+            },
+            {
+              "lower_seconds": "6.144e-06",
+              "upper_seconds": "7.168e-06",
+              "count": 1
+            },
+            {
+              "lower_seconds": "7.168e-06",
+              "upper_seconds": "8.192e-06",
+              "count": 1
+            },
+            {
+              "lower_seconds": "8.192e-06",
+              "upper_seconds": "1.024e-05",
+              "count": 2
+            },
+            {
+              "lower_seconds": "1.024e-05",
+              "upper_seconds": "1.2288e-05",
+              "count": 3
+            },
+            {
+              "lower_seconds": "1.2288e-05",
+              "upper_seconds": "1.4336e-05",
+              "count": 3
+            },
+            {
+              "lower_seconds": "1.4336e-05",
+              "upper_seconds": "1.6384e-05",
+              "count": 2
+            },
+            {
+              "lower_seconds": "1.6384e-05",
+              "upper_seconds": "2.048e-05",
+              "count": 1
+            },
+            {
+              "lower_seconds": "2.048e-05",
+              "upper_seconds": "2.4576e-05",
+              "count": 1
+            },
+            {
+              "lower_seconds": "2.4576e-05",
+              "upper_seconds": "2.8672e-05",
+              "count": 3
+            },
+            {
+              "lower_seconds": "2.8672e-05",
+              "upper_seconds": "3.2768e-05",
+              "count": 2
+            },
+            {
+              "lower_seconds": "3.2768e-05",
+              "upper_seconds": "4.096e-05",
+              "count": 1
+            },
+            {
+              "lower_seconds": "4.096e-05",
+              "upper_seconds": "4.9152e-05",
+              "count": 1
+            },
+            {
+              "lower_seconds": "4.9152e-05",
+              "upper_seconds": "5.7344e-05",
+              "count": 3
+            },
+            {
+              "lower_seconds": "5.7344e-05",
+              "upper_seconds": "6.5536e-05",
+              "count": 5
+            },
+            {
+              "lower_seconds": "6.5536e-05",
+              "upper_seconds": "8.192e-05",
+              "count": 5
+            },
+            {
+              "lower_seconds": "9.8304e-05",
+              "upper_seconds": "0.000114688",
+              "count": 1
+            },
+            {
+              "lower_seconds": "0.000114688",
+              "upper_seconds": "0.000131072",
+              "count": 3
+            },
+            {
+              "lower_seconds": "0.000131072",
+              "upper_seconds": "0.00016384",
+              "count": 4
+            },
+            {
+              "lower_seconds": "0.00016384",
+              "upper_seconds": "0.000196608",
+              "count": 2
+            },
+            {
+              "lower_seconds": "0.000196608",
+              "upper_seconds": "0.000229376",
+              "count": 2
+            },
+            {
+              "lower_seconds": "0.000229376",
+              "upper_seconds": "0.000262144",
+              "count": 2
+            },
+            {
+              "lower_seconds": "0.000262144",
+              "upper_seconds": "0.00032768",
+              "count": 4
+            },
+            {
+              "lower_seconds": "0.00032768",
+              "upper_seconds": "0.000393216",
+              "count": 3
+            },
+            {
+              "lower_seconds": "0.000458752",
+              "upper_seconds": "0.000524288",
+              "count": 1
+            },
+            {
+              "lower_seconds": "0.000524288",
+              "upper_seconds": "0.00065536",
+              "count": 5
+            },
+            {
+              "lower_seconds": "0.00065536",
+              "upper_seconds": "0.000786432",
+              "count": 2
+            },
+            {
+              "lower_seconds": "0.000786432",
+              "upper_seconds": "0.000917504",
+              "count": 2
+            },
+            {
+              "lower_seconds": "0.000917504",
+              "upper_seconds": "0.001048576",
+              "count": 1
+            },
+            {
+              "lower_seconds": "0.001048576",
+              "upper_seconds": "0.00131072",
+              "count": 3
+            },
+            {
+              "lower_seconds": "0.00131072",
+              "upper_seconds": "0.001572864",
+              "count": 5
+            },
+            {
+              "lower_seconds": "0.001572864",
+              "upper_seconds": "0.001835008",
+              "count": 1
+            },
+            {
+              "lower_seconds": "0.001835008",
+              "upper_seconds": "0.002097152",
+              "count": 2
+            },
+            {
+              "lower_seconds": "0.002097152",
+              "upper_seconds": "0.00262144",
+              "count": 2
+            },
+            {
+              "lower_seconds": "0.003145728",
+              "upper_seconds": "0.003670016",
+              "count": 2
+            },
+            {
+              "lower_seconds": "0.004194304",
+              "upper_seconds": "0.00524288",
+              "count": 4
+            },
+            {
+              "lower_seconds": "0.00524288",
+              "upper_seconds": "0.006291456",
+              "count": 4
+            },
+            {
+              "lower_seconds": "0.006291456",
+              "upper_seconds": "0.007340032",
+              "count": 3
+            },
+            {
+              "lower_seconds": "0.007340032",
+              "upper_seconds": "0.008388608",
+              "count": 2
+            },
+            {
+              "lower_seconds": "0.008388608",
+              "upper_seconds": "0.01048576",
+              "count": 5
+            },
+            {
+              "lower_seconds": "0.01048576",
+              "upper_seconds": "0.012582912",
+              "count": 1
+            },
+            {
+              "lower_seconds": "0.012582912",
+              "upper_seconds": "0.014680064",
+              "count": 1
+            },
+            {
+              "lower_seconds": "0.014680064",
+              "upper_seconds": "0.016777216",
+              "count": 1
+            },
+            {
+              "lower_seconds": "0.016777216",
+              "upper_seconds": "0.02097152",
+              "count": 2
+            },
+            {
+              "lower_seconds": "0.025165824",
+              "upper_seconds": "0.029360128",
+              "count": 1
+            },
+            {
+              "lower_seconds": "0.029360128",
+              "upper_seconds": "0.033554432",
+              "count": 1
+            },
+            {
+              "lower_seconds": "0.033554432",
+              "upper_seconds": "0.04194304",
+              "count": 1
+            },
+            {
+              "lower_seconds": "0.04194304",
+              "upper_seconds": "0.050331648",
+              "count": 1
+            },
+            {
+              "lower_seconds": "0.050331648",
+              "upper_seconds": "0.058720256",
+              "count": 5
+            },
+            {
+              "lower_seconds": "0.067108864",
+              "upper_seconds": "0.08388608",
+              "count": 1
+            }
+          ],
+          "sequence": 0,
+          "start_utc": "2026-12-08T21:21:59.66814895Z",
+          "wall_ns": 514879359,
+          "test": "TestPeerBackloggedPagesWithSamePeerExchanges"
+        }
+      ]
+    },
+    "http-08": {
+      "sample_count": 483,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 469.468554,
+      "P1_max_ms": 651.049305,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.3110781983808353,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.30807691357577016
+      },
+      "min_share_percent": 30.807691357577017,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          2,
+          2,
+          3,
+          3
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "tests_jsonl_sha256": "b978219682b26c6b95efc852df058424f2f2eed9ae424e305641e9d865592e80",
+      "samples_file": "comparison-http-08.samples.jsonl.gz",
+      "samples_gzip_sha256": "9cf6ecd54f16ac441b738eab390ffce258cc76089ae372bf38f6d6cff575cdd5",
+      "sanitized_log_file": "comparison-http-08.tests.jsonl.gz",
+      "sanitized_log_sha256": "65e49a032c45a53435343f4b3c223b3b5ea50d6a07b0b93406a8c746e4e7615a",
+      "distribution": {
+        "P0": {
+          "n": 327,
+          "p50_ms": 19.313147,
+          "p99_ms": 88.275807,
+          "max_ms": 469.468554
+        },
+        "P1": {
+          "n": 156,
+          "p50_ms": 339.048168,
+          "p99_ms": 575.522693,
+          "max_ms": 651.049305
+        }
+      },
+      "job": {
+        "databaseId": 147823431850,
+        "name": "Build & Test (linux, amd64, http, attempt 8)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48163889994/job/147823431850"
+      },
+      "outliers": []
+    },
+    "http-09": {
+      "sample_count": 490,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 295.330665,
+      "P1_max_ms": 576.737882,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.3082494047220745,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.3073954462267909
+      },
+      "min_share_percent": 30.739544622679087,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          2,
+          2,
+          3,
+          3
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          2,
+          1
+        ]
+      },
+      "tests_jsonl_sha256": "1005f53ca304f236f67f283cd82ddb77b3aca97fb3fb0067a08aa45227a77890",
+      "samples_file": "comparison-http-09.samples.jsonl.gz",
+      "samples_gzip_sha256": "25da38d0026b84d5e411203e51ea069346232d617da454520a73a6c9169981af",
+      "sanitized_log_file": "comparison-http-09.tests.jsonl.gz",
+      "sanitized_log_sha256": "2bd42ce69f5143456278812aa35f4b2fb3ab4d2ae98d57b727bc68f6f4db55fd",
+      "distribution": {
+        "P0": {
+          "n": 333,
+          "p50_ms": 17.948963,
+          "p99_ms": 48.677031,
+          "max_ms": 295.330665
+        },
+        "P1": {
+          "n": 157,
+          "p50_ms": 338.275384,
+          "p99_ms": 561.819018,
+          "max_ms": 576.737882
+        }
+      },
+      "job": {
+        "databaseId": 147823431819,
+        "name": "Build & Test (linux, amd64, http, attempt 9)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48163889994/job/147823431819"
+      },
+      "outliers": []
+    },
+    "http-10": {
+      "sample_count": 489,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 215.744409,
+      "P1_max_ms": 590.749894,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.30674030025051385,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.30760133621725116
+      },
+      "min_share_percent": 30.674030025051387,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          2,
+          2,
+          3,
+          3
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          2,
+          2,
+          2,
+          2
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "tests_jsonl_sha256": "6357fe664864fcca1018bc1030bdf3e2064ad33ce1174fdfe373615970d147c8",
+      "samples_file": "comparison-http-10.samples.jsonl.gz",
+      "samples_gzip_sha256": "1136f29e6a4e5a9578a5fa91d75175726bb731fb8824b5934ab30ade60fa8252",
+      "sanitized_log_file": "comparison-http-10.tests.jsonl.gz",
+      "sanitized_log_sha256": "9d1837db17787150a102441d77bb434532dd96dc4b62d15f797cb21edd57449d",
+      "distribution": {
+        "P0": {
+          "n": 333,
+          "p50_ms": 17.177863,
+          "p99_ms": 72.574378,
+          "max_ms": 215.744409
+        },
+        "P1": {
+          "n": 156,
+          "p50_ms": 336.631539,
+          "p99_ms": 577.250224,
+          "max_ms": 590.749894
+        }
+      },
+      "job": {
+        "databaseId": 147823431577,
+        "name": "Build & Test (linux, amd64, http, attempt 10)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48163889994/job/147823431577"
+      },
+      "outliers": []
+    }
+  },
+  "distributions": {
+    "agent": {
+      "P0": {
+        "n": 3311,
+        "p50_ms": 19.07005,
+        "p99_ms": 62.629886,
+        "max_ms": 510.607445
+      },
+      "P1": {
+        "n": 1553,
+        "p50_ms": 340.07247,
+        "p99_ms": 584.336527,
+        "max_ms": 716.451271
+      }
+    },
+    "http": {
+      "P0": {
+        "n": 3311,
+        "p50_ms": 18.784707,
+        "p99_ms": 91.43659,
+        "max_ms": 514.879359
+      },
+      "P1": {
+        "n": 1558,
+        "p50_ms": 339.877142,
+        "p99_ms": 577.052237,
+        "max_ms": 731.455729
+      }
+    }
+  },
+  "outliers": [
+    {
+      "transport": "agent",
+      "attempt": 8,
+      "job_url": "https://github.com/outpostos/OutpostNet/actions/runs/48163889994/job/147823431911",
+      "class": "P0",
+      "cpu_per_wall": 3.8081642150752426,
+      "gomaxprocs": 4,
+      "load_after": "1.48 0.76 0.29 5/292 4130",
+      "load_before": "1.48 0.76 0.29 5/291 4129",
+      "nproc": "4",
+      "process_cpu_ns": 1944477000,
+      "producer": 0,
+      "result": "remote-response",
+      "runtime_cpus": 4,
+      "sched_latency_delta": [
+        {
+          "lower_seconds": "0",
+          "upper_seconds": "6.4e-08",
+          "count": 109
+        },
+        {
+          "lower_seconds": "6.4e-08",
+          "upper_seconds": "1.28e-07",
+          "count": 2
+        },
+        {
+          "lower_seconds": "1.28e-07",
+          "upper_seconds": "1.92e-07",
+          "count": 9
+        },
+        {
+          "lower_seconds": "1.92e-07",
+          "upper_seconds": "2.56e-07",
+          "count": 8
+        },
+        {
+          "lower_seconds": "2.56e-07",
+          "upper_seconds": "3.2e-07",
+          "count": 6
+        },
+        {
+          "lower_seconds": "3.2e-07",
+          "upper_seconds": "3.84e-07",
+          "count": 3
+        },
+        {
+          "lower_seconds": "3.84e-07",
+          "upper_seconds": "4.48e-07",
+          "count": 4
+        },
+        {
+          "lower_seconds": "4.48e-07",
+          "upper_seconds": "5.12e-07",
+          "count": 3
+        },
+        {
+          "lower_seconds": "8.96e-07",
+          "upper_seconds": "1.024e-06",
+          "count": 1
+        },
+        {
+          "lower_seconds": "1.024e-06",
+          "upper_seconds": "1.28e-06",
+          "count": 1
+        },
+        {
+          "lower_seconds": "1.536e-06",
+          "upper_seconds": "1.792e-06",
+          "count": 1
+        },
+        {
+          "lower_seconds": "2.56e-06",
+          "upper_seconds": "3.072e-06",
+          "count": 2
+        },
+        {
+          "lower_seconds": "3.584e-06",
+          "upper_seconds": "4.096e-06",
+          "count": 1
+        },
+        {
+          "lower_seconds": "4.096e-06",
+          "upper_seconds": "5.12e-06",
+          "count": 1
+        },
+        {
+          "lower_seconds": "5.12e-06",
+          "upper_seconds": "6.144e-06",
+          "count": 1
+        },
+        {
+          "lower_seconds": "8.192e-06",
+          "upper_seconds": "1.024e-05",
+          "count": 1
+        },
+        {
+          "lower_seconds": "1.2288e-05",
+          "upper_seconds": "1.4336e-05",
+          "count": 1
+        },
+        {
+          "lower_seconds": "1.4336e-05",
+          "upper_seconds": "1.6384e-05",
+          "count": 3
+        },
+        {
+          "lower_seconds": "1.6384e-05",
+          "upper_seconds": "2.048e-05",
+          "count": 2
+        },
+        {
+          "lower_seconds": "2.048e-05",
+          "upper_seconds": "2.4576e-05",
+          "count": 3
+        },
+        {
+          "lower_seconds": "2.4576e-05",
+          "upper_seconds": "2.8672e-05",
+          "count": 2
+        },
+        {
+          "lower_seconds": "2.8672e-05",
+          "upper_seconds": "3.2768e-05",
+          "count": 1
+        },
+        {
+          "lower_seconds": "3.2768e-05",
+          "upper_seconds": "4.096e-05",
+          "count": 3
+        },
+        {
+          "lower_seconds": "4.096e-05",
+          "upper_seconds": "4.9152e-05",
+          "count": 3
+        },
+        {
+          "lower_seconds": "4.9152e-05",
+          "upper_seconds": "5.7344e-05",
+          "count": 3
+        },
+        {
+          "lower_seconds": "5.7344e-05",
+          "upper_seconds": "6.5536e-05",
+          "count": 2
+        },
+        {
+          "lower_seconds": "6.5536e-05",
+          "upper_seconds": "8.192e-05",
+          "count": 2
+        },
+        {
+          "lower_seconds": "8.192e-05",
+          "upper_seconds": "9.8304e-05",
+          "count": 3
+        },
+        {
+          "lower_seconds": "0.000114688",
+          "upper_seconds": "0.000131072",
+          "count": 4
+        },
+        {
+          "lower_seconds": "0.000131072",
+          "upper_seconds": "0.00016384",
+          "count": 3
+        },
+        {
+          "lower_seconds": "0.00016384",
+          "upper_seconds": "0.000196608",
+          "count": 11
+        },
+        {
+          "lower_seconds": "0.000196608",
+          "upper_seconds": "0.000229376",
+          "count": 3
+        },
+        {
+          "lower_seconds": "0.000229376",
+          "upper_seconds": "0.000262144",
+          "count": 5
+        },
+        {
+          "lower_seconds": "0.000262144",
+          "upper_seconds": "0.00032768",
+          "count": 5
+        },
+        {
+          "lower_seconds": "0.00032768",
+          "upper_seconds": "0.000393216",
+          "count": 4
+        },
+        {
+          "lower_seconds": "0.000393216",
+          "upper_seconds": "0.000458752",
+          "count": 3
+        },
+        {
+          "lower_seconds": "0.000524288",
+          "upper_seconds": "0.00065536",
+          "count": 2
+        },
+        {
+          "lower_seconds": "0.00065536",
+          "upper_seconds": "0.000786432",
+          "count": 2
+        },
+        {
+          "lower_seconds": "0.000786432",
+          "upper_seconds": "0.000917504",
+          "count": 1
+        },
+        {
+          "lower_seconds": "0.001048576",
+          "upper_seconds": "0.00131072",
+          "count": 1
+        },
+        {
+          "lower_seconds": "0.00131072",
+          "upper_seconds": "0.001572864",
+          "count": 3
+        },
+        {
+          "lower_seconds": "0.002097152",
+          "upper_seconds": "0.00262144",
+          "count": 2
+        },
+        {
+          "lower_seconds": "0.00262144",
+          "upper_seconds": "0.003145728",
+          "count": 2
+        },
+        {
+          "lower_seconds": "0.003670016",
+          "upper_seconds": "0.004194304",
+          "count": 2
+        },
+        {
+          "lower_seconds": "0.00524288",
+          "upper_seconds": "0.006291456",
+          "count": 1
+        },
+        {
+          "lower_seconds": "0.006291456",
+          "upper_seconds": "0.007340032",
+          "count": 4
+        },
+        {
+          "lower_seconds": "0.007340032",
+          "upper_seconds": "0.008388608",
+          "count": 1
+        },
+        {
+          "lower_seconds": "0.008388608",
+          "upper_seconds": "0.01048576",
+          "count": 2
+        },
+        {
+          "lower_seconds": "0.01048576",
+          "upper_seconds": "0.012582912",
+          "count": 2
+        },
+        {
+          "lower_seconds": "0.012582912",
+          "upper_seconds": "0.014680064",
+          "count": 1
+        },
+        {
+          "lower_seconds": "0.014680064",
+          "upper_seconds": "0.016777216",
+          "count": 1
+        },
+        {
+          "lower_seconds": "0.016777216",
+          "upper_seconds": "0.02097152",
+          "count": 1
+        }
+      ],
+      "sequence": 0,
+      "start_utc": "2026-12-08T21:21:54.609643237Z",
+      "wall_ns": 510607445,
+      "test": "TestPeerBackloggedPagesWithSamePeerExchanges"
+    },
+    {
+      "transport": "http",
+      "attempt": 7,
+      "job_url": "https://github.com/outpostos/OutpostNet/actions/runs/48163889994/job/147823431500",
+      "class": "P0",
+      "cpu_per_wall": 3.7720175921831816,
+      "gomaxprocs": 4,
+      "load_after": "0.57 0.44 0.19 8/292 4202",
+      "load_before": "0.57 0.44 0.19 5/292 4202",
+      "nproc": "4",
+      "process_cpu_ns": 1942134000,
+      "producer": 0,
+      "result": "remote-response",
+      "runtime_cpus": 4,
+      "sched_latency_delta": [
+        {
+          "lower_seconds": "0",
+          "upper_seconds": "6.4e-08",
+          "count": 136
+        },
+        {
+          "lower_seconds": "6.4e-08",
+          "upper_seconds": "1.28e-07",
+          "count": 1
+        },
+        {
+          "lower_seconds": "1.28e-07",
+          "upper_seconds": "1.92e-07",
+          "count": 7
+        },
+        {
+          "lower_seconds": "1.92e-07",
+          "upper_seconds": "2.56e-07",
+          "count": 4
+        },
+        {
+          "lower_seconds": "3.2e-07",
+          "upper_seconds": "3.84e-07",
+          "count": 1
+        },
+        {
+          "lower_seconds": "5.12e-07",
+          "upper_seconds": "6.4e-07",
+          "count": 2
+        },
+        {
+          "lower_seconds": "8.96e-07",
+          "upper_seconds": "1.024e-06",
+          "count": 1
+        },
+        {
+          "lower_seconds": "1.024e-06",
+          "upper_seconds": "1.28e-06",
+          "count": 2
+        },
+        {
+          "lower_seconds": "1.536e-06",
+          "upper_seconds": "1.792e-06",
+          "count": 1
+        },
+        {
+          "lower_seconds": "1.792e-06",
+          "upper_seconds": "2.048e-06",
+          "count": 1
+        },
+        {
+          "lower_seconds": "2.048e-06",
+          "upper_seconds": "2.56e-06",
+          "count": 1
+        },
+        {
+          "lower_seconds": "3.072e-06",
+          "upper_seconds": "3.584e-06",
+          "count": 1
+        },
+        {
+          "lower_seconds": "3.584e-06",
+          "upper_seconds": "4.096e-06",
+          "count": 1
+        },
+        {
+          "lower_seconds": "5.12e-06",
+          "upper_seconds": "6.144e-06",
+          "count": 1
+        },
+        {
+          "lower_seconds": "6.144e-06",
+          "upper_seconds": "7.168e-06",
+          "count": 1
+        },
+        {
+          "lower_seconds": "7.168e-06",
+          "upper_seconds": "8.192e-06",
+          "count": 1
+        },
+        {
+          "lower_seconds": "8.192e-06",
+          "upper_seconds": "1.024e-05",
+          "count": 2
+        },
+        {
+          "lower_seconds": "1.024e-05",
+          "upper_seconds": "1.2288e-05",
+          "count": 3
+        },
+        {
+          "lower_seconds": "1.2288e-05",
+          "upper_seconds": "1.4336e-05",
+          "count": 3
+        },
+        {
+          "lower_seconds": "1.4336e-05",
+          "upper_seconds": "1.6384e-05",
+          "count": 2
+        },
+        {
+          "lower_seconds": "1.6384e-05",
+          "upper_seconds": "2.048e-05",
+          "count": 1
+        },
+        {
+          "lower_seconds": "2.048e-05",
+          "upper_seconds": "2.4576e-05",
+          "count": 1
+        },
+        {
+          "lower_seconds": "2.4576e-05",
+          "upper_seconds": "2.8672e-05",
+          "count": 3
+        },
+        {
+          "lower_seconds": "2.8672e-05",
+          "upper_seconds": "3.2768e-05",
+          "count": 2
+        },
+        {
+          "lower_seconds": "3.2768e-05",
+          "upper_seconds": "4.096e-05",
+          "count": 1
+        },
+        {
+          "lower_seconds": "4.096e-05",
+          "upper_seconds": "4.9152e-05",
+          "count": 1
+        },
+        {
+          "lower_seconds": "4.9152e-05",
+          "upper_seconds": "5.7344e-05",
+          "count": 3
+        },
+        {
+          "lower_seconds": "5.7344e-05",
+          "upper_seconds": "6.5536e-05",
+          "count": 5
+        },
+        {
+          "lower_seconds": "6.5536e-05",
+          "upper_seconds": "8.192e-05",
+          "count": 5
+        },
+        {
+          "lower_seconds": "9.8304e-05",
+          "upper_seconds": "0.000114688",
+          "count": 1
+        },
+        {
+          "lower_seconds": "0.000114688",
+          "upper_seconds": "0.000131072",
+          "count": 3
+        },
+        {
+          "lower_seconds": "0.000131072",
+          "upper_seconds": "0.00016384",
+          "count": 4
+        },
+        {
+          "lower_seconds": "0.00016384",
+          "upper_seconds": "0.000196608",
+          "count": 2
+        },
+        {
+          "lower_seconds": "0.000196608",
+          "upper_seconds": "0.000229376",
+          "count": 2
+        },
+        {
+          "lower_seconds": "0.000229376",
+          "upper_seconds": "0.000262144",
+          "count": 2
+        },
+        {
+          "lower_seconds": "0.000262144",
+          "upper_seconds": "0.00032768",
+          "count": 4
+        },
+        {
+          "lower_seconds": "0.00032768",
+          "upper_seconds": "0.000393216",
+          "count": 3
+        },
+        {
+          "lower_seconds": "0.000458752",
+          "upper_seconds": "0.000524288",
+          "count": 1
+        },
+        {
+          "lower_seconds": "0.000524288",
+          "upper_seconds": "0.00065536",
+          "count": 5
+        },
+        {
+          "lower_seconds": "0.00065536",
+          "upper_seconds": "0.000786432",
+          "count": 2
+        },
+        {
+          "lower_seconds": "0.000786432",
+          "upper_seconds": "0.000917504",
+          "count": 2
+        },
+        {
+          "lower_seconds": "0.000917504",
+          "upper_seconds": "0.001048576",
+          "count": 1
+        },
+        {
+          "lower_seconds": "0.001048576",
+          "upper_seconds": "0.00131072",
+          "count": 3
+        },
+        {
+          "lower_seconds": "0.00131072",
+          "upper_seconds": "0.001572864",
+          "count": 5
+        },
+        {
+          "lower_seconds": "0.001572864",
+          "upper_seconds": "0.001835008",
+          "count": 1
+        },
+        {
+          "lower_seconds": "0.001835008",
+          "upper_seconds": "0.002097152",
+          "count": 2
+        },
+        {
+          "lower_seconds": "0.002097152",
+          "upper_seconds": "0.00262144",
+          "count": 2
+        },
+        {
+          "lower_seconds": "0.003145728",
+          "upper_seconds": "0.003670016",
+          "count": 2
+        },
+        {
+          "lower_seconds": "0.004194304",
+          "upper_seconds": "0.00524288",
+          "count": 4
+        },
+        {
+          "lower_seconds": "0.00524288",
+          "upper_seconds": "0.006291456",
+          "count": 4
+        },
+        {
+          "lower_seconds": "0.006291456",
+          "upper_seconds": "0.007340032",
+          "count": 3
+        },
+        {
+          "lower_seconds": "0.007340032",
+          "upper_seconds": "0.008388608",
+          "count": 2
+        },
+        {
+          "lower_seconds": "0.008388608",
+          "upper_seconds": "0.01048576",
+          "count": 5
+        },
+        {
+          "lower_seconds": "0.01048576",
+          "upper_seconds": "0.012582912",
+          "count": 1
+        },
+        {
+          "lower_seconds": "0.012582912",
+          "upper_seconds": "0.014680064",
+          "count": 1
+        },
+        {
+          "lower_seconds": "0.014680064",
+          "upper_seconds": "0.016777216",
+          "count": 1
+        },
+        {
+          "lower_seconds": "0.016777216",
+          "upper_seconds": "0.02097152",
+          "count": 2
+        },
+        {
+          "lower_seconds": "0.025165824",
+          "upper_seconds": "0.029360128",
+          "count": 1
+        },
+        {
+          "lower_seconds": "0.029360128",
+          "upper_seconds": "0.033554432",
+          "count": 1
+        },
+        {
+          "lower_seconds": "0.033554432",
+          "upper_seconds": "0.04194304",
+          "count": 1
+        },
+        {
+          "lower_seconds": "0.04194304",
+          "upper_seconds": "0.050331648",
+          "count": 1
+        },
+        {
+          "lower_seconds": "0.050331648",
+          "upper_seconds": "0.058720256",
+          "count": 5
+        },
+        {
+          "lower_seconds": "0.067108864",
+          "upper_seconds": "0.08388608",
+          "count": 1
+        }
+      ],
+      "sequence": 0,
+      "start_utc": "2026-12-08T21:21:59.66814895Z",
+      "wall_ns": 514879359,
+      "test": "TestPeerBackloggedPagesWithSamePeerExchanges"
+    }
+  ],
+  "all_jobs_pass": false,
+  "min_share_percent": 30.578691067964886,
+  "all_large_page_producers_complete": true
+}

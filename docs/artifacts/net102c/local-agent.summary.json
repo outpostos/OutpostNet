@@ -1,0 +1,56 @@
+{
+  "sample_count": 453,
+  "failures": [],
+  "passed_packages": 26,
+  "latency_violations": [],
+  "P0_max_ms": 147.986835,
+  "P1_max_ms": 622.037313,
+  "shares": {
+    "TestPeerBackloggedPagesAtRangeCapacity": 0.3129516088063588,
+    "TestPeerBackloggedPagesWithSamePeerExchanges": 0.3151736809848971
+  },
+  "min_share_percent": 31.29516088063588,
+  "completions": {
+    "TestPeerBackloggedPagesAtRangeCapacity": [
+      2,
+      2,
+      3,
+      3
+    ],
+    "TestPeerBackloggedPagesWithSamePeerExchanges": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "TestEgressBackloggedLargePages": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "tests_jsonl_sha256": "4777fcc0785d8f221c9c089307ed8d30784a3b748fa8aff5378594ca87e3526d",
+  "samples_file": "local-agent.samples.jsonl.gz",
+  "samples_gzip_sha256": "806b32298132036c584765ab3d762ec238f5500941ccf8f3b5620892903d7763",
+  "sanitized_log_file": "local-agent.tests.jsonl.gz",
+  "sanitized_log_sha256": "aa428878001ebd1c61d80745c68f17cad9885d014ac34c23dbd3b8986555b580",
+  "distributions": {
+    "P0": {
+      "n": 300,
+      "p50_ms": 29.568227,
+      "p99_ms": 81.180511,
+      "max_ms": 147.986835
+    },
+    "P1": {
+      "n": 153,
+      "p50_ms": 371.368167,
+      "p99_ms": 595.04197,
+      "max_ms": 622.037313
+    }
+  },
+  "timing_verdict": "invalid",
+  "original_exit": 0,
+  "load_min": 1.9326171875,
+  "load_max": 5.98681640625
+}

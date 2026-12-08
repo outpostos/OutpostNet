@@ -1,0 +1,411 @@
+{
+  "sample_count": 486,
+  "failures": [
+    {
+      "package": "github.com/outpostos/OutpostNet/internal/agent",
+      "test": "TestPeerBackloggedPagesWithSamePeerExchanges"
+    },
+    {
+      "package": "github.com/outpostos/OutpostNet/internal/agent",
+      "test": null
+    }
+  ],
+  "passed_packages": 25,
+  "latency_violations": [
+    {
+      "test": "TestPeerBackloggedPagesWithSamePeerExchanges",
+      "class": "P0",
+      "producer": 0,
+      "sequence": 0,
+      "wall_ns": 514879359,
+      "result": "remote-response"
+    }
+  ],
+  "P0_max_ms": 514.879359,
+  "P1_max_ms": 600.625832,
+  "shares": {
+    "TestPeerBackloggedPagesAtRangeCapacity": 0.30836965598162025,
+    "TestPeerBackloggedPagesWithSamePeerExchanges": 0.30727257104946004
+  },
+  "min_share_percent": 30.727257104946005,
+  "completions": {
+    "TestPeerBackloggedPagesAtRangeCapacity": [
+      2,
+      2,
+      3,
+      3
+    ],
+    "TestPeerBackloggedPagesWithSamePeerExchanges": [
+      2,
+      2,
+      2,
+      2
+    ],
+    "TestEgressBackloggedLargePages": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  "tests_jsonl_sha256": "c2558c4113b56f31511991d57772b57955d4acbf6c2a07d088d9b8abe261386e",
+  "samples_file": "comparison-http-07.samples.jsonl.gz",
+  "samples_gzip_sha256": "71552bf759b102a7e57671f724be55a8bc7060ba0cc07ed7e33324713ff3b90f",
+  "sanitized_log_file": "comparison-http-07.tests.jsonl.gz",
+  "sanitized_log_sha256": "cdb76103423e713ae1293ab3d89c8a3164ffe5df9fe20d5e2eaa7c48e62a7faa",
+  "distribution": {
+    "P0": {
+      "n": 330,
+      "p50_ms": 18.97272,
+      "p99_ms": 32.423272,
+      "max_ms": 514.879359
+    },
+    "P1": {
+      "n": 156,
+      "p50_ms": 344.493716,
+      "p99_ms": 577.052237,
+      "max_ms": 600.625832
+    }
+  },
+  "job": {
+    "databaseId": 147823431500,
+    "name": "Build & Test (linux, amd64, http, attempt 7)",
+    "conclusion": "failure",
+    "url": "https://github.com/outpostos/OutpostNet/actions/runs/48163889994/job/147823431500"
+  },
+  "outliers": [
+    {
+      "class": "P0",
+      "cpu_per_wall": 3.7720175921831816,
+      "gomaxprocs": 4,
+      "load_after": "0.57 0.44 0.19 8/292 4202",
+      "load_before": "0.57 0.44 0.19 5/292 4202",
+      "nproc": "4",
+      "process_cpu_ns": 1942134000,
+      "producer": 0,
+      "result": "remote-response",
+      "runtime_cpus": 4,
+      "sched_latency_delta": [
+        {
+          "lower_seconds": "0",
+          "upper_seconds": "6.4e-08",
+          "count": 136
+        },
+        {
+          "lower_seconds": "6.4e-08",
+          "upper_seconds": "1.28e-07",
+          "count": 1
+        },
+        {
+          "lower_seconds": "1.28e-07",
+          "upper_seconds": "1.92e-07",
+          "count": 7
+        },
+        {
+          "lower_seconds": "1.92e-07",
+          "upper_seconds": "2.56e-07",
+          "count": 4
+        },
+        {
+          "lower_seconds": "3.2e-07",
+          "upper_seconds": "3.84e-07",
+          "count": 1
+        },
+        {
+          "lower_seconds": "5.12e-07",
+          "upper_seconds": "6.4e-07",
+          "count": 2
+        },
+        {
+          "lower_seconds": "8.96e-07",
+          "upper_seconds": "1.024e-06",
+          "count": 1
+        },
+        {
+          "lower_seconds": "1.024e-06",
+          "upper_seconds": "1.28e-06",
+          "count": 2
+        },
+        {
+          "lower_seconds": "1.536e-06",
+          "upper_seconds": "1.792e-06",
+          "count": 1
+        },
+        {
+          "lower_seconds": "1.792e-06",
+          "upper_seconds": "2.048e-06",
+          "count": 1
+        },
+        {
+          "lower_seconds": "2.048e-06",
+          "upper_seconds": "2.56e-06",
+          "count": 1
+        },
+        {
+          "lower_seconds": "3.072e-06",
+          "upper_seconds": "3.584e-06",
+          "count": 1
+        },
+        {
+          "lower_seconds": "3.584e-06",
+          "upper_seconds": "4.096e-06",
+          "count": 1
+        },
+        {
+          "lower_seconds": "5.12e-06",
+          "upper_seconds": "6.144e-06",
+          "count": 1
+        },
+        {
+          "lower_seconds": "6.144e-06",
+          "upper_seconds": "7.168e-06",
+          "count": 1
+        },
+        {
+          "lower_seconds": "7.168e-06",
+          "upper_seconds": "8.192e-06",
+          "count": 1
+        },
+        {
+          "lower_seconds": "8.192e-06",
+          "upper_seconds": "1.024e-05",
+          "count": 2
+        },
+        {
+          "lower_seconds": "1.024e-05",
+          "upper_seconds": "1.2288e-05",
+          "count": 3
+        },
+        {
+          "lower_seconds": "1.2288e-05",
+          "upper_seconds": "1.4336e-05",
+          "count": 3
+        },
+        {
+          "lower_seconds": "1.4336e-05",
+          "upper_seconds": "1.6384e-05",
+          "count": 2
+        },
+        {
+          "lower_seconds": "1.6384e-05",
+          "upper_seconds": "2.048e-05",
+          "count": 1
+        },
+        {
+          "lower_seconds": "2.048e-05",
+          "upper_seconds": "2.4576e-05",
+          "count": 1
+        },
+        {
+          "lower_seconds": "2.4576e-05",
+          "upper_seconds": "2.8672e-05",
+          "count": 3
+        },
+        {
+          "lower_seconds": "2.8672e-05",
+          "upper_seconds": "3.2768e-05",
+          "count": 2
+        },
+        {
+          "lower_seconds": "3.2768e-05",
+          "upper_seconds": "4.096e-05",
+          "count": 1
+        },
+        {
+          "lower_seconds": "4.096e-05",
+          "upper_seconds": "4.9152e-05",
+          "count": 1
+        },
+        {
+          "lower_seconds": "4.9152e-05",
+          "upper_seconds": "5.7344e-05",
+          "count": 3
+        },
+        {
+          "lower_seconds": "5.7344e-05",
+          "upper_seconds": "6.5536e-05",
+          "count": 5
+        },
+        {
+          "lower_seconds": "6.5536e-05",
+          "upper_seconds": "8.192e-05",
+          "count": 5
+        },
+        {
+          "lower_seconds": "9.8304e-05",
+          "upper_seconds": "0.000114688",
+          "count": 1
+        },
+        {
+          "lower_seconds": "0.000114688",
+          "upper_seconds": "0.000131072",
+          "count": 3
+        },
+        {
+          "lower_seconds": "0.000131072",
+          "upper_seconds": "0.00016384",
+          "count": 4
+        },
+        {
+          "lower_seconds": "0.00016384",
+          "upper_seconds": "0.000196608",
+          "count": 2
+        },
+        {
+          "lower_seconds": "0.000196608",
+          "upper_seconds": "0.000229376",
+          "count": 2
+        },
+        {
+          "lower_seconds": "0.000229376",
+          "upper_seconds": "0.000262144",
+          "count": 2
+        },
+        {
+          "lower_seconds": "0.000262144",
+          "upper_seconds": "0.00032768",
+          "count": 4
+        },
+        {
+          "lower_seconds": "0.00032768",
+          "upper_seconds": "0.000393216",
+          "count": 3
+        },
+        {
+          "lower_seconds": "0.000458752",
+          "upper_seconds": "0.000524288",
+          "count": 1
+        },
+        {
+          "lower_seconds": "0.000524288",
+          "upper_seconds": "0.00065536",
+          "count": 5
+        },
+        {
+          "lower_seconds": "0.00065536",
+          "upper_seconds": "0.000786432",
+          "count": 2
+        },
+        {
+          "lower_seconds": "0.000786432",
+          "upper_seconds": "0.000917504",
+          "count": 2
+        },
+        {
+          "lower_seconds": "0.000917504",
+          "upper_seconds": "0.001048576",
+          "count": 1
+        },
+        {
+          "lower_seconds": "0.001048576",
+          "upper_seconds": "0.00131072",
+          "count": 3
+        },
+        {
+          "lower_seconds": "0.00131072",
+          "upper_seconds": "0.001572864",
+          "count": 5
+        },
+        {
+          "lower_seconds": "0.001572864",
+          "upper_seconds": "0.001835008",
+          "count": 1
+        },
+        {
+          "lower_seconds": "0.001835008",
+          "upper_seconds": "0.002097152",
+          "count": 2
+        },
+        {
+          "lower_seconds": "0.002097152",
+          "upper_seconds": "0.00262144",
+          "count": 2
+        },
+        {
+          "lower_seconds": "0.003145728",
+          "upper_seconds": "0.003670016",
+          "count": 2
+        },
+        {
+          "lower_seconds": "0.004194304",
+          "upper_seconds": "0.00524288",
+          "count": 4
+        },
+        {
+          "lower_seconds": "0.00524288",
+          "upper_seconds": "0.006291456",
+          "count": 4
+        },
+        {
+          "lower_seconds": "0.006291456",
+          "upper_seconds": "0.007340032",
+          "count": 3
+        },
+        {
+          "lower_seconds": "0.007340032",
+          "upper_seconds": "0.008388608",
+          "count": 2
+        },
+        {
+          "lower_seconds": "0.008388608",
+          "upper_seconds": "0.01048576",
+          "count": 5
+        },
+        {
+          "lower_seconds": "0.01048576",
+          "upper_seconds": "0.012582912",
+          "count": 1
+        },
+        {
+          "lower_seconds": "0.012582912",
+          "upper_seconds": "0.014680064",
+          "count": 1
+        },
+        {
+          "lower_seconds": "0.014680064",
+          "upper_seconds": "0.016777216",
+          "count": 1
+        },
+        {
+          "lower_seconds": "0.016777216",
+          "upper_seconds": "0.02097152",
+          "count": 2
+        },
+        {
+          "lower_seconds": "0.025165824",
+          "upper_seconds": "0.029360128",
+          "count": 1
+        },
+        {
+          "lower_seconds": "0.029360128",
+          "upper_seconds": "0.033554432",
+          "count": 1
+        },
+        {
+          "lower_seconds": "0.033554432",
+          "upper_seconds": "0.04194304",
+          "count": 1
+        },
+        {
+          "lower_seconds": "0.04194304",
+          "upper_seconds": "0.050331648",
+          "count": 1
+        },
+        {
+          "lower_seconds": "0.050331648",
+          "upper_seconds": "0.058720256",
+          "count": 5
+        },
+        {
+          "lower_seconds": "0.067108864",
+          "upper_seconds": "0.08388608",
+          "count": 1
+        }
+      ],
+      "sequence": 0,
+      "start_utc": "2026-12-08T21:21:59.66814895Z",
+      "wall_ns": 514879359,
+      "test": "TestPeerBackloggedPagesWithSamePeerExchanges"
+    }
+  ]
+}
