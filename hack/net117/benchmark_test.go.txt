@@ -185,6 +185,7 @@ func TestNET117Attribution(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
+		sort.Slice(entries, func(i, j int) bool { return entries[i].Key < entries[j].Key })
 		h := sha256.New()
 		for _, e := range entries {
 			h.Write([]byte(e.Key))
