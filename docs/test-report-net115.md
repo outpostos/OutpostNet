@@ -1,8 +1,10 @@
 # NET-115: replication exchange progress
 
-Base: main `4c3caa8`, including NET-111 / #113 resident connections. This change
-does not incorporate the unmerged #114 scheduler fixes. No e5box/VM access was
-used; VM confirmation belongs to OutpostRange#143.
+Original base: main `4c3caa8`, including NET-111 / #113 resident connections.
+NET-119R rebases this implementation onto `ff145e4`, including #114's scheduler
+fixes, #118's durable Apply grouping and #120's macOS crash fixture repair.
+See the [combined-code validation](test-report-net119r.md). No e5box/VM access
+was used; VM confirmation belongs to OutpostRange#143.
 
 ## Diagnosis before design changes
 
@@ -83,8 +85,9 @@ classification tests, the full HTTP/agent race matrices and the agent build.
 Linux chrony/NTS integration requires Linux; attempting the opt-in test on the
 Mac reports `Linux required`. It is exercised on hosted Ubuntu runners.
 
-#114 addresses finite-frame ordering and signed P1 balance separately. Longer
-exchange lifetimes do not establish scheduler fairness, and this PR does not
-qualify #114. Re-qualification after combining the two changes and the #143 VM
-rerun remain necessary. State hosts embedding Net must upgrade their dependency;
-no Mesh/Let pins or VM binaries are changed by this Net-only issue.
+#114 addresses finite-frame ordering and signed P1 balance. Longer exchange
+lifetimes do not establish scheduler fairness. The [NET-119R report](test-report-net119r.md)
+records validation of the combined code separately from the original hosted
+20-job batch. The #143 VM rerun remains separate. State hosts embedding Net
+must upgrade their dependency; no Mesh/Let pins or VM binaries are changed by
+this Net-only issue.

@@ -275,4 +275,5 @@ only from the remote Store/Inbox. The delivery HTTP codec retains its existing
 HTTP timeout; NET-115 changes the state codec and shared peer exchange path.
 
 [Diagnosis, regression and qualification](test-report-net115.md) include the
-interaction with the separate, unmerged NET-112 scheduler fix (#114).
+interaction with the NET-112 scheduler fix (#114). The [NET-119R report](test-report-net119r.md)
+records validation after rebasing onto main with #114, #118 and #120.

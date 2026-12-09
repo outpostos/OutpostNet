@@ -1,0 +1,172 @@
+[
+  {
+    "name": "regression",
+    "command": [
+      "go",
+      "test",
+      "-race",
+      "-count=1",
+      "-v",
+      "./pkg/state",
+      "-run",
+      "^TestPeerReplicationProgressUnderMixedLoad$"
+    ],
+    "environment": {},
+    "exit_code": 0,
+    "elapsed_seconds": 19.986
+  },
+  {
+    "name": "focused-peer",
+    "command": [
+      "go",
+      "test",
+      "-race",
+      "-count=1",
+      "-v",
+      "./pkg/peer",
+      "-run",
+      "^Test(Exchange|ProxyForwards|ReceiverProgress|SocketPolicy|StreamOutlives|ResponseBytes)"
+    ],
+    "environment": {},
+    "exit_code": 0,
+    "elapsed_seconds": 10.819
+  },
+  {
+    "name": "focused-config",
+    "command": [
+      "go",
+      "test",
+      "-race",
+      "-count=1",
+      "-v",
+      "./pkg/agentconfig",
+      "-run",
+      "^TestPeerExchangeTimeoutConfiguration$"
+    ],
+    "environment": {},
+    "exit_code": 0,
+    "elapsed_seconds": 2.198
+  },
+  {
+    "name": "build",
+    "command": [
+      "go",
+      "build",
+      "./..."
+    ],
+    "environment": {},
+    "exit_code": 0,
+    "elapsed_seconds": 16.682
+  },
+  {
+    "name": "vet",
+    "command": [
+      "go",
+      "vet",
+      "./..."
+    ],
+    "environment": {},
+    "exit_code": 0,
+    "elapsed_seconds": 8.218
+  },
+  {
+    "name": "format",
+    "command": [
+      "make",
+      "fmt"
+    ],
+    "environment": {},
+    "exit_code": 0,
+    "elapsed_seconds": 0.607
+  },
+  {
+    "name": "format-diff",
+    "command": [
+      "git",
+      "diff",
+      "--exit-code",
+      "--",
+      "*.go"
+    ],
+    "environment": {},
+    "exit_code": 0,
+    "elapsed_seconds": 0.035
+  },
+  {
+    "name": "python",
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "hack",
+      "-p",
+      "test_*.py",
+      "-v"
+    ],
+    "environment": {},
+    "exit_code": 0,
+    "elapsed_seconds": 0.759
+  },
+  {
+    "name": "agent-build",
+    "command": [
+      "make",
+      "build-agent"
+    ],
+    "environment": {},
+    "exit_code": 0,
+    "elapsed_seconds": 3.296
+  },
+  {
+    "name": "linux-agent-build",
+    "command": [
+      "make",
+      "build-agent"
+    ],
+    "environment": {
+      "GOOS": "linux",
+      "GOARCH": "amd64",
+      "CGO_ENABLED": "0"
+    },
+    "exit_code": 0,
+    "elapsed_seconds": 15.758
+  },
+  {
+    "name": "http",
+    "command": [
+      "go",
+      "test",
+      "-race",
+      "-count=1",
+      "-p",
+      "1",
+      "-json",
+      "./..."
+    ],
+    "environment": {
+      "OUTPOSTNET_TEST_TRANSPORT": "http"
+    },
+    "exit_code": 1,
+    "elapsed_seconds": 907.266
+  },
+  {
+    "name": "agent",
+    "command": [
+      "go",
+      "test",
+      "-race",
+      "-count=1",
+      "-p",
+      "1",
+      "-json",
+      "./..."
+    ],
+    "environment": {
+      "OUTPOSTNET_TEST_TRANSPORT": "agent"
+    },
+    "exit_code": 1,
+    "elapsed_seconds": 1011.629
+  }
+]
