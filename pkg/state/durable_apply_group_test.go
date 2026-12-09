@@ -64,12 +64,27 @@ func TestDurableConcurrentApplySharesSync(t *testing.T) {
 	fault := &logFault{}
 	cfg := DurableStoreConfig{Dir: t.TempDir(), NodeID: "reader", wrapLog: fault.wrap}
 	target := mustDurableStore(t, cfg)
+	stopReader, readerDone := make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(readerDone)
+		for {
+			select {
+			case <-stopReader:
+				return
+			default:
+			}
+			_, _, _ = target.Get(context.Background(), "0")
+			_, _ = target.ListEntries(context.Background())
+		}
+	}()
 	results := enqueueApplyGroup(t, target, groupEntries(t, n))
 	for range n {
 		if err := <-results; err != nil {
 			t.Fatal(err)
 		}
 	}
+	close(stopReader)
+	<-readerDone
 	fault.mu.Lock()
 	syncs := fault.syncs
 	fault.mu.Unlock()

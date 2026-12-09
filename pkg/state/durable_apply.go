@@ -121,12 +121,12 @@ func (s *DurableStore) commitApplyGroup(group []*durableApply) {
 		}
 		return
 	}
-	s.mu.Lock()
+	s.storeCore.mu.Lock()
 	for _, entry := range accepted {
 		s.setEntryLocked(entry)
 	}
 	changes := s.publishLocked(accepted)
-	s.mu.Unlock()
+	s.storeCore.mu.Unlock()
 	s.notifyChanges(changes)
 	for _, r := range owners {
 		r.applied = true
