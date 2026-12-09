@@ -69,7 +69,7 @@ func TestPeerResidentMembershipRecovery(t *testing.T) {
 	ac.Egress = peer.EgressConfig{P0Sources: []string{"echo"}, P0BurstBytes: 4096}
 	a := runAgent(t, New(ac, logger))
 	directory := NewPeerDirectory("a", a.tunnels, logger)
-	membership := []Peer{{NodeID: "b", Addr: tunnelServerAddr(t, b, 0)}}
+	membership := []Peer{{NodeID: "b", Addr: residentSixMbitLink(t, tunnelServerAddr(t, b, 0))}}
 	if err := directory.Replace(ctx, membership); err != nil {
 		t.Fatal(err)
 	}
@@ -95,7 +95,8 @@ func TestPeerResidentMembershipRecovery(t *testing.T) {
 	wire := peer.NewSocketClient(ac.PeerTransport.SocketPath)
 	first := time.Now()
 	out, err := wire.Message(ctx, "b", "echo", peer.P0, []byte("first"))
-	if err != nil || string(out) != "a" || time.Since(first) > 500*time.Millisecond {
+	firstElapsed := time.Since(first)
+	if err != nil || string(out) != "a" || firstElapsed > 500*time.Millisecond {
 		t.Fatal("first P0", string(out), err, time.Since(first))
 	}
 	if err := directory.Replace(ctx, nil); err != nil {
@@ -139,6 +140,6 @@ func TestPeerResidentMembershipRecovery(t *testing.T) {
 	case <-time.After(500 * time.Millisecond):
 		t.Fatal("sendable queued P0 exceeded 500ms")
 	}
-	payload, _ := json.Marshal(map[string]any{"initial_setup_ns": initial.Setup.Nanoseconds(), "setup_ns": recovered.Setup.Nanoseconds(), "native_recovery_ns": recovered.Recovery.Nanoseconds(), "link_recovery_to_ready_ns": wall.Nanoseconds(), "ready_to_response_ns": readyToResponse.Nanoseconds(), "reconnects": recovered.Reconnects})
+	payload, _ := json.Marshal(map[string]any{"bytes_per_second": 750000, "udp_ip_overhead_bytes": 28, "first_p0_ns": firstElapsed.Nanoseconds(), "initial_setup_ns": initial.Setup.Nanoseconds(), "setup_ns": recovered.Setup.Nanoseconds(), "native_recovery_ns": recovered.Recovery.Nanoseconds(), "link_recovery_to_ready_ns": wall.Nanoseconds(), "ready_to_response_ns": readyToResponse.Nanoseconds(), "reconnects": recovered.Reconnects})
 	t.Logf("NET-111 recovery %s", payload)
 }

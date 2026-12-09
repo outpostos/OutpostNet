@@ -147,5 +147,16 @@ NET-111's 5 ms local-dispatch gate uses fixed concurrent page load. `make test`
 runs packages sequentially (`-p 1`) so other packages' bulk/stress fixtures do
 not add an unspecified second workload to that measurement. All tests, the
 within-fixture concurrency, offered bytes, deadlines and twenty hosted jobs
-remain in place. This scheduling change is recorded explicitly; no failed job
+remain in place. This aligns the local Makefile with the existing hosted CI command; no failed job
 is rerun or filtered to obtain qualification.
+
+
+`qualification=startup-recovery` is a separate fixed batch: twenty hosted jobs,
+one hundred fresh race-test processes each. The real-agent membership recovery
+fixture limits every UDP datagram in both directions to 6 Mbit/s, charging
+IPv4/UDP headers as well as payload. It includes outer QUIC and inner TLS setup,
+retransmissions, keepalives, and the queued first P0. All 2,000 attempts, results
+and native setup/recovery records are retained; readiness is stamped before the
+queued P0 is released. Both first P0 and queued P0 retain their 500 ms gates,
+and recovery retains its two-second gate. This adds physical-link qualification
+to the earlier unshaped recovery distribution without replacing any sample.
