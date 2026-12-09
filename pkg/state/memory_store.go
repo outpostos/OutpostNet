@@ -323,12 +323,14 @@ func (s *storeCore) apply(ctx context.Context, incoming Entry, persist func(Entr
 	if err != nil || !accepted {
 		return false, err
 	}
+	s.mu.Lock()
+	entry.Position = s.clock.Merge(maxUint64(entry.Position, entry.ChangeID.Counter))
 	if persist != nil {
 		if err := persist(entry); err != nil {
+			s.mu.Unlock()
 			return false, err
 		}
 	}
-	s.mu.Lock()
 	s.setEntryLocked(entry)
 	changes := s.publishLocked([]Entry{entry})
 	s.mu.Unlock()
@@ -337,8 +339,8 @@ func (s *storeCore) apply(ctx context.Context, incoming Entry, persist func(Entr
 }
 
 // prepareApply makes an ordinary Apply decision without publishing a receipt.
-// The caller holds commitMu through persistence and installation. Reads may
-// continue to observe the confirmed state while durability is pending.
+// The caller holds commitMu through persistence and installation, and reserves
+// receipt positions only under the visibility lock at the durability boundary.
 func (s *storeCore) prepareApply(incoming Entry) (Entry, bool, error) {
 	if err := s.validateIncoming(incoming); err != nil {
 		return Entry{}, false, err
@@ -379,7 +381,6 @@ func (s *storeCore) prepareApply(incoming Entry) (Entry, bool, error) {
 		return Entry{}, false, &BeyondGCHorizonError{Key: incoming.Key, EntryHLC: incoming.Version.HLC, Horizon: horizon}
 	}
 	entry := copyEntry(incoming)
-	entry.Position = s.clock.Merge(maxUint64(entry.Position, entry.ChangeID.Counter))
 	s.mu.RUnlock()
 	return entry, true, nil
 }

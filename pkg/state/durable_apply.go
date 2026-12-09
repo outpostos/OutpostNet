@@ -108,6 +108,13 @@ func (s *DurableStore) commitApplyGroup(group []*durableApply) {
 	if len(accepted) == 0 {
 		return
 	}
+	// Keep receipt cursor reservation, durability and installation under the
+	// visibility lock. A consumer must not checkpoint a reserved position after
+	// reading an empty page while that position's record is still syncing.
+	s.storeCore.mu.Lock()
+	for i := range accepted {
+		accepted[i].Position = s.clock.Merge(maxUint64(accepted[i].Position, accepted[i].ChangeID.Counter))
+	}
 	// Keep single-record Apply's existing log type and fault-injection surface.
 	var err error
 	if len(accepted) == 1 {
@@ -116,12 +123,12 @@ func (s *DurableStore) commitApplyGroup(group []*durableApply) {
 		err = s.appendBatch(accepted)
 	}
 	if err != nil {
+		s.storeCore.mu.Unlock()
 		for _, r := range owners {
 			r.err = err
 		}
 		return
 	}
-	s.storeCore.mu.Lock()
 	for _, entry := range accepted {
 		s.setEntryLocked(entry)
 	}

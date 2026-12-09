@@ -11,7 +11,7 @@ if group.exists():
     s = s.replace('request := &durableApply{', 'probe := net117Begin()\n\tdefer probe.end()\n\trequest := &durableApply{probe: probe,')
     s = s.replace('if independentApplyGroup(group) {', 'net117Active = nil\n\t\tfor _, r := range group { r.probe.Lock = time.Since(r.probe.start).Nanoseconds(); net117Active = append(net117Active, r.probe) }\n\t\tif independentApplyGroup(group) {')
     s = s.replace('r.applied, r.err = s.apply(', 'net117Active = []*net117Sample{r.probe}\n\t\t\tr.applied, r.err = s.apply(')
-    s = s.replace('s.storeCore.mu.Lock()\n\tfor _, entry := range accepted {', 'indexStart := time.Now()\n\ts.storeCore.mu.Lock()\n\tfor _, entry := range accepted {')
+    s = s.replace('for _, entry := range accepted {\n\t\ts.setEntryLocked(entry)', 'indexStart := time.Now()\n\tfor _, entry := range accepted {\n\t\ts.setEntryLocked(entry)')
     s = s.replace('s.storeCore.mu.Unlock()\n\ts.notifyChanges(changes)', 'net117Phase("index", time.Since(indexStart))\n\ts.storeCore.mu.Unlock()\n\ts.notifyChanges(changes)')
     group.write_text(s)
     p = Path('pkg/state/memory_store.go')

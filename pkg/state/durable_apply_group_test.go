@@ -128,10 +128,18 @@ func TestDurableApplyGroupWaitsForSync(t *testing.T) {
 		t.Fatal("observer ran before durability")
 	default:
 	}
-	if got, _ := target.ListEntries(context.Background()); len(got) != 0 {
-		t.Fatal("unconfirmed group visible")
+	reads := make(chan []Entry, 1)
+	go func() { got, _ := target.ChangesSince(context.Background(), 0, 0); reads <- got }()
+	select {
+	case <-reads:
+		t.Fatal("consumer read passed the reserved but unconfirmed receipt cursor")
+	default:
 	}
 	close(release)
+	if got := <-reads; len(got) != 4 {
+		t.Fatal("consumer skipped the confirmed group")
+	}
+
 	for range 4 {
 		if err := <-results; err != nil {
 			t.Fatal(err)
