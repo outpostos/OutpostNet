@@ -1,0 +1,36 @@
+{
+  "base": "dae5142",
+  "go": "go1.25.0",
+  "goos": "darwin",
+  "goarch": "amd64",
+  "checks": [
+    {
+      "command": "go build ./...",
+      "exit_code": 0
+    },
+    {
+      "command": "go vet ./...",
+      "exit_code": 0
+    },
+    {
+      "command": "make fmt",
+      "exit_code": 0
+    },
+    {
+      "command": "GOOS=linux GOARCH=amd64 make build-agent",
+      "exit_code": 0
+    },
+    {
+      "command": "python3 -m unittest discover -s hack -p 'test_*.py' -v",
+      "exit_code": 0
+    },
+    {
+      "command": "OUTPOSTNET_TEST_TRANSPORT=agent go test -race -count=100 -run '^(TestProcessCrashBoundaries(DelayedSignal)?|TestConcurrentAcksCrashMidGroup)$' ./pkg/delivery",
+      "exit_code": 0
+    },
+    {
+      "command": "go test -count=1 -run '^TestProcessCrashBoundariesDelayedSignal$' ./pkg/delivery",
+      "exit_code": 0
+    }
+  ]
+}
