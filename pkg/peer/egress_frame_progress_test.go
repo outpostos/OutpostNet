@@ -36,7 +36,7 @@ func (c *firstBodyGate) Write(b []byte) (int, error) {
 // New exchanges must not keep a ready, bounded P2 page partially transmitted
 // until its deadline. Exercise real framed messages and remote responses.
 func TestEgressP2PageCompletesAmidNewExchanges(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 6*time.Second)
 	defer cancel()
 	s, err := peer.NewScheduler(ctx, peer.EgressConfig{BytesPerSecond: 4 << 20, ChunkBytes: 4096})
 	if err != nil {
@@ -95,7 +95,10 @@ func TestEgressP2PageCompletesAmidNewExchanges(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-	case <-time.After(time.Second):
+	// Seventeen 1 MiB encoded frames need at least 4.25s if chunk
+	// rotation keeps all of them unfinished. An ordered first frame needs
+	// about 0.25s. Leave scheduling margin without changing VM budgets.
+	case <-time.After(3 * time.Second):
 		t.Fatal("P2 page did not complete while new exchanges competed")
 	}
 }
