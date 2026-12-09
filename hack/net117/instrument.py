@@ -14,6 +14,13 @@ if group.exists():
     s = s.replace('s.storeCore.mu.Lock()\n\tfor _, entry := range accepted {', 'indexStart := time.Now()\n\ts.storeCore.mu.Lock()\n\tfor _, entry := range accepted {')
     s = s.replace('s.storeCore.mu.Unlock()\n\ts.notifyChanges(changes)', 'net117Phase("index", time.Since(indexStart))\n\ts.storeCore.mu.Unlock()\n\ts.notifyChanges(changes)')
     group.write_text(s)
+    p = Path('pkg/state/memory_store.go')
+    s = p.read_text()
+    a = s.index('func (s *storeCore) apply(ctx ')
+    b = s.index('// prepareApply', a)
+    part = s[a:b].replace('s.setEntryLocked(entry)', 'indexStart := time.Now()\n\ts.setEntryLocked(entry)', 1)
+    part = part.replace('s.mu.Unlock()\n\ts.notifyChanges(changes)', 'net117Phase("index", time.Since(indexStart))\n\ts.mu.Unlock()\n\ts.notifyChanges(changes)', 1)
+    p.write_text(s[:a] + part + s[b:])
 else:
     p = Path('pkg/state/memory_store.go')
     s = p.read_text()

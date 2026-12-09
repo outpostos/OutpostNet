@@ -317,3 +317,50 @@ func TestDurableApplyGroupKilledBeforeSync(t *testing.T) {
 		})
 	}
 }
+
+func TestDurableApplyGroupCompletesWireBatchAtomically(t *testing.T) {
+	ctx := context.Background()
+	source, _ := NewMemoryStore(MemoryStoreConfig{NodeID: "writer"})
+	mutations := make([]BatchMutation, durableApplyGroupLimit)
+	for i := range mutations {
+		mutations[i] = BatchMutation{Key: fmt.Sprint(i), Value: []byte("member")}
+	}
+	entries, err := source.PutBatch(ctx, mutations)
+	if err != nil {
+		t.Fatal(err)
+	}
+	target := mustDurableStore(t, DurableStoreConfig{Dir: t.TempDir(), NodeID: "reader"})
+	defer target.Close()
+	if _, err := target.Apply(ctx, manifestEntry(entries[0].Batch)); err != nil {
+		t.Fatal(err)
+	}
+	// Only wire references enter the concurrent group; the manifest is known.
+	wire := batchWire(t, entries)
+	notices := make(chan int, 1)
+	target.ObserveChanges(func(c Change) {
+		shown, err := target.ListEntries(ctx)
+		if err != nil {
+			notices <- -1
+			return
+		}
+		if len(c.Entries) != len(entries) {
+			notices <- -1
+			return
+		}
+		notices <- len(shown)
+	})
+	results := enqueueApplyGroup(t, target, wire)
+	for range wire {
+		if err := <-results; err != nil {
+			t.Fatal(err)
+		}
+	}
+	if got := <-notices; got != len(entries) {
+		t.Fatalf("observer saw partial batch: %d", got)
+	}
+	select {
+	case <-notices:
+		t.Fatal("batch notified more than once")
+	default:
+	}
+}

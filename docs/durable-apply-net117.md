@@ -55,3 +55,39 @@ The hosted benchmark reports the Net receiver push handler. Full Mesh gateway
 push-callback p99 and four-node Range qualification are not established by this
 library fixture; the Mesh repository is private and the Net runner's configured
 cross-repository deploy key grants access to Range only.
+
+## Hosted comparison (implementation 239446e)
+
+[Linux run 48211189806](https://github.com/outpostos/OutpostNet/actions/runs/48211189806),
+Go 1.25.0 on ext4, same runner, baseline followed by candidate. Both processed
+129,280 Applies and 1,280 pushes with identical complete content hashes.
+
+| Measurement | Baseline | Group commit |
+| --- | ---: | ---: |
+| Actual fsync count | 129,280 | 94,801 (−26.7%) |
+| Actual fsync duration, total | 23.232 s | 16.083 s |
+| Actual fsync p50 / p99 | 0.137 / 0.325 ms | 0.143 / 0.315 ms |
+| Apply p99 | 3.808 ms | 3.500 ms |
+| Apply p50 | 0.224 ms | 0.383 ms |
+| Net receiver push p99 | 209.109 ms | 71.796 ms (−65.7%) |
+| Net receiver push maximum | 1,268.406 ms | 184.907 ms |
+| Commit admission wait, summed | 50.746 s | 15.864 s |
+| Complete workload elapsed | 28.963 s | 21.436 s |
+
+Summaries: [baseline](artifacts/net117/baseline-239446e.json),
+[candidate](artifacts/net117/candidate-239446e.json),
+[runner filesystem](artifacts/net117/linux-environment.txt).
+Raw Apply and push samples remain in the run artifact `net117-48211189806`.
+The candidate increases median Apply latency while reducing callback tail and
+queueing; it batches naturally concurrent work rather than imposing a timer.
+These are one sequential pair, not a population-level SLO. The initial unchanged
+control also varied (22.006 vs 17.852 s), so device/runner variation affects time
+comparisons; deterministic sync counts provide the separate mechanism check.
+Manifest fallback index time in this pair is included in `other`; the current
+probe also separates that time. No samples or failures were discarded.
+
+To reproduce the original red, copy `hack/net117/red_test.go.txt` into the
+baseline archive as `pkg/state/durable_apply_group_test.go`, then run
+`go test -count=1 ./pkg/state -run '^TestDurableConcurrentApplySharesSync$'`.
+The final deterministic test additionally reads concurrently and exercises
+wire-batch atomic publication.
