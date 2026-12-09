@@ -71,3 +71,8 @@ installation targets.
 On self-hosted runners, persistent local Go caches replace setup-go remote cache
 restore/save. Hosted runners retain Actions caching. The runner-provided Go
 tool cache lives under `_work/_tool`.
+
+On macOS, a short `/tmp/oc-<runner-hash>` symlink points to `runner.temp` for
+Unix socket fixtures. `TMPDIR` uses the short name to stay within Darwin socket
+path limits; all temporary data remains under runner work storage. An always-run
+cleanup removes the alias. No portable socket or chrony CLI test is skipped.

@@ -51,6 +51,10 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Prepare short macOS test temp path
+        if: runner.os == 'macOS'
+        run: python3 hack/prepare-runner-temp.py
+
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
@@ -155,7 +159,9 @@ jobs:
 
       - name: Remove private module credentials
         if: always()
-        run: rm -rf "$CI_SSH_DIR" "$GIT_CONFIG_GLOBAL"
+        run: |
+          rm -rf "$CI_SSH_DIR" "$GIT_CONFIG_GLOBAL"
+          if [ -n "${CI_TEMP_ALIAS:-}" ]; then rm -f "$CI_TEMP_ALIAS"; fi
 
   share-stress:
     if: github.event_name == 'workflow_dispatch' && inputs.qualification == 'share-stress'
@@ -186,6 +192,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Prepare short macOS test temp path
+        if: runner.os == 'macOS'
+        run: python3 hack/prepare-runner-temp.py
 
       - name: Set up Go
         uses: actions/setup-go@v5
@@ -266,7 +276,9 @@ jobs:
 
       - name: Remove private module credentials
         if: always()
-        run: rm -rf "$CI_SSH_DIR" "$GIT_CONFIG_GLOBAL"
+        run: |
+          rm -rf "$CI_SSH_DIR" "$GIT_CONFIG_GLOBAL"
+          if [ -n "${CI_TEMP_ALIAS:-}" ]; then rm -f "$CI_TEMP_ALIAS"; fi
 
   startup:
     if: github.event_name == 'workflow_dispatch' && (inputs.qualification == 'startup-interleaved' || inputs.qualification == 'startup-trace' || inputs.qualification == 'startup-resident' || inputs.qualification == 'startup-recovery')
@@ -301,6 +313,10 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Prepare short macOS test temp path
+        if: runner.os == 'macOS'
+        run: python3 hack/prepare-runner-temp.py
+
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
@@ -392,4 +408,6 @@ jobs:
 
       - name: Remove private module credentials
         if: always()
-        run: rm -rf "$CI_SSH_DIR" "$GIT_CONFIG_GLOBAL"
+        run: |
+          rm -rf "$CI_SSH_DIR" "$GIT_CONFIG_GLOBAL"
+          if [ -n "${CI_TEMP_ALIAS:-}" ]; then rm -f "$CI_TEMP_ALIAS"; fi
