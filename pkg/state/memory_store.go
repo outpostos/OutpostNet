@@ -319,8 +319,29 @@ func (s *storeCore) apply(ctx context.Context, incoming Entry, persist func(Entr
 	s.commitMu.Lock()
 	defer s.commitMu.Unlock()
 
-	if err := s.validateIncoming(incoming); err != nil {
+	entry, accepted, err := s.prepareApply(incoming)
+	if err != nil || !accepted {
 		return false, err
+	}
+	if persist != nil {
+		if err := persist(entry); err != nil {
+			return false, err
+		}
+	}
+	s.mu.Lock()
+	s.setEntryLocked(entry)
+	changes := s.publishLocked([]Entry{entry})
+	s.mu.Unlock()
+	s.notifyChanges(changes)
+	return true, nil
+}
+
+// prepareApply makes an ordinary Apply decision without publishing a receipt.
+// The caller holds commitMu through persistence and installation. Reads may
+// continue to observe the confirmed state while durability is pending.
+func (s *storeCore) prepareApply(incoming Entry) (Entry, bool, error) {
+	if err := s.validateIncoming(incoming); err != nil {
+		return Entry{}, false, err
 	}
 	if _, err := s.hlc.Update(incoming.Version.HLC); err != nil {
 		var offsetErr *ClockOffsetError
@@ -333,43 +354,34 @@ func (s *storeCore) apply(ctx context.Context, incoming Entry, persist func(Entr
 				"maxOffsetMS", offsetErr.MaxClockOffset,
 			)
 		}
-		return false, fmt.Errorf("reject remote HLC for key %q from %q: %w", incoming.Key, incoming.Version.WriterNodeID, err)
+		return Entry{}, false, fmt.Errorf("reject remote HLC for key %q from %q: %w", incoming.Key, incoming.Version.WriterNodeID, err)
 	}
 
 	s.observeClockEntry(incoming, false)
-	s.mu.Lock()
+	s.mu.RLock()
 	existing, found := s.entries[incoming.Key]
 	if found && s.policy.CompareEntries(incoming, existing) <= 0 {
-		s.mu.Unlock()
-		return false, nil
+		s.mu.RUnlock()
+		return Entry{}, false, nil
 	}
 	if s.missingManifestBeyondHorizonLocked(incoming) {
 		horizon := s.horizon
-		s.mu.Unlock()
-		return false, &BeyondGCHorizonError{Key: incoming.Key, EntryHLC: incoming.Version.HLC, Horizon: horizon}
+		s.mu.RUnlock()
+		return Entry{}, false, &BeyondGCHorizonError{Key: incoming.Key, EntryHLC: incoming.Version.HLC, Horizon: horizon}
 	}
 	if !found && s.beyondHorizonLocked(incoming) {
 		horizon := s.horizon
-		s.mu.Unlock()
+		s.mu.RUnlock()
 		if incoming.Deleted {
 			// An absent key already reads as deleted; an old tombstone changes nothing.
-			return false, nil
+			return Entry{}, false, nil
 		}
-		return false, &BeyondGCHorizonError{Key: incoming.Key, EntryHLC: incoming.Version.HLC, Horizon: horizon}
+		return Entry{}, false, &BeyondGCHorizonError{Key: incoming.Key, EntryHLC: incoming.Version.HLC, Horizon: horizon}
 	}
 	entry := copyEntry(incoming)
 	entry.Position = s.clock.Merge(maxUint64(entry.Position, entry.ChangeID.Counter))
-	if persist != nil {
-		if err := persist(entry); err != nil {
-			s.mu.Unlock()
-			return false, err
-		}
-	}
-	s.setEntryLocked(entry)
-	changes := s.publishLocked([]Entry{entry})
-	s.mu.Unlock()
-	s.notifyChanges(changes)
-	return true, nil
+	s.mu.RUnlock()
+	return entry, true, nil
 }
 
 // CurrentPosition returns the latest node-local consumption position.

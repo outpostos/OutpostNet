@@ -136,6 +136,10 @@ type DurableStore struct {
 	compactionHook       func(step string) error
 	compactionMinRecords int
 
+	applyMu      sync.Mutex
+	applyQueue   []*durableApply
+	applyRunning bool
+
 	mu      sync.Mutex
 	nextSeq uint64
 	// logOffset is the end of the last confirmed record. It is authoritative for
@@ -345,7 +349,7 @@ func (s *DurableStore) CompareAndSet(ctx context.Context, key string, expected E
 
 // Apply durably merges a remote entry before making it visible.
 func (s *DurableStore) Apply(ctx context.Context, incoming Entry) (bool, error) {
-	return s.apply(ctx, incoming, s.appendEntry)
+	return s.groupApply(ctx, incoming)
 }
 
 // PeerProgress returns the last durably saved push position for peer.

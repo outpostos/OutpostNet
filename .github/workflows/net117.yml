@@ -51,6 +51,10 @@ jobs:
           echo "GONOSUMDB=github.com/outpostos" >> "$GITHUB_ENV"
 
 
+      - name: Record runner and filesystem
+        run: |
+          mkdir -p "$RUNNER_TEMP/results"
+          { uname -sr; go version; findmnt -T /tmp -o FSTYPE,SOURCE,TARGET; df -h /tmp; } > "$RUNNER_TEMP/results/environment.txt"
       - name: Attribute baseline and candidate with identical probes
         shell: bash
         run: |

@@ -207,6 +207,14 @@ Durable store:
   A failed append/sync returns an error; the failed entry is not readable and is
   not announced. Local counters may have gaps after failures, but committed
   counters are not reused.
+- Concurrent remote `Apply` calls waiting behind a commit share durability in
+  groups of at most 64 requests, with no intentional collection delay. Independent
+  keys with compatible batch references use one existing batch log record and
+  one fsync. Every accepting caller waits for that sync, publication and its
+  notifications. Repeated keys, manifest records and the in-process full-manifest
+  adapter retain ordered per-entry applies so validation sees prior receipts.
+  Local writes, peer-progress saves and resync keep their existing behavior.
+  See [NET-117 attribution and regression evidence](../../docs/durable-apply-net117.md).
 - A failed or short append is rolled back: the log is truncated to its pre-append
   offset and best-effort synced, so the file keeps no byte the store did not
   confirm and a later cold start still opens the directory. The discarded durable

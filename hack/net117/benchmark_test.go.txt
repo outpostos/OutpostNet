@@ -23,26 +23,34 @@ type net117Sample struct {
 	start                                   time.Time
 }
 
-var net117Active *net117Sample // only accessed under the receiver commit lock
+var net117Active []*net117Sample // only accessed under the receiver commit lock
 var net117Queue atomic.Int64
 var net117Mu sync.Mutex
 var net117Rows []net117Sample
+var net117Syncs []int64
 
 func net117Begin() *net117Sample {
 	return &net117Sample{start: time.Now(), Queue: net117Queue.Add(1) - 1}
 }
-func (p *net117Sample) locked() { p.Lock = time.Since(p.start).Nanoseconds(); net117Active = p }
+func (p *net117Sample) locked() {
+	p.Lock = time.Since(p.start).Nanoseconds()
+	net117Active = []*net117Sample{p}
+}
 func net117Phase(phase string, d time.Duration) {
-	if net117Active == nil {
-		return
+	if phase == "fsync" {
+		net117Syncs = append(net117Syncs, d.Nanoseconds())
 	}
-	switch phase {
-	case "encode":
-		net117Active.Encode += d.Nanoseconds()
-	case "write":
-		net117Active.Write += d.Nanoseconds()
-	case "fsync":
-		net117Active.Fsync += d.Nanoseconds()
+	for _, p := range net117Active {
+		switch phase {
+		case "encode":
+			p.Encode += d.Nanoseconds()
+		case "write":
+			p.Write += d.Nanoseconds()
+		case "fsync":
+			p.Fsync += d.Nanoseconds()
+		case "index":
+			p.Index += d.Nanoseconds()
+		}
 	}
 }
 func (p *net117Sample) end() {
@@ -197,17 +205,26 @@ func TestNET117Attribution(t *testing.T) {
 		t.Fatal("replica content mismatch")
 	}
 	samples := net117Rows
+	expected := counts[0] + counts[1] + (counts[0]+99)/100 + (counts[1]+99)/100
+	if len(samples) != expected || len(net117Syncs) == 0 {
+		t.Fatalf("incomplete attribution: applies=%d want=%d syncs=%d", len(samples), expected, len(net117Syncs))
+	}
 	stages := map[string][]int64{}
 	maxQueue := int64(0)
 	for _, p := range samples {
-		for k, v := range map[string]int64{"wall": p.Wall, "lock": p.Lock, "encode": p.Encode, "write": p.Write, "fsync": p.Fsync, "index_publish": p.Index, "other": p.Wall - p.Lock - p.Encode - p.Write - p.Fsync - p.Index} {
+		for k, v := range map[string]int64{"wall": p.Wall, "lock": p.Lock, "encode": p.Encode, "write": p.Write, "apply_fsync_wait": p.Fsync, "index_publish": p.Index, "other": p.Wall - p.Lock - p.Encode - p.Write - p.Fsync - p.Index} {
 			stages[k] = append(stages[k], v)
 		}
 		maxQueue = max(maxQueue, p.Queue)
 	}
 	summary := map[string]any{"go": runtime.Version(), "os": runtime.GOOS, "gomaxprocs": runtime.GOMAXPROCS(0), "predecessor": counts[0], "entities": counts[1], "batch": 100, "workers": 3, "elapsed_s": elapsed.Seconds(), "max_queued_apply": maxQueue, "push": net117Distribution(pushes), "content_sha256": hash(target)}
+	summary["fsync"] = net117Distribution(net117Syncs)
 	for k, ns := range stages {
 		summary[k] = net117Distribution(ns)
+	}
+	pushData, _ := json.Marshal(pushes)
+	if err := os.WriteFile(filepath.Join(out, "pushes_ns.json"), pushData, 0600); err != nil {
+		t.Fatal(err)
 	}
 	data, _ := json.MarshalIndent(summary, "", "  ")
 	if err := os.WriteFile(filepath.Join(out, "summary.json"), data, 0600); err != nil {
