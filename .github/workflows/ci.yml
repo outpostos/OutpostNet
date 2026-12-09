@@ -108,7 +108,7 @@ jobs:
 
       - name: Real chrony NTS and config parsing
         if: runner.os == 'Linux'
-        run: OUTPOSTNET_CHRONY_TEST=1 go test -race -count=1 -v ./internal/chrony
+        run: OUTPOSTNET_CHRONY_TEST=1 python3 hack/with-runner-capacity.py -- go test -race -count=1 -v ./internal/chrony
 
       - name: Report Linux-only gate skipped
         if: runner.os != 'Linux'
@@ -117,16 +117,16 @@ jobs:
           echo "SKIPPED (needs Linux): real chrony NTS and config parsing" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Format check
-        run: make fmt && git diff --exit-code
+        run: python3 hack/with-runner-capacity.py -- make fmt && git diff --exit-code
 
       - name: Local gate classification tests
         run: python3 -m unittest discover -s hack -p "test_*.py" -v
 
       - name: Build all packages
-        run: go build ./...
+        run: python3 hack/with-runner-capacity.py -- go build ./...
 
       - name: Vet
-        run: make vet
+        run: python3 hack/with-runner-capacity.py -- make vet
 
       - name: Test (race)
         shell: bash
@@ -134,14 +134,14 @@ jobs:
           set -o pipefail
           args=()
           if [ "$QUALIFICATION" != true ]; then args=(--functional); fi
-          python3 hack/local-test-gate.py --report "$RUNNER_TEMP/timing.json" "${args[@]}" -- \
+          python3 hack/with-runner-capacity.py -- python3 hack/local-test-gate.py --report "$RUNNER_TEMP/timing.json" "${args[@]}" -- \
             bash -o pipefail -c 'go test -race -count=1 -p 1 -json ./... | tee "$RUNNER_TEMP/tests.jsonl"'
         env:
           QUALIFICATION: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' }}
           OUTPOSTNET_TEST_TRANSPORT: ${{ matrix.transport }}
 
       - name: Build agent
-        run: make build-agent
+        run: python3 hack/with-runner-capacity.py -- make build-agent
         env:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
@@ -257,9 +257,9 @@ jobs:
             taskset -c "$cpu" python3 -c 'while True: pass' &
             burner=$!
             trap 'kill "$burner" 2>/dev/null || true; wait "$burner" 2>/dev/null || true' EXIT
-            GOMAXPROCS=1 python3 hack/local-test-gate.py --report "$RUNNER_TEMP/timing.json" -- taskset -c "$cpu" go test -race -count=2000 -timeout=150m -p 1 -json ./pkg/peer -run "$tests" | tee "$RUNNER_TEMP/stress.jsonl"
+            GOMAXPROCS=1 python3 hack/with-runner-capacity.py -- python3 hack/local-test-gate.py --report "$RUNNER_TEMP/timing.json" -- taskset -c "$cpu" go test -race -count=2000 -timeout=150m -p 1 -json ./pkg/peer -run "$tests" | tee "$RUNNER_TEMP/stress.jsonl"
           else
-            python3 hack/local-test-gate.py --report "$RUNNER_TEMP/timing.json" -- go test -race -count=2000 -timeout=150m -p 1 -json ./pkg/peer -run "$tests" | tee "$RUNNER_TEMP/stress.jsonl"
+            python3 hack/with-runner-capacity.py -- python3 hack/local-test-gate.py --report "$RUNNER_TEMP/timing.json" -- go test -race -count=2000 -timeout=150m -p 1 -json ./pkg/peer -run "$tests" | tee "$RUNNER_TEMP/stress.jsonl"
           fi
 
       - name: Retain every stress attempt
@@ -374,14 +374,14 @@ jobs:
               gzip -dc hack/startup/stages.patch.gz > "$RUNNER_TEMP/stages.patch"
               (cd "$tree" && git apply --check "$RUNNER_TEMP/stages.patch" && git apply "$RUNNER_TEMP/stages.patch")
             fi
-            (cd "$tree" && go test -c -race -o "$RUNNER_TEMP/$source.test" ./internal/agent)
+            (cd "$tree" && python3 "$GITHUB_WORKSPACE/hack/with-runner-capacity.py" -- go test -c -race -o "$RUNNER_TEMP/$source.test" ./internal/agent)
           done
       - name: Fixed alternating pairs, retain failures and continue
         env:
           STARTUP_SHARD: ${{ matrix.shard }}
         run: |
           if [ "$STARTUP_MODE" = startup-recovery ]; then
-            python3 hack/local-test-gate.py --report "$RUNNER_TEMP/startup-results-timing.json" -- python3 hack/resident-recovery.py run --binary "$RUNNER_TEMP/pr.test" \
+            python3 hack/with-runner-capacity.py -- python3 hack/local-test-gate.py --report "$RUNNER_TEMP/startup-results-timing.json" -- python3 hack/resident-recovery.py run --binary "$RUNNER_TEMP/pr.test" \
               --head "$GITHUB_SHA" --shard "$STARTUP_SHARD" --attempts 100 \
               --output "$RUNNER_TEMP/startup-results"
             exit $?
@@ -390,7 +390,7 @@ jobs:
           trace_args=()
           if [ "$STARTUP_MODE" = startup-trace ]; then pairs=25; trace_args=(--trace); fi
           if [ "$STARTUP_MODE" = startup-resident ]; then trace_args=(--resident); fi
-          python3 hack/local-test-gate.py --report "$RUNNER_TEMP/startup-results-timing.json" -- python3 hack/startup-qualification.py run "${trace_args[@]}" \
+          python3 hack/with-runner-capacity.py -- python3 hack/local-test-gate.py --report "$RUNNER_TEMP/startup-results-timing.json" -- python3 hack/startup-qualification.py run "${trace_args[@]}" \
             --main "$RUNNER_TEMP/main.test" --pr "$RUNNER_TEMP/pr.test" \
             --main-sha "$STARTUP_MAIN" --pr-sha "$STARTUP_PR" \
             --controller "$GITHUB_SHA" --shard "$STARTUP_SHARD" --pairs "$pairs" \

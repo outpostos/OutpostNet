@@ -76,3 +76,12 @@ On macOS, a short `/tmp/oc-<runner-hash>` symlink points to `runner.temp` for
 Unix socket fixtures. `TMPDIR` uses the short name to stay within Darwin socket
 path limits; all temporary data remains under runner work storage. An always-run
 cleanup removes the alias. No portable socket or chrony CLI test is skipped.
+
+Heavy Mac commands in both repositories use `hack/with-runner-capacity.py`.
+A shared host work lock serializes their Go build/vet/race work and SDK commands.
+After taking the lock, each command waits for readable, finite 1-minute load
+strictly below nproc, then executes exactly once and preserves its exit status.
+A 45-minute capacity timeout fails visibly; it does not skip or pass a gate.
+The Net classifier still records load throughout actual timing runs and rejects
+overloaded qualification. The temporary lock is `/tmp/outpostos-ci-work.lock`;
+cache/tool data stays under runner work storage. Linux commands execute directly.
