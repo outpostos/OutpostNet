@@ -50,10 +50,18 @@ func TestProcessCrashBoundaries(t *testing.T) {
 		if e := json.NewEncoder(os.Stdout).Encode(id); e != nil {
 			t.Fatal(e)
 		}
-		if e := syscall.Kill(os.Getpid(), syscall.SIGKILL); e != nil {
-			t.Fatal(e)
+		kill := func() {
+			if e := syscall.Kill(os.Getpid(), syscall.SIGKILL); e != nil {
+				t.Errorf("SIGKILL: %v", e)
+			}
 		}
-		return
+		if os.Getenv("NET9_CRASH_DELAY_SIGNAL") == "1" {
+			// Reproduce a successful kill syscall returning before signal delivery.
+			time.AfterFunc(20*time.Millisecond, kill)
+		} else {
+			kill()
+		}
+		waitForSIGKILL()
 	}
 	for _, stage := range []string{"send", "accept", "lease", "ack"} {
 		t.Run(stage, func(t *testing.T) {
@@ -71,7 +79,7 @@ func TestProcessCrashBoundaries(t *testing.T) {
 			}
 			var id MessageID
 			if err = json.Unmarshal(data, &id); err != nil {
-				t.Fatal(err)
+				t.Fatalf("invalid crash output %q: %v", data, err)
 			}
 			if stage == "send" {
 				o := mustOut(t, Config{Dir: dir, NodeID: "a"})
@@ -95,6 +103,19 @@ func TestProcessCrashBoundaries(t *testing.T) {
 	}
 }
 
+func TestProcessCrashBoundariesDelayedSignal(t *testing.T) {
+	t.Setenv("NET9_CRASH_DELAY_SIGNAL", "1")
+	TestProcessCrashBoundaries(t)
+}
+
+func waitForSIGKILL() {
+	// On macOS, a successful self-kill can return before the signal takes
+	// effect. Do not return to the test harness (which can print PASS after
+	// our JSON), unwind defers, or panic while termination is still pending.
+	time.Sleep(10 * time.Second)
+	panic("SIGKILL did not terminate child")
+}
+
 // Crash inside a multi-Ack transaction, both with a torn append and after a
 // completed fsync but before publication/returns. Recovery must be all-or-none.
 type groupCrashFile struct {
@@ -116,7 +137,7 @@ func (f groupCrashFile) Write(data []byte) (int, error) {
 		}
 		_ = json.NewEncoder(os.Stdout).Encode(len(tx.Upserts))
 		_ = syscall.Kill(os.Getpid(), syscall.SIGKILL)
-		panic("SIGKILL returned")
+		waitForSIGKILL()
 	}
 	return f.logFile.Write(data)
 }

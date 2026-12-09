@@ -187,6 +187,8 @@ exchange; the library itself never forwards via another node's durable queue.
 
 Acceptance evidence and reproducible commands: [NET-9 test report](delivery-test-report.md)
 and [NET-13 throughput and VM evidence](delivery-throughput-net13.md).
+For the macOS process-crash fixture's signal-delivery race and its regression,
+see [NET-116](crash-fixture-net116.md).
 
 ## Embedding in a gateway process (NET-10)
 

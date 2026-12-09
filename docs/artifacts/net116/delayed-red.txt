@@ -1,0 +1,12 @@
+--- FAIL: TestProcessCrashBoundariesDelayedSignal (0.29s)
+    --- FAIL: TestProcessCrashBoundariesDelayedSignal/send (0.07s)
+        process_test.go:82: invalid crash output "{\"source_node_id\":\"a\",\"source_incarnation\":\"547f3480a3e0b148461c4ee2ef436b37\",\"seq\":1}\nPASS\n": invalid character 'P' after top-level value
+    --- FAIL: TestProcessCrashBoundariesDelayedSignal/accept (0.07s)
+        process_test.go:82: invalid crash output "{\"source_node_id\":\"a\",\"source_incarnation\":\"incarnation\",\"seq\":1}\nPASS\n": invalid character 'P' after top-level value
+    --- FAIL: TestProcessCrashBoundariesDelayedSignal/lease (0.07s)
+        process_test.go:82: invalid crash output "{\"source_node_id\":\"a\",\"source_incarnation\":\"incarnation\",\"seq\":1}\nPASS\n": invalid character 'P' after top-level value
+    --- FAIL: TestProcessCrashBoundariesDelayedSignal/ack (0.08s)
+        process_test.go:82: invalid crash output "{\"source_node_id\":\"a\",\"source_incarnation\":\"incarnation\",\"seq\":1}\nPASS\n": invalid character 'P' after top-level value
+FAIL
+FAIL	github.com/outpostos/OutpostNet/pkg/delivery	3.002s
+FAIL
