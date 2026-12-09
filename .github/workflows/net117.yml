@@ -61,7 +61,7 @@ jobs:
             ref=4c3caa8
             if [ "$variant" = candidate ]; then ref="$GITHUB_SHA"; fi
             git archive "$ref" | tar -x -C "$tree"
-            cp hack/net117/benchmark_test.go "$tree/pkg/state/net117_attribution_test.go"
+            cp hack/net117/benchmark_test.go.txt "$tree/pkg/state/net117_attribution_test.go"
             cp hack/net117/instrument.py "$RUNNER_TEMP/instrument.py"
             (cd "$tree" && python3 "$RUNNER_TEMP/instrument.py" && gofmt -w pkg/state/*go)
             (cd "$tree" && NET117_OUTPUT="$RUNNER_TEMP/results/$variant" go test -count=1 -timeout=35m -v ./pkg/state -run '^TestNET117Attribution$') | tee "$RUNNER_TEMP/results/$variant/test.txt"
