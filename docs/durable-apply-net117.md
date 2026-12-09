@@ -56,6 +56,39 @@ push-callback p99 and four-node Range qualification are not established by this
 library fixture; the Mesh repository is private and the Net runner's configured
 cross-repository deploy key grants access to Range only.
 
+## Final hosted comparison (implementation 543f9b2)
+
+[Linux run 48212577066](https://github.com/outpostos/OutpostNet/actions/runs/48212577066)
+measures the final cursor/visibility-lock implementation with the updated probes.
+Both sides process 129,280 Applies / 1,280 pushes, with the same canonical content
+hash. The source archives are baseline `4c3caa8` and candidate `543f9b2`.
+
+| Measurement | Baseline | Group commit |
+| --- | ---: | ---: |
+| Actual fsync count | 129,280 | 97,583 (−24.5%) |
+| Actual fsync duration, total | 15.361 s | 9.441 s |
+| Actual fsync p50 / p99 | 0.092 / 0.273 ms | 0.091 / 0.170 ms |
+| Apply p99 | 2.693 ms | 1.884 ms |
+| Apply p50 | 0.119 ms | 0.219 ms |
+| Net receiver push p99 | 163.222 ms | 64.116 ms (−60.7%) |
+| Net receiver push maximum | 1,282.324 ms | 105.521 ms |
+| Commit admission wait, summed | 33.904 s | 8.708 s |
+| Complete workload elapsed | 18.463 s | 13.007 s |
+
+Summaries: [baseline](artifacts/net117/baseline-543f9b2.json),
+[candidate](artifacts/net117/candidate-543f9b2.json). Raw samples remain in
+`net117-48212577066`. Every group retains the original consumer-read boundary:
+receipt positions are reserved under the visibility lock, which stays held
+through sync and installation. A consumer cannot checkpoint a reserved cursor
+from an empty page while its group is still unconfirmed.
+
+Local Go 1.25 build and vet pass, using an isolated build cache after the shared
+Go 1.26 environment reported missing standard-library/cache files. Focused group,
+wire-batch and process-kill regressions pass under race. An earlier full-suite
+attempt failed due to disk exhaustion; complete HTTP/agent local and hosted
+results are recorded on the PR. No failure is converted to a pass by an isolated
+rerun, and no unrelated fixture or latency budget is changed.
+
 ## Hosted comparison (implementation 239446e)
 
 [Linux run 48211189806](https://github.com/outpostos/OutpostNet/actions/runs/48211189806),
