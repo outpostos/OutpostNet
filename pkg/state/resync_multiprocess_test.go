@@ -3,12 +3,14 @@ package state
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"net"
 	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -35,19 +37,19 @@ func TestResyncLossAcrossProcesses(t *testing.T) {
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { _ = cmd.Process.Kill(); _ = cmd.Wait() })
-	var addr []byte
-	deadline := time.Now().Add(10 * time.Second)
-	for time.Now().Before(deadline) {
-		var err error
-		addr, err = os.ReadFile(filepath.Join(dir, "ready"))
-		if err == nil {
-			break
-		}
-		time.Sleep(10 * time.Millisecond)
-	}
-	if len(addr) == 0 {
-		t.Fatal("child did not start")
+	exited := make(chan struct{})
+	var waitErr error
+	go func() { waitErr = cmd.Wait(); close(exited) }()
+	t.Cleanup(func() { _ = cmd.Process.Kill(); <-exited })
+	readyCtx, cancelReady := context.WithTimeout(ctx, 10*time.Second)
+	defer cancelReady()
+	addr, err := waitResyncPeer(readyCtx, func() ([]byte, error) {
+		return os.ReadFile(filepath.Join(dir, "ready"))
+	}, exited)
+	if err != nil {
+		_ = cmd.Process.Kill()
+		<-exited // output is only safe to read once exec has stopped copying it.
+		t.Fatalf("child readiness: %v; exit: %v; output:\n%s", err, waitErr, output.String())
 	}
 	clock := &fixedPhysicalClock{now: 1_000_000}
 	local, err := NewDurableStore(DurableStoreConfig{Dir: filepath.Join(dir, "local"), NodeID: "local", PhysicalClock: clock, TombstoneRetention: time.Second})
@@ -167,7 +169,10 @@ func runResyncLossPeer(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "ready"), []byte("http://"+listener.Addr().String()), 0600); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, "ready.tmp"), []byte("http://"+listener.Addr().String()), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(filepath.Join(dir, "ready.tmp"), filepath.Join(dir, "ready")); err != nil {
 		t.Fatal(err)
 	}
 	err = http.Serve(listener, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -178,4 +183,71 @@ func runResyncLossPeer(t *testing.T) {
 		handler.ServeHTTP(w, r)
 	}))
 	t.Fatal(fmt.Errorf("child server stopped: %w", err))
+}
+
+// waitResyncPeer waits for the child to publish its address.
+func waitResyncPeer(ctx context.Context, readReady func() ([]byte, error), exited <-chan struct{}) ([]byte, error) {
+	ticker := time.NewTicker(10 * time.Millisecond)
+	defer ticker.Stop()
+	for {
+		addr, err := readReady()
+		if err == nil && len(addr) > 0 {
+			return addr, nil
+		}
+		if err != nil && !os.IsNotExist(err) {
+			return nil, fmt.Errorf("read child address: %w", err)
+		}
+		select {
+		case <-ctx.Done():
+			return nil, fmt.Errorf("waiting for child address: %w", ctx.Err())
+		case <-exited:
+			return nil, fmt.Errorf("child exited before publishing address")
+		case <-ticker.C:
+		}
+	}
+}
+
+func TestResyncPeerReadyEmptyFile(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "ready")
+	if err := os.WriteFile(path, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	want := "http://127.0.0.1:12345"
+	first := true
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	got, err := waitResyncPeer(ctx, func() ([]byte, error) {
+		b, err := os.ReadFile(path)
+		if first {
+			first = false
+			// Force the parent to observe the window inside os.WriteFile between
+			// creating the ready file and writing its address, then let the child finish.
+			if err := os.WriteFile(path, []byte(want), 0600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return b, err
+	}, nil)
+	if err != nil || string(got) != want {
+		t.Fatalf("ready = %q, %v; want %q", got, err, want)
+	}
+}
+
+func TestResyncPeerReadyFailure(t *testing.T) {
+	t.Run("child exit", func(t *testing.T) {
+		exited := make(chan struct{})
+		close(exited)
+		_, err := waitResyncPeer(context.Background(), func() ([]byte, error) { return nil, os.ErrNotExist }, exited)
+		if err == nil || !strings.Contains(err.Error(), "child exited") {
+			t.Fatalf("exit: %v", err)
+		}
+	})
+	t.Run("startup timeout", func(t *testing.T) {
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		_, err := waitResyncPeer(ctx, func() ([]byte, error) { return nil, os.ErrNotExist }, nil)
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("timeout: %v", err)
+		}
+	})
 }

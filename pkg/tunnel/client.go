@@ -73,6 +73,10 @@ func dialAndAuth(ctx context.Context, cfg ClientConfig) (*quic.Conn, error) {
 
 	authCtx, cancel := context.WithTimeout(ctx, authHandshakeTimeout*time.Second)
 	defer cancel()
+	// Auth reads/writes use stream deadlines. Cancellation must also interrupt
+	// them immediately, including Close during a managed client's first auth.
+	stop := context.AfterFunc(authCtx, func() { _ = conn.CloseWithError(0, "authentication cancelled") })
+	defer stop()
 
 	stream, err := conn.OpenStreamSync(authCtx)
 	if err != nil {
