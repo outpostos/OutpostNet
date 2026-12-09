@@ -164,8 +164,9 @@ func (s *Scheduler) Wrap(ctx context.Context, node, source string, class Class, 
 	return s.wrap(ctx, node, source, class, rw, false)
 }
 func (s *Scheduler) wrap(ctx context.Context, node, source string, class Class, rw io.ReadWriteCloser, admitted bool) io.ReadWriteCloser {
+	parent := ctx
 	ctx, cancel := context.WithCancel(ctx)
-	w := &egressStream{cancel: cancel, ReadWriteCloser: rw, scheduler: s, ctx: ctx, node: node, source: source, class: class, admitted: admitted}
+	w := &egressStream{parent: parent, cancel: cancel, ReadWriteCloser: rw, scheduler: s, ctx: ctx, node: node, source: source, class: class, admitted: admitted}
 	w.stop = context.AfterFunc(ctx, func() { rw.Close() })
 	w.stopScheduler = context.AfterFunc(s.ctx, func() { rw.Close() })
 	return w
@@ -180,8 +181,9 @@ func (s *Scheduler) wrapFrame(ctx context.Context, node, source string, class Cl
 }
 
 type egressStream struct {
-	frame bool
-	order uint64 // Accessed only under scheduler.mu.
+	parent context.Context
+	frame  bool
+	order  uint64 // Accessed only under scheduler.mu.
 	io.ReadWriteCloser
 	scheduler           *Scheduler
 	ctx                 context.Context
@@ -232,6 +234,10 @@ func (w *egressStream) Write(data []byte) (int, error) {
 		stop()
 		// Cancellation and a queued permit can become ready together. Do not
 		// write a granted chunk after cancellation released its physical peer.
+		if err := w.parent.Err(); err != nil {
+			s.release(j)
+			return written, err
+		}
 		if err := w.ctx.Err(); err != nil {
 			s.release(j)
 			return written, err
