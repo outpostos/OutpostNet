@@ -44,8 +44,12 @@ producer summaries include zero-completion producers. `p0`, `p1`, `low-page`,
 `tunnel-open` and window rows retain the Range priority fixture's field names;
 `p1-page` adds explicit large-P1 completions. The callback reports received bulk
 bytes when its stream closes. P3 pauses under continuous P1 congestion, per
-ADR-0010. Cancellation at the window boundary is excluded from completed-call
-latency samples and summaries; retained summaries expose incomplete producers.
+ADR-0010. Cancellation at the window boundary is recorded as `window-cancelled`, outside
+completed-call latency samples; retained summaries expose incomplete producers.
+The actual measurement deadline determines this boundary even if the context
+timer has not yet published its error. Earlier exchange failures remain failed
+samples, including the unchanged 30 s deadline. Cancelled rows retain the
+producer, requested class, start, duration and transport result.
 
 Local mode emits a `p1-share` row and fails this share gate using
 `EgressSample.BytesWhileP1Backlogged` (30%, one 4096-byte chunk allowance).

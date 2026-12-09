@@ -132,7 +132,13 @@ func (s *Server) handle(ctx context.Context, c net.Conn, auth func(context.Conte
 	}
 	if s.egress != nil {
 		class := ReplyClass(r)
-		c = &scheduledConn{Conn: c, writer: s.egress.Wrap(ctx, r.Source, r.Service, class, c)}
+		var writer io.ReadWriteCloser
+		if r.Stream {
+			writer = s.egress.Wrap(ctx, r.Source, r.Service, class, c)
+		} else {
+			writer = s.egress.wrapFrame(ctx, r.Source, r.Service, class, c, false)
+		}
+		c = &scheduledConn{Conn: c, writer: writer}
 	}
 	send := func(v response) error {
 		err := writeFrame(c, v)

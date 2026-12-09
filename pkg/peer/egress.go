@@ -53,6 +53,7 @@ type writeJob struct {
 	grant        chan struct{}
 	p1Backlogged bool
 	sequence     uint64
+	frameOrder   *uint64
 }
 
 // Scheduler arbitrates ready chunks across per-peer/per-class queues. It
@@ -170,7 +171,17 @@ func (s *Scheduler) wrap(ctx context.Context, node, source string, class Class, 
 	return w
 }
 
+// wrapFrame retains order only for a bounded codec frame, never an open-ended
+// stream. Class selection, chunk size and physical peer exclusion are unchanged.
+func (s *Scheduler) wrapFrame(ctx context.Context, node, source string, class Class, rw io.ReadWriteCloser, admitted bool) io.ReadWriteCloser {
+	w := s.wrap(ctx, node, source, class, rw, admitted).(*egressStream)
+	w.frame = true
+	return w
+}
+
 type egressStream struct {
+	frame bool
+	order uint64 // Accessed only under scheduler.mu.
 	io.ReadWriteCloser
 	scheduler           *Scheduler
 	ctx                 context.Context
@@ -200,6 +211,9 @@ func (w *egressStream) Write(data []byte) (int, error) {
 			class = s.Admit(w.node, w.source, class, n)
 		}
 		j := &writeJob{ctx: w.ctx, node: w.node, class: class, size: n, grant: make(chan struct{})}
+		if w.frame && class == P2 {
+			j.frameOrder = &w.order
+		}
 		if err := s.enqueue(j); err != nil {
 			return written, err
 		}
@@ -216,6 +230,16 @@ func (w *egressStream) Write(data []byte) (int, error) {
 			return written, s.ctx.Err()
 		}
 		stop()
+		// Cancellation and a queued permit can become ready together. Do not
+		// write a granted chunk after cancellation released its physical peer.
+		if err := w.ctx.Err(); err != nil {
+			s.release(j)
+			return written, err
+		}
+		if err := s.ctx.Err(); err != nil {
+			s.release(j)
+			return written, err
+		}
 		got, err := w.ReadWriteCloser.Write(data[:n])
 		if got < n && err == nil {
 			err = io.ErrShortWrite
@@ -258,6 +282,12 @@ func (s *Scheduler) enqueue(j *writeJob) error {
 	}
 	s.sequence++
 	j.sequence = s.sequence
+	if j.frameOrder != nil {
+		if *j.frameOrder == 0 {
+			*j.frameOrder = j.sequence
+		}
+		j.sequence = *j.frameOrder
+	}
 	s.queued[j.node] += j.size
 	s.queuedHighWater[j.node] = max(s.queuedHighWater[j.node], s.queued[j.node])
 	k := egressKey{j.node, j.class}
@@ -265,7 +295,15 @@ func (s *Scheduler) enqueue(j *writeJob) error {
 	if _, ok := s.stats[k]; !ok {
 		s.stats[k] = EgressSample{}
 	}
-	s.queues[k] = append(s.queues[k], j)
+	q := s.queues[k]
+	// Bounded P2 frames retain their first ready position across chunks.
+	// Insert ahead of newer exchanges on the same peer too. Streams and
+	// P0/P1 controls keep their existing per-chunk arrival order.
+	index := sort.Search(len(q), func(i int) bool { return q[i].sequence > j.sequence })
+	q = append(q, nil)
+	copy(q[index+1:], q[index:])
+	q[index] = j
+	s.queues[k] = q
 	s.updateP1Waits(time.Now(), s.eligibleP1())
 	s.signal()
 	return nil
@@ -398,9 +436,12 @@ func (s *Scheduler) pick() *writeJob {
 			}
 		}
 	} else {
-		// Preserve genuine debt across brief ineligible/idle gaps (LAT3),
-		// bounded by pending demand. Never earn new credit in those gaps.
-		s.p1 = min(max(0, s.p1), float64(min(p1Pending, s.cfg.QueueBytesPerPeer)))
+		// Preserve the signed service balance across ineligible gaps. Positive
+		// debt is bounded by pending demand (LAT3); negative balance records
+		// P1 service already paid for. Erasing it while a P1 writer is busy
+		// lets that peer take P1 again on every return and starve its P2 flows.
+		// Ineligible bytes still earn no new credit (ADR-0010 D8).
+		s.p1 = min(s.p1, float64(min(p1Pending, s.cfg.QueueBytesPerPeer)))
 	}
 	if !available[P3] || available[P1] {
 		s.p2 = 0
