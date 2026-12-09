@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import time
 
 
@@ -62,14 +63,14 @@ def main():
     report = run(command)
     args.report.write_text(json.dumps(report, indent=2) + "\n")
     print("NET-3B-LAT2 local timing: " + report["timing_verdict"] +
-          "; original command exit=" + str(report["command_exit_code"]), flush=True)
+          "; original command exit=" + str(report["command_exit_code"]), file=sys.stderr, flush=True)
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         verdict = report["timing_verdict"].upper()
         message = f"Timing: {verdict} (requires every 1-minute load sample < nproc={report['nproc']}); original command exit={report['command_exit_code']}"
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
             summary.write(message + "\n")
         if verdict == "INVALID":
-            print("::warning::" + message + "; this run does not qualify timing", flush=True)
+            print("::warning::" + message + "; this run does not qualify timing", file=sys.stderr, flush=True)
     if args.functional:
         return report["command_exit_code"]
     # Invalid timing never becomes a pass. Original failures remain in the log/report;

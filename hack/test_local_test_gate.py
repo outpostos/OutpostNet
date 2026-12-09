@@ -2,6 +2,7 @@ import importlib.util
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -49,6 +50,18 @@ class LocalTimingGateTest(unittest.TestCase):
         self.assertEqual(report["nproc"], 4)
         self.assertEqual([s["load_1m"] for s in report["load_samples"]], [1.5, 4])
         self.assertEqual(report["timing_verdict"], "invalid")
+
+    def test_invalid_timing_preserves_functional_status_but_blocks_qualification(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for functional, code, expected in [(True, 0, 0), (True, 3, 3), (False, 0, 2)]:
+                args = ["local-test-gate.py", "--report", str(Path(tmp) / "report.json")]
+                if functional:
+                    args.append("--functional")
+                args.extend(["--", "test-command"])
+                report = {"timing_verdict": "invalid", "command_exit_code": code}
+                with patch.object(gate.sys, "argv", args), patch.object(gate, "run", return_value=report), \
+                     patch.dict(gate.os.environ, {"GITHUB_STEP_SUMMARY": ""}):
+                    self.assertEqual(gate.main(), expected)
 
     def test_macos_sysctl_load_fallback(self):
         with patch.object(gate.subprocess, "check_output", side_effect=[FileNotFoundError(), "4\n", "{ 1.25 2.50 3.00 }", "{ 2.25 2.50 3.00 }"]), \
