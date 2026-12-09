@@ -319,45 +319,11 @@ func (s *storeCore) apply(ctx context.Context, incoming Entry, persist func(Entr
 	s.commitMu.Lock()
 	defer s.commitMu.Unlock()
 
-	if err := s.validateIncoming(incoming); err != nil {
+	entry, accepted, err := s.prepareApply(incoming)
+	if err != nil || !accepted {
 		return false, err
 	}
-	if _, err := s.hlc.Update(incoming.Version.HLC); err != nil {
-		var offsetErr *ClockOffsetError
-		if errors.As(err, &offsetErr) {
-			s.observeClockEntry(incoming, true)
-			slog.Warn("state: remote HLC exceeds max clock offset",
-				"key", incoming.Key,
-				"peer", incoming.Version.WriterNodeID,
-				"offsetMS", offsetErr.OffsetMS,
-				"maxOffsetMS", offsetErr.MaxClockOffset,
-			)
-		}
-		return false, fmt.Errorf("reject remote HLC for key %q from %q: %w", incoming.Key, incoming.Version.WriterNodeID, err)
-	}
-
-	s.observeClockEntry(incoming, false)
 	s.mu.Lock()
-	existing, found := s.entries[incoming.Key]
-	if found && s.policy.CompareEntries(incoming, existing) <= 0 {
-		s.mu.Unlock()
-		return false, nil
-	}
-	if s.missingManifestBeyondHorizonLocked(incoming) {
-		horizon := s.horizon
-		s.mu.Unlock()
-		return false, &BeyondGCHorizonError{Key: incoming.Key, EntryHLC: incoming.Version.HLC, Horizon: horizon}
-	}
-	if !found && s.beyondHorizonLocked(incoming) {
-		horizon := s.horizon
-		s.mu.Unlock()
-		if incoming.Deleted {
-			// An absent key already reads as deleted; an old tombstone changes nothing.
-			return false, nil
-		}
-		return false, &BeyondGCHorizonError{Key: incoming.Key, EntryHLC: incoming.Version.HLC, Horizon: horizon}
-	}
-	entry := copyEntry(incoming)
 	entry.Position = s.clock.Merge(maxUint64(entry.Position, entry.ChangeID.Counter))
 	if persist != nil {
 		if err := persist(entry); err != nil {
@@ -370,6 +336,53 @@ func (s *storeCore) apply(ctx context.Context, incoming Entry, persist func(Entr
 	s.mu.Unlock()
 	s.notifyChanges(changes)
 	return true, nil
+}
+
+// prepareApply makes an ordinary Apply decision without publishing a receipt.
+// The caller holds commitMu through persistence and installation, and reserves
+// receipt positions only under the visibility lock at the durability boundary.
+func (s *storeCore) prepareApply(incoming Entry) (Entry, bool, error) {
+	if err := s.validateIncoming(incoming); err != nil {
+		return Entry{}, false, err
+	}
+	if _, err := s.hlc.Update(incoming.Version.HLC); err != nil {
+		var offsetErr *ClockOffsetError
+		if errors.As(err, &offsetErr) {
+			s.observeClockEntry(incoming, true)
+			slog.Warn("state: remote HLC exceeds max clock offset",
+				"key", incoming.Key,
+				"peer", incoming.Version.WriterNodeID,
+				"offsetMS", offsetErr.OffsetMS,
+				"maxOffsetMS", offsetErr.MaxClockOffset,
+			)
+		}
+		return Entry{}, false, fmt.Errorf("reject remote HLC for key %q from %q: %w", incoming.Key, incoming.Version.WriterNodeID, err)
+	}
+
+	s.observeClockEntry(incoming, false)
+	s.mu.RLock()
+	existing, found := s.entries[incoming.Key]
+	if found && s.policy.CompareEntries(incoming, existing) <= 0 {
+		s.mu.RUnlock()
+		return Entry{}, false, nil
+	}
+	if s.missingManifestBeyondHorizonLocked(incoming) {
+		horizon := s.horizon
+		s.mu.RUnlock()
+		return Entry{}, false, &BeyondGCHorizonError{Key: incoming.Key, EntryHLC: incoming.Version.HLC, Horizon: horizon}
+	}
+	if !found && s.beyondHorizonLocked(incoming) {
+		horizon := s.horizon
+		s.mu.RUnlock()
+		if incoming.Deleted {
+			// An absent key already reads as deleted; an old tombstone changes nothing.
+			return Entry{}, false, nil
+		}
+		return Entry{}, false, &BeyondGCHorizonError{Key: incoming.Key, EntryHLC: incoming.Version.HLC, Horizon: horizon}
+	}
+	entry := copyEntry(incoming)
+	s.mu.RUnlock()
+	return entry, true, nil
 }
 
 // CurrentPosition returns the latest node-local consumption position.
