@@ -1,0 +1,22 @@
+{
+  "sources": {
+    "pkg/tunnel/lifecycle.go": {
+      "4c3caa8": "4a7bab240a661190f177a36e9e5daaaf1925c99b",
+      "HEAD": "4a7bab240a661190f177a36e9e5daaaf1925c99b"
+    },
+    "internal/agent/resident_test.go": {
+      "4c3caa8": "1b4dccf55dc265f9ffcb6ecd212d8845ad78c68f",
+      "HEAD": "1b4dccf55dc265f9ffcb6ecd212d8845ad78c68f"
+    },
+    "pkg/state/resync_multiprocess_test.go": {
+      "4c3caa8": "29a4111811bdb9994b626eb46db1224040069921",
+      "HEAD": "29a4111811bdb9994b626eb46db1224040069921"
+    }
+  },
+  "main_recovery_probe": {
+    "source": "4c3caa8f234c4d3427e08eca0b9d7f26da614d85",
+    "command": "GOTOOLCHAIN=go1.25.0 go test -race -count=20 -json ./internal/agent -run ^TestPeerResidentMembershipRecovery$",
+    "result": "20/20 pass; did not reproduce the captured local race; no waiver"
+  },
+  "repair_scope": "Budget failures only; no additional product changes."
+}

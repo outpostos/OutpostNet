@@ -115,7 +115,8 @@ func run() error {
 			for loadCtx.Err() == nil {
 				started := time.Now()
 				out, err := client.Message(loadCtx, *node, *service, class, payload)
-				if loadCtx.Err() != nil {
+				if windowCancelled(loadCtx, time.Now()) {
+					log(map[string]any{"kind": "window-cancelled", "producer": kind, "requested_class": class, "started": float64(started.UnixNano()) / 1e9, "seconds": time.Since(started).Seconds(), "error": fmt.Sprint(err)})
 					return
 				}
 				ok := err == nil && string(out) == "remote-ack"
@@ -216,4 +217,12 @@ func checkShare(before, after []peer.EgressSample, log func(any)) error {
 		return fmt.Errorf("P1 backlogged share below 30%% less one chunk (or no backlogged bytes): %d/%d", p1, total)
 	}
 	return nil
+}
+
+func windowCancelled(ctx context.Context, at time.Time) bool {
+	if ctx.Err() != nil {
+		return true
+	}
+	end, ok := ctx.Deadline()
+	return ok && !at.Before(end)
 }

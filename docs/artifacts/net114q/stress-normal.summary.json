@@ -1,0 +1,167 @@
+{
+  "completions": [],
+  "counts": [
+    {
+      "output": 2,
+      "package": "github.com/outpostos/OutpostNet/pkg/peer",
+      "pass": 1,
+      "start": 1,
+      "test": ""
+    },
+    {
+      "output": 6000,
+      "package": "github.com/outpostos/OutpostNet/pkg/peer",
+      "pass": 2000,
+      "run": 2000,
+      "test": "TestEgressP1SetupCreditSurvivesEmptyReadyQueue"
+    },
+    {
+      "output": 4000,
+      "package": "github.com/outpostos/OutpostNet/pkg/peer",
+      "pass": 2000,
+      "run": 2000,
+      "test": "TestEgressP1SetupDoesNotEarnCredit"
+    },
+    {
+      "output": 6000,
+      "package": "github.com/outpostos/OutpostNet/pkg/peer",
+      "pass": 2000,
+      "run": 2000,
+      "test": "TestEgressP1ShareAfterP3DuringConnectionPreparation"
+    }
+  ],
+  "failures": [],
+  "job": {
+    "completedAt": "2026-12-09T02:26:13Z",
+    "conclusion": "success",
+    "databaseId": 147967700907,
+    "name": "P1 share stress (normal, 2000 attempts)",
+    "startedAt": "2026-12-09T01:30:02Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completedAt": "2026-12-09T01:30:06Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "startedAt": "2026-12-09T01:30:03Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-12-09T01:30:12Z",
+        "conclusion": "success",
+        "name": "Checkout",
+        "number": 2,
+        "startedAt": "2026-12-09T01:30:06Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-12-09T01:30:40Z",
+        "conclusion": "success",
+        "name": "Set up Go",
+        "number": 3,
+        "startedAt": "2026-12-09T01:30:12Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-12-09T01:30:40Z",
+        "conclusion": "success",
+        "name": "Configure private Go module access",
+        "number": 4,
+        "startedAt": "2026-12-09T01:30:40Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-12-09T02:26:08Z",
+        "conclusion": "success",
+        "name": "Fixed 2000-count race stress",
+        "number": 5,
+        "startedAt": "2026-12-09T01:30:40Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-12-09T02:26:09Z",
+        "conclusion": "success",
+        "name": "Retain every stress attempt",
+        "number": 6,
+        "startedAt": "2026-12-09T02:26:08Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-12-09T02:26:09Z",
+        "conclusion": "success",
+        "name": "Post Set up Go",
+        "number": 11,
+        "startedAt": "2026-12-09T02:26:09Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-12-09T02:26:10Z",
+        "conclusion": "success",
+        "name": "Post Checkout",
+        "number": 12,
+        "startedAt": "2026-12-09T02:26:09Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-12-09T02:26:10Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 13,
+        "startedAt": "2026-12-09T02:26:10Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://github.com/outpostos/OutpostNet/actions/runs/48205325288/job/147967700907"
+  },
+  "latency_violations": [],
+  "malformed_lines": [],
+  "minimum_share": {
+    "measurement": "eligible-backlog lower bound",
+    "p1_bytes": 159744,
+    "passes": true,
+    "percent": 30.46875,
+    "test": "TestEgressP1SetupCreditSurvivesEmptyReadyQueue",
+    "total_bytes": 524288
+  },
+  "minimum_share_by_test": {
+    "TestEgressP1SetupCreditSurvivesEmptyReadyQueue": {
+      "measurement": "eligible-backlog lower bound",
+      "p1_bytes": 159744,
+      "passes": true,
+      "percent": 30.46875,
+      "test": "TestEgressP1SetupCreditSurvivesEmptyReadyQueue",
+      "total_bytes": 524288
+    },
+    "TestEgressP1ShareAfterP3DuringConnectionPreparation": {
+      "measurement": "eligible-backlog lower bound",
+      "p1_bytes": 159748,
+      "passes": true,
+      "percent": 30.46928047729128,
+      "test": "TestEgressP1ShareAfterP3DuringConnectionPreparation",
+      "total_bytes": 524292
+    }
+  },
+  "mode": "normal",
+  "passed": true,
+  "retained": {
+    "files": [
+      "stress-normal.complete.jsonl.gz"
+    ],
+    "gzip_sha256": "fc9044bbd81b60351a2afbf31ecab474bee7466ae30edb0e6e5b4e537f11a618",
+    "original_bytes": 7342731,
+    "original_sha256": "9585b4d49ef7bd1907983ed4bafbbf13a9d149255c885d6a266a0cbfca28c0d3",
+    "sanitized_sha256": "9585b4d49ef7bd1907983ed4bafbbf13a9d149255c885d6a266a0cbfca28c0d3"
+  },
+  "runner": {
+    "files": [
+      "stress-normal.runner.gz"
+    ],
+    "gzip_sha256": "12fbdf47200c1fa5483847821e25f3917bbcd43d32136595714b000b94122ef0",
+    "original_bytes": 96,
+    "original_sha256": "ca2a2f17f4c8684f4535952e0fc3330bc316a1b67ce7bb659ce5601e9c006e41",
+    "sanitized_sha256": "ca2a2f17f4c8684f4535952e0fc3330bc316a1b67ce7bb659ce5601e9c006e41"
+  },
+  "samples": [],
+  "share_assertions": 4000
+}

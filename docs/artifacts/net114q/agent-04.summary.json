@@ -1,0 +1,503 @@
+{
+  "attempt": 4,
+  "completions": [
+    {
+      "producers": [
+        2,
+        2,
+        3,
+        3
+      ],
+      "test": "TestPeerBackloggedPagesAtRangeCapacity"
+    },
+    {
+      "producers": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "test": "TestPeerBackloggedPagesWithSamePeerExchanges"
+    },
+    {
+      "producers": [
+        1,
+        1,
+        2,
+        2
+      ],
+      "test": "TestEgressBackloggedLargePages"
+    }
+  ],
+  "distributions_ms": {
+    "P0": {
+      "count": 332,
+      "max_ms": 329.944842,
+      "p50_ms": 18.124058,
+      "p99_ms": 24.904729
+    },
+    "P1": {
+      "count": 155,
+      "max_ms": 592.581031,
+      "p50_ms": 350.194777,
+      "p99_ms": 573.512588
+    }
+  },
+  "failures": [],
+  "job": {
+    "completedAt": "2026-12-09T01:48:57Z",
+    "conclusion": "success",
+    "databaseId": 147967735069,
+    "name": "Build & Test (linux, amd64, agent, attempt 4)",
+    "startedAt": "2026-12-09T01:39:08Z",
+    "status": "completed",
+    "steps": [
+      {
+        "completedAt": "2026-12-09T01:39:10Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "startedAt": "2026-12-09T01:39:09Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-12-09T01:39:16Z",
+        "conclusion": "success",
+        "name": "Checkout",
+        "number": 2,
+        "startedAt": "2026-12-09T01:39:10Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-12-09T01:39:45Z",
+        "conclusion": "success",
+        "name": "Set up Go",
+        "number": 3,
+        "startedAt": "2026-12-09T01:39:16Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-12-09T01:39:46Z",
+        "conclusion": "success",
+        "name": "Configure private Go module access",
+        "number": 4,
+        "startedAt": "2026-12-09T01:39:45Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-12-09T01:39:52Z",
+        "conclusion": "success",
+        "name": "Install chrony for NTS integration",
+        "number": 5,
+        "startedAt": "2026-12-09T01:39:46Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-12-09T01:40:26Z",
+        "conclusion": "success",
+        "name": "Real chrony NTS and config parsing",
+        "number": 6,
+        "startedAt": "2026-12-09T01:39:52Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-12-09T01:40:27Z",
+        "conclusion": "success",
+        "name": "Format check",
+        "number": 7,
+        "startedAt": "2026-12-09T01:40:26Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-12-09T01:40:27Z",
+        "conclusion": "success",
+        "name": "Local gate classification tests",
+        "number": 8,
+        "startedAt": "2026-12-09T01:40:27Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-12-09T01:40:31Z",
+        "conclusion": "success",
+        "name": "Build all packages",
+        "number": 9,
+        "startedAt": "2026-12-09T01:40:27Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-12-09T01:40:34Z",
+        "conclusion": "success",
+        "name": "Vet",
+        "number": 10,
+        "startedAt": "2026-12-09T01:40:31Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-12-09T01:48:50Z",
+        "conclusion": "success",
+        "name": "Test (race)",
+        "number": 11,
+        "startedAt": "2026-12-09T01:40:34Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-12-09T01:48:50Z",
+        "conclusion": "success",
+        "name": "Build agent",
+        "number": 12,
+        "startedAt": "2026-12-09T01:48:50Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-12-09T01:48:52Z",
+        "conclusion": "success",
+        "name": "Retain all test samples and failures",
+        "number": 13,
+        "startedAt": "2026-12-09T01:48:50Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-12-09T01:48:52Z",
+        "conclusion": "success",
+        "name": "Post Set up Go",
+        "number": 25,
+        "startedAt": "2026-12-09T01:48:52Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-12-09T01:48:52Z",
+        "conclusion": "success",
+        "name": "Post Checkout",
+        "number": 26,
+        "startedAt": "2026-12-09T01:48:52Z",
+        "status": "completed"
+      },
+      {
+        "completedAt": "2026-12-09T01:48:52Z",
+        "conclusion": "success",
+        "name": "Complete job",
+        "number": 27,
+        "startedAt": "2026-12-09T01:48:52Z",
+        "status": "completed"
+      }
+    ],
+    "url": "https://github.com/outpostos/OutpostNet/actions/runs/48205335678/job/147967735069"
+  },
+  "latency_violations": [],
+  "malformed_lines": [],
+  "packages": {
+    "github.com/outpostos/OutpostNet/cmd/outpostnet-agent": {
+      "package_result": "skip"
+    },
+    "github.com/outpostos/OutpostNet/cmd/outpostnet-agent/app": {
+      "fail": 0,
+      "package_result": "pass",
+      "pass": 7,
+      "run": 7,
+      "skip": 0
+    },
+    "github.com/outpostos/OutpostNet/cmd/outpostnet-controller": {
+      "package_result": "skip"
+    },
+    "github.com/outpostos/OutpostNet/cmd/outpostnet-controller/app": {
+      "package_result": "skip"
+    },
+    "github.com/outpostos/OutpostNet/cmd/outpostnet-server": {
+      "package_result": "skip"
+    },
+    "github.com/outpostos/OutpostNet/cmd/outpostnet-server/app": {
+      "package_result": "skip"
+    },
+    "github.com/outpostos/OutpostNet/cmd/outpostnet-service": {
+      "package_result": "skip"
+    },
+    "github.com/outpostos/OutpostNet/cmd/outpostnet-service/app": {
+      "package_result": "skip"
+    },
+    "github.com/outpostos/OutpostNet/cmd/outpostnet-sidecar": {
+      "package_result": "skip"
+    },
+    "github.com/outpostos/OutpostNet/cmd/outpostnet-sidecar/app": {
+      "package_result": "skip"
+    },
+    "github.com/outpostos/OutpostNet/cmd/outpostnet-state-reset": {
+      "fail": 0,
+      "package_result": "pass",
+      "pass": 1,
+      "run": 1,
+      "skip": 0
+    },
+    "github.com/outpostos/OutpostNet/deploy/docker": {
+      "fail": 0,
+      "package_result": "pass",
+      "pass": 5,
+      "run": 5,
+      "skip": 0
+    },
+    "github.com/outpostos/OutpostNet/docs/artifacts/v2-net19/order-counterexample": {
+      "package_result": "skip"
+    },
+    "github.com/outpostos/OutpostNet/internal/agent": {
+      "fail": 0,
+      "package_result": "pass",
+      "pass": 54,
+      "run": 54,
+      "skip": 0
+    },
+    "github.com/outpostos/OutpostNet/internal/chrony": {
+      "fail": 0,
+      "package_result": "pass",
+      "pass": 37,
+      "run": 38,
+      "skip": 1
+    },
+    "github.com/outpostos/OutpostNet/internal/controller/reconciler": {
+      "fail": 0,
+      "package_result": "pass",
+      "pass": 32,
+      "run": 32,
+      "skip": 0
+    },
+    "github.com/outpostos/OutpostNet/internal/controller/webhook": {
+      "fail": 0,
+      "package_result": "pass",
+      "pass": 12,
+      "run": 12,
+      "skip": 0
+    },
+    "github.com/outpostos/OutpostNet/internal/meshdirectory": {
+      "fail": 0,
+      "package_result": "pass",
+      "pass": 30,
+      "run": 30,
+      "skip": 0
+    },
+    "github.com/outpostos/OutpostNet/internal/observation": {
+      "fail": 0,
+      "package_result": "pass",
+      "pass": 12,
+      "run": 12,
+      "skip": 0
+    },
+    "github.com/outpostos/OutpostNet/internal/observation/observationtest": {
+      "package_result": "skip"
+    },
+    "github.com/outpostos/OutpostNet/internal/peerredact": {
+      "package_result": "skip"
+    },
+    "github.com/outpostos/OutpostNet/internal/server": {
+      "fail": 0,
+      "package_result": "pass",
+      "pass": 10,
+      "run": 10,
+      "skip": 0
+    },
+    "github.com/outpostos/OutpostNet/internal/servicehost": {
+      "fail": 0,
+      "package_result": "pass",
+      "pass": 30,
+      "run": 30,
+      "skip": 0
+    },
+    "github.com/outpostos/OutpostNet/internal/sidecar": {
+      "fail": 0,
+      "package_result": "pass",
+      "pass": 55,
+      "run": 55,
+      "skip": 0
+    },
+    "github.com/outpostos/OutpostNet/internal/testnet": {
+      "fail": 0,
+      "package_result": "pass",
+      "pass": 1,
+      "run": 1,
+      "skip": 0
+    },
+    "github.com/outpostos/OutpostNet/pkg/agentconfig": {
+      "fail": 0,
+      "package_result": "pass",
+      "pass": 38,
+      "run": 38,
+      "skip": 0
+    },
+    "github.com/outpostos/OutpostNet/pkg/annotations": {
+      "fail": 0,
+      "package_result": "pass",
+      "pass": 33,
+      "run": 33,
+      "skip": 0
+    },
+    "github.com/outpostos/OutpostNet/pkg/config": {
+      "fail": 0,
+      "package_result": "pass",
+      "pass": 14,
+      "run": 14,
+      "skip": 0
+    },
+    "github.com/outpostos/OutpostNet/pkg/delivery": {
+      "fail": 0,
+      "package_result": "pass",
+      "pass": 149,
+      "run": 149,
+      "skip": 0
+    },
+    "github.com/outpostos/OutpostNet/pkg/peer": {
+      "fail": 0,
+      "package_result": "pass",
+      "pass": 29,
+      "run": 29,
+      "skip": 0
+    },
+    "github.com/outpostos/OutpostNet/pkg/peerconfig": {
+      "package_result": "skip"
+    },
+    "github.com/outpostos/OutpostNet/pkg/protocol": {
+      "fail": 0,
+      "package_result": "pass",
+      "pass": 31,
+      "run": 31,
+      "skip": 0
+    },
+    "github.com/outpostos/OutpostNet/pkg/service": {
+      "fail": 0,
+      "package_result": "pass",
+      "pass": 88,
+      "run": 88,
+      "skip": 0
+    },
+    "github.com/outpostos/OutpostNet/pkg/state": {
+      "fail": 0,
+      "package_result": "pass",
+      "pass": 705,
+      "run": 705,
+      "skip": 0
+    },
+    "github.com/outpostos/OutpostNet/pkg/state/httpauth": {
+      "package_result": "skip"
+    },
+    "github.com/outpostos/OutpostNet/pkg/tunnel": {
+      "fail": 0,
+      "package_result": "pass",
+      "pass": 92,
+      "run": 92,
+      "skip": 0
+    },
+    "github.com/outpostos/OutpostNet/pkg/tunnel/tlsutil": {
+      "fail": 0,
+      "package_result": "pass",
+      "pass": 19,
+      "run": 19,
+      "skip": 0
+    },
+    "github.com/outpostos/OutpostNet/pkg/version": {
+      "package_result": "skip"
+    },
+    "github.com/outpostos/OutpostNet/test/e2e": {
+      "fail": 0,
+      "package_result": "pass",
+      "pass": 10,
+      "run": 10,
+      "skip": 0
+    },
+    "github.com/outpostos/OutpostNet/tools/digestcost": {
+      "fail": 0,
+      "package_result": "pass",
+      "pass": 6,
+      "run": 6,
+      "skip": 0
+    },
+    "github.com/outpostos/OutpostNet/tools/egressload": {
+      "fail": 0,
+      "package_result": "pass",
+      "pass": 6,
+      "run": 6,
+      "skip": 0
+    },
+    "github.com/outpostos/OutpostNet/tools/replicost": {
+      "package_result": "skip"
+    }
+  },
+  "passed": true,
+  "retained": {
+    "files": [
+      "agent-04.complete.jsonl.gz"
+    ],
+    "gzip_sha256": "70431dc85e741dee326a4f72027173fa53a2f2e4a8af8abd59a4b42bc4c21d13",
+    "original_bytes": 3636189,
+    "original_sha256": "6c1269f3f956575d2793ef44b4b3b7130e46e7d2787b0f65c5615fee8b96e942",
+    "sanitized_sha256": "fa6df991fe33034b534cc654e5338569e2fde51febeca5415450a2099f2361df"
+  },
+  "shares": [
+    {
+      "measurement": "eligible-backlog lower bound",
+      "p1_bytes": 6048179,
+      "passes": true,
+      "percent": 30.130753536983235,
+      "test": "TestPeerBackloggedPagesAtRangeCapacity",
+      "total_bytes": 20073109
+    },
+    {
+      "measurement": "eligible-backlog lower bound",
+      "p1_bytes": 6029000,
+      "passes": true,
+      "percent": 30.143984147734223,
+      "test": "TestPeerBackloggedPagesWithSamePeerExchanges",
+      "total_bytes": 20000674
+    },
+    {
+      "measurement": "eligible-backlog lower bound",
+      "p1_bytes": 159744,
+      "passes": true,
+      "percent": 30.46875,
+      "test": "TestEgressP1SetupCreditSurvivesEmptyReadyQueue",
+      "total_bytes": 524288
+    },
+    {
+      "measurement": "eligible-backlog lower bound",
+      "p1_bytes": 163840,
+      "passes": true,
+      "percent": 30.303030303030305,
+      "test": "TestEgressP1ShareAfterIdleCapacity",
+      "total_bytes": 540672
+    },
+    {
+      "measurement": "eligible-backlog lower bound",
+      "p1_bytes": 2097578,
+      "passes": true,
+      "percent": 29.99641629444846,
+      "test": "TestEgressBackloggedLargePages",
+      "total_bytes": 6992762
+    },
+    {
+      "measurement": "eligible-backlog lower bound",
+      "p1_bytes": 155656,
+      "passes": true,
+      "percent": 29.92233756247597,
+      "test": "TestEgressP1ShareDuringConnectionPreparation",
+      "total_bytes": 520200
+    },
+    {
+      "measurement": "eligible-backlog lower bound",
+      "p1_bytes": 159748,
+      "passes": true,
+      "percent": 30.46928047729128,
+      "test": "TestEgressP1ShareAfterP3DuringConnectionPreparation",
+      "total_bytes": 524292
+    },
+    {
+      "measurement": "whole-window upper bound",
+      "p1_bytes": 24576,
+      "passes": true,
+      "percent": 33.333333333333336,
+      "test": "TestEgressFailedPreparationDoesNotBankCredit",
+      "total_bytes": 73728
+    }
+  ],
+  "test_totals": {
+    "fail": 0,
+    "pass": 1506,
+    "run": 1507,
+    "skip": 1
+  },
+  "transport": "agent"
+}

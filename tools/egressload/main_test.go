@@ -1,7 +1,9 @@
 package main
 
 import (
+	"context"
 	"testing"
+	"time"
 
 	"github.com/outpostos/OutpostNet/pkg/peer"
 )
@@ -31,5 +33,26 @@ func TestShareGateUsesBackloggedDeltasAndOneChunk(t *testing.T) {
 				t.Fatalf("row=%v error=%v", row, err)
 			}
 		})
+	}
+}
+
+type delayedWindowContext struct {
+	context.Context
+	end time.Time
+}
+
+func (c delayedWindowContext) Deadline() (time.Time, bool) { return c.end, true }
+
+// A socket deadline can fire before the context timer goroutine publishes Err.
+// This is a window cancellation only at the actual measurement deadline;
+// an earlier 30s exchange failure must remain a failed sample.
+func TestWindowCancellationBeforeContextTimerRuns(t *testing.T) {
+	end := time.Unix(100, 0)
+	ctx := delayedWindowContext{context.Background(), end}
+	if windowCancelled(ctx, end.Add(-time.Nanosecond)) {
+		t.Fatal("excluded failure before the measurement deadline")
+	}
+	if !windowCancelled(ctx, end) {
+		t.Fatal("socket timeout at measurement deadline counted as failed completed call")
 	}
 }

@@ -1,0 +1,518 @@
+{
+  "red-fresh": {
+    "window_start": 1796776119.4460244,
+    "window_end": 1796776150.4360476,
+    "nodes": {
+      "node1": {
+        "fresh_arrivals": 0,
+        "error_status_samples": 21,
+        "first_error": [
+          {
+            "time": "2026-12-09T00:28:48.587Z",
+            "peer": "node0",
+            "error": "POST http://node-6e6f646530/state/v1/push: Post \"http://node-6e6f646530/state/v1/push\": read unix @->/run/outpostnet/peer.sock: use of closed network connection (Client.Timeout exceeded while awaiting headers)"
+          }
+        ],
+        "first_position": [
+          {
+            "time": "2026-12-09T00:28:48.587Z",
+            "local": {
+              "ready": true,
+              "currentPosition": "57285"
+            },
+            "peers": [
+              {
+                "peer": "node0",
+                "acknowledgedPosition": "56949",
+                "caughtUp": false
+              },
+              {
+                "peer": "node3",
+                "acknowledgedPosition": "56979",
+                "caughtUp": false
+              },
+              {
+                "peer": "node4",
+                "acknowledgedPosition": "56980",
+                "caughtUp": false
+              }
+            ]
+          }
+        ],
+        "last_position": [
+          {
+            "time": "2026-12-09T00:29:08.986Z",
+            "local": {
+              "ready": true,
+              "currentPosition": "57497"
+            },
+            "peers": [
+              {
+                "peer": "node0",
+                "acknowledgedPosition": "56949",
+                "caughtUp": false
+              },
+              {
+                "peer": "node3",
+                "acknowledgedPosition": "56979",
+                "caughtUp": false
+              },
+              {
+                "peer": "node4",
+                "acknowledgedPosition": "56980",
+                "caughtUp": false
+              }
+            ]
+          }
+        ]
+      },
+      "node0": {
+        "fresh_arrivals": 0,
+        "error_status_samples": 60,
+        "first_error": [
+          {
+            "time": "2026-12-09T00:28:42.056Z",
+            "peer": "node1",
+            "error": "POST http://node-6e6f646531/state/v1/pull: Post \"http://node-6e6f646531/state/v1/pull\": read unix @->/run/outpostnet/peer.sock: i/o timeout"
+          }
+        ],
+        "first_position": [
+          {
+            "time": "2026-12-09T00:28:42.056Z",
+            "local": {
+              "ready": true,
+              "currentPosition": "56992"
+            },
+            "peers": [
+              {
+                "peer": "node1",
+                "acknowledgedPosition": "56991",
+                "caughtUp": false
+              },
+              {
+                "peer": "node3",
+                "acknowledgedPosition": "56991",
+                "caughtUp": false
+              },
+              {
+                "peer": "node4",
+                "acknowledgedPosition": "56991",
+                "caughtUp": false
+              }
+            ]
+          }
+        ],
+        "last_position": [
+          {
+            "time": "2026-12-09T00:29:09.227Z",
+            "local": {
+              "ready": true,
+              "currentPosition": "57006"
+            },
+            "peers": [
+              {
+                "peer": "node1",
+                "acknowledgedPosition": "57003",
+                "caughtUp": false
+              },
+              {
+                "peer": "node3",
+                "acknowledgedPosition": "57003",
+                "caughtUp": false
+              },
+              {
+                "peer": "node4",
+                "acknowledgedPosition": "57003",
+                "caughtUp": false
+              }
+            ]
+          }
+        ]
+      },
+      "node3": {
+        "fresh_arrivals": 0,
+        "error_status_samples": 102,
+        "first_error": [
+          {
+            "time": "2026-12-09T00:28:42.285Z",
+            "peer": "node1",
+            "error": "POST http://node-6e6f646531/state/v1/pull: Post \"http://node-6e6f646531/state/v1/pull\": read unix @->/run/outpostnet/peer.sock: use of closed network connection (Client.Timeout exceeded while awaiting headers)"
+          }
+        ],
+        "first_position": [
+          {
+            "time": "2026-12-09T00:28:42.285Z",
+            "local": {
+              "ready": true,
+              "currentPosition": "56992"
+            },
+            "peers": [
+              {
+                "peer": "node1",
+                "acknowledgedPosition": "56991",
+                "caughtUp": false
+              },
+              {
+                "peer": "node0",
+                "acknowledgedPosition": "56991",
+                "caughtUp": false
+              },
+              {
+                "peer": "node4",
+                "acknowledgedPosition": "56991",
+                "caughtUp": false
+              }
+            ]
+          }
+        ],
+        "last_position": [
+          {
+            "time": "2026-12-09T00:29:10.418Z",
+            "local": {
+              "ready": true,
+              "currentPosition": "57006"
+            },
+            "peers": [
+              {
+                "peer": "node1",
+                "acknowledgedPosition": "57003",
+                "caughtUp": false
+              },
+              {
+                "peer": "node0",
+                "acknowledgedPosition": "57006",
+                "caughtUp": true
+              },
+              {
+                "peer": "node4",
+                "acknowledgedPosition": "57006",
+                "caughtUp": true
+              }
+            ]
+          }
+        ]
+      },
+      "node4": {
+        "fresh_arrivals": 0,
+        "error_status_samples": 66,
+        "first_error": [
+          {
+            "time": "2026-12-09T00:28:43.239Z",
+            "peer": "node1",
+            "error": "POST http://node-6e6f646531/state/v1/pull: Post \"http://node-6e6f646531/state/v1/pull\": read unix @->/run/outpostnet/peer.sock: i/o timeout (Client.Timeout exceeded while awaiting headers)"
+          }
+        ],
+        "first_position": [
+          {
+            "time": "2026-12-09T00:28:43.239Z",
+            "local": {
+              "ready": true,
+              "currentPosition": "56994"
+            },
+            "peers": [
+              {
+                "peer": "node1",
+                "acknowledgedPosition": "56990",
+                "caughtUp": false
+              },
+              {
+                "peer": "node0",
+                "acknowledgedPosition": "56990",
+                "caughtUp": false
+              },
+              {
+                "peer": "node3",
+                "acknowledgedPosition": "56990",
+                "caughtUp": false
+              }
+            ]
+          }
+        ],
+        "last_position": [
+          {
+            "time": "2026-12-09T00:29:10.262Z",
+            "local": {
+              "ready": true,
+              "currentPosition": "57005"
+            },
+            "peers": [
+              {
+                "peer": "node1",
+                "acknowledgedPosition": "57004",
+                "caughtUp": false
+              },
+              {
+                "peer": "node0",
+                "acknowledgedPosition": "57005",
+                "caughtUp": true
+              },
+              {
+                "peer": "node3",
+                "acknowledgedPosition": "57005",
+                "caughtUp": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "qualified": {
+    "window_start": 1796776283.9960864,
+    "window_end": 1796776323.1361058,
+    "nodes": {
+      "node1": {
+        "fresh_arrivals": 0,
+        "error_status_samples": 21,
+        "first_error": [
+          {
+            "time": "2026-12-09T00:31:33.846Z",
+            "peer": "node0",
+            "error": "POST http://node-6e6f646530/state/v1/push: Post \"http://node-6e6f646530/state/v1/push\": read unix @->/run/outpostnet/peer.sock: use of closed network connection (Client.Timeout exceeded while awaiting headers)"
+          }
+        ],
+        "first_position": [
+          {
+            "time": "2026-12-09T00:31:33.846Z",
+            "local": {
+              "ready": true,
+              "currentPosition": "57866"
+            },
+            "peers": [
+              {
+                "peer": "node0",
+                "acknowledgedPosition": "57599",
+                "caughtUp": false
+              },
+              {
+                "peer": "node3",
+                "acknowledgedPosition": "57599",
+                "caughtUp": false
+              },
+              {
+                "peer": "node4",
+                "acknowledgedPosition": "57599",
+                "caughtUp": false
+              }
+            ]
+          }
+        ],
+        "last_position": [
+          {
+            "time": "2026-12-09T00:31:54.012Z",
+            "local": {
+              "ready": true,
+              "currentPosition": "58075"
+            },
+            "peers": [
+              {
+                "peer": "node0",
+                "acknowledgedPosition": "57599",
+                "caughtUp": false
+              },
+              {
+                "peer": "node3",
+                "acknowledgedPosition": "57599",
+                "caughtUp": false
+              },
+              {
+                "peer": "node4",
+                "acknowledgedPosition": "57599",
+                "caughtUp": false
+              }
+            ]
+          }
+        ]
+      },
+      "node0": {
+        "fresh_arrivals": 0,
+        "error_status_samples": 96,
+        "first_error": [
+          {
+            "time": "2026-12-09T00:31:24.253Z",
+            "peer": "node1",
+            "error": "POST http://node-6e6f646531/state/v1/pull: Post \"http://node-6e6f646531/state/v1/pull\": read unix @->/run/outpostnet/peer.sock: i/o timeout"
+          }
+        ],
+        "first_position": [
+          {
+            "time": "2026-12-09T00:31:24.253Z",
+            "local": {
+              "ready": true,
+              "currentPosition": "57700"
+            },
+            "peers": [
+              {
+                "peer": "node1",
+                "acknowledgedPosition": "57608",
+                "caughtUp": false
+              },
+              {
+                "peer": "node3",
+                "acknowledgedPosition": "57608",
+                "caughtUp": false
+              },
+              {
+                "peer": "node4",
+                "acknowledgedPosition": "57608",
+                "caughtUp": false
+              }
+            ]
+          }
+        ],
+        "last_position": [
+          {
+            "time": "2026-12-09T00:32:03.085Z",
+            "local": {
+              "ready": true,
+              "currentPosition": "57719"
+            },
+            "peers": [
+              {
+                "peer": "node1",
+                "acknowledgedPosition": "57717",
+                "caughtUp": false
+              },
+              {
+                "peer": "node3",
+                "acknowledgedPosition": "57719",
+                "caughtUp": true
+              },
+              {
+                "peer": "node4",
+                "acknowledgedPosition": "57719",
+                "caughtUp": true
+              }
+            ]
+          }
+        ]
+      },
+      "node3": {
+        "fresh_arrivals": 0,
+        "error_status_samples": 132,
+        "first_error": [
+          {
+            "time": "2026-12-09T00:31:24.315Z",
+            "peer": "node1",
+            "error": "POST http://node-6e6f646531/state/v1/pull: Post \"http://node-6e6f646531/state/v1/pull\": dial unix /run/outpostnet/peer.sock: connect: no such file or directory"
+          }
+        ],
+        "first_position": [
+          {
+            "time": "2026-12-09T00:31:24.315Z",
+            "local": {
+              "ready": true,
+              "currentPosition": "57700"
+            },
+            "peers": [
+              {
+                "peer": "node1",
+                "acknowledgedPosition": "57607",
+                "caughtUp": false
+              },
+              {
+                "peer": "node0",
+                "acknowledgedPosition": "57700",
+                "caughtUp": true
+              },
+              {
+                "peer": "node4",
+                "acknowledgedPosition": "57607",
+                "caughtUp": false
+              }
+            ]
+          }
+        ],
+        "last_position": [
+          {
+            "time": "2026-12-09T00:32:02.504Z",
+            "local": {
+              "ready": true,
+              "currentPosition": "57719"
+            },
+            "peers": [
+              {
+                "peer": "node1",
+                "acknowledgedPosition": "57718",
+                "caughtUp": false
+              },
+              {
+                "peer": "node0",
+                "acknowledgedPosition": "57718",
+                "caughtUp": false
+              },
+              {
+                "peer": "node4",
+                "acknowledgedPosition": "57718",
+                "caughtUp": false
+              }
+            ]
+          }
+        ]
+      },
+      "node4": {
+        "fresh_arrivals": 0,
+        "error_status_samples": 90,
+        "first_error": [
+          {
+            "time": "2026-12-09T00:31:24.258Z",
+            "peer": "node1",
+            "error": "POST http://node-6e6f646531/state/v1/pull: Post \"http://node-6e6f646531/state/v1/pull\": read unix @->/run/outpostnet/peer.sock: i/o timeout"
+          }
+        ],
+        "first_position": [
+          {
+            "time": "2026-12-09T00:31:24.258Z",
+            "local": {
+              "ready": true,
+              "currentPosition": "57700"
+            },
+            "peers": [
+              {
+                "peer": "node1",
+                "acknowledgedPosition": "57605",
+                "caughtUp": false
+              },
+              {
+                "peer": "node0",
+                "acknowledgedPosition": "57700",
+                "caughtUp": true
+              },
+              {
+                "peer": "node3",
+                "acknowledgedPosition": "57605",
+                "caughtUp": false
+              }
+            ]
+          }
+        ],
+        "last_position": [
+          {
+            "time": "2026-12-09T00:32:02.440Z",
+            "local": {
+              "ready": true,
+              "currentPosition": "57719"
+            },
+            "peers": [
+              {
+                "peer": "node1",
+                "acknowledgedPosition": "57716",
+                "caughtUp": false
+              },
+              {
+                "peer": "node0",
+                "acknowledgedPosition": "57716",
+                "caughtUp": false
+              },
+              {
+                "peer": "node3",
+                "acknowledgedPosition": "57716",
+                "caughtUp": false
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

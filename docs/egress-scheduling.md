@@ -45,9 +45,13 @@ grant admission. Non-allowlisted or excess P0 messages become P1 before opening
 the routed connection. Stream writes are capped again as they arrive.
 
 Every peer has separate queues for each class. Within the selected class, the
-oldest ready chunk across eligible peers receives the next permit. Concurrent
-exchanges retain their enqueue order, including when several target the same
-peer.
+oldest ready chunk across eligible peers receives the next permit for P0/P1
+and open-ended streams. Bounded P2 request/reply frames retain the order of
+their first ready chunk until the frame finishes, including on the same peer.
+New exchanges cannot indefinitely extend an older page's transmission. A busy
+physical peer is still skipped, and every permit remains at most one chunk;
+P0/P1 continue to preempt large P2 pages. Cancellation drops queued chunks and
+rechecks cancellation after a grant before entering physical IO.
 Only a ready byte chunk enters scheduling; dialing, host retries/backoff and
 waiting for remote persistence never occupy the arbiter. A blocked physical
 write excludes that peer until it finishes or is cancelled. Other peers keep
@@ -68,8 +72,11 @@ The same eligibility snapshot under the scheduler lock controls both share
 credit and dispatch attribution. Submitted messages still dialing, handshaking,
 or awaiting peer readiness earn no credit; other classes' bytes then stay
 outside the share window. This is ADR-0010 D8's 2026-12-08 ruling 4 definition.
-Already earned eligible-period debt survives brief empty-queue and physical
-write gaps while pending demand remains, bounded by the existing queue budget.
+The signed service balance survives brief empty-queue and physical write
+gaps: positive eligible-period debt is bounded by pending demand and the queue
+budget, and negative balance preserves P1 service already paid for. Erasing
+that negative balance during another peer's borrowed capacity would let P1
+repeatedly jump ahead of its own peer's P2 flows.
 Borrowing idle capacity creates no future debt. Failed messages release their
 pending demand. The LAT3 forced idle-reset regression retains that protection,
 with its prelude earning genuine eligible-period debt.
@@ -226,3 +233,8 @@ original stream class and are independently admitted at each relay. Endpoint
 counters exclude multiplex/TLS headers. Application frame payloads are raw;
 the [D7 coefficients](control-plane-budget-d7.md) reflect the removed outer
 base64 layer. Capacity, chunk, burst, P0/P1 latency and share budgets are unchanged.
+
+NET-112 reproduction, regressions and four-node validation: [report](test-report-net112.md).
+Pre-rebase hosted qualification under the architect disposition: [NET-114Q](test-report-net114q.md).
+Combined scheduler and resident-session qualification after rebasing onto #113:
+[NET-114R](test-report-net114r.md).

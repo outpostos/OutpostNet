@@ -1,0 +1,125 @@
+{
+  "agent_ten_run": "https://github.com/outpostos/OutpostNet/actions/runs/48205335678",
+  "all_passed": true,
+  "full_jobs_expected": 20,
+  "full_jobs_passed": 20,
+  "p1_sample_scope": "All instrumented P1 calls are the four periodic 8 KiB small-P1 producers; large P1 pages have completion counts, not per-call latency samples.",
+  "percentile_method": "nearest rank: sorted[ceil(p*n)-1]; all emitted samples retained",
+  "share_stress_run": "https://github.com/outpostos/OutpostNet/actions/runs/48205325288",
+  "source": "9732a8ea3f6b8902d365999c860ff581280d1d04",
+  "stress_executions": 12000,
+  "stress_executions_expected": 12000,
+  "stress_minimum_share": {
+    "measurement": "eligible-backlog lower bound",
+    "p1_bytes": 159744,
+    "passes": true,
+    "percent": 30.46875,
+    "test": "TestEgressP1SetupCreditSurvivesEmptyReadyQueue",
+    "total_bytes": 524288
+  },
+  "stress_modes_passed": 2,
+  "transport_note": "HTTP/agent are full-suite environment variants. Both agent egress latency fixtures use agent/QUIC in either suite.",
+  "transports": {
+    "agent": {
+      "distributions_ms": {
+        "P0": {
+          "count": 3311,
+          "max_ms": 369.202,
+          "p50_ms": 19.522145,
+          "p99_ms": 27.694042
+        },
+        "P1": {
+          "count": 1549,
+          "max_ms": 660.828162,
+          "p50_ms": 344.610263,
+          "p99_ms": 585.196554
+        }
+      },
+      "minimum_native_share": {
+        "attempt": 3,
+        "measurement": "eligible-backlog lower bound",
+        "p1_bytes": 151560,
+        "passes": true,
+        "percent": 29.839814771062702,
+        "test": "TestEgressP1ShareDuringConnectionPreparation",
+        "total_bytes": 507912
+      },
+      "minimum_share": {
+        "attempt": 1,
+        "measurement": "eligible-backlog lower bound",
+        "p1_bytes": 5974451,
+        "passes": true,
+        "percent": 30.088970812275413,
+        "test": "TestPeerBackloggedPagesAtRangeCapacity",
+        "total_bytes": 19855950
+      },
+      "results": {
+        "read unix @->/tmp/net-p2-1208379656/a.sock: i/o timeout": 1,
+        "read unix @->/tmp/net-p2-1506891859/a.sock: i/o timeout": 1,
+        "read unix @->/tmp/net-p2-1637977975/a.sock: i/o timeout": 1,
+        "read unix @->/tmp/net-p2-2025524189/a.sock: i/o timeout": 1,
+        "read unix @->/tmp/net-p2-2122465716/a.sock: i/o timeout": 2,
+        "read unix @->/tmp/net-p2-2217773805/a.sock: i/o timeout": 1,
+        "read unix @->/tmp/net-p2-2448092709/a.sock: i/o timeout": 1,
+        "read unix @->/tmp/net-p2-2472101873/a.sock: i/o timeout": 1,
+        "read unix @->/tmp/net-p2-2638442354/a.sock: use of closed network connection": 1,
+        "read unix @->/tmp/net-p2-2965682854/a.sock: i/o timeout": 2,
+        "read unix @->/tmp/net-p2-3035043228/a.sock: i/o timeout": 1,
+        "read unix @->/tmp/net-p2-3271269711/a.sock: i/o timeout": 1,
+        "read unix @->/tmp/net-p2-3429862298/a.sock: i/o timeout": 1,
+        "read unix @->/tmp/net-p2-3506000080/a.sock: i/o timeout": 1,
+        "remote-response": 4844
+      }
+    },
+    "http": {
+      "distributions_ms": {
+        "P0": {
+          "count": 3313,
+          "max_ms": 452.677242,
+          "p50_ms": 19.140783,
+          "p99_ms": 29.077814
+        },
+        "P1": {
+          "count": 1546,
+          "max_ms": 665.339286,
+          "p50_ms": 347.985305,
+          "p99_ms": 583.278289
+        }
+      },
+      "minimum_native_share": {
+        "attempt": 6,
+        "measurement": "eligible-backlog lower bound",
+        "p1_bytes": 151560,
+        "passes": true,
+        "percent": 29.839814771062702,
+        "test": "TestEgressP1ShareDuringConnectionPreparation",
+        "total_bytes": 507912
+      },
+      "minimum_share": {
+        "attempt": 2,
+        "measurement": "eligible-backlog lower bound",
+        "p1_bytes": 6142391,
+        "passes": true,
+        "percent": 30.078289656155835,
+        "test": "TestPeerBackloggedPagesWithSamePeerExchanges",
+        "total_bytes": 20421344
+      },
+      "results": {
+        "read unix @->/tmp/net-p2-1136218643/a.sock: i/o timeout": 1,
+        "read unix @->/tmp/net-p2-1338574557/a.sock: i/o timeout": 1,
+        "read unix @->/tmp/net-p2-1497783397/a.sock: i/o timeout": 1,
+        "read unix @->/tmp/net-p2-1726650853/a.sock: i/o timeout": 1,
+        "read unix @->/tmp/net-p2-2198097164/a.sock: i/o timeout": 1,
+        "read unix @->/tmp/net-p2-2456129948/a.sock: i/o timeout": 1,
+        "read unix @->/tmp/net-p2-3133422914/a.sock: i/o timeout": 1,
+        "read unix @->/tmp/net-p2-3261250846/a.sock: i/o timeout": 1,
+        "read unix @->/tmp/net-p2-3828667036/a.sock: i/o timeout": 1,
+        "read unix @->/tmp/net-p2-455831512/a.sock: i/o timeout": 1,
+        "read unix @->/tmp/net-p2-473600257/a.sock: i/o timeout": 1,
+        "read unix @->/tmp/net-p2-490117691/a.sock: i/o timeout": 2,
+        "read unix @->/tmp/net-p2-672966808/a.sock: i/o timeout": 1,
+        "remote-response": 4845
+      }
+    }
+  }
+}

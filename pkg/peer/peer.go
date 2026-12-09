@@ -110,7 +110,7 @@ func (c *Client) exchange(ctx context.Context, r Request) (net.Conn, []byte, err
 	}
 	_ = conn.SetDeadline(deadline)
 	if c.Egress != nil {
-		conn = &scheduledConn{Conn: conn, writer: c.Egress.wrap(exchangeCtx, r.Node, r.Service, r.Class, conn, true)}
+		conn = &scheduledConn{Conn: conn, writer: c.Egress.wrapFrame(exchangeCtx, r.Node, r.Service, r.Class, conn, true)}
 	}
 	if err = writeFrame(conn, r); err != nil {
 		return nil, nil, err

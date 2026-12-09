@@ -1,0 +1,102 @@
+{
+  "agent_ten_run": "https://github.com/outpostos/OutpostNet/actions/runs/48215829198",
+  "all_passed": true,
+  "full_jobs_expected": 20,
+  "full_jobs_passed": 20,
+  "largest_dispatch_p99_ms": 4.828413,
+  "p1_sample_scope": "All instrumented P1 calls are the four periodic 8 KiB small-P1 producers; large P1 pages have completion counts, not per-call latency samples.",
+  "percentile_method": "nearest rank: sorted[ceil(p*n)-1]; all emitted samples retained",
+  "share_stress_run": "https://github.com/outpostos/OutpostNet/actions/runs/48215843511",
+  "source": "63f0fa2aac149f837be486ee17e5539ecc21d02c",
+  "stress_executions": 12000,
+  "stress_executions_expected": 12000,
+  "stress_minimum_share": {
+    "measurement": "eligible-backlog lower bound",
+    "p1_bytes": 159744,
+    "passes": true,
+    "percent": 30.46875,
+    "test": "TestEgressP1SetupCreditSurvivesEmptyReadyQueue",
+    "total_bytes": 524288
+  },
+  "stress_modes_passed": 2,
+  "transport_note": "HTTP/agent are full-suite environment variants. Both agent egress latency fixtures use agent/QUIC in either suite.",
+  "transports": {
+    "agent": {
+      "distributions_ms": {
+        "P0": {
+          "count": 3356,
+          "max_ms": 33.551616,
+          "p50_ms": 16.989864,
+          "p99_ms": 27.297589
+        },
+        "P1": {
+          "count": 1600,
+          "max_ms": 530.166265,
+          "p50_ms": 313.457394,
+          "p99_ms": 506.082631
+        }
+      },
+      "minimum_native_share": {
+        "attempt": 2,
+        "measurement": "eligible-backlog lower bound",
+        "p1_bytes": 159838,
+        "passes": true,
+        "percent": 29.783293271470363,
+        "test": "TestEgressP1ShareDuringConnectionPreparation",
+        "total_bytes": 536670
+      },
+      "minimum_share": {
+        "attempt": 10,
+        "measurement": "eligible-backlog lower bound",
+        "p1_bytes": 5890919,
+        "passes": true,
+        "percent": 29.994498981109874,
+        "test": "TestPeerBackloggedPagesWithSamePeerExchanges",
+        "total_bytes": 19639998
+      },
+      "results": {
+        "read unix @-><test-path> i/o timeout": 18,
+        "remote-response": 4938
+      }
+    },
+    "http": {
+      "distributions_ms": {
+        "P0": {
+          "count": 3356,
+          "max_ms": 28.976057,
+          "p50_ms": 16.965159,
+          "p99_ms": 27.507143
+        },
+        "P1": {
+          "count": 1600,
+          "max_ms": 536.775502,
+          "p50_ms": 312.512832,
+          "p99_ms": 497.392196
+        }
+      },
+      "minimum_native_share": {
+        "attempt": 1,
+        "measurement": "eligible-backlog lower bound",
+        "p1_bytes": 159838,
+        "passes": true,
+        "percent": 29.783293271470363,
+        "test": "TestEgressP1ShareDuringConnectionPreparation",
+        "total_bytes": 536670
+      },
+      "minimum_share": {
+        "attempt": 1,
+        "measurement": "eligible-backlog lower bound",
+        "p1_bytes": 5890911,
+        "passes": true,
+        "percent": 29.994626242267778,
+        "test": "TestPeerBackloggedPagesWithSamePeerExchanges",
+        "total_bytes": 19639888
+      },
+      "results": {
+        "read unix @-><test-path> i/o timeout": 13,
+        "read unix @-><test-path> use of closed network connection": 2,
+        "remote-response": 4941
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "comment": {
+    "author": {
+      "login": "imneov"
+    },
+    "authorAssociation": "MEMBER",
+    "body": "Architect disposition (2026-12-08):\n- **#114's two scheduler fixes are accepted in principle** (signed P1 balance preservation, bounded P2 frame ordering; deterministic regressions; P2 producers now 4/4 on the VMs). Because they change the scheduler, #114 must pass the same hosted qualification as #108 before merge: the `agent-ten` batch (10\u00d7 per transport) **and** `share-stress` (2,000\u00d7, both modes). Merge after that.\n- The replication zero-progress finding is split into https://github.com/outpostos/OutpostNet/issues/115.\n- The Mac HTTP latency fixture failures fall under #107 ruling 2: valid only when load < nproc. Hosted CI is the gate.",
+    "createdAt": "2026-12-09T01:27:45Z",
+    "id": "IC_kwDOPTzXkc8AAAABwT5K2g",
+    "includesCreatedEdit": false,
+    "isMinimized": false,
+    "minimizedReason": "",
+    "reactionGroups": [],
+    "url": "https://github.com/outpostos/OutpostNet/issues/112#issuecomment-7537052378",
+    "viewerDidAuthor": true
+  },
+  "issue": "https://github.com/outpostos/OutpostNet/issues/112"
+}
