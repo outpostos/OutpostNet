@@ -37,10 +37,25 @@ class LocalTimingGateTest(unittest.TestCase):
         self.assertEqual([s["load_1m"] for s in report["load_samples"]], [1, 5, 1])
 
     def test_unreadable_load_is_invalid(self):
-        with patch.object(gate.subprocess, "check_output", return_value="4\n"), \
+        with patch.object(gate.subprocess, "check_output", side_effect=["4\n", OSError("unavailable"), OSError("unavailable")]), \
              patch.object(gate.os, "getloadavg", side_effect=OSError("unavailable")):
             report = gate.run([sys.executable, "-c", "pass"], interval=10)
         self.assertEqual(report["timing_verdict"], "invalid")
+
+    def test_macos_records_load_without_nproc(self):
+        with patch.object(gate.subprocess, "check_output", side_effect=[FileNotFoundError(), "4\n"]), \
+             patch.object(gate.os, "getloadavg", side_effect=[(1.5, 1, 1), (4, 1, 1)]):
+            report = gate.run([sys.executable, "-c", "pass"], interval=10)
+        self.assertEqual(report["nproc"], 4)
+        self.assertEqual([s["load_1m"] for s in report["load_samples"]], [1.5, 4])
+        self.assertEqual(report["timing_verdict"], "invalid")
+
+    def test_macos_sysctl_load_fallback(self):
+        with patch.object(gate.subprocess, "check_output", side_effect=[FileNotFoundError(), "4\n", "{ 1.25 2.50 3.00 }", "{ 2.25 2.50 3.00 }"]), \
+             patch.object(gate.os, "getloadavg", side_effect=OSError("unavailable")):
+            report = gate.run([sys.executable, "-c", "pass"], interval=10)
+        self.assertEqual([s["load_1m"] for s in report["load_samples"]], [1.25, 2.25])
+        self.assertEqual(report["timing_verdict"], "pass")
 
 
 if __name__ == "__main__":

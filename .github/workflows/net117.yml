@@ -1,13 +1,30 @@
 name: NET-117 Linux attribution
 on:
+  pull_request:
+    paths:
+      - .github/workflows/net117.yml
+      - hack/local-test-gate.py
   workflow_dispatch:
   push:
     branches: [fix/NET-117-durable-apply]
 jobs:
   benchmark:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 45
     env:
+      RUNNER_TOOL_CACHE: ${{ github.workspace }}/../_tool
+      GOPATH: ${{ github.workspace }}/../_cache/go
+      GOCACHE: ${{ github.workspace }}/../_cache/go-build
+      GOBIN: ${{ github.workspace }}/../_cache/go/bin
+      XDG_CACHE_HOME: ${{ github.workspace }}/../_cache/xdg
+      npm_config_cache: ${{ github.workspace }}/../_cache/npm
+      TMPDIR: ${{ github.workspace }}/../../_temp
+      CI_SSH_DIR: ${{ github.workspace }}/../../_temp/private-go-ssh
+      GIT_CONFIG_GLOBAL: ${{ github.workspace }}/../../_temp/private-go.gitconfig
+      GIT_SSH_COMMAND: ssh -F "${{ github.workspace }}/../../_temp/private-go-ssh/config"
+      GOPRIVATE: github.com/outpostos
+      GONOSUMDB: github.com/outpostos
+      GOFLAGS: -p=2
       GOMEMLIMIT: 2GiB
       GOMAXPROCS: 2
     steps:
@@ -17,6 +34,7 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
+          cache: true
       - name: Configure private Go module access
         env:
           OUTPOSTRANGE_DEPLOY_KEY: ${{ secrets.OUTPOSTRANGE_DEPLOY_KEY }}
@@ -26,36 +44,43 @@ jobs:
             echo "::error::secret OUTPOSTRANGE_DEPLOY_KEY is empty or unavailable (fork PRs do not receive secrets). It must hold the private half of the read-only deploy key on outpostos/OutpostRange." >&2
             exit 1
           fi
-          install -d -m 700 ~/.ssh
-          ( umask 077; printf '%s\n' "$OUTPOSTRANGE_DEPLOY_KEY" > ~/.ssh/outpostrange_deploy_key )
+          install -d -m 700 "$CI_SSH_DIR"
+          ( umask 077; printf '%s\n' "$OUTPOSTRANGE_DEPLOY_KEY" > "$CI_SSH_DIR"/outpostrange_deploy_key )
           # GitHub official SSH host keys (pinned, no ssh-keyscan TOFU). Source:
           # https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints
-          cat > ~/.ssh/known_hosts_github <<'KNOWN_HOSTS'
+          cat > "$CI_SSH_DIR"/known_hosts_github <<'KNOWN_HOSTS'
           github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
           github.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg=
           github.com ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCj7ndNxQowgcQnjshcLrqPEiiphnt+VTTvDP6mHBL9j1aNUkY4Ue1gvwnGLVlOhGeYrnZaMgRK6+PKCUXaDbC7qtbW8gIkhL7aGCsOr/C56SJMy/BCZfxd1nWzAOxSDPgVsmerOBYfNqltV9/hWCqBywINIR+5dIg6JTJ72pcEpEjcYgXkE2YEFXV1JHnsKgbLWNlhScqb2UmyRkQyytRLtL+38TGxkxCflmO+5Z8CSSNY7GidjMIZ7Q4zMjA2n1nGrlTDkzwDCsw+wqFPGQA179cnfGWOWRVruj16z6XyvxvjJwbz0wQZ75XK5tKSb7FNyeIEs4TT4jk+S4dhPeAUC5y+bDYirYgM4GC7uEnztnZyaVWQ7B381AK4Qdrwt51ZqExKbQpTUNn+EjqoTwvqNj4kqx5QUCI0ThS/YkOxJCXmPUWZbhjpCg56i+2aB6CmK2JGhn57K5mj0MNdBXA4/WnwH6XoPWJzK5Nyu2zB3nAZp+S5hpQs+p1vN1/wsjk=
           KNOWN_HOSTS
-          chmod 600 ~/.ssh/known_hosts_github
+          chmod 600 "$CI_SSH_DIR"/known_hosts_github
           {
             echo "Host github-outpostrange"
             echo "  HostName github.com"
             echo "  User git"
-            echo "  IdentityFile ~/.ssh/outpostrange_deploy_key"
+            echo "  IdentityFile \"$CI_SSH_DIR/outpostrange_deploy_key\""
             echo "  IdentitiesOnly yes"
-            echo "  UserKnownHostsFile ~/.ssh/known_hosts_github"
+            echo "  UserKnownHostsFile \"$CI_SSH_DIR/known_hosts_github\""
             echo "  StrictHostKeyChecking yes"
-          } >> ~/.ssh/config
-          chmod 600 ~/.ssh/config
+          } >> "$CI_SSH_DIR"/config
+          chmod 600 "$CI_SSH_DIR"/config
           git config --global url."git@github-outpostrange:outpostos/OutpostRange".insteadOf "https://github.com/outpostos/OutpostRange"
           echo "GOPRIVATE=github.com/outpostos" >> "$GITHUB_ENV"
           echo "GONOSUMDB=github.com/outpostos" >> "$GITHUB_ENV"
 
 
+      - name: Report Linux-only attribution skipped
+        if: runner.os != 'Linux'
+        run: |
+          echo "::warning::SKIPPED (needs Linux): NET-117 fsync attribution and filesystem probes"
+          echo "SKIPPED (needs Linux): NET-117 fsync attribution and filesystem probes" >> "$GITHUB_STEP_SUMMARY"
       - name: Record runner and filesystem
+        if: runner.os == 'Linux'
         run: |
           mkdir -p "$RUNNER_TEMP/results"
           { uname -sr; go version; findmnt -T /tmp -o FSTYPE,SOURCE,TARGET; df -h /tmp; } > "$RUNNER_TEMP/results/environment.txt"
       - name: Attribute baseline and candidate with identical probes
+        if: runner.os == 'Linux'
         shell: bash
         run: |
           set -euo pipefail
@@ -68,12 +93,16 @@ jobs:
             cp hack/net117/benchmark_test.go.txt "$tree/pkg/state/net117_attribution_test.go"
             cp hack/net117/instrument.py "$RUNNER_TEMP/instrument.py"
             (cd "$tree" && python3 "$RUNNER_TEMP/instrument.py" && gofmt -w pkg/state/*go)
-            (cd "$tree" && NET117_OUTPUT="$RUNNER_TEMP/results/$variant" go test -count=1 -timeout=35m -v ./pkg/state -run '^TestNET117Attribution$') | tee "$RUNNER_TEMP/results/$variant/test.txt"
+            (cd "$tree" && NET117_OUTPUT="$RUNNER_TEMP/results/$variant" python3 "$GITHUB_WORKSPACE/hack/local-test-gate.py" --report "$RUNNER_TEMP/results/$variant/timing.json" -- go test -count=1 -timeout=35m -v ./pkg/state -run '^TestNET117Attribution$') | tee "$RUNNER_TEMP/results/$variant/test.txt"
           done
       - name: Retain every measurement
-        if: always()
+        if: always() && runner.os == 'Linux'
         uses: actions/upload-artifact@v4
         with:
           name: net117-${{ github.run_id }}
           path: ${{ runner.temp }}/results/
           retention-days: 90
+
+      - name: Remove private module credentials
+        if: always()
+        run: rm -rf "$CI_SSH_DIR" "$GIT_CONFIG_GLOBAL"

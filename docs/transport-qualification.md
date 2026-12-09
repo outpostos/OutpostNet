@@ -1,5 +1,9 @@
 # HTTP and agent qualification (NET-102b)
 
+Runner selection and timing validity now follow [CI runners and gates](ci.md).
+References below to hosted job counts describe matrix size; self-hosted jobs
+use the same counts sequentially, and overloaded timing cannot qualify.
+
 The [2026-12-08 architect ruling on #102](https://github.com/outpostos/OutpostNet/issues/102#issuecomment-7530161149)
 requires both transports in the fixed qualification batch. The CI workflow's
 historical input name `agent-ten` now means **HTTP × 10 and agent × 10**.
