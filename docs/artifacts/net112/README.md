@@ -18,3 +18,26 @@ original native observations and grants. Large files are on e5box under
 peer, class, flow and second. `operators/summarize.py` requires Python 3.11+ for
 nanosecond ISO timestamps. VM operators use existing Range tooling.
 Configurations and private backups are excluded from archives.
+
+Archive indexes: [VM captures](vm-archive-index.json), [Mac gate logs](mac-archive-index.json),
+[restart audits, probes and hosted test logs](restart-archive-index.json).
+
+Restart results: [baseline audit summary](restart-baseline-summary.json),
+[600/600 per VM](restored-probes.json), [cleanup](restart-cleanup.json),
+[exact Mac checks](mac-checks.json), [hosted test counts](hosted-checks.json).
+The earlier Linux VM test logs were lost from VM `/tmp` during shutdown; they
+are not in these archives and cannot support retained validation claims.
+
+After verifying/extracting `vm-evidence.tgz`, replay the remaining replication
+blocker with Python 3.11+:
+
+```sh
+python3 operators/replication-blocker.py <extracted-vm-evidence>
+```
+
+Its output matches [replication-blocker.json](replication-blocker.json).
+`operators/restart-audit.py <extracted-vm-evidence>/restoration-audit.json <output-dir> audit`
+compares all four VMs to the verified baseline manifest through `e5box`;
+replace `audit` with `probes` for the 120-second, 600-attempt probe campaign.
+The restart also compared the live fleet to the original private backup before
+deleting it; that full audit is in `restart-evidence.tgz`.

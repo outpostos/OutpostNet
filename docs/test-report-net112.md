@@ -76,18 +76,43 @@ They do not replace the corrected `red-fresh` / `qualified` pair.
 
 ## Gates, restoration and retrieval
 
-Build, vet, format, agent build and Python CI classification tests pass. Complete
-Mac HTTP/agent race matrices and all failures are retained; the oversubscribed
-Mac does not qualify timing. Linux race binaries for every package run serially
-per transport on authorized node1 and node4, including real chrony/NTS. Both Linux matrices also fail the existing internal/agent latency tests;
-page completion and native share pass. Real chrony/NTS passes on both. The
-candidate remains blocked on those gate failures; hosted checks are recorded
-below when complete.
+Build, vet, format, agent build and Python CI classification tests pass. The
+final Mac HTTP race matrix fails `TestPeerBackloggedPagesAtRangeCapacity` and
+`TestPeerBackloggedPagesWithSamePeerExchanges`; the final agent matrix passes.
+[Exact Mac results](artifacts/net112/mac-checks.json) and every output, including
+earlier failures, are retained in the [Mac archive](artifacts/net112/mac-archive-index.json).
+The oversubscribed Mac does not qualify timing. The earlier run reported Linux
+matrix latency failures and real chrony/NTS passes on authorized node1/node4,
+but their raw logs were in VM `/tmp` and were not archived before the shutdown.
+They could not be recovered after restart and are **not retained validation**.
+The historical report is corrected here; Linux compilation logs alone do not
+prove test results. No failing gate is waived or rerun until green.
 
-Original protocol-4.0 products are restored as a whole group. Binary/config/unit/
-NTS audit runs while private backups exist. Fresh 600/600 probes per VM, final
-health and cleanup are retained. Private backups and disposable stores/builds
-are deleted after verification. No pin is promoted and no PR is merged.
+Hosted [run 48199075665](https://github.com/outpostos/OutpostNet/actions/runs/48199075665)
+on `f5603dc` passes both complete HTTP/agent jobs, including real chrony/NTS,
+format, build, vet, classification tests, race tests and agent builds. Each
+transport retains 1,506 passing tests across 26 packages with zero failures.
+[Hosted summary](artifacts/net112/hosted-checks.json) and the downloaded raw logs
+are preserved in the [restart archive](artifacts/net112/restart-archive-index.json).
+Hosted success does not erase local failures or the mixed-load replication gap.
+
+After restart, all four VMs already ran the original protocol-4.0 products.
+An audit against both the saved baseline manifest and the original private
+backups matches every binary/configuration/unit; all six services per VM
+(four products, Range agent, chrony) are active, push/pull intervals are 2/5 s,
+NTS is healthy and ticket fault rules, shaping and fixture paths are absent.
+Fresh 120-second probes pass **600/600 on each VM**. The restart archive retains
+both audits and all 2,400 probe records. Private backups and disposable run
+builds are removed after checksum verification. No pin is promoted or PR merged.
+
+Restart diagnosis replays the original captures without another deployment:
+[replication blocker](artifacts/net112/replication-blocker.json) records zero
+fresh asset arrivals at each VM during both measured windows and retains
+per-peer timeout examples and first/last replication positions. These are status
+observations, not distinct failed-call counts. The ten-second host timeout
+remains unchanged. Further replication or connection changes require the
+architect's disposition; NET-112 remains blocked on complete acceptance and
+local gates. Fresh main is still `80b0186`; NET-111 PR #113 is open/unmerged.
 
 [Evidence directory](artifacts/net112/README.md) contains hashes, verdicts,
 regressions, operators and archive indexes. Evidence over 1 MiB lives under
