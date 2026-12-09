@@ -156,7 +156,9 @@ P1 at that relay. Apply this policy at every constrained hop.
 
 All participating agents, including relays, must upgrade together: older
 agents reject the new flag. New agents still read old unclassified headers.
-State/delivery protocol 4.0, durable formats and host socket frames are unchanged.
+State/delivery protocol 4.0 and durable formats are unchanged. NET-111 changes
+host socket framing as described in [peer transport](peer-transport.md); upgrade
+the callback libraries together with the agents and relays.
 Reserved `outpost.peer.*` streams are scheduled at the message layer at the
 endpoints, and at the opaque stream layer at intermediate relays, avoiding
 double charging at an endpoint.
