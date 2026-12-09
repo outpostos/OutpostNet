@@ -1,0 +1,18 @@
+{
+  "baseline": "4c3caa8f234c4d3427e08eca0b9d7f26da614d85",
+  "combined": "63f0fa2aac149f837be486ee17e5539ecc21d02c",
+  "command": "GOTOOLCHAIN=go1.25.0 go test -race -count=1 -json ./pkg/peer -run 'TestEgressP2(PageCompletesAmidNewExchanges|ProgressAfterBusyPeerInterval)$'",
+  "baseline_note": "Unmodified base archive, with the two unchanged PR regression files copied in. No baseline product source edits.",
+  "tests": {
+    "egress_busy_interval_test.go": "2ede5144b87c82dae2b65440ae1b5baef7e31a4a717a03f77272b5a41cf6c999",
+    "egress_frame_progress_test.go": "28f20b84980cf6aa52557827c7e43c5689fca5a1b4d049bab6fef780708f77a4"
+  },
+  "red_test_results": {
+    "TestEgressP2ProgressAfterBusyPeerInterval": "fail",
+    "TestEgressP2PageCompletesAmidNewExchanges": "fail"
+  },
+  "green_test_results": {
+    "TestEgressP2ProgressAfterBusyPeerInterval": "pass",
+    "TestEgressP2PageCompletesAmidNewExchanges": "pass"
+  }
+}

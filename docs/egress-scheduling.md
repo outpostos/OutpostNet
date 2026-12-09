@@ -233,5 +233,8 @@ original stream class and are independently admitted at each relay. Endpoint
 counters exclude multiplex/TLS headers. Application frame payloads are raw;
 the [D7 coefficients](control-plane-budget-d7.md) reflect the removed outer
 base64 layer. Capacity, chunk, burst, P0/P1 latency and share budgets are unchanged.
+
 NET-112 reproduction, regressions and four-node validation: [report](test-report-net112.md).
-Subsequent hosted qualification under the architect disposition: [NET-114Q](test-report-net114q.md).
+Pre-rebase hosted qualification under the architect disposition: [NET-114Q](test-report-net114q.md).
+Combined scheduler and resident-session qualification after rebasing onto #113:
+[NET-114R](test-report-net114r.md).
