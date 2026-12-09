@@ -221,45 +221,46 @@ func writeFrame(w io.Writer, v any) error {
 }
 
 // Keep framing independent of stream EOF; a stream may carry more bytes next.
-func readFrame(r io.Reader, v any) error {
+func readFrame(r io.Reader, v any) error { _, err := readFrameBorrowed(r, v, false); return err }
+func readFrameBorrowed(r io.Reader, v any, borrow bool) (func(), error) {
 	var n [4]byte
 	if _, err := io.ReadFull(r, n[:]); err != nil {
-		return err
+		return nil, err
 	}
 	size := binary.BigEndian.Uint32(n[:])
 	if size&rawFrame == 0 {
 		if size > MaxFrameBytes {
-			return errors.New("peer frame exceeds byte limit")
+			return nil, errors.New("peer frame exceeds byte limit")
 		}
 		b := make([]byte, int(size))
 		if _, err := io.ReadFull(r, b); err != nil {
-			return err
+			return nil, err
 		}
-		return json.Unmarshal(b, v)
+		return nil, json.Unmarshal(b, v)
 	}
 	size &^= rawFrame
 	if size > maxMetadata {
-		return errors.New("peer metadata exceeds byte limit")
+		return nil, errors.New("peer metadata exceeds byte limit")
 	}
 	if _, err := io.ReadFull(r, n[:]); err != nil {
-		return err
+		return nil, err
 	}
 	payload := uint64(binary.BigEndian.Uint32(n[:]))
 	if uint64(size)+((payload+2)/3)*4+10 > MaxFrameBytes {
-		return errors.New("peer frame exceeds byte limit")
+		return nil, errors.New("peer frame exceeds byte limit")
 	}
 	b := make([]byte, int(size))
 	if _, err := io.ReadFull(r, b); err != nil {
-		return err
+		return nil, err
 	}
 	if err := json.Unmarshal(b, v); err != nil {
-		return err
+		return nil, err
 	}
-	data := make([]byte, int(payload))
+	data, release := framePayload(int(payload), borrow)
 	for offset := 0; offset < len(data); {
 		end := min(len(data), offset+(16<<10))
 		if _, err := io.ReadFull(r, data[offset:end]); err != nil {
-			return err
+			return release, err
 		}
 		offset = end
 		if offset < len(data) {
@@ -272,9 +273,9 @@ func readFrame(r io.Reader, v any) error {
 	case *response:
 		x.Data = data
 	default:
-		return errors.New("invalid peer frame type")
+		return release, errors.New("invalid peer frame type")
 	}
-	return nil
+	return release, nil
 }
 
 // Call forwards authenticated source metadata across a protected local socket.

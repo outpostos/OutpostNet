@@ -59,11 +59,7 @@ func (a *Agent) startPeerTransport(ctx context.Context) (func(), error) {
 	for _, srv := range tm.Servers() {
 		srv.AddRoute(peer.TunnelService(a.cfg.NodeID), remote.Addr().String())
 	}
-	socket, err := peer.ListenUnix(ctx, cfg.SocketPath, func(ctx context.Context, r peer.Request) ([]byte, error) {
-		return transport.Message(ctx, r.Node, r.Service, r.Class, r.Data)
-	}, func(ctx context.Context, r peer.Request) (io.ReadWriteCloser, error) {
-		return transport.OpenStream(ctx, r.Node, r.Service, r.Class)
-	})
+	socket, err := peer.ListenUnixProxy(ctx, cfg.SocketPath, transport)
 	if err != nil {
 		transport.Close()
 		destination.Close()

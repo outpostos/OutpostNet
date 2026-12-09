@@ -46,3 +46,22 @@ correctly fails D7's old byte predictions (about 25% too high). The documented
 coefficients now follow raw framing; the ±20% acceptance tolerance, capacities,
 payloads, D8 eligibility/credit, 500 ms P0 and one-second small-P1 budgets stay
 unchanged. No VMs or e5box were accessed.
+
+
+The first fixed twenty-job batch on `4ff0117` detects a remaining dispatch tail
+(5.927110 ms p99 in agent attempt 1). Those failed jobs are retained and are not
+retried. Allocation profiling attributes 450.07 MiB / 453.64 MiB to `readFrame`
+across the fixed six-page ×100 workload. The agent now uses `ListenUnixProxy`,
+which reuses payload storage after synchronous forwarding completes. Generic
+callbacks retain owned request bytes; returned replies remain owned too.
+The free-buffer cache is bounded to 8 MiB and does not depend on GC retention.
+
+Disabling reuse at this exact forwarding seam fails the regression with
+474,822,296 allocated bytes and 122 GC cycles. With reuse, the full peer package
+records 7,612,560 bytes, one GC cycle, p99 1.849400 ms and max 1.852148 ms.
+All sockets are fresh, all 100 timings count, and the six 768 KiB producers are
+unchanged. A new 16 MiB allocation guard makes this regression deterministic
+when wall-time noise happens to hide the allocation problem. A separate local
+loaded measurement (9.180 ms p99) is retained as a failure. The updated fixed
+hosted batches must qualify the final implementation; no local timing waiver
+is claimed.

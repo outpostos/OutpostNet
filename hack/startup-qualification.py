@@ -79,6 +79,7 @@ def run(args):
                     record = parse_attempt(raw.decode(), proc.returncode)
                     if args.resident and source == 'pr':
                         record['integrity_error'] |= len(record['recovery']) != 1 or not record['connections']
+                        record['integrity_error'] |= any(s.get('bytes_per_second') != 750000 or s.get('udp_ip_overhead_bytes') != 28 for s in record['recovery'])
                         record['recovery_failures'] = sum(s['link_recovery_to_ready_ns'] > 2_000_000_000 for s in record['recovery'])
                 except (ValueError, KeyError) as error:
                     record = {'exit_code': proc.returncode, 'integrity_error': str(error),

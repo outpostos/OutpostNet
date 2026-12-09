@@ -12,19 +12,23 @@ import (
 
 // Server closes active calls and cancels host handlers on agent shutdown.
 type Server struct {
-	ln     net.Listener
-	cancel context.CancelFunc
-	mu     sync.Mutex
-	conns  map[net.Conn]bool
-	closed bool
-	egress *Scheduler
+	ln            net.Listener
+	cancel        context.CancelFunc
+	mu            sync.Mutex
+	conns         map[net.Conn]bool
+	closed        bool
+	egress        *Scheduler
+	borrowPayload bool
 }
 
 // Serve binds authentication to each accepted connection before decoding claims.
 // authenticate returns the certificate source, or empty for a trusted local socket.
 func Serve(ctx context.Context, ln net.Listener, authenticate func(context.Context, net.Conn) (string, error), message MessageHandler, stream StreamHandler, schedulers ...*Scheduler) *Server {
+	return serve(ctx, ln, authenticate, message, stream, false, schedulers...)
+}
+func serve(ctx context.Context, ln net.Listener, authenticate func(context.Context, net.Conn) (string, error), message MessageHandler, stream StreamHandler, borrowPayload bool, schedulers ...*Scheduler) *Server {
 	ctx, cancel := context.WithCancel(ctx)
-	s := &Server{ln: ln, cancel: cancel, conns: map[net.Conn]bool{}}
+	s := &Server{ln: ln, cancel: cancel, conns: map[net.Conn]bool{}, borrowPayload: borrowPayload}
 	if len(schedulers) > 0 {
 		s.egress = schedulers[0]
 	}
@@ -55,6 +59,21 @@ func Serve(ctx context.Context, ln net.Listener, authenticate func(context.Conte
 // only after confirming the old process is dead. Parent directory permissions
 // must restrict access to trusted local platform hosts.
 func ListenUnix(ctx context.Context, path string, message MessageHandler, stream StreamHandler) (*Server, error) {
+	return listenUnix(ctx, path, message, stream, false)
+}
+
+// ListenUnixProxy forwards calls to an agent-owned transport. Request payloads
+// are borrowed until forwarding and response writing finish, then reused. Target
+// must consume Message input before returning, or copy anything it retains.
+// Generic ListenUnix handlers continue receiving owned request payloads.
+func ListenUnixProxy(ctx context.Context, path string, target PeerTransport) (*Server, error) {
+	return listenUnix(ctx, path, func(ctx context.Context, r Request) ([]byte, error) {
+		return target.Message(ctx, r.Node, r.Service, r.Class, r.Data)
+	}, func(ctx context.Context, r Request) (io.ReadWriteCloser, error) {
+		return target.OpenStream(ctx, r.Node, r.Service, r.Class)
+	}, true)
+}
+func listenUnix(ctx context.Context, path string, message MessageHandler, stream StreamHandler, borrow bool) (*Server, error) {
 	ln, err := net.Listen("unix", path)
 	if err != nil {
 		return nil, err
@@ -63,7 +82,7 @@ func ListenUnix(ctx context.Context, path string, message MessageHandler, stream
 		ln.Close()
 		return nil, err
 	}
-	return Serve(ctx, ln, nil, message, stream), nil
+	return serve(ctx, ln, nil, message, stream, borrow), nil
 }
 func (s *Server) Close() error {
 	s.mu.Lock()
@@ -94,7 +113,11 @@ func (s *Server) handle(ctx context.Context, c net.Conn, auth func(context.Conte
 		}
 	}
 	var r Request
-	if readFrame(c, &r) != nil {
+	release, err := readFrameBorrowed(c, &r, s.borrowPayload)
+	if release != nil {
+		defer release()
+	}
+	if err != nil {
 		return
 	}
 	if source != "" {

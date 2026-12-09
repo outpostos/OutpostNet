@@ -32,7 +32,12 @@ raw payload bytes. The former 4 MiB base64-inclusive limit remains enforced.
 Readers accept legacy JSON frames. Raw payload copies are bounded to 16 KiB,
 and the accept loop yields after dispatch, so large pages do not monopolize
 local dispatch. Host/agent sockets are fresh per call; the dispatch regression
-never warms or pools those sockets.
+never warms or pools those sockets. The agent's forwarding socket borrows
+bounded payload buffers until its synchronous transport call and response finish.
+Its free-buffer cache is capped at 8 MiB. Generic host callbacks and returned
+response slices retain owned payloads. The fixed regression also bounds transient
+allocation to 16 MiB, preventing whole-page allocation churn from reappearing.
+Dispatch samples use the caller's monotonic clock.
 
 Resident sessions use pinned yamux multiplexing inside mutual TLS. A five-byte
 class/length header accompanies each bounded ciphertext record on the reserved

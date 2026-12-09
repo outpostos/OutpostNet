@@ -1,0 +1,83 @@
+=== RUN   TestLocalSocketDispatchUnderPageLoad
+    dispatch_test.go:70: dispatch allocated_bytes=7612560 gc_cycles=1
+    dispatch_test.go:77: local dispatch n=100 p50=555.718µs p99=1.8494ms max=1.852148ms
+--- PASS: TestLocalSocketDispatchUnderPageLoad (1.27s)
+=== RUN   TestEgressP1SetupCreditSurvivesEmptyReadyQueue
+    egress_credit_test.go:122: P1=159744 total=524288 share=0.3047 after forced empty-queue picks
+--- PASS: TestEgressP1SetupCreditSurvivesEmptyReadyQueue (0.04s)
+=== RUN   TestEgressP1SetupDoesNotEarnCredit
+--- PASS: TestEgressP1SetupDoesNotEarnCredit (0.00s)
+=== RUN   TestEgressP1IneligibleWaitCountsUnionAndClosesEpisodes
+--- PASS: TestEgressP1IneligibleWaitCountsUnionAndClosesEpisodes (0.01s)
+=== RUN   TestRawAndLegacyFramesPreservePayloadAndErrors
+--- PASS: TestRawAndLegacyFramesPreservePayloadAndErrors (0.07s)
+=== RUN   TestFrameBoundsBeforePayloadAllocation
+--- PASS: TestFrameBoundsBeforePayloadAllocation (0.00s)
+=== RUN   TestResidentRelayPreservesClassesAndRejectsOversizedRecords
+--- PASS: TestResidentRelayPreservesClassesAndRejectsOversizedRecords (0.00s)
+=== RUN   TestGenericUnixHandlerRetainsOwnedPayload
+--- PASS: TestGenericUnixHandlerRetainsOwnedPayload (0.00s)
+=== RUN   TestResidentLifecycleAndReverseCalls
+    resident_test.go:186: NET-111 recovery {"setup_ns":15058124,"recovery_ns":15091314,"reconnects":1}
+--- PASS: TestResidentLifecycleAndReverseCalls (0.12s)
+=== RUN   TestEgressBackloggedCountersExcludeIdleLending
+--- PASS: TestEgressBackloggedCountersExcludeIdleLending (0.00s)
+=== RUN   TestEgressBackloggedCountersUseDispatchBoundary
+--- PASS: TestEgressBackloggedCountersUseDispatchBoundary (0.00s)
+=== RUN   TestEgressP1ShareAfterIdleCapacity
+    egress_progress_test.go:54: P1=155648 total=520192 share=0.299
+--- PASS: TestEgressP1ShareAfterIdleCapacity (0.46s)
+=== RUN   TestEgressBackloggedLargePages
+    egress_progress_test.go:143: 768KiB remote completions=[1 1 2 2] P1=1577376 total=5256131
+--- PASS: TestEgressBackloggedLargePages (1.64s)
+=== RUN   TestEgressEightMiBQueueRejectsWithoutDroppingAcceptedChunks
+--- PASS: TestEgressEightMiBQueueRejectsWithoutDroppingAcceptedChunks (0.03s)
+=== RUN   TestEgressP2PeerProgressWithP1OnAnotherPeer
+    egress_progress_test.go:209: 128KiB P2 completed in 1.13478573s; samples=[{Peer:a Class:1 Bytes:159744 Messages:0 Chunks:39 Failures:0 Downgraded:0 QueuedBytes:4096 QueuedBytesHighWater:4096 BytesWhileP1Backlogged:159744 P1SubmittedIneligible:3.358026ms P1SubmittedIneligibleMax:188.196µs} {Peer:b Class:2 Bytes:122880 Messages:0 Chunks:30 Failures:0 Downgraded:0 QueuedBytes:4096 QueuedBytesHighWater:4096 BytesWhileP1Backlogged:122880 P1SubmittedIneligible:0s P1SubmittedIneligibleMax:0s} {Peer:c Class:2 Bytes:122880 Messages:0 Chunks:30 Failures:0 Downgraded:0 QueuedBytes:4096 QueuedBytesHighWater:4096 BytesWhileP1Backlogged:122880 P1SubmittedIneligible:0s P1SubmittedIneligibleMax:0s} {Peer:d Class:2 Bytes:131072 Messages:0 Chunks:32 Failures:0 Downgraded:0 QueuedBytes:0 QueuedBytesHighWater:4096 BytesWhileP1Backlogged:122880 P1SubmittedIneligible:0s P1SubmittedIneligibleMax:0s}]
+--- PASS: TestEgressP2PeerProgressWithP1OnAnotherPeer (1.14s)
+=== RUN   TestEgressSmallP1ProgressWithP2OnAnotherPeer
+    egress_progress_test.go:239: 8KiB P1 completed in 160.607268ms; samples=[{Peer:a Class:2 Bytes:61440 Messages:0 Chunks:15 Failures:0 Downgraded:0 QueuedBytes:4096 QueuedBytesHighWater:4096 BytesWhileP1Backlogged:61440 P1SubmittedIneligible:0s P1SubmittedIneligibleMax:0s} {Peer:b Class:1 Bytes:16384 Messages:0 Chunks:4 Failures:0 Downgraded:0 QueuedBytes:4096 QueuedBytesHighWater:4096 BytesWhileP1Backlogged:16384 P1SubmittedIneligible:223.452µs P1SubmittedIneligibleMax:70.937µs} {Peer:c Class:1 Bytes:8192 Messages:0 Chunks:2 Failures:0 Downgraded:0 QueuedBytes:4096 QueuedBytesHighWater:4096 BytesWhileP1Backlogged:8192 P1SubmittedIneligible:133.295µs P1SubmittedIneligibleMax:78.311µs} {Peer:d Class:1 Bytes:8192 Messages:0 Chunks:2 Failures:0 Downgraded:0 QueuedBytes:0 QueuedBytesHighWater:4096 BytesWhileP1Backlogged:8192 P1SubmittedIneligible:120.824µs P1SubmittedIneligibleMax:62.681µs}]
+--- PASS: TestEgressSmallP1ProgressWithP2OnAnotherPeer (0.19s)
+=== RUN   TestEgressP1ShareDuringConnectionPreparation
+    egress_progress_test.go:297: P1=151646 total=507998 share=0.2985 with 200ms setup
+--- PASS: TestEgressP1ShareDuringConnectionPreparation (1.30s)
+=== RUN   TestEgressP1ShareAfterP3DuringConnectionPreparation
+    egress_progress_test.go:368: P1=159791 total=524335 share=0.3047 after 256KiB P3 during setup; setup_delay=566.682286ms samples=[{Peer:b Class:2 Bytes:364544 Messages:0 Chunks:89 Failures:0 Downgraded:0 QueuedBytes:4096 QueuedBytesHighWater:4096 BytesWhileP1Backlogged:364544 P1SubmittedIneligible:0s P1SubmittedIneligibleMax:0s} {Peer:bulk Class:3 Bytes:262144 Messages:0 Chunks:64 Failures:0 Downgraded:0 QueuedBytes:0 QueuedBytesHighWater:0 BytesWhileP1Backlogged:0 P1SubmittedIneligible:0s P1SubmittedIneligibleMax:0s} {Peer:d Class:1 Bytes:159791 Messages:0 Chunks:41 Failures:0 Downgraded:0 QueuedBytes:4096 QueuedBytesHighWater:4096 BytesWhileP1Backlogged:159791 P1SubmittedIneligible:574.432358ms P1SubmittedIneligibleMax:568.458059ms}]
+--- PASS: TestEgressP1ShareAfterP3DuringConnectionPreparation (1.61s)
+=== RUN   TestEgressFailedPreparationDoesNotBankCredit
+    egress_progress_test.go:427: after failed preparation P1=20480 total=69632
+--- PASS: TestEgressFailedPreparationDoesNotBankCredit (0.35s)
+=== RUN   TestEgressQueueHighWaterRetainsDrainedPeakAndResets
+--- PASS: TestEgressQueueHighWaterRetainsDrainedPeakAndResets (0.00s)
+=== RUN   TestEgressQueueGaugesAggregateClassesAndIsolatePeers
+--- PASS: TestEgressQueueGaugesAggregateClassesAndIsolatePeers (0.00s)
+=== RUN   TestEgressStalledPeerDoesNotBlockReachablePeer
+--- PASS: TestEgressStalledPeerDoesNotBlockReachablePeer (0.02s)
+=== RUN   TestEgressRejectsInvalidBudgets
+--- PASS: TestEgressRejectsInvalidBudgets (0.00s)
+=== RUN   TestEgressCancellationReleasesSamePeer
+--- PASS: TestEgressCancellationReleasesSamePeer (0.01s)
+=== RUN   TestEgressQueueQuotaFailsWithoutAcknowledging
+--- PASS: TestEgressQueueQuotaFailsWithoutAcknowledging (0.02s)
+=== RUN   TestEgressP0AllowlistAndBurst
+--- PASS: TestEgressP0AllowlistAndBurst (0.00s)
+=== RUN   TestEgressChunkLimitAndLowClassWeights
+--- PASS: TestEgressChunkLimitAndLowClassWeights (0.60s)
+=== RUN   TestEgressUnreachablePeerPreservesThroughput
+    egress_test.go:252: 600ms baseline=532480 bytes with_unreachable=528384 bytes ratio=0.992
+--- PASS: TestEgressUnreachablePeerPreservesThroughput (1.30s)
+=== RUN   TestEgressConstrainedMessagesAndTunnel
+    egress_test.go:340: capacity=524288 B/s chunk=4096 P0_burst=4096 P0_wait=9.730893ms P1_wait=326.638096ms P1_bytes=201409 total_bytes=656433
+--- PASS: TestEgressConstrainedMessagesAndTunnel (1.44s)
+=== RUN   TestSocketWaitsForRemoteResultAndFailsOnAgentExit
+--- PASS: TestSocketWaitsForRemoteResultAndFailsOnAgentExit (0.02s)
+=== RUN   TestSimulatedSerialSupportsOnlyMessages
+--- PASS: TestSimulatedSerialSupportsOnlyMessages (0.00s)
+=== RUN   TestSocketPreservesRemoteBytesAndCancellation
+--- PASS: TestSocketPreservesRemoteBytesAndCancellation (0.02s)
+=== RUN   TestTunnelBindsFinalDestinationAndOriginalSource
+2026/12/08 16:28:28 WARN tunnel identity claim rejected
+2026/12/08 16:28:28 WARN node certificate rejected
+--- PASS: TestTunnelBindsFinalDestinationAndOriginalSource (0.03s)
+PASS
+ok  	github.com/outpostos/OutpostNet/pkg/peer	13.914s

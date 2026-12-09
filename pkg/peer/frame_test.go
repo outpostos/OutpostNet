@@ -2,11 +2,15 @@ package peer
 
 import (
 	"bytes"
+	"context"
 	"encoding/binary"
 	"encoding/json"
 	"io"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestRawAndLegacyFramesPreservePayloadAndErrors(t *testing.T) {
@@ -84,5 +88,35 @@ func TestResidentRelayPreservesClassesAndRejectsOversizedRecords(t *testing.T) {
 	in.Write([]byte{0, 0, 1, 0, 1})
 	if _, err := RelayResidentRecords(writers, &in); err == nil || err == io.EOF {
 		t.Fatal("oversized record accepted", err)
+	}
+}
+
+// A host may keep a generic handler's request payload after returning. Reuse in
+// the agent's forwarding socket must not change that callback ownership rule.
+func TestGenericUnixHandlerRetainsOwnedPayload(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	defer cancel()
+	dir, err := os.MkdirTemp("", "owned-frame-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer os.RemoveAll(dir)
+	received := make(chan []byte, 2)
+	server, err := ListenUnix(ctx, filepath.Join(dir, "host.sock"), func(_ context.Context, r Request) ([]byte, error) { received <- r.Data; return nil, nil }, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer server.Close()
+	client := NewSocketClient(filepath.Join(dir, "host.sock"))
+	var retained [][]byte
+	for _, value := range []byte{1, 2} {
+		payload := bytes.Repeat([]byte{value}, 128<<10)
+		if _, err := client.Message(ctx, "b", "host", P2, payload); err != nil {
+			t.Fatal(err)
+		}
+		retained = append(retained, <-received)
+	}
+	if retained[0][0] != 1 || retained[1][0] != 2 {
+		t.Fatal("generic callback payload reused")
 	}
 }
