@@ -1,0 +1,166 @@
+{
+  "selector": "http",
+  "command": "go test -race -count=1 -p 1 -json ./...",
+  "go_version": "go1.25.0 darwin/amd64",
+  "command_exit_code": 1,
+  "package_passes": 24,
+  "package_failures": [
+    "github.com/outpostos/OutpostNet/internal/servicehost",
+    "github.com/outpostos/OutpostNet/pkg/tunnel"
+  ],
+  "test_failures": [
+    {
+      "package": "github.com/outpostos/OutpostNet/internal/servicehost",
+      "test": "TestEntryReachesServiceOnDialingPeer",
+      "elapsed": 5.06
+    },
+    {
+      "package": "github.com/outpostos/OutpostNet/pkg/tunnel",
+      "test": "TestServerStreamFallbackRelay",
+      "elapsed": 5.01
+    }
+  ],
+  "test_skips": [
+    {
+      "package": "github.com/outpostos/OutpostNet/internal/chrony",
+      "test": "TestChronyRealNTSGroupAndForeignCA"
+    }
+  ],
+  "data_race_reports": 0,
+  "target_results": [
+    {
+      "Time": "2026-12-09T06:53:18.191226-08:00",
+      "Action": "pass",
+      "Package": "github.com/outpostos/OutpostNet/internal/agent",
+      "Test": "TestPeerResidentMembershipRecovery",
+      "Elapsed": 0.21
+    },
+    {
+      "Time": "2026-12-09T07:05:51.341415-08:00",
+      "Action": "pass",
+      "Package": "github.com/outpostos/OutpostNet/pkg/state",
+      "Test": "TestResyncLossAcrossProcesses",
+      "Elapsed": 1.19
+    },
+    {
+      "Time": "2026-12-09T07:05:51.354905-08:00",
+      "Action": "pass",
+      "Package": "github.com/outpostos/OutpostNet/pkg/state",
+      "Test": "TestResyncPeerReadyEmptyFile",
+      "Elapsed": 0.01
+    },
+    {
+      "Time": "2026-12-09T07:05:51.355309-08:00",
+      "Action": "pass",
+      "Package": "github.com/outpostos/OutpostNet/pkg/state",
+      "Test": "TestResyncPeerReadyFailure",
+      "Elapsed": 0
+    },
+    {
+      "Time": "2026-12-09T07:07:08.724825-08:00",
+      "Action": "pass",
+      "Package": "github.com/outpostos/OutpostNet/pkg/tunnel",
+      "Test": "TestManagedClientConnectCloseHandoff",
+      "Elapsed": 0
+    },
+    {
+      "Time": "2026-12-09T07:07:08.738881-08:00",
+      "Action": "pass",
+      "Package": "github.com/outpostos/OutpostNet/pkg/tunnel",
+      "Test": "TestManagedClientCloseDuringConnect",
+      "Elapsed": 0.01
+    },
+    {
+      "Time": "2026-12-09T07:07:08.748375-08:00",
+      "Action": "pass",
+      "Package": "github.com/outpostos/OutpostNet/pkg/tunnel",
+      "Test": "TestManagedClientCloseDuringAuthentication",
+      "Elapsed": 0.01
+    },
+    {
+      "Time": "2026-12-09T07:07:08.748627-08:00",
+      "Action": "pass",
+      "Package": "github.com/outpostos/OutpostNet/pkg/tunnel",
+      "Test": "TestManagedClientCloseStopsInitialRetry",
+      "Elapsed": 0
+    },
+    {
+      "Time": "2026-12-09T07:07:08.772037-08:00",
+      "Action": "pass",
+      "Package": "github.com/outpostos/OutpostNet/pkg/tunnel",
+      "Test": "TestManagedClientCloseDuringReconnect",
+      "Elapsed": 0.02
+    },
+    {
+      "Time": "2026-12-09T07:07:08.792073-08:00",
+      "Action": "pass",
+      "Package": "github.com/outpostos/OutpostNet/pkg/tunnel",
+      "Test": "TestManagedClientConnectAndState",
+      "Elapsed": 0.02
+    },
+    {
+      "Time": "2026-12-09T07:07:09.926335-08:00",
+      "Action": "pass",
+      "Package": "github.com/outpostos/OutpostNet/pkg/tunnel",
+      "Test": "TestManagedClientReconnect",
+      "Elapsed": 1.13
+    },
+    {
+      "Time": "2026-12-09T07:07:10.1506-08:00",
+      "Action": "pass",
+      "Package": "github.com/outpostos/OutpostNet/pkg/tunnel",
+      "Test": "TestManagedClientGracefulShutdown",
+      "Elapsed": 0.22
+    },
+    {
+      "Time": "2026-12-09T07:07:10.475849-08:00",
+      "Action": "pass",
+      "Package": "github.com/outpostos/OutpostNet/pkg/tunnel",
+      "Test": "TestManagedClientShutdownTimeout",
+      "Elapsed": 0.33
+    },
+    {
+      "Time": "2026-12-09T07:07:10.476079-08:00",
+      "Action": "pass",
+      "Package": "github.com/outpostos/OutpostNet/pkg/tunnel",
+      "Test": "TestManagedClientDefaults",
+      "Elapsed": 0
+    },
+    {
+      "Time": "2026-12-09T07:07:10.476218-08:00",
+      "Action": "pass",
+      "Package": "github.com/outpostos/OutpostNet/pkg/tunnel",
+      "Test": "TestManagedClientUpdateServerAddr",
+      "Elapsed": 0
+    },
+    {
+      "Time": "2026-12-09T07:07:10.503977-08:00",
+      "Action": "pass",
+      "Package": "github.com/outpostos/OutpostNet/pkg/tunnel",
+      "Test": "TestManagedClientOpenRelayStream",
+      "Elapsed": 0.02
+    },
+    {
+      "Time": "2026-12-09T07:07:10.504055-08:00",
+      "Action": "pass",
+      "Package": "github.com/outpostos/OutpostNet/pkg/tunnel",
+      "Test": "TestManagedClientOpenRelayStreamNilConn",
+      "Elapsed": 0
+    },
+    {
+      "Time": "2026-12-09T07:07:10.534956-08:00",
+      "Action": "pass",
+      "Package": "github.com/outpostos/OutpostNet/pkg/tunnel",
+      "Test": "TestManagedClientGracefulShutdownRejectsNewStreams",
+      "Elapsed": 0.03
+    },
+    {
+      "Time": "2026-12-09T07:07:16.676084-08:00",
+      "Action": "pass",
+      "Package": "github.com/outpostos/OutpostNet/pkg/tunnel",
+      "Test": "TestManagedClientStatusReportsLatestFailure",
+      "Elapsed": 0.04
+    }
+  ],
+  "source_note": "HTTP run began during test-hook refinement; the cancellation/readiness fixes were present throughout. Final agent run and focused regressions use final source."
+}

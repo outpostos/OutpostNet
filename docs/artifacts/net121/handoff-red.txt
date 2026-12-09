@@ -1,21 +1,21 @@
-2026/12/09 06:56:24 INFO managed client connected addr=""
+2026/12/09 06:58:14 INFO managed client connected addr=""
 ==================
 WARNING: DATA RACE
-Write at 0x00c0000960f8 by goroutine 9:
+Write at 0x00c0000f81f8 by goroutine 9:
   github.com/outpostos/OutpostNet/pkg/tunnel.(*ManagedClient).connect()
       <repo>/pkg/tunnel/lifecycle.go:201 +0x2ed
   github.com/outpostos/OutpostNet/pkg/tunnel.TestManagedClientConnectCloseHandoff.func2()
-      <repo>/pkg/tunnel/lifecycle_close_test.go:34 +0x56
+      <repo>/pkg/tunnel/lifecycle_close_test.go:35 +0x91
 
-Previous read at 0x00c0000960f8 by goroutine 10:
+Previous read at 0x00c0000f81f8 by goroutine 10:
   github.com/outpostos/OutpostNet/pkg/tunnel.(*ManagedClient).Close()
       <repo>/pkg/tunnel/lifecycle.go:488 +0x3b
   github.com/outpostos/OutpostNet/pkg/tunnel.TestManagedClientConnectCloseHandoff.func3()
-      <repo>/pkg/tunnel/lifecycle_close_test.go:43 +0x46
+      <repo>/pkg/tunnel/lifecycle_close_test.go:44 +0x46
 
 Goroutine 9 (running) created at:
   github.com/outpostos/OutpostNet/pkg/tunnel.TestManagedClientConnectCloseHandoff()
-      <repo>/pkg/tunnel/lifecycle_close_test.go:33 +0x2f6
+      <repo>/pkg/tunnel/lifecycle_close_test.go:34 +0x38a
   testing.tRunner()
       <go-root>/src/testing/testing.go:1934 +0x21c
   testing.(*T).Run.gowrap1()
@@ -23,14 +23,15 @@ Goroutine 9 (running) created at:
 
 Goroutine 10 (finished) created at:
   github.com/outpostos/OutpostNet/pkg/tunnel.TestManagedClientConnectCloseHandoff()
-      <repo>/pkg/tunnel/lifecycle_close_test.go:43 +0x5f2
+      <repo>/pkg/tunnel/lifecycle_close_test.go:44 +0x67c
   testing.tRunner()
       <go-root>/src/testing/testing.go:1934 +0x21c
   testing.(*T).Run.gowrap1()
       <go-root>/src/testing/testing.go:1997 +0x44
 ==================
 --- FAIL: TestManagedClientConnectCloseHandoff (0.00s)
+    lifecycle_close_test.go:56: Close lost the dial cancellation: <nil>
     testing.go:1617: race detected during execution of test
 FAIL
-FAIL	github.com/outpostos/OutpostNet/pkg/tunnel	0.719s
+FAIL	github.com/outpostos/OutpostNet/pkg/tunnel	1.166s
 FAIL
