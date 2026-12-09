@@ -40,29 +40,34 @@ type PeerTransport interface {
 }
 
 type Request struct {
-	Node    string `json:"node"`
-	Source  string `json:"source,omitempty"`
-	Service string `json:"service"`
-	Class   Class  `json:"class"`
-	Stream  bool   `json:"stream,omitempty"`
-	Data    []byte `json:"data,omitempty"`
+	Progress bool   `json:"progress,omitempty"`
+	Node     string `json:"node"`
+	Source   string `json:"source,omitempty"`
+	Service  string `json:"service"`
+	Class    Class  `json:"class"`
+	Stream   bool   `json:"stream,omitempty"`
+	Data     []byte `json:"data,omitempty"`
 }
 type MessageHandler func(context.Context, Request) ([]byte, error)
 type StreamHandler func(context.Context, Request) (io.ReadWriteCloser, error)
 type response struct {
-	Data  []byte `json:"data,omitempty"`
-	Error string `json:"error,omitempty"`
+	Timeouts *ExchangeTimeouts `json:"timeouts,omitempty"`
+	Progress bool              `json:"progress,omitempty"`
+	Data     []byte            `json:"data,omitempty"`
+	Error    string            `json:"error,omitempty"`
 }
 
 // Client opens a fresh connection per exchange. Dial must authenticate Node.
 type Client struct {
-	Dial   func(context.Context, string) (net.Conn, error)
-	Egress *Scheduler
+	Dial        func(context.Context, string) (net.Conn, error)
+	Egress      *Scheduler
+	Timeouts    ExchangeTimeouts
+	localSocket bool
 }
 
 func (*Client) Shapes() Shapes { return Shapes{true, true} }
 func NewSocketClient(path string) *Client {
-	return &Client{Dial: func(ctx context.Context, _ string) (net.Conn, error) {
+	return &Client{localSocket: true, Dial: func(ctx context.Context, _ string) (net.Conn, error) {
 		return (&net.Dialer{}).DialContext(ctx, "unix", path)
 	}}
 }
@@ -80,8 +85,10 @@ func (c *Client) exchange(ctx context.Context, r Request) (net.Conn, []byte, err
 		}
 	}
 	ctx = context.WithValue(ctx, routeClassKey{}, [2]Class{r.Class, ReplyClass(r)})
-	exchangeCtx, cancel := context.WithTimeout(ctx, 30*time.Second)
-	defer cancel()
+	r.Progress = true
+	watch := watchExchange(ctx, c.exchangeBudget(), r.Class)
+	defer watch.close()
+	exchangeCtx := watch.ctx
 	var finishMessage func(bool)
 	if c.Egress != nil {
 		finishMessage = c.Egress.beginMessage(r.Node, r.Class, len(r.Data)+4)
@@ -93,7 +100,7 @@ func (c *Client) exchange(ctx context.Context, r Request) (net.Conn, []byte, err
 	}
 	conn, err := c.Dial(exchangeCtx, r.Node)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, watch.err(err)
 	}
 	raw := conn
 	stop := context.AfterFunc(exchangeCtx, func() { raw.Close() })
@@ -104,16 +111,12 @@ func (c *Client) exchange(ctx context.Context, r Request) (net.Conn, []byte, err
 			conn.Close()
 		}
 	}()
-	deadline := time.Now().Add(30 * time.Second)
-	if d, yes := ctx.Deadline(); yes {
-		deadline = d
-	}
-	_ = conn.SetDeadline(deadline)
+	conn = &progressConn{Conn: conn, watch: watch}
 	if c.Egress != nil {
 		conn = &scheduledConn{Conn: conn, writer: c.Egress.wrapFrame(exchangeCtx, r.Node, r.Service, r.Class, conn, true)}
 	}
 	if err = writeFrame(conn, r); err != nil {
-		return nil, nil, err
+		return nil, nil, watch.err(err)
 	}
 	if finishMessage != nil {
 		finishMessage(true)
@@ -123,8 +126,30 @@ func (c *Client) exchange(ctx context.Context, r Request) (net.Conn, []byte, err
 		c.Egress.MessageSent(r.Node, r.Class)
 	}
 	var out response
-	if err = readFrame(conn, &out); err != nil {
-		return nil, nil, err
+	configured := false
+	for {
+		out = response{}
+		if err = readFrame(conn, &out); err != nil {
+			return nil, nil, watch.err(err)
+		}
+		if !out.Progress {
+			break
+		}
+		// Only the protected local agent may supply the node's egress policy.
+		// Explicit client limits and caller deadlines remain authoritative.
+		if c.localSocket && c.Egress == nil && !configured && out.Timeouts != nil {
+			limits := *out.Timeouts
+			if c.Timeouts.NoProgress > 0 {
+				limits.NoProgress = c.Timeouts.NoProgress
+			}
+			if c.Timeouts.Overall > 0 {
+				limits.Overall = c.Timeouts.Overall
+			}
+			if limits.NoProgress > 0 && limits.Overall > 0 {
+				watch.configure(limits)
+				configured = true
+			}
+		}
 	}
 	if out.Error != "" {
 		if out.Error == ErrUnsupported.Error() {
@@ -133,7 +158,7 @@ func (c *Client) exchange(ctx context.Context, r Request) (net.Conn, []byte, err
 		return nil, nil, errors.New(out.Error)
 	}
 	if err := exchangeCtx.Err(); err != nil {
-		return nil, nil, err
+		return nil, nil, watch.err(err)
 	}
 	if c.Egress != nil && r.Stream {
 		setup := conn.(*scheduledConn)

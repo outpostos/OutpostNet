@@ -476,3 +476,7 @@ Hosts declare their platform control areas and critical entity types as P1.
 Mixed pages and batch manifests naming critical members are promoted together;
 digests and snapshot pulls remain P2, and push acknowledgements are P1. See
 [classification and egress budgets](../../docs/egress-scheduling.md#classification-at-host-construction).
+
+Peer state transport uses configurable byte-progress expiry and an overall cap,
+including progress forwarding across the local agent socket. It does not inherit
+the HTTP client's 10-second timeout. See [peer exchange timeouts](../../docs/peer-transport.md#exchange-timeouts-net-115).

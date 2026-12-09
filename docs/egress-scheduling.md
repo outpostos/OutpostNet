@@ -11,6 +11,8 @@ Only a remote Store/Inbox response acknowledges work.
 ```yaml
 egress:
   bytes_per_second: 524288       # total node egress transport budget, B/s
+  no_progress_timeout: 30s       # optional; zero derives from chunk/class rate
+  exchange_timeout: 10m          # overall exchange cap
   chunk_bytes: 4096              # 1..65536; default 65536
   p1_percent: 30                 # percentage of TOTAL capacity, default 30
   p2_weight: 3                   # default 3
@@ -238,3 +240,6 @@ NET-112 reproduction, regressions and four-node validation: [report](test-report
 Pre-rebase hosted qualification under the architect disposition: [NET-114Q](test-report-net114q.md).
 Combined scheduler and resident-session qualification after rebasing onto #113:
 [NET-114R](test-report-net114r.md).
+
+Exchange expiry is based on byte progress plus an overall cap; see
+[peer exchange timeouts](peer-transport.md#exchange-timeouts-net-115).

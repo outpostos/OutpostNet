@@ -18,17 +18,22 @@ type Server struct {
 	conns         map[net.Conn]bool
 	closed        bool
 	egress        *Scheduler
+	budget        EgressConfig
 	borrowPayload bool
 }
 
 // Serve binds authentication to each accepted connection before decoding claims.
 // authenticate returns the certificate source, or empty for a trusted local socket.
 func Serve(ctx context.Context, ln net.Listener, authenticate func(context.Context, net.Conn) (string, error), message MessageHandler, stream StreamHandler, schedulers ...*Scheduler) *Server {
-	return serve(ctx, ln, authenticate, message, stream, false, schedulers...)
+	budget := EgressConfig{}
+	if len(schedulers) > 0 && schedulers[0] != nil {
+		budget = schedulers[0].cfg
+	}
+	return serve(ctx, ln, authenticate, message, stream, false, budget, schedulers...)
 }
-func serve(ctx context.Context, ln net.Listener, authenticate func(context.Context, net.Conn) (string, error), message MessageHandler, stream StreamHandler, borrowPayload bool, schedulers ...*Scheduler) *Server {
+func serve(ctx context.Context, ln net.Listener, authenticate func(context.Context, net.Conn) (string, error), message MessageHandler, stream StreamHandler, borrowPayload bool, budget EgressConfig, schedulers ...*Scheduler) *Server {
 	ctx, cancel := context.WithCancel(ctx)
-	s := &Server{ln: ln, cancel: cancel, conns: map[net.Conn]bool{}, borrowPayload: borrowPayload}
+	s := &Server{ln: ln, cancel: cancel, conns: map[net.Conn]bool{}, borrowPayload: borrowPayload, budget: budget}
 	if len(schedulers) > 0 {
 		s.egress = schedulers[0]
 	}
@@ -59,7 +64,7 @@ func serve(ctx context.Context, ln net.Listener, authenticate func(context.Conte
 // only after confirming the old process is dead. Parent directory permissions
 // must restrict access to trusted local platform hosts.
 func ListenUnix(ctx context.Context, path string, message MessageHandler, stream StreamHandler) (*Server, error) {
-	return listenUnix(ctx, path, message, stream, false)
+	return listenUnix(ctx, path, message, stream, false, EgressConfig{})
 }
 
 // ListenUnixProxy forwards calls to an agent-owned transport. Request payloads
@@ -67,13 +72,17 @@ func ListenUnix(ctx context.Context, path string, message MessageHandler, stream
 // must consume Message input before returning, or copy anything it retains.
 // Generic ListenUnix handlers continue receiving owned request payloads.
 func ListenUnixProxy(ctx context.Context, path string, target PeerTransport) (*Server, error) {
+	budget := EgressConfig{}
+	if t, ok := target.(interface{ exchangeBudget() EgressConfig }); ok {
+		budget = t.exchangeBudget()
+	}
 	return listenUnix(ctx, path, func(ctx context.Context, r Request) ([]byte, error) {
 		return target.Message(ctx, r.Node, r.Service, r.Class, r.Data)
 	}, func(ctx context.Context, r Request) (io.ReadWriteCloser, error) {
 		return target.OpenStream(ctx, r.Node, r.Service, r.Class)
-	}, true)
+	}, true, budget)
 }
-func listenUnix(ctx context.Context, path string, message MessageHandler, stream StreamHandler, borrow bool) (*Server, error) {
+func listenUnix(ctx context.Context, path string, message MessageHandler, stream StreamHandler, borrow bool, budget EgressConfig) (*Server, error) {
 	ln, err := net.Listen("unix", path)
 	if err != nil {
 		return nil, err
@@ -82,7 +91,7 @@ func listenUnix(ctx context.Context, path string, message MessageHandler, stream
 		ln.Close()
 		return nil, err
 	}
-	return serve(ctx, ln, nil, message, stream, borrow), nil
+	return serve(ctx, ln, nil, message, stream, borrow, budget), nil
 }
 func (s *Server) Close() error {
 	s.mu.Lock()
@@ -103,7 +112,11 @@ func (s *Server) handle(ctx context.Context, c net.Conn, auth func(context.Conte
 	defer func() { c.Close(); s.mu.Lock(); delete(s.conns, original); s.mu.Unlock() }()
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	_ = c.SetDeadline(time.Now().Add(30 * time.Second))
+	watch := watchExchange(ctx, s.budget, P2)
+	defer watch.close()
+	stopClose := context.AfterFunc(watch.ctx, func() { original.Close() })
+	defer stopClose()
+	ctx = watch.ctx
 	source := ""
 	var err error
 	if auth != nil {
@@ -112,6 +125,7 @@ func (s *Server) handle(ctx context.Context, c net.Conn, auth func(context.Conte
 			return
 		}
 	}
+	c = &progressConn{Conn: c, watch: watch}
 	var r Request
 	release, err := readFrameBorrowed(c, &r, s.borrowPayload)
 	if release != nil {
@@ -127,7 +141,7 @@ func (s *Server) handle(ctx context.Context, c net.Conn, auth func(context.Conte
 		_ = writeFrame(c, response{Error: "invalid peer request"})
 		return
 	}
-	if c, ok := c.(interface{ setReplyClass(Class) }); ok {
+	if c, ok := original.(interface{ setReplyClass(Class) }); ok {
 		c.setReplyClass(ReplyClass(r))
 	}
 	if s.egress != nil {
@@ -140,13 +154,27 @@ func (s *Server) handle(ctx context.Context, c net.Conn, auth func(context.Conte
 		}
 		c = &scheduledConn{Conn: c, writer: writer}
 	}
+	var sendMu sync.Mutex
 	send := func(v response) error {
+		sendMu.Lock()
+		defer sendMu.Unlock()
 		err := writeFrame(c, v)
-		if err == nil && s.egress != nil {
+		if err == nil && s.egress != nil && !v.Progress {
 			s.egress.MessageSent(r.Source, ReplyClass(r))
 		}
 		return err
 	}
+	if s.borrowPayload && r.Progress {
+		limits := exchangeTimeouts(s.budget, r.Class)
+		watch.configure(limits)
+		if send(response{Progress: true, Timeouts: &limits}) != nil {
+			return
+		}
+	}
+	// Proxy progress describes bytes on this call's downstream connection.
+	// It never acknowledges admission, persistence, or unrelated keepalives.
+	ctx, stopProgress := forwardProgress(ctx, r.Progress, watch, send)
+	defer stopProgress()
 	// A disconnected caller must cancel a blocked remote host too. While the
 	// handler runs, no further input is legal for the message shape.
 	if !r.Stream {
@@ -156,6 +184,7 @@ func (s *Server) handle(ctx context.Context, c net.Conn, auth func(context.Conte
 		} else {
 			var data []byte
 			data, err = message(ctx, r)
+			stopProgress()
 			if err == nil {
 				_ = send(response{Data: data})
 				return
@@ -170,6 +199,7 @@ func (s *Server) handle(ctx context.Context, c net.Conn, auth func(context.Conte
 		return
 	}
 	downstream, err := stream(ctx, r)
+	stopProgress()
 	if err != nil {
 		_ = send(response{Error: err.Error()})
 		return
@@ -178,6 +208,7 @@ func (s *Server) handle(ctx context.Context, c net.Conn, auth func(context.Conte
 	if send(response{}) != nil {
 		return
 	}
+	watch.stopIdle()
 	_ = c.SetDeadline(time.Time{})
 	Relay(ctx, c, downstream)
 }

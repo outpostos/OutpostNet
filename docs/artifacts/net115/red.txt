@@ -1,0 +1,7 @@
+=== RUN   TestPeerReplicationProgressUnderMixedLoad
+2026/12/08 17:49:47 WARN state gossip: peer sync failed peer=b operation=push err="POST http://node-62/state/v1/push: Post \"http://node-62/state/v1/push\": context deadline exceeded (Client.Timeout exceeded while awaiting headers)" retryAt=2026-12-08T17:49:46.998-08:00
+    peer_progress_test.go:87: replication page aborted after 10.140997945s while P1/P2 are offered: POST http://node-62/state/v1/push: Post "http://node-62/state/v1/push": context deadline exceeded (Client.Timeout exceeded while awaiting headers)
+--- FAIL: TestPeerReplicationProgressUnderMixedLoad (10.20s)
+FAIL
+FAIL	github.com/outpostos/OutpostNet/pkg/state	11.343s
+FAIL
