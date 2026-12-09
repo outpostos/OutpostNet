@@ -1,5 +1,11 @@
 # NET-112: bounded P2 page progress
 
+> Subsequent [architect disposition](https://github.com/outpostos/OutpostNet/issues/112#issuecomment-7537052378),
+> 2026-12-08: the scheduler fixes are accepted in principle; hosted qualification
+> is tracked in the [NET-114Q report](test-report-net114q.md). Replication
+> zero-progress moves to #115, and local timing uses #107 ruling 2. The record
+> below preserves the earlier results and blockers as originally observed.
+
 The page-producer defect is fixed on product commit `65d82a2`; regression fixture
 commit `94b55f8` adds scheduling margin without changing product budgets.
 **Full Range criterion 1 remains unqualified:** the corrected VM campaign still

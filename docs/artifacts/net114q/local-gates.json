@@ -1,0 +1,56 @@
+[
+  {
+    "command": [
+      "make",
+      "fmt"
+    ],
+    "elapsed_seconds": 1.006127119064331,
+    "exit_code": 0,
+    "name": "format"
+  },
+  {
+    "command": [
+      "go",
+      "build",
+      "./..."
+    ],
+    "elapsed_seconds": 31.378358840942383,
+    "exit_code": 0,
+    "name": "build"
+  },
+  {
+    "command": [
+      "go",
+      "vet",
+      "./..."
+    ],
+    "elapsed_seconds": 14.899676084518433,
+    "exit_code": 0,
+    "name": "vet"
+  },
+  {
+    "command": [
+      "python3",
+      "-m",
+      "unittest",
+      "discover",
+      "-s",
+      "hack",
+      "-p",
+      "test_*.py",
+      "-v"
+    ],
+    "elapsed_seconds": 0.9013791084289551,
+    "exit_code": 0,
+    "name": "classifiers"
+  },
+  {
+    "command": [
+      "make",
+      "build-agent"
+    ],
+    "elapsed_seconds": 7.843088865280151,
+    "exit_code": 0,
+    "name": "agent-build"
+  }
+]
