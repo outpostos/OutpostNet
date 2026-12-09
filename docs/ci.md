@@ -67,3 +67,7 @@ Go/Node tool installs and caches live under the runner work directory (`_tool`,
 keys and an isolated Git/SSH configuration live under `runner.temp` and are
 removed by an always-run cleanup step. The user's home and system paths are not
 installation targets.
+
+On self-hosted runners, persistent local Go caches replace setup-go remote cache
+restore/save. Hosted runners retain Actions caching. The runner-provided Go
+tool cache lives under `_work/_tool`.

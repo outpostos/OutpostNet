@@ -22,7 +22,7 @@ jobs:
     runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     # Keep installs, caches and credentials inside this runner's work directory.
     env:
-      RUNNER_TOOL_CACHE: ${{ github.workspace }}/../_tool
+      RUNNER_TOOL_CACHE: ${{ github.workspace }}/../../_tool
       GOPATH: ${{ github.workspace }}/../_cache/go
       GOCACHE: ${{ github.workspace }}/../_cache/go-build
       GOBIN: ${{ github.workspace }}/../_cache/go/bin
@@ -55,7 +55,7 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-          cache: true
+          cache: ${{ !contains(vars.CI_RUNS_ON, 'self-hosted') }}
 
       - name: Configure private Go module access
         env:
@@ -164,7 +164,7 @@ jobs:
     timeout-minutes: 180
     # Keep installs, caches and credentials inside this runner's work directory.
     env:
-      RUNNER_TOOL_CACHE: ${{ github.workspace }}/../_tool
+      RUNNER_TOOL_CACHE: ${{ github.workspace }}/../../_tool
       GOPATH: ${{ github.workspace }}/../_cache/go
       GOCACHE: ${{ github.workspace }}/../_cache/go-build
       GOBIN: ${{ github.workspace }}/../_cache/go/bin
@@ -191,7 +191,7 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-          cache: true
+          cache: ${{ !contains(vars.CI_RUNS_ON, 'self-hosted') }}
 
       - name: Configure private Go module access
         env:
@@ -279,7 +279,7 @@ jobs:
       matrix:
         shard: ${{ fromJSON(inputs.qualification == 'startup-trace' && '[1,2,3,4]' || '[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]') }}
     env:
-      RUNNER_TOOL_CACHE: ${{ github.workspace }}/../_tool
+      RUNNER_TOOL_CACHE: ${{ github.workspace }}/../../_tool
       GOPATH: ${{ github.workspace }}/../_cache/go
       GOCACHE: ${{ github.workspace }}/../_cache/go-build
       GOBIN: ${{ github.workspace }}/../_cache/go/bin
@@ -305,7 +305,7 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-          cache: true
+          cache: ${{ !contains(vars.CI_RUNS_ON, 'self-hosted') }}
       - name: Configure private Go module access
         env:
           OUTPOSTRANGE_DEPLOY_KEY: ${{ secrets.OUTPOSTRANGE_DEPLOY_KEY }}
