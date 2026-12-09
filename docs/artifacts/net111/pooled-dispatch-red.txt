@@ -1,0 +1,8 @@
+=== RUN   TestLocalSocketDispatchUnderPageLoad
+    dispatch_test.go:65: dispatch allocated_bytes=474822296 gc_cycles=122
+    dispatch_test.go:69: local dispatch allocated 474822296 bytes > 16 MiB
+    dispatch_test.go:72: local dispatch n=100 p50=685µs p99=4.774ms max=8.265ms
+--- FAIL: TestLocalSocketDispatchUnderPageLoad (2.08s)
+FAIL
+FAIL	github.com/outpostos/OutpostNet/pkg/peer	3.461s
+FAIL

@@ -1,0 +1,19 @@
+=== RUN   TestEgressD7ControlPlaneFormula
+=== RUN   TestEgressD7ControlPlaneFormula/keys0_instances1
+    egress_formula_test.go:112: K=0 I=1 predicted=378.00 measured=378.90 B/s deviation=0.24%
+=== RUN   TestEgressD7ControlPlaneFormula/keys10_instances1
+    egress_formula_test.go:112: K=10 I=1 predicted=760.50 measured=760.10 B/s deviation=-0.05%
+=== RUN   TestEgressD7ControlPlaneFormula/keys20_instances1
+    egress_formula_test.go:112: K=20 I=1 predicted=1143.00 measured=1142.50 B/s deviation=-0.04%
+=== RUN   TestEgressD7ControlPlaneFormula/keys1000_instances50
+    egress_formula_test.go:112: K=1000 I=50 predicted=251.50 measured=251.30 B/s deviation=-0.08%
+=== RUN   TestEgressD7ControlPlaneFormula/keys10000_instances500
+    egress_formula_test.go:112: K=10000 I=500 predicted=251.50 measured=251.70 B/s deviation=0.08%
+--- PASS: TestEgressD7ControlPlaneFormula (6.90s)
+    --- PASS: TestEgressD7ControlPlaneFormula/keys0_instances1 (0.04s)
+    --- PASS: TestEgressD7ControlPlaneFormula/keys10_instances1 (0.06s)
+    --- PASS: TestEgressD7ControlPlaneFormula/keys20_instances1 (0.07s)
+    --- PASS: TestEgressD7ControlPlaneFormula/keys1000_instances50 (0.56s)
+    --- PASS: TestEgressD7ControlPlaneFormula/keys10000_instances500 (6.17s)
+PASS
+ok  	github.com/outpostos/OutpostNet/internal/agent	9.226s

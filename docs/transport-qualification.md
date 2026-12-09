@@ -122,3 +122,41 @@ these extracted diagnostic builds; it is excluded from the 2,000-attempt batch
 and from product source. Traced timing is reported separately and cannot replace
 the original unprofiled distribution. Retain all traces in the Actions artifacts
 and their hashes/stage timelines in the report.
+
+
+## NET-111 resident-session qualification
+
+`qualification=startup-resident` runs the same twenty-shard, 100-pair hosted
+experiment against pinned legacy main and the exact dispatched revision. Both
+sources use Go 1.25.0 race binaries in fresh processes with the same offered
+payloads and original 500 ms first-P0 assertion. The resident revision contains
+the first-response-only switch directly; the legacy source receives the retained
+patch. Each source contributes 2,000 first P0 samples, with every original failure
+retained and no retries or exclusions. This fixture always uses agent/QUIC.
+Both full-suite selectors are qualified separately by `agent-ten` (twenty jobs).
+Native per-peer setup/recovery samples are logged before load starts. The local
+socket dispatch test independently uses fresh sockets and six concurrent 768 KiB
+pages, requiring nearest-rank p99 ≤5 ms. `TestResidentLifecycleAndReverseCalls`
+measures restoration with a 6 Mbit/s byte link and requires readiness within two
+seconds; it verifies background setup before the first business call, reverse
+calls without new dials, membership loss, queued requests and native reconnect
+metrics. The physical socket remains real; serialization rate is simulated.
+
+
+NET-111's 5 ms local-dispatch gate uses fixed concurrent page load. `make test`
+runs packages sequentially (`-p 1`) so other packages' bulk/stress fixtures do
+not add an unspecified second workload to that measurement. All tests, the
+within-fixture concurrency, offered bytes, deadlines and twenty hosted jobs
+remain in place. This aligns the local Makefile with the existing hosted CI command; no failed job
+is rerun or filtered to obtain qualification.
+
+
+`qualification=startup-recovery` is a separate fixed batch: twenty hosted jobs,
+one hundred fresh race-test processes each. The real-agent membership recovery
+fixture limits every UDP datagram in both directions to 6 Mbit/s, charging
+IPv4/UDP headers as well as payload. It includes outer QUIC and inner TLS setup,
+retransmissions, keepalives, and the queued first P0. All 2,000 attempts, results
+and native setup/recovery records are retained; readiness is stamped before the
+queued P0 is released. Both first P0 and queued P0 retain their 500 ms gates,
+and recovery retains its two-second gate. This adds physical-link qualification
+to the earlier unshaped recovery distribution without replacing any sample.

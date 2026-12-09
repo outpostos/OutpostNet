@@ -12,18 +12,54 @@ An inner mutual TLS session runs from the source agent to the final destination
 agent inside that tunnel stream. It uses the same offline group identity verifier
 as the outer tunnel (ADR-0008). The final certificate must match the requested
 node ID; the receiving agent supplies the original certificate source to the host.
-A relay forwards opaque bytes and cannot turn its own node identity into the
-original sender's identity. This adds a TLS handshake per exchange and does not
-pool sessions in this first implementation.
+A relay forwards opaque bytes and cannot substitute its own identity for the
+original sender. ADR-0010 D10 now keeps one bidirectional authenticated resident
+session per known reachable peer. The smaller node ID establishes it from
+membership/configured routes and link state. Static tunnels also supply their
+authenticated peer identity, including unnamed tunnels; that exact static path
+is used when no explicit node-to-region route exists. Requests never initiate a dial.
+The session multiplexes independent calls and service streams, with keepalives
+and background reconnection. Reverse calls reuse the same authenticated session.
+A live authenticated inbound routed session also establishes reachability for a
+source that is not an outer QUIC peer. Explicit unreachable state closes it.
 
-Messages have a length-prefixed JSON frame, capped at 4 MiB including base64
-encoding. State/delivery retain their own default 1 MiB request/response limits
-inside this framing, with their existing paging. Frames exceeding the outer cap
-fail explicitly; larger host limits do not override it. Calls use a fresh
-connection, context cancellation and a 30-second exchange bound (the existing
-state/delivery client additionally defaults to ten seconds). Streams retain the
-caller's context for their lifetime. Stream setup success only establishes a
-channel; it is never a delivery or replication acknowledgement.
+P0/P1 have no first-message budget exemption. Calls submitted before readiness
+wait under their existing deadline; hosts still own durable retry/outbox state.
+Only logical streams are opened on the request path. No ambiguous request is
+replayed by the resident transport. Cancelling one call closes its stream and
+cancels the remote host callback without closing other calls.
+
+Frames contain an eight-byte prefix, bounded JSON metadata (at most 16 KiB) and
+raw payload bytes. The former 4 MiB base64-inclusive limit remains enforced.
+Readers accept legacy JSON frames. Raw payload copies are bounded to 16 KiB,
+and the accept loop yields after dispatch, so large pages do not monopolize
+local dispatch. Host/agent sockets are fresh per call; the dispatch regression
+never warms or pools those sockets. The agent's forwarding socket borrows
+bounded payload buffers until its synchronous transport call and response finish.
+Its free-buffer cache is capped at 8 MiB. Generic host callbacks and returned
+response slices retain owned payloads. The fixed regression also bounds transient
+allocation to 16 MiB, preventing whole-page allocation churn from reappearing.
+Dispatch samples use the caller's monotonic clock.
+
+Resident sessions use pinned yamux multiplexing inside mutual TLS. A five-byte
+class/length header accompanies each bounded ciphertext record on the reserved
+route (`ONR1` preamble). Relays apply their existing per-class scheduler and P0
+admission to these records; they do not decrypt them. Endpoint application bytes
+are scheduled once before multiplexing. Session control and cryptographic
+overhead require physical-link allowance, as QUIC/TLS maintenance already does.
+All agents, relays and host callback libraries on a resident path must upgrade
+together; there is no
+fallback to unauthenticated or per-call transport. Legacy JSON writers can
+be read, but raw-frame writers require updated readers. This is a coordinated
+alpha transport upgrade; do not deploy just the agent against old callbacks. The standalone
+`NewTunnelTransport` compatibility constructor retains per-exchange TLS.
+
+Connection attempts have a two-second deadline. Native connection setup and
+link-to-ready durations, completed reconnect counts, readiness and failures
+are exposed to Range. The setup/recovery histograms on `/metrics` retain all
+completed connections; see [NET-111 evidence](test-report-net111.md). The D10
+bound is link recovery to readiness ≤2 seconds at 6 Mbit/s. A missed bound or
+failed attempt is evidence of failure, not a budget exemption.
 
 ## Agent configuration
 

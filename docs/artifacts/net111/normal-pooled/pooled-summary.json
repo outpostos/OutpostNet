@@ -1,0 +1,1389 @@
+{
+  "batch": "pooled",
+  "run": {
+    "databaseId": 48197190675,
+    "url": "https://github.com/outpostos/OutpostNet/actions/runs/48197190675",
+    "headSha": "d725ea07c80dfb142e8160ff3c189a37bf458380",
+    "conclusion": "success",
+    "attempt": 1
+  },
+  "percentile_method": "nearest rank ceil(p*n); every logged sample; P1 probes are small requests",
+  "jobs": {
+    "agent-01": {
+      "sample_count": 494,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 38.694121,
+      "P1_max_ms": 505.259248,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.3130672587899285,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.3155195042069654
+      },
+      "min_share_percent": 31.306725878992854,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          3,
+          3,
+          4,
+          4
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "tests_jsonl_sha256": "932a06dbe128cd8275be02b2519c94ef9fab507f804ec0ea0426a3442d0a1827",
+      "samples_file": "pooled-agent-01.samples.jsonl.gz",
+      "samples_gzip_sha256": "a7ab133cddb064340bba8649d68718813a0301202f0e5001bf1a2e70e9d9550a",
+      "sanitized_log_file": "pooled-agent-01.tests.jsonl.gz",
+      "sanitized_log_sha256": "e4d3b57c1e87176de2146af3d76ec0d39c2eca1309541552e5ea14ae9fc89b50",
+      "dispatch": {
+        "n": 100,
+        "p50_ms": 0.199017,
+        "p99_ms": 3.089769,
+        "max_ms": 3.3877,
+        "allocated_bytes": 7616216,
+        "gc_cycles": 2
+      },
+      "distribution": {
+        "P0": {
+          "n": 334,
+          "p50_ms": 18.748493,
+          "p99_ms": 27.93604,
+          "max_ms": 38.694121
+        },
+        "P1": {
+          "n": 160,
+          "p50_ms": 296.789259,
+          "p99_ms": 474.644063,
+          "max_ms": 505.259248
+        }
+      },
+      "job": {
+        "databaseId": 147939944678,
+        "name": "Build & Test (linux, amd64, agent, attempt 1)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48197190675/job/147939944678"
+      },
+      "outliers": []
+    },
+    "agent-02": {
+      "sample_count": 494,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 28.220375,
+      "P1_max_ms": 503.915354,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.31070180346518955,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.310122088247565
+      },
+      "min_share_percent": 31.0122088247565,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          3,
+          3,
+          4,
+          4
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "tests_jsonl_sha256": "60d1b4e67af454fd2dd9ac82951f83fc6ca4ca41e922de8a2681351ada6a37a0",
+      "samples_file": "pooled-agent-02.samples.jsonl.gz",
+      "samples_gzip_sha256": "ec8ffb3009b4fd99a85b6f7c4c3990eebf62750bd0b4b906b91fc004395a9967",
+      "sanitized_log_file": "pooled-agent-02.tests.jsonl.gz",
+      "sanitized_log_sha256": "2037a9d1401d059db53ba261b8c27eca1b81d58b882ba4c016d2a868a56f489b",
+      "dispatch": {
+        "n": 100,
+        "p50_ms": 0.292811,
+        "p99_ms": 3.028943,
+        "max_ms": 3.218429,
+        "allocated_bytes": 7623712,
+        "gc_cycles": 1
+      },
+      "distribution": {
+        "P0": {
+          "n": 334,
+          "p50_ms": 18.055572,
+          "p99_ms": 27.33191,
+          "max_ms": 28.220375
+        },
+        "P1": {
+          "n": 160,
+          "p50_ms": 293.588947,
+          "p99_ms": 495.965756,
+          "max_ms": 503.915354
+        }
+      },
+      "job": {
+        "databaseId": 147939944403,
+        "name": "Build & Test (linux, amd64, agent, attempt 2)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48197190675/job/147939944403"
+      },
+      "outliers": []
+    },
+    "agent-03": {
+      "sample_count": 494,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 28.097776,
+      "P1_max_ms": 479.430528,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.3101119046429004,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.3101290345623825
+      },
+      "min_share_percent": 31.01119046429004,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          3,
+          3,
+          4,
+          4
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "tests_jsonl_sha256": "20b7e7578ed057f1479d9bfe4c88b70c7f74c8c1494a712160a65cf3ec0eb0a5",
+      "samples_file": "pooled-agent-03.samples.jsonl.gz",
+      "samples_gzip_sha256": "ba3a1fcaaed3ab6b7ea58505e6c444af0858496b39f3eac156c0ad516ea33e36",
+      "sanitized_log_file": "pooled-agent-03.tests.jsonl.gz",
+      "sanitized_log_sha256": "0425c0e40c7eeb8f1ba83341869b671e0b6e4d5c01b6557aed54a299a5e14252",
+      "dispatch": {
+        "n": 100,
+        "p50_ms": 0.27145600000000003,
+        "p99_ms": 4.175072,
+        "max_ms": 4.668055,
+        "allocated_bytes": 7614048,
+        "gc_cycles": 1
+      },
+      "distribution": {
+        "P0": {
+          "n": 334,
+          "p50_ms": 20.649448,
+          "p99_ms": 27.565353,
+          "max_ms": 28.097776
+        },
+        "P1": {
+          "n": 160,
+          "p50_ms": 306.72514,
+          "p99_ms": 469.897959,
+          "max_ms": 479.430528
+        }
+      },
+      "job": {
+        "databaseId": 147939944658,
+        "name": "Build & Test (linux, amd64, agent, attempt 3)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48197190675/job/147939944658"
+      },
+      "outliers": []
+    },
+    "agent-04": {
+      "sample_count": 497,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 27.929272,
+      "P1_max_ms": 466.683966,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.3165417624780801,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.3163272480876372
+      },
+      "min_share_percent": 31.63272480876372,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          3,
+          3,
+          4,
+          4
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "tests_jsonl_sha256": "0a5346d91ec1b088941b13988956c83d67a3b6da2512edbc73a44cf787d732f4",
+      "samples_file": "pooled-agent-04.samples.jsonl.gz",
+      "samples_gzip_sha256": "667e040a88fe07d2bf1eb4a47bc8adb89597f302e87743632e5bc74a82c69b85",
+      "sanitized_log_file": "pooled-agent-04.tests.jsonl.gz",
+      "sanitized_log_sha256": "ae7a37f723a3602a5a653a276808a3d5b1c31194e9b373a97139a3674dbc005d",
+      "dispatch": {
+        "n": 100,
+        "p50_ms": 0.20608,
+        "p99_ms": 3.173254,
+        "max_ms": 3.548669,
+        "allocated_bytes": 8413032,
+        "gc_cycles": 1
+      },
+      "distribution": {
+        "P0": {
+          "n": 337,
+          "p50_ms": 16.186317,
+          "p99_ms": 26.936541,
+          "max_ms": 27.929272
+        },
+        "P1": {
+          "n": 160,
+          "p50_ms": 294.063537,
+          "p99_ms": 461.053565,
+          "max_ms": 466.683966
+        }
+      },
+      "job": {
+        "databaseId": 147939944564,
+        "name": "Build & Test (linux, amd64, agent, attempt 4)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48197190675/job/147939944564"
+      },
+      "outliers": []
+    },
+    "agent-05": {
+      "sample_count": 497,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 29.826585,
+      "P1_max_ms": 497.363615,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.31622265819227524,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.3168536873533755
+      },
+      "min_share_percent": 31.622265819227525,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          3,
+          3,
+          4,
+          4
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "tests_jsonl_sha256": "3ca2c8282bdc8811e7a2bf99f688f11058a874754bf5dc73368e003e70757551",
+      "samples_file": "pooled-agent-05.samples.jsonl.gz",
+      "samples_gzip_sha256": "93d8c31cd77a824fa3123a71f65f394187e236a3b70973e846c8d94b8c7876ac",
+      "sanitized_log_file": "pooled-agent-05.tests.jsonl.gz",
+      "sanitized_log_sha256": "7abd7d89d9cc412a3984e8a3580828f96a74810ce47e405e14fe436799df0c97",
+      "dispatch": {
+        "n": 100,
+        "p50_ms": 0.23636000000000001,
+        "p99_ms": 1.491764,
+        "max_ms": 3.662391,
+        "allocated_bytes": 8406552,
+        "gc_cycles": 1
+      },
+      "distribution": {
+        "P0": {
+          "n": 337,
+          "p50_ms": 16.529234,
+          "p99_ms": 27.159581,
+          "max_ms": 29.826585
+        },
+        "P1": {
+          "n": 160,
+          "p50_ms": 297.191712,
+          "p99_ms": 484.311298,
+          "max_ms": 497.363615
+        }
+      },
+      "job": {
+        "databaseId": 147939944615,
+        "name": "Build & Test (linux, amd64, agent, attempt 5)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48197190675/job/147939944615"
+      },
+      "outliers": []
+    },
+    "agent-06": {
+      "sample_count": 495,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 28.267734,
+      "P1_max_ms": 482.799631,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.30889928667496275,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.3101161083121249
+      },
+      "min_share_percent": 30.889928667496275,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          3,
+          3,
+          4,
+          4
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "tests_jsonl_sha256": "bebe008f88bb84f98db64f12e5dbaa3ff678e73623f674e558b8c989a3c53016",
+      "samples_file": "pooled-agent-06.samples.jsonl.gz",
+      "samples_gzip_sha256": "6ce5f4ccd5bf7e2c6ba94307d53975733cc6abda47704b859b7818d119652d84",
+      "sanitized_log_file": "pooled-agent-06.tests.jsonl.gz",
+      "sanitized_log_sha256": "978b0b1ae4aae36047b9f071f6493fa378284409cfefca1ebb21a2fe2621973e",
+      "dispatch": {
+        "n": 100,
+        "p50_ms": 0.39893900000000004,
+        "p99_ms": 3.985023,
+        "max_ms": 4.26983,
+        "allocated_bytes": 7611552,
+        "gc_cycles": 1
+      },
+      "distribution": {
+        "P0": {
+          "n": 335,
+          "p50_ms": 18.051929,
+          "p99_ms": 27.111581,
+          "max_ms": 28.267734
+        },
+        "P1": {
+          "n": 160,
+          "p50_ms": 298.159823,
+          "p99_ms": 475.443175,
+          "max_ms": 482.799631
+        }
+      },
+      "job": {
+        "databaseId": 147939944543,
+        "name": "Build & Test (linux, amd64, agent, attempt 6)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48197190675/job/147939944543"
+      },
+      "outliers": []
+    },
+    "agent-07": {
+      "sample_count": 496,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 28.196295,
+      "P1_max_ms": 482.046704,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.31675053218180393,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.3189483351317821
+      },
+      "min_share_percent": 31.675053218180395,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          3,
+          3,
+          4,
+          4
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "tests_jsonl_sha256": "efed893a70da0f70ebcfbe67f2c8d6efff9f586b20c636efeede528e7f2dee1d",
+      "samples_file": "pooled-agent-07.samples.jsonl.gz",
+      "samples_gzip_sha256": "fe5c5217b4e5a200eb6a35c3eb2e7cbd08b43d7002b96d5d54ee3424128b793b",
+      "sanitized_log_file": "pooled-agent-07.tests.jsonl.gz",
+      "sanitized_log_sha256": "ce6fd65945faa4549b1cba47fd8e2613df1545cf2233fbe4c8a603336eaed163",
+      "dispatch": {
+        "n": 100,
+        "p50_ms": 0.202889,
+        "p99_ms": 3.237071,
+        "max_ms": 3.248257,
+        "allocated_bytes": 8426664,
+        "gc_cycles": 1
+      },
+      "distribution": {
+        "P0": {
+          "n": 336,
+          "p50_ms": 16.523539,
+          "p99_ms": 27.34592,
+          "max_ms": 28.196295
+        },
+        "P1": {
+          "n": 160,
+          "p50_ms": 293.347406,
+          "p99_ms": 464.727773,
+          "max_ms": 482.046704
+        }
+      },
+      "job": {
+        "databaseId": 147939944763,
+        "name": "Build & Test (linux, amd64, agent, attempt 7)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48197190675/job/147939944763"
+      },
+      "outliers": []
+    },
+    "agent-08": {
+      "sample_count": 494,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 27.874582,
+      "P1_max_ms": 477.763486,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.30878216176381973,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.3103621423491087
+      },
+      "min_share_percent": 30.878216176381972,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          3,
+          3,
+          4,
+          4
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "tests_jsonl_sha256": "b82851e1d6ffe741016ecb0073ac7f5b83490b788864a1a7a2dc95996ccf2a15",
+      "samples_file": "pooled-agent-08.samples.jsonl.gz",
+      "samples_gzip_sha256": "186064497176f24d9fb55bfb7b1749dbe50879e308bd32ce4f108e739f1be302",
+      "sanitized_log_file": "pooled-agent-08.tests.jsonl.gz",
+      "sanitized_log_sha256": "03eb576638ae4af7762c3f00d91c76544ef8967d2d498e8274d2ccd8bc49b2d6",
+      "dispatch": {
+        "n": 100,
+        "p50_ms": 0.349711,
+        "p99_ms": 4.323639,
+        "max_ms": 4.871819,
+        "allocated_bytes": 7618120,
+        "gc_cycles": 2
+      },
+      "distribution": {
+        "P0": {
+          "n": 334,
+          "p50_ms": 18.690635,
+          "p99_ms": 27.330964,
+          "max_ms": 27.874582
+        },
+        "P1": {
+          "n": 160,
+          "p50_ms": 302.078916,
+          "p99_ms": 445.692534,
+          "max_ms": 477.763486
+        }
+      },
+      "job": {
+        "databaseId": 147939944764,
+        "name": "Build & Test (linux, amd64, agent, attempt 8)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48197190675/job/147939944764"
+      },
+      "outliers": []
+    },
+    "agent-09": {
+      "sample_count": 493,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 27.752554,
+      "P1_max_ms": 504.512517,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.30994289684001236,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.3124836051286229
+      },
+      "min_share_percent": 30.994289684001235,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          3,
+          3,
+          4,
+          4
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "tests_jsonl_sha256": "beb748fac0e47a3382e663b3e71cbc09deff08cfb7cef8f9aabb85616a8b74ee",
+      "samples_file": "pooled-agent-09.samples.jsonl.gz",
+      "samples_gzip_sha256": "c6dad635a5eb8cc825830c8232e187256481361523281a26b3532a2587115ccf",
+      "sanitized_log_file": "pooled-agent-09.tests.jsonl.gz",
+      "sanitized_log_sha256": "6fe62747c4e6f304677b3bd9f9fd4858427ad4e293247ca11e591a5665c2549c",
+      "dispatch": {
+        "n": 100,
+        "p50_ms": 0.352078,
+        "p99_ms": 4.404825,
+        "max_ms": 4.957444,
+        "allocated_bytes": 8429224,
+        "gc_cycles": 1
+      },
+      "distribution": {
+        "P0": {
+          "n": 333,
+          "p50_ms": 20.487248,
+          "p99_ms": 27.350655,
+          "max_ms": 27.752554
+        },
+        "P1": {
+          "n": 160,
+          "p50_ms": 299.646431,
+          "p99_ms": 494.780439,
+          "max_ms": 504.512517
+        }
+      },
+      "job": {
+        "databaseId": 147939944592,
+        "name": "Build & Test (linux, amd64, agent, attempt 9)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48197190675/job/147939944592"
+      },
+      "outliers": []
+    },
+    "agent-10": {
+      "sample_count": 494,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 27.385228,
+      "P1_max_ms": 508.169714,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.3091833404732348,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.31017889322026326
+      },
+      "min_share_percent": 30.91833404732348,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          3,
+          3,
+          4,
+          4
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "tests_jsonl_sha256": "77c247c2ec86d1132a41ab9f2ccb3a15adf3d4ae9152983c067e40ac07d7af26",
+      "samples_file": "pooled-agent-10.samples.jsonl.gz",
+      "samples_gzip_sha256": "69d702c48187581d9918ef9056840984a0fff2df3ba3ef48b3d7902eb36ba54a",
+      "sanitized_log_file": "pooled-agent-10.tests.jsonl.gz",
+      "sanitized_log_sha256": "d12140e0ff57ba636dd263055e2cc0414b81142f37bfe68a5dfc74dd1723786b",
+      "dispatch": {
+        "n": 100,
+        "p50_ms": 0.371087,
+        "p99_ms": 4.428322,
+        "max_ms": 4.437523,
+        "allocated_bytes": 8395288,
+        "gc_cycles": 1
+      },
+      "distribution": {
+        "P0": {
+          "n": 334,
+          "p50_ms": 18.027204,
+          "p99_ms": 27.200458,
+          "max_ms": 27.385228
+        },
+        "P1": {
+          "n": 160,
+          "p50_ms": 302.604171,
+          "p99_ms": 507.920872,
+          "max_ms": 508.169714
+        }
+      },
+      "job": {
+        "databaseId": 147939944582,
+        "name": "Build & Test (linux, amd64, agent, attempt 10)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48197190675/job/147939944582"
+      },
+      "outliers": []
+    },
+    "http-01": {
+      "sample_count": 496,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 36.453264,
+      "P1_max_ms": 493.477682,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.3158158177067161,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.3178579694511256
+      },
+      "min_share_percent": 31.581581770671608,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          3,
+          3,
+          4,
+          4
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "tests_jsonl_sha256": "1b1c933145e3e54e130e9860e25ba24c728825e8f92d163df7a2713aded963ce",
+      "samples_file": "pooled-http-01.samples.jsonl.gz",
+      "samples_gzip_sha256": "bd161f9e3770a8ad2dd692d96d4e330ec760f12ad0c8201d845479780839faef",
+      "sanitized_log_file": "pooled-http-01.tests.jsonl.gz",
+      "sanitized_log_sha256": "c4fb8362bd2691fdd0b5bf92489aa5468475d0aae7f99477b6a97bfc0ec7d889",
+      "dispatch": {
+        "n": 100,
+        "p50_ms": 0.202539,
+        "p99_ms": 3.214766,
+        "max_ms": 3.303216,
+        "allocated_bytes": 8392984,
+        "gc_cycles": 1
+      },
+      "distribution": {
+        "P0": {
+          "n": 336,
+          "p50_ms": 16.395066,
+          "p99_ms": 27.237419,
+          "max_ms": 36.453264
+        },
+        "P1": {
+          "n": 160,
+          "p50_ms": 295.430243,
+          "p99_ms": 465.991198,
+          "max_ms": 493.477682
+        }
+      },
+      "job": {
+        "databaseId": 147939944692,
+        "name": "Build & Test (linux, amd64, http, attempt 1)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48197190675/job/147939944692"
+      },
+      "outliers": []
+    },
+    "http-02": {
+      "sample_count": 495,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 27.818188,
+      "P1_max_ms": 474.590844,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.3095547546684463,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.30909349105235434
+      },
+      "min_share_percent": 30.909349105235435,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          3,
+          3,
+          4,
+          4
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "tests_jsonl_sha256": "704959ba31d25ed6d3daacbf7efdc547eb811c115fcfb95b92f4b10ebc36a7f1",
+      "samples_file": "pooled-http-02.samples.jsonl.gz",
+      "samples_gzip_sha256": "7761f248b826eb2f6a349fadf8d3be6201a9ebfc5ede4d91a5559a0c1c465bed",
+      "sanitized_log_file": "pooled-http-02.tests.jsonl.gz",
+      "sanitized_log_sha256": "8cc67927de99d5d27430ab9b719d24596d4201a71a35028e5b31d3f1e37fe00a",
+      "dispatch": {
+        "n": 100,
+        "p50_ms": 0.227798,
+        "p99_ms": 3.164743,
+        "max_ms": 3.451737,
+        "allocated_bytes": 7616664,
+        "gc_cycles": 2
+      },
+      "distribution": {
+        "P0": {
+          "n": 335,
+          "p50_ms": 16.941621,
+          "p99_ms": 26.978802,
+          "max_ms": 27.818188
+        },
+        "P1": {
+          "n": 160,
+          "p50_ms": 299.506955,
+          "p99_ms": 466.60864,
+          "max_ms": 474.590844
+        }
+      },
+      "job": {
+        "databaseId": 147939944571,
+        "name": "Build & Test (linux, amd64, http, attempt 2)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48197190675/job/147939944571"
+      },
+      "outliers": []
+    },
+    "http-03": {
+      "sample_count": 494,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 28.069287,
+      "P1_max_ms": 504.361994,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.31065725884477535,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.3116342556383452
+      },
+      "min_share_percent": 31.065725884477537,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          3,
+          3,
+          4,
+          4
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "tests_jsonl_sha256": "a3bbdbfe1d4aef8f2170303ece221ba76b3abe12bf405f55eab04476bb0e8acc",
+      "samples_file": "pooled-http-03.samples.jsonl.gz",
+      "samples_gzip_sha256": "27fbdfe14f0ed46f19f9d013a22462e8956da34e5544c2825019c73182d57a93",
+      "sanitized_log_file": "pooled-http-03.tests.jsonl.gz",
+      "sanitized_log_sha256": "7b1ebdb9801556b0cae2040ccaeb74476f4c76ae5a5eb9c5d830da2afe383a10",
+      "dispatch": {
+        "n": 100,
+        "p50_ms": 0.205807,
+        "p99_ms": 3.695657,
+        "max_ms": 3.697828,
+        "allocated_bytes": 8397696,
+        "gc_cycles": 2
+      },
+      "distribution": {
+        "P0": {
+          "n": 334,
+          "p50_ms": 18.437948,
+          "p99_ms": 27.85454,
+          "max_ms": 28.069287
+        },
+        "P1": {
+          "n": 160,
+          "p50_ms": 304.26705,
+          "p99_ms": 489.697295,
+          "max_ms": 504.361994
+        }
+      },
+      "job": {
+        "databaseId": 147939944663,
+        "name": "Build & Test (linux, amd64, http, attempt 3)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48197190675/job/147939944663"
+      },
+      "outliers": []
+    },
+    "http-04": {
+      "sample_count": 494,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 27.8554,
+      "P1_max_ms": 506.09808,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.31044896213635986,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.30937084220052424
+      },
+      "min_share_percent": 30.937084220052423,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          3,
+          3,
+          4,
+          4
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "tests_jsonl_sha256": "9c4984970f91ad637467be1cbfbdb116eba9122626e4f0f93e468832ad846237",
+      "samples_file": "pooled-http-04.samples.jsonl.gz",
+      "samples_gzip_sha256": "fe76a220a1965ca990e1a9f8a50e5f16791eb027fe63e464fb2ec88f3522af5d",
+      "sanitized_log_file": "pooled-http-04.tests.jsonl.gz",
+      "sanitized_log_sha256": "972d2a72fffd07f9861b8ae6bb8546e97fc3c90572f40e4991442511c814d828",
+      "dispatch": {
+        "n": 100,
+        "p50_ms": 0.27532100000000004,
+        "p99_ms": 3.249123,
+        "max_ms": 3.259088,
+        "allocated_bytes": 7622984,
+        "gc_cycles": 2
+      },
+      "distribution": {
+        "P0": {
+          "n": 334,
+          "p50_ms": 18.217981,
+          "p99_ms": 27.460475,
+          "max_ms": 27.8554
+        },
+        "P1": {
+          "n": 160,
+          "p50_ms": 299.996822,
+          "p99_ms": 491.145855,
+          "max_ms": 506.09808
+        }
+      },
+      "job": {
+        "databaseId": 147939944683,
+        "name": "Build & Test (linux, amd64, http, attempt 4)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48197190675/job/147939944683"
+      },
+      "outliers": []
+    },
+    "http-05": {
+      "sample_count": 498,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 28.008954,
+      "P1_max_ms": 511.391505,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.31005896051842674,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.3120299167559761
+      },
+      "min_share_percent": 31.005896051842676,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          3,
+          3,
+          4,
+          4
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "tests_jsonl_sha256": "1394c0bbfec4046ac301708f8171a242d827a31d9fc4698ebf93e33bf6d1f1eb",
+      "samples_file": "pooled-http-05.samples.jsonl.gz",
+      "samples_gzip_sha256": "29fc503f77da6a6e0956b74ac9e010ab8ffb2a78794f2df8672993d0695b1e90",
+      "sanitized_log_file": "pooled-http-05.tests.jsonl.gz",
+      "sanitized_log_sha256": "5f27f575cc132a3f6db0eae79014fb179ba86f2cea6d986ad57bb43bb5a18d0c",
+      "dispatch": {
+        "n": 100,
+        "p50_ms": 0.159577,
+        "p99_ms": 3.283776,
+        "max_ms": 3.349759,
+        "allocated_bytes": 8392264,
+        "gc_cycles": 1
+      },
+      "distribution": {
+        "P0": {
+          "n": 338,
+          "p50_ms": 14.720077,
+          "p99_ms": 27.295829,
+          "max_ms": 28.008954
+        },
+        "P1": {
+          "n": 160,
+          "p50_ms": 293.767727,
+          "p99_ms": 477.0614,
+          "max_ms": 511.391505
+        }
+      },
+      "job": {
+        "databaseId": 147939944515,
+        "name": "Build & Test (linux, amd64, http, attempt 5)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48197190675/job/147939944515"
+      },
+      "outliers": []
+    },
+    "http-06": {
+      "sample_count": 494,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 27.976583,
+      "P1_max_ms": 494.932924,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.30909804985282074,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.31007793648923754
+      },
+      "min_share_percent": 30.909804985282076,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          3,
+          3,
+          4,
+          4
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "tests_jsonl_sha256": "7163517275e7f9c22d55261b88ada8852a3f627125278d9e8c78d1f2def151f1",
+      "samples_file": "pooled-http-06.samples.jsonl.gz",
+      "samples_gzip_sha256": "a3c1fafc96b99287b2aabeb74122b92e9efc36b80634cbe4555b774896de32e3",
+      "sanitized_log_file": "pooled-http-06.tests.jsonl.gz",
+      "sanitized_log_sha256": "4df246d23cc45fafef9b59d23bd8c8b6ed7e0fee4dc8497c710cb9161672a7d2",
+      "dispatch": {
+        "n": 100,
+        "p50_ms": 0.204593,
+        "p99_ms": 2.861543,
+        "max_ms": 3.369664,
+        "allocated_bytes": 8383608,
+        "gc_cycles": 1
+      },
+      "distribution": {
+        "P0": {
+          "n": 334,
+          "p50_ms": 18.24283,
+          "p99_ms": 27.745686,
+          "max_ms": 27.976583
+        },
+        "P1": {
+          "n": 160,
+          "p50_ms": 300.009567,
+          "p99_ms": 465.479803,
+          "max_ms": 494.932924
+        }
+      },
+      "job": {
+        "databaseId": 147939944535,
+        "name": "Build & Test (linux, amd64, http, attempt 6)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48197190675/job/147939944535"
+      },
+      "outliers": []
+    },
+    "http-07": {
+      "sample_count": 497,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 27.679601,
+      "P1_max_ms": 511.564897,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.31453490971372466,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.31676236064146085
+      },
+      "min_share_percent": 31.453490971372467,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          3,
+          3,
+          4,
+          4
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "tests_jsonl_sha256": "905a187d11ec90487fbbf9c2dabf280b36501eb377de7f36d1b2b0b2e2bff268",
+      "samples_file": "pooled-http-07.samples.jsonl.gz",
+      "samples_gzip_sha256": "cfa7769137a07ce37520d96b44ce29387d7e70a2e1764755d8ddca5158d1c68e",
+      "sanitized_log_file": "pooled-http-07.tests.jsonl.gz",
+      "sanitized_log_sha256": "969412e5679fb193d57de84e814da0875c2355f5f412cbd924db88e1027077cf",
+      "dispatch": {
+        "n": 100,
+        "p50_ms": 0.19179,
+        "p99_ms": 3.642027,
+        "max_ms": 3.803192,
+        "allocated_bytes": 7610944,
+        "gc_cycles": 1
+      },
+      "distribution": {
+        "P0": {
+          "n": 337,
+          "p50_ms": 15.556609,
+          "p99_ms": 26.592686,
+          "max_ms": 27.679601
+        },
+        "P1": {
+          "n": 160,
+          "p50_ms": 293.772614,
+          "p99_ms": 479.569756,
+          "max_ms": 511.564897
+        }
+      },
+      "job": {
+        "databaseId": 147939944645,
+        "name": "Build & Test (linux, amd64, http, attempt 7)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48197190675/job/147939944645"
+      },
+      "outliers": []
+    },
+    "http-08": {
+      "sample_count": 498,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 27.881958,
+      "P1_max_ms": 500.047468,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.31215957714850967,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.31203195419144036
+      },
+      "min_share_percent": 31.203195419144038,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          3,
+          3,
+          4,
+          4
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "tests_jsonl_sha256": "9338d041bdc073a4137a350b69737d17dc1a664aaa485cf5dc0a2c2464e3302c",
+      "samples_file": "pooled-http-08.samples.jsonl.gz",
+      "samples_gzip_sha256": "b3d670fe3f942ded4467d7ffad88d0da066dd2e35c4720034b16bf68d7321a02",
+      "sanitized_log_file": "pooled-http-08.tests.jsonl.gz",
+      "sanitized_log_sha256": "d41c6c0986b1ab6800456a6d34d2d969a4cff24093b99d122540ed6be7f6edee",
+      "dispatch": {
+        "n": 100,
+        "p50_ms": 0.142432,
+        "p99_ms": 2.573108,
+        "max_ms": 3.244519,
+        "allocated_bytes": 7622200,
+        "gc_cycles": 2
+      },
+      "distribution": {
+        "P0": {
+          "n": 338,
+          "p50_ms": 15.638973,
+          "p99_ms": 26.758965,
+          "max_ms": 27.881958
+        },
+        "P1": {
+          "n": 160,
+          "p50_ms": 297.276742,
+          "p99_ms": 497.914508,
+          "max_ms": 500.047468
+        }
+      },
+      "job": {
+        "databaseId": 147939944506,
+        "name": "Build & Test (linux, amd64, http, attempt 8)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48197190675/job/147939944506"
+      },
+      "outliers": []
+    },
+    "http-09": {
+      "sample_count": 494,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 38.101089,
+      "P1_max_ms": 492.489499,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.30999950066245613,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.3107374856021029
+      },
+      "min_share_percent": 30.999950066245614,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          3,
+          3,
+          4,
+          4
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "tests_jsonl_sha256": "64831258865174775a0fbaacd19bab458373a3cc17b6693a27c2afb8c2d427f4",
+      "samples_file": "pooled-http-09.samples.jsonl.gz",
+      "samples_gzip_sha256": "ad0b3c9e033f799190789ba1ff1b49fbc93d902186de84519306b4e679103137",
+      "sanitized_log_file": "pooled-http-09.tests.jsonl.gz",
+      "sanitized_log_sha256": "4f8848e12e4c8462a48d594fb42056cdcd4fe7d52fa66a7f52505105f2cbf49b",
+      "dispatch": {
+        "n": 100,
+        "p50_ms": 0.240907,
+        "p99_ms": 3.369705,
+        "max_ms": 4.181472,
+        "allocated_bytes": 8405784,
+        "gc_cycles": 1
+      },
+      "distribution": {
+        "P0": {
+          "n": 334,
+          "p50_ms": 18.195497,
+          "p99_ms": 27.320228,
+          "max_ms": 38.101089
+        },
+        "P1": {
+          "n": 160,
+          "p50_ms": 296.109673,
+          "p99_ms": 472.67634,
+          "max_ms": 492.489499
+        }
+      },
+      "job": {
+        "databaseId": 147939944575,
+        "name": "Build & Test (linux, amd64, http, attempt 9)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48197190675/job/147939944575"
+      },
+      "outliers": []
+    },
+    "http-10": {
+      "sample_count": 495,
+      "failures": [],
+      "passed_packages": 26,
+      "latency_violations": [],
+      "P0_max_ms": 30.35316,
+      "P1_max_ms": 505.776034,
+      "shares": {
+        "TestPeerBackloggedPagesAtRangeCapacity": 0.30999246141664333,
+        "TestPeerBackloggedPagesWithSamePeerExchanges": 0.3104602292693809
+      },
+      "min_share_percent": 30.999246141664333,
+      "completions": {
+        "TestPeerBackloggedPagesAtRangeCapacity": [
+          3,
+          3,
+          4,
+          4
+        ],
+        "TestPeerBackloggedPagesWithSamePeerExchanges": [
+          3,
+          3,
+          3,
+          3
+        ],
+        "TestEgressBackloggedLargePages": [
+          1,
+          1,
+          2,
+          2
+        ]
+      },
+      "tests_jsonl_sha256": "aa5287dfdd16560f79dd9ebba4d6ba9697d62fb5a3cdac0a72a910d54ad251da",
+      "samples_file": "pooled-http-10.samples.jsonl.gz",
+      "samples_gzip_sha256": "0e098b742da604e57c871591a9f41fa235bf3e937f6414b5cb99c2887c7a6505",
+      "sanitized_log_file": "pooled-http-10.tests.jsonl.gz",
+      "sanitized_log_sha256": "4cda5b48404651cf1584d5f98e3a816319f1eae3e70d5a33f4f41b878affc30b",
+      "dispatch": {
+        "n": 100,
+        "p50_ms": 0.34872800000000004,
+        "p99_ms": 4.225219,
+        "max_ms": 4.840227,
+        "allocated_bytes": 7624768,
+        "gc_cycles": 1
+      },
+      "distribution": {
+        "P0": {
+          "n": 335,
+          "p50_ms": 17.111859,
+          "p99_ms": 27.555766,
+          "max_ms": 30.35316
+        },
+        "P1": {
+          "n": 160,
+          "p50_ms": 303.615511,
+          "p99_ms": 489.981431,
+          "max_ms": 505.776034
+        }
+      },
+      "job": {
+        "databaseId": 147939944486,
+        "name": "Build & Test (linux, amd64, http, attempt 10)",
+        "conclusion": "success",
+        "url": "https://github.com/outpostos/OutpostNet/actions/runs/48197190675/job/147939944486"
+      },
+      "outliers": []
+    }
+  },
+  "distributions": {
+    "agent": {
+      "P0": {
+        "n": 3348,
+        "p50_ms": 17.487553,
+        "p99_ms": 27.474309,
+        "max_ms": 38.694121
+      },
+      "P1": {
+        "n": 1600,
+        "p50_ms": 298.291029,
+        "p99_ms": 475.443175,
+        "max_ms": 508.169714
+      }
+    },
+    "http": {
+      "P0": {
+        "n": 3355,
+        "p50_ms": 17.005237,
+        "p99_ms": 27.488871,
+        "max_ms": 38.101089
+      },
+      "P1": {
+        "n": 1600,
+        "p50_ms": 298.793502,
+        "p99_ms": 487.560412,
+        "max_ms": 511.564897
+      }
+    }
+  },
+  "outliers": [],
+  "all_jobs_pass": true,
+  "dispatch_p99_max_ms": 4.428322,
+  "dispatch_failures": 0,
+  "min_share_percent": 30.878216176381972,
+  "all_large_page_producers_complete": true
+}

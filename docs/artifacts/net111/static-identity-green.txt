@@ -1,0 +1,11 @@
+=== RUN   TestPeerRelayAgentKillPreservesStoreCursorAndDurableDelivery
+2026/12/08 16:43:30 WARN state gossip: peer sync failed peer=b operation=push err="POST http://node-62/state/v1/push: Post \"http://node-62/state/v1/push\": EOF" retryAt=2026-12-08T16:43:30.339-08:00
+2026/12/08 16:43:30 WARN state gossip: peer sync failed peer=b operation=push err="POST http://node-62/state/v1/push: Post \"http://node-62/state/v1/push\": EOF" retryAt=2026-12-08T16:43:30.723-08:00
+--- PASS: TestPeerRelayAgentKillPreservesStoreCursorAndDurableDelivery (1.09s)
+=== RUN   TestPeerResidentStaticIdentityBeforeBusiness
+--- PASS: TestPeerResidentStaticIdentityBeforeBusiness (0.07s)
+=== RUN   TestPeerResidentMembershipRecovery
+    resident_test.go:144: NET-111 recovery {"bytes_per_second":750000,"first_p0_ns":4999226,"initial_setup_ns":13236447,"link_recovery_to_ready_ns":55441929,"native_recovery_ns":12370488,"ready_to_response_ns":5040636,"reconnects":1,"setup_ns":12344254,"udp_ip_overhead_bytes":28}
+--- PASS: TestPeerResidentMembershipRecovery (0.22s)
+PASS
+ok  	github.com/outpostos/OutpostNet/internal/agent	3.131s

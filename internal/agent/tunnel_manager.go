@@ -33,6 +33,7 @@ type TunnelManager struct {
 	metrics *Metrics
 
 	egress          *peer.Scheduler
+	peerConnections *peer.ResidentTransport
 	egressCancel    context.CancelFunc
 	identity        *tlsutil.Identity
 	mu              sync.Mutex

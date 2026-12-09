@@ -1,0 +1,147 @@
+{
+  "implementation": "878d0b7e73d6d8ccb01b6f297f512506126d579d",
+  "go": "go1.25.0 darwin/amd64",
+  "qualification": false,
+  "http_command": "OUTPOSTNET_TEST_TRANSPORT=http go test -race -count=1 -p 1 -json ./...",
+  "http_status": "stopped after observed delivery timeout and dispatch gate failure; remaining packages not qualified",
+  "agent_log_status": "snapshot of prior still-running attempt, already failed crash-output parser",
+  "files": [
+    {
+      "name": "net111-agent-qualified.jsonl",
+      "raw_sha256": "f445c6c932a931b03a776e7ecd84d9b4a0da4818bae455e9994c27b015b50918",
+      "sanitized_sha256": "bdbccf146be47ffc6ef4100068774440e6b4a3441ec5353369f600776180b2fa",
+      "parts": [
+        {
+          "name": "net111-agent-qualified.jsonl.gz",
+          "bytes": 163846,
+          "sha256": "5362accce3c6a2055eba1452b85a903d7a281422547cc47a4fd2fb00348c3841"
+        }
+      ],
+      "failures": [
+        {
+          "Package": "github.com/outpostos/OutpostNet/pkg/delivery",
+          "Test": "TestProcessCrashBoundaries/ack",
+          "Elapsed": 0.05
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/pkg/delivery",
+          "Test": "TestProcessCrashBoundaries",
+          "Elapsed": 0.21
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/pkg/delivery",
+          "Elapsed": 592.04
+        }
+      ]
+    },
+    {
+      "name": "actionlint.log",
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sanitized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "parts": [
+        {
+          "name": "actionlint.log.gz",
+          "bytes": 20,
+          "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "name": "build.log",
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sanitized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "parts": [
+        {
+          "name": "build.log.gz",
+          "bytes": 20,
+          "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "name": "format.log",
+      "raw_sha256": "250a7ec1703d56405064bb20aef5f012e346eae4f0152f5a03f9edd6549edad6",
+      "sanitized_sha256": "250a7ec1703d56405064bb20aef5f012e346eae4f0152f5a03f9edd6549edad6",
+      "parts": [
+        {
+          "name": "format.log.gz",
+          "bytes": 49,
+          "sha256": "aa371d415163d905df9e3fe1c2ca41baf5933577152b90f9d2f1d8f91088bca4"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "name": "http.jsonl",
+      "raw_sha256": "760dc3c424499b0a3e66ada9ab6f3f5aa4b0f81313eee4f82bc06795f69cceef",
+      "sanitized_sha256": "d6f42f076a1e9aa6dfa01564878b695ecc460f834bf13ab8818a8b46ca114b86",
+      "parts": [
+        {
+          "name": "http.jsonl.gz",
+          "bytes": 155440,
+          "sha256": "9575fa7f2ec5a4a3468077ba493280c08e82eacc42a4ef5efac00626ae9d80eb"
+        }
+      ],
+      "failures": [
+        {
+          "Package": "github.com/outpostos/OutpostNet/pkg/delivery",
+          "Elapsed": 600.787
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/pkg/peer",
+          "Test": "TestLocalSocketDispatchUnderPageLoad",
+          "Elapsed": 3.02
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/pkg/peer",
+          "Elapsed": 17.112
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/pkg/state",
+          "Elapsed": 299.11
+        }
+      ]
+    },
+    {
+      "name": "linux-build.log",
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sanitized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "parts": [
+        {
+          "name": "linux-build.log.gz",
+          "bytes": 20,
+          "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "name": "python.log",
+      "raw_sha256": "a9b06fd9ba22dcb17e12f9332d93b2308f28e887ac7e044c0a76a15a3c5cea34",
+      "sanitized_sha256": "a9b06fd9ba22dcb17e12f9332d93b2308f28e887ac7e044c0a76a15a3c5cea34",
+      "parts": [
+        {
+          "name": "python.log.gz",
+          "bytes": 491,
+          "sha256": "f8dd898d9570fde87639bf12275b8137f6653ab63385f5fe922d01410d04dc78"
+        }
+      ],
+      "failures": []
+    },
+    {
+      "name": "vet.log",
+      "raw_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sanitized_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "parts": [
+        {
+          "name": "vet.log.gz",
+          "bytes": 20,
+          "sha256": "9ceffb7310338057cfe71a4ae1e2c98d2c485d81cdef906532a801f457a38d64"
+        }
+      ],
+      "failures": []
+    }
+  ]
+}

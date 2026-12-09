@@ -54,22 +54,22 @@ For a node with multiple peers, total outgoing rate is `Σb R(a→b)`.
 
 ## Codec byte terms
 
-For exact sizing let `b64(x)=4 ceil(x/3)`. An HTTP-compatible state body of
-`x` JSON bytes is base64 encoded inside `peer.httpMessage.Data`, then encoded
-again inside `peer.Request.Data`:
+For exact sizing let `b64(x)=4 ceil(x/3)`. The HTTP-compatible state body
+still uses `peer.httpMessage.Data` base64, but NET-111 carries that host envelope
+as raw bytes after bounded JSON metadata:
 
 ```text
-request bytes = 4 + outer_request_overhead(node,service,class)
-                 + b64(http_message_overhead(path) + b64(x))
-response bytes = 4 + outer_response_overhead
-                  + b64(http_result_overhead(status) + b64(y))
+request bytes = 8 + request_metadata(node,service,class)
+                  + http_message_overhead(path) + b64(x)
+response bytes = 8 + response_metadata
+                   + http_result_overhead(status) + b64(y)
 ```
 
-`x/y` include JSON envelope fields, encoded keys, HLCs, versions, hashes,
-optional fields and their punctuation. Use the actual configured names and
-sizes to obtain these overheads; escaping and numeric digit counts matter.
-For plain non-HTTP peer messages there is only the outer base64 layer.
-The four-byte frame prefix is included. Chunking adds no application framing.
+`x/y` include JSON envelope fields, keys, HLCs, versions, hashes and punctuation.
+The eight-byte prefix contains metadata and raw-payload lengths. Plain peer
+messages have no base64 layer. Metadata is bounded to 16 KiB; the former 4 MiB
+base64-inclusive limit remains enforced. Endpoint counters exclude resident
+multiplex/TLS record overhead; physical and relay budgets include it.
 
 With equal replicas and a request budget at least 2048 bytes:
 
@@ -106,22 +106,17 @@ are:
 
 ```text
 N = K + I + 3
-R(a→b) ≈ 300 + 51 N  B/s    when N <= 32
-R(a→b) ≈ 333.5       B/s    when N > 32 and roots are equal
+R(a→b) ≈ 225 + 38.25 N  B/s    when N <= 32
+R(a→b) ≈ 251.5         B/s    when N > 32 and roots are equal
 ```
 
 These are frozen sizing coefficients for this fixture, calibrated from serialized steady traces using the codec
 byte boundary above; production payloads use the general formula. The test checks
 the fixed predictions against actual writer counters (not counters reused as
-the prediction), with the required ±20% tolerance. Measured examples:
-
-| K | I | Predicted B/s | Measured B/s | Deviation |
-| ---: | ---: | ---: | ---: | ---: |
-| 0 | 1 | 504.0 | 503.6 | -0.08% |
-| 10 | 1 | 1014.0 | 1012.0 | -0.20% |
-| 20 | 1 | 1524.0 | 1521.6 | -0.16% |
-| 1000 | 50 | 333.5 | 333.2 | -0.09% |
-| 10000 | 500 | 333.5 | 333.6 | +0.03% |
+the prediction), with the required ±20% tolerance. NET-111 updates these codec coefficients because the redundant outer base64
+layer is gone; the ±20% check, configured capacities and offered payloads stay
+unchanged. The NET-111 report retains fresh measurements and the earlier formula
+mismatch. Previous base64-frame measurements remain in git history.
 
 ```sh
 go test -race -count=1 -v ./internal/agent -run '^TestEgressD7ControlPlaneFormula$'

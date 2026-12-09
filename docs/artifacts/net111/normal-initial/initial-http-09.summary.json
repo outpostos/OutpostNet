@@ -1,0 +1,74 @@
+{
+  "sample_count": 494,
+  "failures": [
+    {
+      "package": "github.com/outpostos/OutpostNet/pkg/peer",
+      "test": "TestLocalSocketDispatchUnderPageLoad"
+    },
+    {
+      "package": "github.com/outpostos/OutpostNet/pkg/peer",
+      "test": null
+    }
+  ],
+  "passed_packages": 25,
+  "latency_violations": [],
+  "P0_max_ms": 34.140502,
+  "P1_max_ms": 513.98087,
+  "shares": {
+    "TestPeerBackloggedPagesAtRangeCapacity": 0.30919453303189903,
+    "TestPeerBackloggedPagesWithSamePeerExchanges": 0.3107659588244822
+  },
+  "min_share_percent": 30.919453303189904,
+  "completions": {
+    "TestPeerBackloggedPagesAtRangeCapacity": [
+      3,
+      3,
+      4,
+      4
+    ],
+    "TestPeerBackloggedPagesWithSamePeerExchanges": [
+      3,
+      3,
+      3,
+      3
+    ],
+    "TestEgressBackloggedLargePages": [
+      1,
+      1,
+      2,
+      2
+    ]
+  },
+  "tests_jsonl_sha256": "797d2fd75edbe825d89145403622dd567723f13ac455054ac82631f0b79d2ae7",
+  "samples_file": "initial-http-09.samples.jsonl.gz",
+  "samples_gzip_sha256": "bb16f88b6697e3401c07fc466ac60634d3fe3b5467818302b661833b9f39bd80",
+  "sanitized_log_file": "initial-http-09.tests.jsonl.gz",
+  "sanitized_log_sha256": "2979e650fb4f06b723d1625578d131837c99720bdcd8be26bdaaf5b303a3ceef",
+  "dispatch": {
+    "n": 100,
+    "p50_ms": 0.605457,
+    "p99_ms": 7.544936,
+    "max_ms": 8.693093
+  },
+  "distribution": {
+    "P0": {
+      "n": 334,
+      "p50_ms": 20.531645,
+      "p99_ms": 28.431374,
+      "max_ms": 34.140502
+    },
+    "P1": {
+      "n": 160,
+      "p50_ms": 303.342567,
+      "p99_ms": 488.01375,
+      "max_ms": 513.98087
+    }
+  },
+  "job": {
+    "databaseId": 147917565077,
+    "name": "Build & Test (linux, amd64, http, attempt 9)",
+    "conclusion": "failure",
+    "url": "https://github.com/outpostos/OutpostNet/actions/runs/48190735699/job/147917565077"
+  },
+  "outliers": []
+}

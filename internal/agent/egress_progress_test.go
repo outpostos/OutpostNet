@@ -3,6 +3,7 @@ package agent
 import (
 	"context"
 	"crypto/tls"
+	"encoding/json"
 	"fmt"
 	"io"
 	"log/slog"
@@ -137,6 +138,13 @@ func runPeerBackloggedPagesAtRangeCapacity(t *testing.T, competingPeers []string
 		}
 		time.Sleep(time.Millisecond)
 	}
+	for _, s := range a.tunnels.PeerConnectionSamples() {
+		if !s.Ready {
+			t.Fatalf("resident peer %s not ready", s.Peer)
+		}
+		encoded, _ := json.Marshal(s)
+		t.Logf("NET-111 connection %s", encoded)
+	}
 	before := a.tunnels.EgressSamples()
 	latency := newEgressLatencyProbe(t)
 
@@ -237,6 +245,12 @@ func runPeerBackloggedPagesAtRangeCapacity(t *testing.T, competingPeers []string
 			if elapsed > 500*time.Millisecond {
 				t.Errorf("P0 latency %s > 500ms", elapsed)
 			}
+			if os.Getenv("OUTPOSTNET_STARTUP_DIAGNOSTIC") == "1" && sequence == 0 {
+				if err != nil {
+					t.Errorf("startup P0 response: %v", err)
+				}
+				stopLoad()
+			}
 			if ended() {
 				return
 			}
@@ -253,6 +267,10 @@ func runPeerBackloggedPagesAtRangeCapacity(t *testing.T, competingPeers []string
 	}()
 	<-loadCtx.Done()
 	wg.Wait()
+	if os.Getenv("OUTPOSTNET_STARTUP_DIAGNOSTIC") == "1" {
+		t.Logf("NET-111 first-response-only diagnostic P0 max=%s small P1 max=%s", time.Duration(p0Max.Load()), time.Duration(p1Max.Load()))
+		return
+	}
 	for i := range completed {
 		if completed[i].Load() == 0 {
 			t.Errorf("producer %d completed no remote exchanges", i)

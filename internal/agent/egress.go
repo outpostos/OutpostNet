@@ -42,3 +42,13 @@ func (tm *TunnelManager) scheduleTunnel(ctx context.Context, node, service strin
 	// stream is established. Close or agent shutdown owns the data lifetime.
 	return s.Wrap(context.Background(), node, service, class, rw)
 }
+
+func (tm *TunnelManager) PeerConnectionSamples() []peer.ConnectionSample {
+	tm.mu.Lock()
+	transport := tm.peerConnections
+	tm.mu.Unlock()
+	if transport == nil {
+		return nil
+	}
+	return transport.Samples()
+}

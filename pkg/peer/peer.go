@@ -4,13 +4,13 @@
 package peer
 
 import (
-	"bytes"
 	"context"
 	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"io"
 	"net"
+	"runtime"
 	"time"
 
 	"github.com/outpostos/OutpostNet/pkg/peerconfig"
@@ -172,37 +172,110 @@ func (c *watchedConn) Close() error { c.stop(); return c.Conn.Close() }
 func watchConn(ctx context.Context, c net.Conn) net.Conn {
 	return &watchedConn{c, context.AfterFunc(ctx, func() { c.Close() })}
 }
+
+// Frames separate bounded JSON metadata from raw payload bytes. In particular,
+// large local pages must not monopolize CPUs encoding and scanning base64 while
+// a freshly accepted control request waits to run. The high bit distinguishes
+// this format from legacy JSON frames; readers retain legacy compatibility.
+const rawFrame = uint32(1 << 31)
+const maxMetadata = 16 << 10
+
 func writeFrame(w io.Writer, v any) error {
-	b, err := json.Marshal(v)
+	var data []byte
+	switch x := v.(type) {
+	case Request:
+		data, x.Data = x.Data, nil
+		v = x
+	case response:
+		data, x.Data = x.Data, nil
+		v = x
+	}
+	metadata, err := json.Marshal(v)
 	if err != nil {
 		return err
 	}
-	if len(b) > MaxFrameBytes {
+	// Retain the former base64-inclusive limit, including metadata overhead.
+	if len(metadata) > maxMetadata || len(metadata)+((len(data)+2)/3)*4+10 > MaxFrameBytes {
 		return errors.New("peer frame exceeds byte limit")
 	}
-	var n [4]byte
-	binary.BigEndian.PutUint32(n[:], uint32(len(b)))
-	if _, err = io.Copy(w, io.MultiReader(bytes.NewReader(n[:]), bytes.NewReader(b))); err != nil {
-		return err
+	var header [8]byte
+	binary.BigEndian.PutUint32(header[:4], rawFrame|uint32(len(metadata)))
+	binary.BigEndian.PutUint32(header[4:], uint32(len(data)))
+	for _, part := range [][]byte{header[:], metadata, data} {
+		for len(part) > 0 {
+			// Bounded writes also bound race instrumentation's unpreemptible copies.
+			n, err := w.Write(part[:min(len(part), 16<<10)])
+			if err != nil {
+				return err
+			}
+			if n == 0 {
+				return io.ErrShortWrite
+			}
+			part = part[n:]
+			if len(part) > 0 {
+				runtime.Gosched()
+			}
+		}
 	}
 	return nil
 }
 
 // Keep framing independent of stream EOF; a stream may carry more bytes next.
-func readFrame(r io.Reader, v any) error {
+func readFrame(r io.Reader, v any) error { _, err := readFrameBorrowed(r, v, false); return err }
+func readFrameBorrowed(r io.Reader, v any, borrow bool) (func(), error) {
 	var n [4]byte
 	if _, err := io.ReadFull(r, n[:]); err != nil {
-		return err
+		return nil, err
 	}
 	size := binary.BigEndian.Uint32(n[:])
-	if size > MaxFrameBytes {
-		return errors.New("peer frame exceeds byte limit")
+	if size&rawFrame == 0 {
+		if size > MaxFrameBytes {
+			return nil, errors.New("peer frame exceeds byte limit")
+		}
+		b := make([]byte, int(size))
+		if _, err := io.ReadFull(r, b); err != nil {
+			return nil, err
+		}
+		return nil, json.Unmarshal(b, v)
+	}
+	size &^= rawFrame
+	if size > maxMetadata {
+		return nil, errors.New("peer metadata exceeds byte limit")
+	}
+	if _, err := io.ReadFull(r, n[:]); err != nil {
+		return nil, err
+	}
+	payload := uint64(binary.BigEndian.Uint32(n[:]))
+	if uint64(size)+((payload+2)/3)*4+10 > MaxFrameBytes {
+		return nil, errors.New("peer frame exceeds byte limit")
 	}
 	b := make([]byte, int(size))
 	if _, err := io.ReadFull(r, b); err != nil {
-		return err
+		return nil, err
 	}
-	return json.Unmarshal(b, v)
+	if err := json.Unmarshal(b, v); err != nil {
+		return nil, err
+	}
+	data, release := framePayload(int(payload), borrow)
+	for offset := 0; offset < len(data); {
+		end := min(len(data), offset+(16<<10))
+		if _, err := io.ReadFull(r, data[offset:end]); err != nil {
+			return release, err
+		}
+		offset = end
+		if offset < len(data) {
+			runtime.Gosched()
+		}
+	}
+	switch x := v.(type) {
+	case *Request:
+		x.Data = data
+	case *response:
+		x.Data = data
+	default:
+		return release, errors.New("invalid peer frame type")
+	}
+	return release, nil
 }
 
 // Call forwards authenticated source metadata across a protected local socket.

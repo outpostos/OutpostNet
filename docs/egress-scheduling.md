@@ -156,7 +156,9 @@ P1 at that relay. Apply this policy at every constrained hop.
 
 All participating agents, including relays, must upgrade together: older
 agents reject the new flag. New agents still read old unclassified headers.
-State/delivery protocol 4.0, durable formats and host socket frames are unchanged.
+State/delivery protocol 4.0 and durable formats are unchanged. NET-111 changes
+host socket framing as described in [peer transport](peer-transport.md); upgrade
+the callback libraries together with the agents and relays.
 Reserved `outpost.peer.*` streams are scheduled at the message layer at the
 endpoints, and at the opaque stream layer at intermediate relays, avoiding
 double charging at an endpoint.
@@ -186,7 +188,7 @@ The existing local observation SSE timeline samples cumulative counters every
 second, labelled `peer_node_id` and `class=P0..P3`:
 
 - `net_egress_bytes_total`: bytes actually accepted by the transport writer,
-  including framing and codec/base64 overhead; partial writes count actual bytes.
+  including framing and host codec/base64 overhead; partial writes count actual bytes.
 - `net_egress_bytes_while_p1_backlogged_total`: actual bytes written by chunks
   dispatched while P1 has an eligible chunk on a non-busy peer. Eligibility
   is captured before dequeue, including the last P1 chunk; completion timing
@@ -216,3 +218,11 @@ epoch. Metric samples use the existing contract and are timeline events, not
 snapshot fields. Observation failures never gate the product. The byte
 accounting and D7 prediction boundary are detailed in the
 [control-plane formula](control-plane-budget-d7.md).
+
+
+NET-111 resident sessions preserve these eligibility and credit rules. Logical
+streams have independent class metadata; relay ciphertext records retain the
+original stream class and are independently admitted at each relay. Endpoint
+counters exclude multiplex/TLS headers. Application frame payloads are raw;
+the [D7 coefficients](control-plane-budget-d7.md) reflect the removed outer
+base64 layer. Capacity, chunk, burst, P0/P1 latency and share budgets are unchanged.

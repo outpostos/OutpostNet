@@ -2,6 +2,7 @@ package agent
 
 import (
 	"fmt"
+	"github.com/outpostos/OutpostNet/pkg/peer"
 	"io"
 	"net"
 	"net/http"
@@ -160,5 +161,33 @@ func TestRelayMetricsValues(t *testing.T) {
 	// Relay errors.
 	if !strings.Contains(output, `outpostnet_relay_errors_total{error_type="no_rule"} 1`) {
 		t.Error("relay_errors_total no_rule should be 1")
+	}
+}
+
+func TestResidentConnectionMetricsRetainEverySetup(t *testing.T) {
+	m := NewMetrics()
+	m.ObservePeerConnection(peer.ConnectionSample{Peer: "b", Setups: 1, Setup: 50 * time.Millisecond, Recovery: 80 * time.Millisecond})
+	m.ObservePeerConnection(peer.ConnectionSample{Peer: "b", Setups: 2, Reconnects: 1, Setup: 30 * time.Millisecond, Recovery: 60 * time.Millisecond})
+	families, err := m.registry.Gather()
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := map[string]bool{}
+	for _, f := range families {
+		if f.GetName() == "net_peer_connection_setup_seconds" || f.GetName() == "net_peer_connection_recovery_seconds" {
+			if len(f.Metric) != 1 || f.Metric[0].GetHistogram().GetSampleCount() != 2 {
+				t.Fatal("lost connection timing", f)
+			}
+			found[f.GetName()] = true
+		}
+		if f.GetName() == "net_peer_reconnects_total" {
+			if len(f.Metric) != 1 || f.Metric[0].GetCounter().GetValue() != 1 {
+				t.Fatal("reconnect count", f)
+			}
+			found[f.GetName()] = true
+		}
+	}
+	if len(found) != 3 {
+		t.Fatal("unregistered connection metrics", found)
 	}
 }
