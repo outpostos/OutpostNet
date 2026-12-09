@@ -29,6 +29,17 @@ func (a *Agent) startPeerTransport(ctx context.Context) (func(), error) {
 		if region, ok := cfg.Routes[node]; ok {
 			return tm.OpenRegionStream(ctx, region, service)
 		}
+		// Static tunnels learn an authenticated node identity during QUIC
+		// setup even without an explicit node-to-region route. Reuse that
+		// exact identity/path for background resident establishment too.
+		for _, link := range tm.PeerLinks() {
+			if link.NodeID != "" {
+				continue
+			}
+			if client, ok := tm.RegionClient(link.Region); ok && client.PeerNodeID() == node {
+				return tm.OpenRegionStream(ctx, link.Region, service)
+			}
+		}
 		return tm.OpenPeerStream(ctx, node, service)
 	}, func() map[string]bool { return a.residentPeers() }, func(sample peer.ConnectionSample) { a.metrics.ObservePeerConnection(sample) })
 	if err != nil {

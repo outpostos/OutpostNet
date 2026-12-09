@@ -15,7 +15,9 @@ node ID; the receiving agent supplies the original certificate source to the hos
 A relay forwards opaque bytes and cannot substitute its own identity for the
 original sender. ADR-0010 D10 now keeps one bidirectional authenticated resident
 session per known reachable peer. The smaller node ID establishes it from
-membership/configured routes and link state; requests never initiate a dial.
+membership/configured routes and link state. Static tunnels also supply their
+authenticated peer identity, including unnamed tunnels; that exact static path
+is used when no explicit node-to-region route exists. requests never initiate a dial.
 The session multiplexes independent calls and service streams, with keepalives
 and background reconnection. Reverse calls reuse the same authenticated session.
 A live authenticated inbound routed session also establishes reachability for a

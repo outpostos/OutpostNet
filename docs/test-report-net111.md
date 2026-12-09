@@ -65,3 +65,12 @@ when wall-time noise happens to hide the allocation problem. A separate local
 loaded measurement (9.180 ms p99) is retained as a failure. The updated fixed
 hosted batches must qualify the final implementation; no local timing waiver
 is claimed.
+
+
+A final static-path regression shows that a configured static tunnel can learn
+a certificate node ID without an explicit node-to-region route, while warmup
+initially attempted only the peer-directory opener. That peer stays unready
+and records 26 failed setup attempts in the red test. The opener now uses the
+static tunnel whose authenticated node ID matches the target, retaining explicit
+route precedence. The test becomes ready before any business call; the unchanged
+real relay/kill test and physical 6 Mbit/s membership-recovery test also pass.
