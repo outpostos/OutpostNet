@@ -28,14 +28,18 @@ jobs:
       GOMEMLIMIT: 2GiB
       GOMAXPROCS: 2
     steps:
+      # Historical sources and tools are needed only for the Linux attribution gate.
       - uses: actions/checkout@v4
+        if: runner.os == 'Linux'
         with:
           fetch-depth: 0
       - uses: actions/setup-go@v5
+        if: runner.os == 'Linux'
         with:
           go-version-file: go.mod
           cache: true
       - name: Configure private Go module access
+        if: runner.os == 'Linux'
         env:
           OUTPOSTRANGE_DEPLOY_KEY: ${{ secrets.OUTPOSTRANGE_DEPLOY_KEY }}
         run: |
