@@ -151,14 +151,14 @@ func (c *Client) exchange(ctx context.Context, r Request) (net.Conn, []byte, err
 			}
 		}
 	}
+	if err := watch.err(nil); err != nil {
+		return nil, nil, err
+	}
 	if out.Error != "" {
 		if out.Error == ErrUnsupported.Error() {
 			return nil, nil, ErrUnsupported
 		}
 		return nil, nil, errors.New(out.Error)
-	}
-	if err := exchangeCtx.Err(); err != nil {
-		return nil, nil, watch.err(err)
 	}
 	if c.Egress != nil && r.Stream {
 		setup := conn.(*scheduledConn)

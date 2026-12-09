@@ -65,6 +65,7 @@ type progressKey struct{}
 type progressFunc func(int)
 
 type exchangeWatch struct {
+	parent   context.Context
 	ctx      context.Context
 	cancel   context.CancelCauseFunc
 	capTimer *time.Timer
@@ -81,7 +82,7 @@ type exchangeWatch struct {
 func watchExchange(parent context.Context, cfg EgressConfig, class Class) *exchangeWatch {
 	limits := exchangeTimeouts(cfg, class)
 	ctx, cancel := context.WithCancelCause(parent)
-	w := &exchangeWatch{ctx: ctx, cancel: cancel, last: time.Now(), idle: limits.NoProgress}
+	w := &exchangeWatch{parent: parent, ctx: ctx, cancel: cancel, last: time.Now(), idle: limits.NoProgress}
 	w.started = w.last
 	w.overall = limits.Overall
 	w.report, _ = parent.Value(progressKey{}).(progressFunc)
@@ -145,6 +146,11 @@ func (w *exchangeWatch) stopIdle() {
 }
 func (w *exchangeWatch) close() { w.stopIdle(); w.cancel(context.Canceled) }
 func (w *exchangeWatch) err(err error) error {
+	// Cancellation may close the remote server before it reaches this child
+	// context. Preserve the caller's cause even if that close first returns EOF.
+	if w.parent.Err() != nil {
+		return context.Cause(w.parent)
+	}
 	if w.ctx.Err() != nil {
 		return context.Cause(w.ctx)
 	}

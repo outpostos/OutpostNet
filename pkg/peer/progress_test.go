@@ -30,10 +30,11 @@ func TestExchangeTimeoutDerivation(t *testing.T) {
 }
 
 func TestExchangeStallsAndCallerCancellation(t *testing.T) {
-	for _, stage := range []string{"dial", "write", "read", "callback", "caller"} {
+	for _, stage := range []string{"dial", "write", "read", "callback", "caller", "caller-cause"} {
 		t.Run(stage, func(t *testing.T) {
-			ctx, cancel := context.WithCancel(context.Background())
-			defer cancel()
+			ctx, cancel := context.WithCancelCause(context.Background())
+			defer cancel(context.Canceled)
+			caller := stage == "caller" || stage == "caller-cause"
 			entered, canceled := make(chan struct{}), make(chan struct{})
 			wire := &Client{Timeouts: ExchangeTimeouts{NoProgress: 150 * time.Millisecond, Overall: 3 * time.Second}}
 			wire.Dial = func(ctx context.Context, _ string) (net.Conn, error) {
@@ -59,7 +60,7 @@ func TestExchangeStallsAndCallerCancellation(t *testing.T) {
 				}()
 				return a, nil
 			}
-			if stage == "callback" || stage == "caller" {
+			if stage == "callback" || caller {
 				ln, err := net.Listen("tcp", "127.0.0.1:0")
 				if err != nil {
 					t.Fatal(err)
@@ -83,9 +84,12 @@ func TestExchangeStallsAndCallerCancellation(t *testing.T) {
 				t.Fatal("did not reach stage")
 			}
 			expected := ErrNoProgress
-			if stage == "caller" {
-				cancel()
+			if caller {
 				expected = context.Canceled
+				if stage == "caller-cause" {
+					expected = errors.New("caller stopped replication")
+				}
+				cancel(expected)
 			}
 			select {
 			case err := <-result:
@@ -95,7 +99,7 @@ func TestExchangeStallsAndCallerCancellation(t *testing.T) {
 			case <-time.After(2 * time.Second):
 				t.Fatal("stalled exchange leaked")
 			}
-			if stage == "callback" || stage == "caller" {
+			if stage == "callback" || caller {
 				select {
 				case <-canceled:
 				case <-time.After(time.Second):

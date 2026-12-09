@@ -61,6 +61,18 @@ cancellation, partial-frame progress/stall, and socket proxy progress across
 multiple idle intervals. A trickling transfer still hits the overall cap.
 Progress notifications are never interpreted as the final remote acknowledgement.
 
+The original [20-job hosted batch](https://github.com/outpostos/OutpostNet/actions/runs/48210163017)
+at `6e7071b` exposed a cancellation error-reporting race in HTTP job 7: the
+remote server can close or return a serialized cancellation before cancellation
+propagates to the client watch's child context. The client could return `EOF`
+or an untyped `context canceled` error instead of the caller's cancellation
+cause. The existing caller regression reproduced this in **7/200** local
+attempts before the repair. Checking the parent cause, including before
+interpreting remote error strings, fixes both paths. The same 200 caller
+attempts passed afterward; another 200 runs covering both ordinary and custom
+cancellation causes passed. All original hosted samples remain retained; the
+repaired revision receives a fresh complete batch, not retries of failed jobs.
+
 ## Validation and limits
 
 Local and hosted qualification results, including every original failed attempt,
