@@ -167,8 +167,13 @@ func (s *Server) handle(ctx context.Context, c net.Conn, auth func(context.Conte
 	if s.borrowPayload && r.Progress {
 		limits := exchangeTimeouts(s.budget, r.Class)
 		watch.configure(limits)
-		if send(response{Progress: true, Timeouts: &limits}) != nil {
-			return
+		// Socket clients already use these defaults. A redundant policy
+		// frame adds local IO before dispatch and wakes the caller early.
+		// Explicit agent policies still propagate before downstream work.
+		if limits != exchangeTimeouts(EgressConfig{}, r.Class) {
+			if send(response{Progress: true, Timeouts: &limits}) != nil {
+				return
+			}
 		}
 	}
 	// Proxy progress describes bytes on this call's downstream connection.

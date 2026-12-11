@@ -29,6 +29,36 @@ func TestExchangeTimeoutDerivation(t *testing.T) {
 	}
 }
 
+// Default socket clients already have the default idle/cap policy. Dispatch
+// must not depend on the caller reading an identical policy before its reply.
+func TestDefaultProxyDispatchDoesNotWaitForPolicyRead(t *testing.T) {
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+	client, conn := net.Pipe()
+	server := &Server{borrowPayload: true, conns: map[net.Conn]bool{conn: true}}
+	entered, done := make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(done)
+		server.handle(ctx, conn, nil, func(context.Context, Request) ([]byte, error) {
+			close(entered)
+			return []byte("remote-ack"), nil
+		}, nil)
+	}()
+	defer func() { client.Close(); <-done }()
+	if err := writeFrame(client, Request{Node: "b", Service: "host", Class: P0, Progress: true}); err != nil {
+		t.Fatal(err)
+	}
+	select {
+	case <-entered:
+	case <-ctx.Done():
+		t.Fatal("dispatch waited for an unnecessary default-policy frame")
+	}
+	var out response
+	if err := readFrame(client, &out); err != nil || out.Progress || string(out.Data) != "remote-ack" {
+		t.Fatalf("expected final remote reply: %+v %v", out, err)
+	}
+}
+
 func TestExchangeStallsAndCallerCancellation(t *testing.T) {
 	for _, stage := range []string{"dial", "write", "read", "callback", "caller", "caller-cause"} {
 		t.Run(stage, func(t *testing.T) {

@@ -182,15 +182,9 @@ func forwardProgress(ctx context.Context, enabled bool, watch *exchangeWatch, se
 	}
 	var mu sync.Mutex
 	pending := false
-	ctx = context.WithValue(ctx, progressKey{}, progressFunc(func(n int) {
-		watch.progress(n)
-		mu.Lock()
-		pending = true
-		mu.Unlock()
-	}))
 	done, joined := make(chan struct{}), make(chan struct{})
-	var once sync.Once
-	go func() {
+	var start, stop sync.Once
+	run := func() {
 		defer close(joined)
 		tick := time.NewTicker(max(time.Millisecond, min(time.Second, watch.idle/4)))
 		defer tick.Stop()
@@ -212,6 +206,24 @@ func forwardProgress(ctx context.Context, enabled bool, watch *exchangeWatch, se
 				}
 			}
 		}
-	}()
-	return ctx, func() { once.Do(func() { close(done); <-joined }) }
+	}
+	ctx = context.WithValue(ctx, progressKey{}, progressFunc(func(n int) {
+		watch.progress(n)
+		mu.Lock()
+		pending = true
+		mu.Unlock()
+		// A forwarder has nothing to send until its downstream transport
+		// reports bytes. Avoid a goroutine/ticker on the local dispatch path;
+		// the exchange watch still bounds silent callbacks independently.
+		start.Do(func() { go run() })
+	}))
+	return ctx, func() {
+		stop.Do(func() {
+			close(done)
+			// If no bytes arrived, join locally and prevent a late reporter
+			// from starting a worker after the final response.
+			start.Do(func() { close(joined) })
+			<-joined
+		})
+	}
 }
