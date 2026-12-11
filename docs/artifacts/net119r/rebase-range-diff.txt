@@ -1,0 +1,38 @@
+1:  6e7071b ! 1:  cc99a00 fix(peer): expire state exchanges on byte stalls (NET-115)
+    @@ docs/egress-scheduling.md: Only a remote Store/Inbox response acknowledges work.
+        chunk_bytes: 4096              # 1..65536; default 65536
+        p1_percent: 30                 # percentage of TOTAL capacity, default 30
+        p2_weight: 3                   # default 3
+    -@@ docs/egress-scheduling.md: original stream class and are independently admitted at each relay. Endpoint
+    - counters exclude multiplex/TLS headers. Application frame payloads are raw;
+    - the [D7 coefficients](control-plane-budget-d7.md) reflect the removed outer
+    - base64 layer. Capacity, chunk, burst, P0/P1 latency and share budgets are unchanged.
+    +@@ docs/egress-scheduling.md: NET-112 reproduction, regressions and four-node validation: [report](test-report
+    + Pre-rebase hosted qualification under the architect disposition: [NET-114Q](test-report-net114q.md).
+    + Combined scheduler and resident-session qualification after rebasing onto #113:
+    + [NET-114R](test-report-net114r.md).
+     +
+     +Exchange expiry is based on byte progress plus an overall cap; see
+     +[peer exchange timeouts](peer-transport.md#exchange-timeouts-net-115).
+    @@ pkg/peer/peer.go: func (c *Client) exchange(ctx context.Context, r Request) (net
+     -  _ = conn.SetDeadline(deadline)
+     +  conn = &progressConn{Conn: conn, watch: watch}
+        if c.Egress != nil {
+    -           conn = &scheduledConn{Conn: conn, writer: c.Egress.wrap(exchangeCtx, r.Node, r.Service, r.Class, conn, true)}
+    +           conn = &scheduledConn{Conn: conn, writer: c.Egress.wrapFrame(exchangeCtx, r.Node, r.Service, r.Class, conn, true)}
+        }
+        if err = writeFrame(conn, r); err != nil {
+     -          return nil, nil, err
+    @@ pkg/peer/server.go: func (s *Server) handle(ctx context.Context, c net.Conn, aut
+                c.setReplyClass(ReplyClass(r))
+        }
+        if s.egress != nil {
+    -           class := ReplyClass(r)
+    -           c = &scheduledConn{Conn: c, writer: s.egress.Wrap(ctx, r.Source, r.Service, class, c)}
+    +@@ pkg/peer/server.go: func (s *Server) handle(ctx context.Context, c net.Conn, auth func(context.Conte
+    +           }
+    +           c = &scheduledConn{Conn: c, writer: writer}
+        }
+     +  var sendMu sync.Mutex
+        send := func(v response) error {
+2:  57a5054 = 2:  98297d3 fix(peer): preserve caller cancellation causes (NET-115)

@@ -1,0 +1,74 @@
+{
+  "http": {
+    "original_go_exit": 1,
+    "timing": "invalid",
+    "nproc": 4,
+    "load_1m_min": 3.50390625,
+    "load_1m_max": 25.02001953125,
+    "packages": {
+      "pass": 24,
+      "fail": 2,
+      "skip": 16
+    },
+    "failures": [
+      {
+        "package": "github.com/outpostos/OutpostNet/internal/agent",
+        "test": "TestPeerBackloggedPagesWithSamePeerExchanges",
+        "elapsed": 5.12,
+        "output": "=== RUN   TestPeerBackloggedPagesWithSamePeerExchanges\n    egress_progress_test.go:33: agent exited before ready: start tunnels: start tunnel client for c: connect to 127.0.0.1:51310: quic dial 127.0.0.1:51310: timeout: no recent network activity\n--- FAIL: TestPeerBackloggedPagesWithSamePeerExchanges (5.12s)\n"
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/pkg/tunnel",
+        "test": "TestNewDialerAgainstOldAcceptor",
+        "elapsed": 5.01,
+        "output": "=== RUN   TestNewDialerAgainstOldAcceptor\n    peer_stream_test.go:276: connect node-a: quic dial 127.0.0.1:65478: timeout: no recent network activity\n--- FAIL: TestNewDialerAgainstOldAcceptor (5.01s)\n"
+      }
+    ],
+    "regression": [
+      {
+        "Time": "2026-12-09T07:04:00.256618-08:00",
+        "Action": "pass",
+        "Package": "github.com/outpostos/OutpostNet/pkg/state",
+        "Test": "TestPeerReplicationProgressUnderMixedLoad",
+        "Elapsed": 10.45
+      }
+    ],
+    "data_race_reported": false
+  },
+  "agent": {
+    "original_go_exit": 1,
+    "timing": "invalid",
+    "nproc": 4,
+    "load_1m_min": 8.703125,
+    "load_1m_max": 26.3662109375,
+    "packages": {
+      "pass": 24,
+      "fail": 2,
+      "skip": 16
+    },
+    "failures": [
+      {
+        "package": "github.com/outpostos/OutpostNet/internal/servicehost",
+        "test": "TestStableEntryRejectedWithoutValidToken",
+        "elapsed": 5.03,
+        "output": "=== RUN   TestStableEntryRejectedWithoutValidToken\n2026/12/09 07:08:38 INFO tunnel state changed component=outpostnet-service node_id=node-a remote=node-b state=connecting\n    host_test.go:424: host not ready\n2026/12/09 07:08:43 INFO tunnel state changed component=outpostnet-service node_id=node-a remote=node-b state=disconnected\n2026/12/09 07:08:43 WARN dynamic peer tunnel pending component=outpostnet-service node_id=node-a node_id=node-b addr=127.0.0.1:59391 error=\"quic dial 127.0.0.1:59391: context canceled\"\n2026/12/09 07:08:43 INFO peer client ensured component=outpostnet-service node_id=node-a node_id=node-b addr=127.0.0.1:59391\n2026/12/09 07:08:43 INFO tunnel state changed component=outpostnet-service node_id=node-a remote=node-b state=connecting\n2026/12/09 07:08:43 INFO tunnel state changed component=outpostnet-service node_id=node-a remote=node-b state=disconnected\n2026/12/09 07:08:43 WARN initial connect failed, retrying component=outpostnet-service node_id=node-a tunnel=client remote=node-b addr=127.0.0.1:59391 delay=1s error=\"quic dial 127.0.0.1:59391: context canceled\"\n2026/12/09 07:08:43 INFO tunnel state changed component=outpostnet-service node_id=node-a remote=node-b state=disconnected\n2026/12/09 07:08:43 INFO management server started component=outpostnet-service node_id=node-a socket_path=<tmp>/osvc385334094/node-a.sock\n2026/12/09 07:08:43 INFO service host ready component=outpostnet-service node_id=node-a exports=0 entries=1 peers=1\n2026/12/09 07:08:43 INFO service host shutting down component=outpostnet-service node_id=node-a\n2026/12/09 07:08:43 INFO serving service entry component=outpostnet-service node_id=node-a service=echo@node-b listen=127.0.0.1:0\n2026/12/09 07:08:43 INFO graceful shutdown initiated component=outpostnet-service node_id=node-a tunnel=client remote=node-b timeout=5s\n2026/12/09 07:08:43 INFO all streams completed, closing connection component=outpostnet-service node_id=node-a tunnel=client remote=node-b\n2026/12/09 07:08:43 INFO tunnel state changed component=outpostnet-service node_id=node-a remote=node-b state=disconnected\n2026/12/09 07:08:43 INFO all tunnels stopped component=outpostnet-service node_id=node-a\n--- FAIL: TestStableEntryRejectedWithoutValidToken (5.03s)\n"
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/pkg/peer",
+        "test": "TestLocalSocketDispatchUnderPageLoad",
+        "elapsed": 1.46,
+        "output": "=== RUN   TestLocalSocketDispatchUnderPageLoad\n    dispatch_test.go:70: dispatch allocated_bytes=9979720 gc_cycles=2\n    dispatch_test.go:77: local dispatch n=100 p50=668.565\u00b5s p99=10.786759ms max=11.064163ms\n    dispatch_test.go:79: local dispatch p99 10.786759ms > 5ms\n--- FAIL: TestLocalSocketDispatchUnderPageLoad (1.46s)\n"
+      }
+    ],
+    "regression": [
+      {
+        "Time": "2026-12-09T07:21:02.826467-08:00",
+        "Action": "pass",
+        "Package": "github.com/outpostos/OutpostNet/pkg/state",
+        "Test": "TestPeerReplicationProgressUnderMixedLoad",
+        "Elapsed": 10.53
+      }
+    ],
+    "data_race_reported": false
+  }
+}

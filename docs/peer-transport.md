@@ -222,3 +222,62 @@ validated after Mesh switches transport, in V2-RANGE-4.
 the message-only simulated half-duplex serial byte link. Real serial/radio device
 support and VM product acceptance are separate work. The local scheduling
 budget and its tested wait bounds are described in [V2-NET-6](egress-scheduling.md).
+
+## Exchange timeouts (NET-115)
+
+Peer state exchanges use byte-progress expiry and an overall cap. The HTTP
+client inside `state.PeerSyncer` is a codec bridge and has no separate 10-second
+wall-clock timeout. Direct HTTP syncers retain their existing HTTP policy.
+
+```yaml
+egress:
+  bytes_per_second: 524288
+  chunk_bytes: 4096
+  no_progress_timeout: 30s  # optional override; zero derives the idle limit
+  exchange_timeout: 10m     # optional overall cap; zero uses 10 minutes
+```
+
+The derived idle limit is `max(30s, 8 * chunk_bytes / class_rate)`. P1 uses
+`C * p1_percent / 100`. P2 uses the residual after the P1 share and maximum
+admitted P0 rate, weighted by `p2_weight / (p2_weight + p3_weight)`; this is
+conservative when P3 is paused. P3 uses the corresponding residual weight as
+an estimate: P3 has no service guarantee during congestion and may expire
+while paused. P0 uses C. Unpaced adapters use 30 seconds. These are class rates,
+not per-flow latency guarantees; size the configurable idle interval for the
+number of competing flows and link interruptions. The cap intentionally bounds
+an exchange even if it trickles bytes forever. Negative configured durations
+fail startup; all durations are local elapsed time.
+
+Successful nonzero reads/writes on **that call's connection** refresh the idle
+watch. Scheduler admission, grants without writes, unrelated traffic and resident
+session keepalives do not. Dialing, waiting for a resident session, receiving a
+partial frame, and a silent remote callback are bounded too. A timeout closes
+the logical connection, cancels downstream work and leaves the unacknowledged
+state page eligible for retry. It does not close other calls on the resident
+session. Caller cancellation/deadlines remain authoritative. Stream setup uses
+these limits; after its final opening response, the stream retains its existing
+caller-controlled lifetime.
+
+A protected socket proxy forwards coalesced, call-specific downstream byte
+progress (at most once/second, or once per quarter idle interval for short
+configured limits). A progress frame is distinct from a final response and
+cannot advance a replication cursor or acknowledge delivery. There is no
+periodic synthetic keepalive for an exchange. Its notification worker starts
+on the first downstream byte. The local proxy supplies non-default timeout
+limits to socket clients; clients already hold the shared defaults, so those
+limits require no extra policy frame before dispatch. Explicit `Client.Timeouts`
+overrides and caller deadlines still apply. Network peers cannot negotiate a
+socket client's policy. Limits at every agent must be configured consistently.
+
+Progress frames are requested explicitly, so old callers receive only a final
+response. Old agents retain their old deadlines: upgrade agents and the Net
+dependency embedded by state hosts to gain the full behavior. The state protocol
+remains 4.0, the on-disk format is unchanged, and acknowledgements still come
+only from the remote Store/Inbox. The delivery HTTP codec retains its existing
+HTTP timeout; NET-115 changes the state codec and shared peer exchange path.
+
+[Diagnosis, regression and qualification](test-report-net115.md) include the
+interaction with the NET-112 scheduler fix (#114). The [NET-119R report](test-report-net119r.md)
+records validation after rebasing onto main with #114, #118 and #120.
+The [NET-119F report](test-report-net119f.md) records the strengthened ≥15 s
+fixture and dispatch comparison after the subsequent main merge.

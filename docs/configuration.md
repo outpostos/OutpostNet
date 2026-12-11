@@ -320,3 +320,7 @@ byte cap and service classes. Zero capacity keeps compatibility by disabling
 pacing. Invalid budgets fail startup; changes require restart. See the complete
 [configuration and scheduling rules](egress-scheduling.md) and
 [D7 control-plane formula](control-plane-budget-d7.md).
+
+Peer exchanges support `egress.no_progress_timeout` and `egress.exchange_timeout`
+(duration strings). See [peer exchange timeouts](peer-transport.md#exchange-timeouts-net-115)
+for defaults, class-rate derivation, local socket policy propagation and upgrade requirements.

@@ -69,6 +69,9 @@ func NewPeerSyncer(cfg PeerSyncerConfig) (*PeerSyncer, error) {
 	if err != nil {
 		return nil, err
 	}
+	// The peer transport owns progress expiry and the overall cap. This
+	// HTTP client is only a codec bridge; Auth.Client otherwise adds 10 s.
+	s.client.Timeout = 0
 	s.peerURL = peer.PeerURL
 	return &PeerSyncer{s}, nil
 }

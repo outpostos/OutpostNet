@@ -1,0 +1,462 @@
+=== RUN   TestExchangeTimeoutDerivation
+--- PASS: TestExchangeTimeoutDerivation (0.00s)
+=== RUN   TestDefaultProxyDispatchDoesNotWaitForPolicyRead
+--- PASS: TestDefaultProxyDispatchDoesNotWaitForPolicyRead (0.00s)
+=== RUN   TestExchangeStallsAndCallerCancellation
+=== RUN   TestExchangeStallsAndCallerCancellation/dial
+=== RUN   TestExchangeStallsAndCallerCancellation/write
+=== RUN   TestExchangeStallsAndCallerCancellation/read
+=== RUN   TestExchangeStallsAndCallerCancellation/callback
+=== RUN   TestExchangeStallsAndCallerCancellation/caller
+=== RUN   TestExchangeStallsAndCallerCancellation/caller-cause
+--- PASS: TestExchangeStallsAndCallerCancellation (0.61s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/dial (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/write (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/read (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/callback (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/caller (0.00s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/caller-cause (0.00s)
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap/5s
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap/600ms
+--- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap (2.59s)
+    --- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap/5s (1.99s)
+    --- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap/600ms (0.60s)
+=== RUN   TestReceiverProgressAndStall
+=== RUN   TestReceiverProgressAndStall/partial-frame-stall
+=== RUN   TestReceiverProgressAndStall/partial-frame-progress
+--- PASS: TestReceiverProgressAndStall (0.45s)
+    --- PASS: TestReceiverProgressAndStall/partial-frame-stall (0.20s)
+    --- PASS: TestReceiverProgressAndStall/partial-frame-progress (0.25s)
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/local
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/explicit-client
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/network-cannot-negotiate
+--- PASS: TestSocketPolicyIsLocalAndClientOverrideWins (0.77s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/local (0.06s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/explicit-client (0.20s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/network-cannot-negotiate (0.50s)
+=== RUN   TestStreamOutlivesExchangeLimit
+--- PASS: TestStreamOutlivesExchangeLimit (0.10s)
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap/2s
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap/180ms
+--- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap (0.71s)
+    --- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap/2s (0.53s)
+    --- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap/180ms (0.18s)
+=== RUN   TestExchangeTimeoutDerivation
+--- PASS: TestExchangeTimeoutDerivation (0.00s)
+=== RUN   TestDefaultProxyDispatchDoesNotWaitForPolicyRead
+--- PASS: TestDefaultProxyDispatchDoesNotWaitForPolicyRead (0.00s)
+=== RUN   TestExchangeStallsAndCallerCancellation
+=== RUN   TestExchangeStallsAndCallerCancellation/dial
+=== RUN   TestExchangeStallsAndCallerCancellation/write
+=== RUN   TestExchangeStallsAndCallerCancellation/read
+=== RUN   TestExchangeStallsAndCallerCancellation/callback
+=== RUN   TestExchangeStallsAndCallerCancellation/caller
+=== RUN   TestExchangeStallsAndCallerCancellation/caller-cause
+--- PASS: TestExchangeStallsAndCallerCancellation (0.61s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/dial (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/write (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/read (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/callback (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/caller (0.00s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/caller-cause (0.00s)
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap/5s
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap/600ms
+--- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap (2.60s)
+    --- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap/5s (2.00s)
+    --- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap/600ms (0.60s)
+=== RUN   TestReceiverProgressAndStall
+=== RUN   TestReceiverProgressAndStall/partial-frame-stall
+=== RUN   TestReceiverProgressAndStall/partial-frame-progress
+--- PASS: TestReceiverProgressAndStall (0.46s)
+    --- PASS: TestReceiverProgressAndStall/partial-frame-stall (0.20s)
+    --- PASS: TestReceiverProgressAndStall/partial-frame-progress (0.26s)
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/local
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/explicit-client
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/network-cannot-negotiate
+--- PASS: TestSocketPolicyIsLocalAndClientOverrideWins (0.77s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/local (0.06s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/explicit-client (0.20s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/network-cannot-negotiate (0.50s)
+=== RUN   TestStreamOutlivesExchangeLimit
+--- PASS: TestStreamOutlivesExchangeLimit (0.10s)
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap/2s
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap/180ms
+--- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap (0.71s)
+    --- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap/2s (0.53s)
+    --- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap/180ms (0.18s)
+=== RUN   TestExchangeTimeoutDerivation
+--- PASS: TestExchangeTimeoutDerivation (0.00s)
+=== RUN   TestDefaultProxyDispatchDoesNotWaitForPolicyRead
+--- PASS: TestDefaultProxyDispatchDoesNotWaitForPolicyRead (0.00s)
+=== RUN   TestExchangeStallsAndCallerCancellation
+=== RUN   TestExchangeStallsAndCallerCancellation/dial
+=== RUN   TestExchangeStallsAndCallerCancellation/write
+=== RUN   TestExchangeStallsAndCallerCancellation/read
+=== RUN   TestExchangeStallsAndCallerCancellation/callback
+=== RUN   TestExchangeStallsAndCallerCancellation/caller
+=== RUN   TestExchangeStallsAndCallerCancellation/caller-cause
+--- PASS: TestExchangeStallsAndCallerCancellation (0.61s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/dial (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/write (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/read (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/callback (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/caller (0.00s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/caller-cause (0.00s)
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap/5s
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap/600ms
+--- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap (2.60s)
+    --- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap/5s (1.99s)
+    --- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap/600ms (0.60s)
+=== RUN   TestReceiverProgressAndStall
+=== RUN   TestReceiverProgressAndStall/partial-frame-stall
+=== RUN   TestReceiverProgressAndStall/partial-frame-progress
+--- PASS: TestReceiverProgressAndStall (0.46s)
+    --- PASS: TestReceiverProgressAndStall/partial-frame-stall (0.20s)
+    --- PASS: TestReceiverProgressAndStall/partial-frame-progress (0.25s)
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/local
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/explicit-client
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/network-cannot-negotiate
+--- PASS: TestSocketPolicyIsLocalAndClientOverrideWins (0.76s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/local (0.06s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/explicit-client (0.20s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/network-cannot-negotiate (0.50s)
+=== RUN   TestStreamOutlivesExchangeLimit
+--- PASS: TestStreamOutlivesExchangeLimit (0.11s)
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap/2s
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap/180ms
+--- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap (0.72s)
+    --- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap/2s (0.54s)
+    --- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap/180ms (0.18s)
+=== RUN   TestExchangeTimeoutDerivation
+--- PASS: TestExchangeTimeoutDerivation (0.00s)
+=== RUN   TestDefaultProxyDispatchDoesNotWaitForPolicyRead
+--- PASS: TestDefaultProxyDispatchDoesNotWaitForPolicyRead (0.00s)
+=== RUN   TestExchangeStallsAndCallerCancellation
+=== RUN   TestExchangeStallsAndCallerCancellation/dial
+=== RUN   TestExchangeStallsAndCallerCancellation/write
+=== RUN   TestExchangeStallsAndCallerCancellation/read
+=== RUN   TestExchangeStallsAndCallerCancellation/callback
+=== RUN   TestExchangeStallsAndCallerCancellation/caller
+=== RUN   TestExchangeStallsAndCallerCancellation/caller-cause
+--- PASS: TestExchangeStallsAndCallerCancellation (0.61s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/dial (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/write (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/read (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/callback (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/caller (0.00s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/caller-cause (0.00s)
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap/5s
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap/600ms
+--- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap (2.59s)
+    --- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap/5s (1.99s)
+    --- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap/600ms (0.60s)
+=== RUN   TestReceiverProgressAndStall
+=== RUN   TestReceiverProgressAndStall/partial-frame-stall
+=== RUN   TestReceiverProgressAndStall/partial-frame-progress
+--- PASS: TestReceiverProgressAndStall (0.46s)
+    --- PASS: TestReceiverProgressAndStall/partial-frame-stall (0.20s)
+    --- PASS: TestReceiverProgressAndStall/partial-frame-progress (0.25s)
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/local
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/explicit-client
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/network-cannot-negotiate
+--- PASS: TestSocketPolicyIsLocalAndClientOverrideWins (0.77s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/local (0.06s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/explicit-client (0.20s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/network-cannot-negotiate (0.50s)
+=== RUN   TestStreamOutlivesExchangeLimit
+--- PASS: TestStreamOutlivesExchangeLimit (0.10s)
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap/2s
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap/180ms
+--- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap (0.72s)
+    --- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap/2s (0.54s)
+    --- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap/180ms (0.18s)
+=== RUN   TestExchangeTimeoutDerivation
+--- PASS: TestExchangeTimeoutDerivation (0.00s)
+=== RUN   TestDefaultProxyDispatchDoesNotWaitForPolicyRead
+--- PASS: TestDefaultProxyDispatchDoesNotWaitForPolicyRead (0.00s)
+=== RUN   TestExchangeStallsAndCallerCancellation
+=== RUN   TestExchangeStallsAndCallerCancellation/dial
+=== RUN   TestExchangeStallsAndCallerCancellation/write
+=== RUN   TestExchangeStallsAndCallerCancellation/read
+=== RUN   TestExchangeStallsAndCallerCancellation/callback
+=== RUN   TestExchangeStallsAndCallerCancellation/caller
+=== RUN   TestExchangeStallsAndCallerCancellation/caller-cause
+--- PASS: TestExchangeStallsAndCallerCancellation (0.61s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/dial (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/write (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/read (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/callback (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/caller (0.00s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/caller-cause (0.00s)
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap/5s
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap/600ms
+--- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap (2.59s)
+    --- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap/5s (1.98s)
+    --- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap/600ms (0.60s)
+=== RUN   TestReceiverProgressAndStall
+=== RUN   TestReceiverProgressAndStall/partial-frame-stall
+=== RUN   TestReceiverProgressAndStall/partial-frame-progress
+--- PASS: TestReceiverProgressAndStall (0.45s)
+    --- PASS: TestReceiverProgressAndStall/partial-frame-stall (0.20s)
+    --- PASS: TestReceiverProgressAndStall/partial-frame-progress (0.25s)
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/local
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/explicit-client
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/network-cannot-negotiate
+--- PASS: TestSocketPolicyIsLocalAndClientOverrideWins (0.76s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/local (0.06s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/explicit-client (0.20s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/network-cannot-negotiate (0.50s)
+=== RUN   TestStreamOutlivesExchangeLimit
+--- PASS: TestStreamOutlivesExchangeLimit (0.10s)
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap/2s
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap/180ms
+--- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap (0.71s)
+    --- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap/2s (0.53s)
+    --- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap/180ms (0.18s)
+=== RUN   TestExchangeTimeoutDerivation
+--- PASS: TestExchangeTimeoutDerivation (0.00s)
+=== RUN   TestDefaultProxyDispatchDoesNotWaitForPolicyRead
+--- PASS: TestDefaultProxyDispatchDoesNotWaitForPolicyRead (0.00s)
+=== RUN   TestExchangeStallsAndCallerCancellation
+=== RUN   TestExchangeStallsAndCallerCancellation/dial
+=== RUN   TestExchangeStallsAndCallerCancellation/write
+=== RUN   TestExchangeStallsAndCallerCancellation/read
+=== RUN   TestExchangeStallsAndCallerCancellation/callback
+=== RUN   TestExchangeStallsAndCallerCancellation/caller
+=== RUN   TestExchangeStallsAndCallerCancellation/caller-cause
+--- PASS: TestExchangeStallsAndCallerCancellation (0.61s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/dial (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/write (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/read (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/callback (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/caller (0.00s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/caller-cause (0.00s)
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap/5s
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap/600ms
+--- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap (2.59s)
+    --- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap/5s (1.99s)
+    --- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap/600ms (0.60s)
+=== RUN   TestReceiverProgressAndStall
+=== RUN   TestReceiverProgressAndStall/partial-frame-stall
+=== RUN   TestReceiverProgressAndStall/partial-frame-progress
+--- PASS: TestReceiverProgressAndStall (0.46s)
+    --- PASS: TestReceiverProgressAndStall/partial-frame-stall (0.20s)
+    --- PASS: TestReceiverProgressAndStall/partial-frame-progress (0.25s)
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/local
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/explicit-client
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/network-cannot-negotiate
+--- PASS: TestSocketPolicyIsLocalAndClientOverrideWins (0.77s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/local (0.06s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/explicit-client (0.20s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/network-cannot-negotiate (0.50s)
+=== RUN   TestStreamOutlivesExchangeLimit
+--- PASS: TestStreamOutlivesExchangeLimit (0.10s)
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap/2s
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap/180ms
+--- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap (0.71s)
+    --- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap/2s (0.53s)
+    --- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap/180ms (0.18s)
+=== RUN   TestExchangeTimeoutDerivation
+--- PASS: TestExchangeTimeoutDerivation (0.00s)
+=== RUN   TestDefaultProxyDispatchDoesNotWaitForPolicyRead
+--- PASS: TestDefaultProxyDispatchDoesNotWaitForPolicyRead (0.00s)
+=== RUN   TestExchangeStallsAndCallerCancellation
+=== RUN   TestExchangeStallsAndCallerCancellation/dial
+=== RUN   TestExchangeStallsAndCallerCancellation/write
+=== RUN   TestExchangeStallsAndCallerCancellation/read
+=== RUN   TestExchangeStallsAndCallerCancellation/callback
+=== RUN   TestExchangeStallsAndCallerCancellation/caller
+=== RUN   TestExchangeStallsAndCallerCancellation/caller-cause
+--- PASS: TestExchangeStallsAndCallerCancellation (0.61s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/dial (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/write (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/read (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/callback (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/caller (0.00s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/caller-cause (0.00s)
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap/5s
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap/600ms
+--- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap (2.59s)
+    --- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap/5s (1.99s)
+    --- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap/600ms (0.60s)
+=== RUN   TestReceiverProgressAndStall
+=== RUN   TestReceiverProgressAndStall/partial-frame-stall
+=== RUN   TestReceiverProgressAndStall/partial-frame-progress
+--- PASS: TestReceiverProgressAndStall (0.45s)
+    --- PASS: TestReceiverProgressAndStall/partial-frame-stall (0.20s)
+    --- PASS: TestReceiverProgressAndStall/partial-frame-progress (0.25s)
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/local
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/explicit-client
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/network-cannot-negotiate
+--- PASS: TestSocketPolicyIsLocalAndClientOverrideWins (0.77s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/local (0.06s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/explicit-client (0.20s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/network-cannot-negotiate (0.50s)
+=== RUN   TestStreamOutlivesExchangeLimit
+--- PASS: TestStreamOutlivesExchangeLimit (0.10s)
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap/2s
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap/180ms
+--- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap (0.71s)
+    --- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap/2s (0.53s)
+    --- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap/180ms (0.18s)
+=== RUN   TestExchangeTimeoutDerivation
+--- PASS: TestExchangeTimeoutDerivation (0.00s)
+=== RUN   TestDefaultProxyDispatchDoesNotWaitForPolicyRead
+--- PASS: TestDefaultProxyDispatchDoesNotWaitForPolicyRead (0.00s)
+=== RUN   TestExchangeStallsAndCallerCancellation
+=== RUN   TestExchangeStallsAndCallerCancellation/dial
+=== RUN   TestExchangeStallsAndCallerCancellation/write
+=== RUN   TestExchangeStallsAndCallerCancellation/read
+=== RUN   TestExchangeStallsAndCallerCancellation/callback
+=== RUN   TestExchangeStallsAndCallerCancellation/caller
+=== RUN   TestExchangeStallsAndCallerCancellation/caller-cause
+--- PASS: TestExchangeStallsAndCallerCancellation (0.61s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/dial (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/write (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/read (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/callback (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/caller (0.00s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/caller-cause (0.00s)
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap/5s
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap/600ms
+--- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap (2.59s)
+    --- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap/5s (1.99s)
+    --- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap/600ms (0.60s)
+=== RUN   TestReceiverProgressAndStall
+=== RUN   TestReceiverProgressAndStall/partial-frame-stall
+=== RUN   TestReceiverProgressAndStall/partial-frame-progress
+--- PASS: TestReceiverProgressAndStall (0.46s)
+    --- PASS: TestReceiverProgressAndStall/partial-frame-stall (0.20s)
+    --- PASS: TestReceiverProgressAndStall/partial-frame-progress (0.26s)
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/local
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/explicit-client
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/network-cannot-negotiate
+--- PASS: TestSocketPolicyIsLocalAndClientOverrideWins (0.77s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/local (0.06s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/explicit-client (0.20s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/network-cannot-negotiate (0.50s)
+=== RUN   TestStreamOutlivesExchangeLimit
+--- PASS: TestStreamOutlivesExchangeLimit (0.10s)
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap/2s
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap/180ms
+--- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap (0.71s)
+    --- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap/2s (0.53s)
+    --- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap/180ms (0.18s)
+=== RUN   TestExchangeTimeoutDerivation
+--- PASS: TestExchangeTimeoutDerivation (0.00s)
+=== RUN   TestDefaultProxyDispatchDoesNotWaitForPolicyRead
+--- PASS: TestDefaultProxyDispatchDoesNotWaitForPolicyRead (0.00s)
+=== RUN   TestExchangeStallsAndCallerCancellation
+=== RUN   TestExchangeStallsAndCallerCancellation/dial
+=== RUN   TestExchangeStallsAndCallerCancellation/write
+=== RUN   TestExchangeStallsAndCallerCancellation/read
+=== RUN   TestExchangeStallsAndCallerCancellation/callback
+=== RUN   TestExchangeStallsAndCallerCancellation/caller
+=== RUN   TestExchangeStallsAndCallerCancellation/caller-cause
+--- PASS: TestExchangeStallsAndCallerCancellation (0.61s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/dial (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/write (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/read (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/callback (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/caller (0.00s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/caller-cause (0.00s)
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap/5s
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap/600ms
+--- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap (2.59s)
+    --- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap/5s (1.99s)
+    --- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap/600ms (0.60s)
+=== RUN   TestReceiverProgressAndStall
+=== RUN   TestReceiverProgressAndStall/partial-frame-stall
+=== RUN   TestReceiverProgressAndStall/partial-frame-progress
+--- PASS: TestReceiverProgressAndStall (0.46s)
+    --- PASS: TestReceiverProgressAndStall/partial-frame-stall (0.20s)
+    --- PASS: TestReceiverProgressAndStall/partial-frame-progress (0.26s)
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/local
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/explicit-client
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/network-cannot-negotiate
+--- PASS: TestSocketPolicyIsLocalAndClientOverrideWins (0.77s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/local (0.06s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/explicit-client (0.20s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/network-cannot-negotiate (0.50s)
+=== RUN   TestStreamOutlivesExchangeLimit
+--- PASS: TestStreamOutlivesExchangeLimit (0.10s)
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap/2s
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap/180ms
+--- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap (0.72s)
+    --- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap/2s (0.54s)
+    --- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap/180ms (0.18s)
+=== RUN   TestExchangeTimeoutDerivation
+--- PASS: TestExchangeTimeoutDerivation (0.00s)
+=== RUN   TestDefaultProxyDispatchDoesNotWaitForPolicyRead
+--- PASS: TestDefaultProxyDispatchDoesNotWaitForPolicyRead (0.00s)
+=== RUN   TestExchangeStallsAndCallerCancellation
+=== RUN   TestExchangeStallsAndCallerCancellation/dial
+=== RUN   TestExchangeStallsAndCallerCancellation/write
+=== RUN   TestExchangeStallsAndCallerCancellation/read
+=== RUN   TestExchangeStallsAndCallerCancellation/callback
+=== RUN   TestExchangeStallsAndCallerCancellation/caller
+=== RUN   TestExchangeStallsAndCallerCancellation/caller-cause
+--- PASS: TestExchangeStallsAndCallerCancellation (0.61s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/dial (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/write (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/read (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/callback (0.15s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/caller (0.00s)
+    --- PASS: TestExchangeStallsAndCallerCancellation/caller-cause (0.00s)
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap/5s
+=== RUN   TestProxyForwardsByteProgressAndHonorsOverallCap/600ms
+--- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap (2.59s)
+    --- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap/5s (1.99s)
+    --- PASS: TestProxyForwardsByteProgressAndHonorsOverallCap/600ms (0.60s)
+=== RUN   TestReceiverProgressAndStall
+=== RUN   TestReceiverProgressAndStall/partial-frame-stall
+=== RUN   TestReceiverProgressAndStall/partial-frame-progress
+--- PASS: TestReceiverProgressAndStall (0.46s)
+    --- PASS: TestReceiverProgressAndStall/partial-frame-stall (0.20s)
+    --- PASS: TestReceiverProgressAndStall/partial-frame-progress (0.25s)
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/local
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/explicit-client
+=== RUN   TestSocketPolicyIsLocalAndClientOverrideWins/network-cannot-negotiate
+--- PASS: TestSocketPolicyIsLocalAndClientOverrideWins (0.77s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/local (0.06s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/explicit-client (0.20s)
+    --- PASS: TestSocketPolicyIsLocalAndClientOverrideWins/network-cannot-negotiate (0.50s)
+=== RUN   TestStreamOutlivesExchangeLimit
+--- PASS: TestStreamOutlivesExchangeLimit (0.10s)
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap/2s
+=== RUN   TestResponseBytesRefreshIdleWithoutBypassingCap/180ms
+--- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap (0.72s)
+    --- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap/2s (0.53s)
+    --- PASS: TestResponseBytesRefreshIdleWithoutBypassingCap/180ms (0.18s)
+PASS
+ok  	github.com/outpostos/OutpostNet/pkg/peer	54.146s

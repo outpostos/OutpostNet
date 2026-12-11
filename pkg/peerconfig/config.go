@@ -1,7 +1,10 @@
 // Package peerconfig defines transport priority and budget values without IO dependencies.
 package peerconfig
 
-import "errors"
+import (
+	"errors"
+	"time"
+)
 
 type Class uint8
 
@@ -17,6 +20,8 @@ const MaxChunkBytes = 64 << 10
 // (before TLS/QUIC overhead). Zero capacity disables pacing, not chunking,
 // admission or metering. Configure capacity below measured physical goodput.
 type EgressConfig struct {
+	NoProgressTimeout time.Duration    `yaml:"no_progress_timeout"`
+	ExchangeTimeout   time.Duration    `yaml:"exchange_timeout"`
 	ServiceClasses    map[string]Class `yaml:"service_classes"`
 	BytesPerSecond    int64            `yaml:"bytes_per_second"`
 	ChunkBytes        int              `yaml:"chunk_bytes"`
@@ -30,6 +35,9 @@ type EgressConfig struct {
 }
 
 func (c EgressConfig) Normalize() (EgressConfig, error) {
+	if c.NoProgressTimeout < 0 || c.ExchangeTimeout < 0 {
+		return c, errors.New("exchange timeouts must not be negative")
+	}
 	for name, class := range c.ServiceClasses {
 		if name == "" || class < P1 || class > P3 {
 			return c, errors.New("tunnel service classes must be P1, P2 or P3")
