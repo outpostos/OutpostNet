@@ -262,8 +262,10 @@ A protected socket proxy forwards coalesced, call-specific downstream byte
 progress (at most once/second, or once per quarter idle interval for short
 configured limits). A progress frame is distinct from a final response and
 cannot advance a replication cursor or acknowledge delivery. There is no
-periodic synthetic keepalive for an exchange. The local proxy also supplies
-its configured timeout policy to socket clients; explicit `Client.Timeouts`
+periodic synthetic keepalive for an exchange. Its notification worker starts
+on the first downstream byte. The local proxy supplies non-default timeout
+limits to socket clients; clients already hold the shared defaults, so those
+limits require no extra policy frame before dispatch. Explicit `Client.Timeouts`
 overrides and caller deadlines still apply. Network peers cannot negotiate a
 socket client's policy. Limits at every agent must be configured consistently.
 
@@ -277,3 +279,5 @@ HTTP timeout; NET-115 changes the state codec and shared peer exchange path.
 [Diagnosis, regression and qualification](test-report-net115.md) include the
 interaction with the NET-112 scheduler fix (#114). The [NET-119R report](test-report-net119r.md)
 records validation after rebasing onto main with #114, #118 and #120.
+The [NET-119F report](test-report-net119f.md) records the strengthened ≥15 s
+fixture and dispatch comparison after the subsequent main merge.
