@@ -1,14 +1,43 @@
-# CI runners and pending Linux gates
+# CI runners
 
-All ordinary PR/push jobs use `${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}`.
+Ordinary PR/push jobs use `${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}`.
 Qualification, benchmark and stress jobs use `${{ fromJSON(vars.QUAL_RUNS_ON || '"ubuntu-latest"') }}`.
-Both repository variables currently contain `["self-hosted","outpost-mac"]`.
-The repository runner is `outpost-mac-outpostnet` (labels `self-hosted,macOS,X64,outpost-mac`).
-Release workflows retain `ubuntu-latest`.
+Both repository variables contain the JSON string `"self-hosted"`. This selects
+the Linux Actions Runner Controller (ARC) scale set named `self-hosted`, shared
+by the entire outpostos organization. Each job logs its ephemeral runner pod
+name in its first step and in the job summary. Release workflows stay on
+`ubuntu-latest`.
+
+## Capacity and cancellation
+
+ARC has minRunners 1 and maxRunners 2: **at most two concurrent jobs org-wide**.
+Matrices use `max-parallel: 1`; workflow concurrency groups cancel superseded
+runs for the same PR or branch and event. Separate repositories can still run
+at the same time. Go commands limit compilation parallelism and use
+`GOMAXPROCS=2`. There is no Mac runner or Mac host lock.
+
+## Linux gates and tools
+
+The Ubuntu 24.04 runner is privileged and uses Docker in Docker. All Linux
+gates run, including real kernel tests and Docker builds where the repository
+has those gates. Missing capability failures must be reported with the gate
+name and concrete reason as **SKIPPED**, never as passing evidence.
+
+The image supplies build-essential, make, pkg-config, iptables, iproute2,
+chrony, Python pip/venv, zstd and rsync. Jobs prefer these tools. ARC job
+network access uses HTTP(S) proxy `http://10.126.126.51:7890`; hosted fallback
+jobs do not receive this proxy. Any necessary apt operation uses that proxy
+and checks passwordless sudo before falling back to root execution.
+`setup-go`, `setup-node` and `setup-python` restore dependency caches as
+applicable. Go build/module caches are job-local and restored by setup-go;
+`/cache` is available on ARC but is not required for hosted fallback. Private
+module credentials and Git/SSH configuration stay in job temporary storage
+and are removed by always-run cleanup. Short Unix socket paths point into
+runner temporary storage and are cleaned up after each job.
 
 ## Return to hosted runners
 
-After GitHub-hosted billing is restored, unset the variables in Settings →
+Once GitHub-hosted billing is restored, unset both variables in Settings →
 Secrets and variables → Actions → Variables, or run:
 
 ```sh
@@ -16,98 +45,37 @@ gh variable delete CI_RUNS_ON -R outpostos/OutpostNet
 gh variable delete QUAL_RUNS_ON -R outpostos/OutpostNet
 ```
 
-Each selector then falls back to hosted `ubuntu-latest`. Restore self-hosted
-routing by setting both variables back to `["self-hosted","outpost-mac"]`.
+The expressions then fall back to `ubuntu-latest`. To restore ARC routing, set
+both variables to the JSON string `"self-hosted"` (including the double quotes).
 
-## Pending until a Linux runner exists
+## Timing evidence
 
-These gates are **pending until a Linux runner exists**:
+`hack/local-test-gate.py` retains original command outcomes and all load
+samples. Timing counts only when every sample is readable, finite and strictly
+**load < nproc**. Equal, higher or unknown load makes timing **INVALID**.
+Ordinary CI preserves functional failures while reporting invalid timing;
+qualification fails on invalid timing. Logs and classification reports are
+uploaded before cleanup. Failed attempts are not retried to obtain a pass.
 
-- Install chrony for NTS integration
-- Real chrony NTS and config parsing
-- contended share stress (taskset CPU affinity; qualification only)
-- NET-117 fsync attribution and filesystem probes (Linux/findmnt; qualification only)
+## Qualification dispatch
 
-Each skipped gate emits `::warning::SKIPPED (needs Linux): <gate>` and the job
-summary line `SKIPPED (needs Linux): <gate>`. Skipped gates supply no passing
-or qualification evidence. A green Mac workflow proves only the gates it ran.
-Linux steps use `if: runner.os == 'Linux'`; selecting a Linux runner restores
-them. Tests requiring the real Linux kernel remain pending even if portable
-unit tests pass.
+The normal PR matrix runs both HTTP and agent race suites and real chrony NTS
+integration. Manual/nightly jobs use QUAL_RUNS_ON and keep their full batches.
+Use `--ref <branch>` with `gh workflow run ci.yml` and one of
+`-f qualification=agent-ten`, `share-stress`, `startup-interleaved`,
+`startup-trace`, `startup-resident`, or `startup-recovery`. NET-117 attribution
+uses `gh workflow run net117.yml --ref <branch>`.
 
-## Dispatching qualification
+NET-119F's `dispatch-comparison` mode keeps 50 main/PR pairs with fresh
+sockets and unchanged 5 ms/16 MiB gates. It pins main's peer source at
+`f5f60dc`, defaults to `QUAL_RUNS_ON`, and accepts `dispatch_runner=hosted`.
+It builds only `pkg/peer`, without private OutpostRange access, and records
+source revisions, compiler, CPU count, binary hashes and every attempt.
+Neither failed assertions nor invalid timing become passes; there are no
+retries within the batch.
 
-Run commands against the branch to qualify (use `main` after merge). The full
-batch defaults are unchanged; failures are retained, without retries:
-
-```sh
-gh workflow run ci.yml -R outpostos/OutpostNet --ref ci/mac-self-hosted -f qualification=agent-ten
-gh workflow run ci.yml -R outpostos/OutpostNet --ref ci/mac-self-hosted -f qualification=share-stress
-gh workflow run ci.yml -R outpostos/OutpostNet --ref ci/mac-self-hosted -f qualification=startup-recovery
-gh workflow run net117.yml -R outpostos/OutpostNet --ref ci/mac-self-hosted
-```
-
-`share_count` accepts only `2000` (default) or `1` (smallest routing smoke).
-`share_mode` accepts `all` (default), `normal`, or `contended`. A one-attempt
-smoke runs the same three race tests and strict load classifier, but **does not
-qualify the 2,000-attempt batch**:
-
-```sh
-gh workflow run ci.yml -R outpostos/OutpostNet --ref ci/mac-self-hosted \
-  -f qualification=share-stress -f share_count=1 -f share_mode=normal
-```
-
-Each Linux-only step omitted on the Mac emits `::warning::` and a job-summary
-line `SKIPPED (needs Linux): <gate>`. A successful Mac job does not qualify a
-skipped Linux gate. Portable chrony CLI/unit tests still run. Linux ordinary CI runs the real chrony integration. This integration uses
-`TMPDIR=/tmp` on disposable hosted Linux so chronyc can append its client socket
-subdirectories within the Unix socket limit. Linux chrony packages are
-extracted under runner temporary storage without sudo or host service changes.
-
-## Resources and timing evidence
-
-NET-119F adds the fixed `dispatch-comparison` mode: 50 main/PR pairs with fresh
-sockets, unchanged 5 ms/16 MiB gates, all raw outcomes and load samples retained.
-It pins main's peer source at `f5f60dc` (identical to main `64f345b` there).
-It defaults to `QUAL_RUNS_ON`; use the hosted fallback when the shared Mac
-cannot obtain timing-valid capacity:
-
-```sh
-gh workflow run ci.yml -R outpostos/OutpostNet --ref fix/NET-115-replication-progress \
-  -f qualification=dispatch-comparison -f dispatch_runner=hosted
-```
-
-This mode builds only `pkg/peer`, whose dependency graph needs no private
-OutpostRange module. It records source revisions, compiler, CPU count, binary
-hashes and every attempt. Neither failed assertions nor invalid timing become
-passes; there are no retries within the batch.
-
-The shared Mac has four CPUs. Qualification matrices use `max-parallel: 1`
-when `QUAL_RUNS_ON` contains `self-hosted`; hosted matrices allow up to 20 jobs.
-Ordinary Go jobs use two CPUs and compile at most one package at a time.
-
-`hack/local-test-gate.py` records 1-minute load throughout each suite, stress,
-startup/recovery shard and Linux attribution run. Timing counts only if **every**
-sample is readable, finite and strictly less than nproc. Equal, higher or unknown
-load makes timing **INVALID**. The original outcomes and all load samples remain
-in artifacts; no attempts are retried to obtain qualification. Manual/nightly
-qualification exits 2 on invalid timing, including the one-attempt smoke.
-Ordinary CI preserves functional exit status and reports invalid timing
-without claiming performance qualification. Every assertion remains blocking.
-
-Heavy Mac commands use `hack/with-runner-capacity.py` and share a host lock with
-Mesh at `/tmp/outpostos-ci-work.lock`. Each command waits for load below nproc,
-executes exactly once, and preserves failure. Capacity timeout after 45 minutes
-fails visibly. The classifier also checks load throughout the actual test.
-
-Tool installs and Go/Node caches stay under runner work storage. Self-hosted
-jobs reuse local Go caches; hosted jobs use Actions caching. Private module
-credentials and isolated Git/SSH configuration live in `runner.temp` and are
-removed by always-run cleanup. A short `/tmp/oc-<runner-hash>` symlink to
-`runner.temp` avoids chronyc and Darwin Unix socket path limits on both Linux
-and macOS and is cleaned up afterward.
-No host service or system installation is required.
-
-Ordinary jobs also use serialized race packages (`-p 1`) and always-run cleanup
-for per-job build/test output. Self-hosted ordinary Net matrices serialize
-with `max-parallel: 1`. Existing qualification routing is preserved.
+Share stress defaults to 2,000 attempts in both normal and contended modes.
+`-f qualification=share-stress -f share_count=1 -f share_mode=all` is a small
+routing smoke that exercises CPU affinity too; it does not qualify the full
+batch. Chrony uses the preinstalled tools, with proxy-aware apt only as a
+fallback. Integration uses `TMPDIR=/tmp` for chronyc socket length limits.
