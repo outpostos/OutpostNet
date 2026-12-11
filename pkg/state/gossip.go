@@ -132,6 +132,9 @@ func NewGossipEngine(cfg GossipConfig) (*GossipEngine, error) {
 	if cfg.PeerProvider == nil {
 		cfg.PeerProvider = NewStaticPeerProvider(nil)
 	}
+	if syncer, ok := cfg.Syncer.(*PeerSyncer); ok && !syncer.explicitPeers {
+		syncer.httpGroup.SetPeers(cfg.PeerProvider.Peers)
+	}
 	if cfg.Clock == nil {
 		cfg.Clock = time.Now
 	}

@@ -1,0 +1,280 @@
+{
+  "http": {
+    "command": "go test -race -count=1 -p 1 -json ./...",
+    "selector": "http",
+    "packages": [
+      {
+        "package": "github.com/outpostos/OutpostNet/cmd/outpostnet-agent/app",
+        "action": "pass",
+        "elapsed": 3.432
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/cmd/outpostnet-state-reset",
+        "action": "pass",
+        "elapsed": 1.721
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/deploy/docker",
+        "action": "pass",
+        "elapsed": 2.213
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/internal/agent",
+        "action": "pass",
+        "elapsed": 100.095
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/internal/chrony",
+        "action": "pass",
+        "elapsed": 39.628
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/internal/controller/reconciler",
+        "action": "pass",
+        "elapsed": 3.66
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/internal/controller/webhook",
+        "action": "pass",
+        "elapsed": 2.414
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/internal/meshdirectory",
+        "action": "pass",
+        "elapsed": 2.883
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/internal/observation",
+        "action": "pass",
+        "elapsed": 1.891
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/internal/server",
+        "action": "pass",
+        "elapsed": 3.186
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/internal/servicehost",
+        "action": "pass",
+        "elapsed": 46.862
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/internal/sidecar",
+        "action": "pass",
+        "elapsed": 1.939
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/internal/testnet",
+        "action": "pass",
+        "elapsed": 1.6320000000000001
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/pkg/agentconfig",
+        "action": "pass",
+        "elapsed": 1.749
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/pkg/annotations",
+        "action": "pass",
+        "elapsed": 1.593
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/pkg/config",
+        "action": "pass",
+        "elapsed": 1.6
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/pkg/delivery",
+        "action": "pass",
+        "elapsed": 195.11
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/pkg/peer",
+        "action": "pass",
+        "elapsed": 21.697
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/pkg/protocol",
+        "action": "pass",
+        "elapsed": 1.6
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/pkg/service",
+        "action": "pass",
+        "elapsed": 6.888
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/pkg/state",
+        "action": "pass",
+        "elapsed": 292.729
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/pkg/tunnel",
+        "action": "pass",
+        "elapsed": 17.33
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/pkg/tunnel/tlsutil",
+        "action": "pass",
+        "elapsed": 1.6440000000000001
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/test/e2e",
+        "action": "pass",
+        "elapsed": 3.882
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/tools/digestcost",
+        "action": "pass",
+        "elapsed": 1.795
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/tools/egressload",
+        "action": "pass",
+        "elapsed": 1.6139999999999999
+      }
+    ],
+    "failures": [],
+    "command_exit_code": 0,
+    "timing_verdict": "invalid"
+  },
+  "agent": {
+    "command": "go test -race -count=1 -p 1 -json ./...",
+    "selector": "agent",
+    "packages": [
+      {
+        "package": "github.com/outpostos/OutpostNet/cmd/outpostnet-agent/app",
+        "action": "pass",
+        "elapsed": 3.412
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/cmd/outpostnet-state-reset",
+        "action": "pass",
+        "elapsed": 1.683
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/deploy/docker",
+        "action": "pass",
+        "elapsed": 2.337
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/internal/agent",
+        "action": "pass",
+        "elapsed": 99.938
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/internal/chrony",
+        "action": "pass",
+        "elapsed": 39.473
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/internal/controller/reconciler",
+        "action": "pass",
+        "elapsed": 3.335
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/internal/controller/webhook",
+        "action": "pass",
+        "elapsed": 2.249
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/internal/meshdirectory",
+        "action": "pass",
+        "elapsed": 2.939
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/internal/observation",
+        "action": "pass",
+        "elapsed": 1.85
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/internal/server",
+        "action": "pass",
+        "elapsed": 3.205
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/internal/servicehost",
+        "action": "pass",
+        "elapsed": 46.938
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/internal/sidecar",
+        "action": "pass",
+        "elapsed": 1.933
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/internal/testnet",
+        "action": "pass",
+        "elapsed": 1.643
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/pkg/agentconfig",
+        "action": "pass",
+        "elapsed": 1.659
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/pkg/annotations",
+        "action": "pass",
+        "elapsed": 1.575
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/pkg/config",
+        "action": "pass",
+        "elapsed": 1.619
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/pkg/delivery",
+        "action": "pass",
+        "elapsed": 257.816
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/pkg/peer",
+        "action": "pass",
+        "elapsed": 21.211
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/pkg/protocol",
+        "action": "pass",
+        "elapsed": 1.645
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/pkg/service",
+        "action": "pass",
+        "elapsed": 6.888
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/pkg/state",
+        "action": "pass",
+        "elapsed": 302.713
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/pkg/tunnel",
+        "action": "pass",
+        "elapsed": 18.028
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/pkg/tunnel/tlsutil",
+        "action": "pass",
+        "elapsed": 1.7229999999999999
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/test/e2e",
+        "action": "pass",
+        "elapsed": 3.873
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/tools/digestcost",
+        "action": "pass",
+        "elapsed": 1.678
+      },
+      {
+        "package": "github.com/outpostos/OutpostNet/tools/egressload",
+        "action": "pass",
+        "elapsed": 1.624
+      }
+    ],
+    "failures": [],
+    "command_exit_code": 0,
+    "timing_verdict": "invalid"
+  }
+}

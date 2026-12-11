@@ -17,7 +17,7 @@ predict bytes when key/value sizes, link degree or update rates vary.
 R(a→b; K,I) = Σj f(a,j) P(j) + Σj f(b,j) A(j)
              + Dreq(N) / Tdigest(a,b) + Dresp(N) / Tdigest(b,a)
              + λinstance P(instance) + λdelivery Bdelivery
-             + Rforwarded_changes + Rdivergence
+             + Rforwarded_changes + Rdivergence + Rcapability_discovery
 ```
 
 `P(j)` is one encoded control push page, including its share of the page
@@ -28,6 +28,10 @@ per member. Page limits can add envelopes; unchanged values with new HLCs
 still count as updates. Incoming traffic itself is excluded, but its outgoing
 acknowledgements and responses are included. Forwarded changes use the same
 page terms with their actual per-peer frequencies.
+
+During a mixed-version upgrade, add the actual legacy JSON capability query/reply
+bytes per service and peer (unknown/old members only, at most one sweep per 30s).
+After discovery completes this term is zero.
 
 Budget these periodic control sources explicitly:
 
@@ -55,14 +59,19 @@ For a node with multiple peers, total outgoing rate is `Σb R(a→b)`.
 ## Codec byte terms
 
 For exact sizing let `b64(x)=4 ceil(x/3)`. The HTTP-compatible state body
-still uses `peer.httpMessage.Data` base64, but NET-111 carries that host envelope
-as raw bytes after bounded JSON metadata:
+uses JSON during mixed-version upgrades. After every configured peer advertises
+NET-122 binary support, the same body travels raw after an ONH1 header:
 
 ```text
 request bytes = 8 + request_metadata(node,service,class)
                   + http_message_overhead(path) + b64(x)
 response bytes = 8 + response_metadata
                    + http_result_overhead(status) + b64(y)
+
+binary request bytes = 8 + request_metadata(node,service,class)
+                         + 12 + http_binary_metadata(path,version) + x
+binary response bytes = 8 + response_metadata
+                          + 12 + http_binary_metadata(status,version) + y
 ```
 
 `x/y` include JSON envelope fields, keys, HLCs, versions, hashes and punctuation.
@@ -106,8 +115,8 @@ are:
 
 ```text
 N = K + I + 3
-R(a→b) ≈ 225 + 38.25 N  B/s    when N <= 32
-R(a→b) ≈ 251.5         B/s    when N > 32 and roots are equal
+R(a→b) ≈ 200 + 28.75 N B/s    when N <= 32
+R(a→b) ≈ 220          B/s    when N > 32 and roots are equal
 ```
 
 These are frozen sizing coefficients for this fixture, calibrated from serialized steady traces using the codec
@@ -115,7 +124,10 @@ byte boundary above; production payloads use the general formula. The test check
 the fixed predictions against actual writer counters (not counters reused as
 the prediction), with the required ±20% tolerance. NET-111 updates these codec coefficients because the redundant outer base64
 layer is gone; the ±20% check, configured capacities and offered payloads stay
-unchanged. The NET-111 report retains fresh measurements and the earlier formula
+unchanged. NET-122 recalibrates the binary-body coefficients above: large digest
+body slopes fall by approximately one quarter; fixed header costs remain. JSON
+upgrade traffic uses the general JSON formula rather than these binary constants.
+The NET-111 report retains fresh measurements and the earlier formula
 mismatch. Previous base64-frame measurements remain in git history.
 
 ```sh

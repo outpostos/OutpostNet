@@ -244,6 +244,7 @@ own repositories and report their own replication status.
 - [OS time source, quality and shared host reference](docs/os-time-source.md)
 - [Group chrony/NTS configuration and startup ordering](docs/group-time-sync.md)
 - [Unified peer transport and agent socket](docs/peer-transport.md)
+- [Binary peer HTTP bodies and NET-122 evidence](docs/test-report-net122.md)
 - [Resident peer connections, local dispatch and NET-111 evidence](docs/test-report-net111.md)
 - [Priority egress scheduling and per-peer/class metering](docs/egress-scheduling.md)
 - [HTTP and agent qualification batches](docs/transport-qualification.md)

@@ -32,7 +32,11 @@ func NewPeerTransport(cfg PeerTransportConfig) (*PeerTransport, error) {
 		}
 		classes[category] = class
 	}
-	t, err := NewHTTPTransport(HTTPTransportConfig{NodeID: cfg.NodeID, AuthToken: peer.InternalHTTPToken, PeerProvider: cfg.PeerProvider, PeerIdentity: func(node string) string { return node }, MaxRequestBytes: cfg.MaxRequestBytes, MaxResponseBytes: cfg.MaxResponseBytes, Client: peer.HTTPClientClassified(cfg.Transport, cfg.Service, func(_ string, data []byte) peer.Class {
+	group := peer.NewHTTPPeerGroup(cfg.NodeID, nil)
+	if cfg.PeerProvider != nil {
+		group.SetPeers(cfg.PeerProvider.Peers)
+	}
+	t, err := NewHTTPTransport(HTTPTransportConfig{NodeID: cfg.NodeID, AuthToken: peer.InternalHTTPToken, PeerProvider: cfg.PeerProvider, PeerIdentity: func(node string) string { return node }, MaxRequestBytes: cfg.MaxRequestBytes, MaxResponseBytes: cfg.MaxResponseBytes, Client: peer.HTTPClientClassifiedGroup(cfg.Transport, cfg.Service, func(_ string, data []byte) peer.Class {
 		var req httpBatchRequest
 		if json.Unmarshal(data, &req) != nil {
 			return peer.P1
@@ -51,7 +55,7 @@ func NewPeerTransport(cfg PeerTransportConfig) (*PeerTransport, error) {
 			}
 		}
 		return class
-	})})
+	}, group)})
 	if err != nil {
 		return nil, err
 	}

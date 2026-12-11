@@ -2,7 +2,6 @@ package peer
 
 import (
 	"context"
-	"encoding/json"
 	"io"
 	"net"
 )
@@ -30,7 +29,7 @@ func (c *scheduledConn) Close() error                { return c.writer.Close() }
 func ReplyClass(r Request) Class {
 	if !r.Stream {
 		var message httpMessage
-		if json.Unmarshal(r.Data, &message) == nil {
+		if _, err := decodeHTTP(r.Data, &message); err == nil {
 			switch message.Path {
 			case "/state/v1/push", "/delivery/v1/batch":
 				return P1
