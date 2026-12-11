@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -71,19 +72,20 @@ type exchangeWatch struct {
 	capTimer *time.Timer
 	timer    *time.Timer
 	mu       sync.Mutex
-	last     time.Time
-	started  time.Time
-	idle     time.Duration
-	overall  time.Duration
-	stopped  bool
-	report   progressFunc
+	// Monotonic elapsed nanoseconds; -1 freezes progress after idle expiry
+	// or shutdown. CAS orders byte progress against an expiring idle watch.
+	last    atomic.Int64
+	started time.Time
+	idle    time.Duration
+	overall time.Duration
+	stopped bool
+	report  progressFunc
 }
 
 func watchExchange(parent context.Context, cfg EgressConfig, class Class) *exchangeWatch {
 	limits := exchangeTimeouts(cfg, class)
 	ctx, cancel := context.WithCancelCause(parent)
-	w := &exchangeWatch{parent: parent, ctx: ctx, cancel: cancel, last: time.Now(), idle: limits.NoProgress}
-	w.started = w.last
+	w := &exchangeWatch{parent: parent, ctx: ctx, cancel: cancel, started: time.Now(), idle: limits.NoProgress}
 	w.overall = limits.Overall
 	w.report, _ = parent.Value(progressKey{}).(progressFunc)
 	w.timer = time.AfterFunc(w.idle, w.expire)
@@ -105,11 +107,12 @@ func (w *exchangeWatch) expireCap() {
 func (w *exchangeWatch) configure(limits ExchangeTimeouts) {
 	w.mu.Lock()
 	defer w.mu.Unlock()
-	if w.stopped {
+	last := w.last.Load()
+	if w.stopped || last < 0 {
 		return
 	}
 	w.idle, w.overall = limits.NoProgress, limits.Overall
-	w.timer.Reset(max(0, w.idle-time.Since(w.last)))
+	w.timer.Reset(max(0, w.idle-(time.Since(w.started)-time.Duration(last))))
 	w.capTimer.Reset(max(0, w.overall-time.Since(w.started)))
 }
 func (w *exchangeWatch) expire() {
@@ -118,21 +121,32 @@ func (w *exchangeWatch) expire() {
 	if w.stopped {
 		return
 	}
-	if remaining := w.idle - time.Since(w.last); remaining > 0 {
-		w.timer.Reset(remaining)
-		return
+	for {
+		last := w.last.Load()
+		if last < 0 {
+			return
+		}
+		if remaining := w.idle - (time.Since(w.started) - time.Duration(last)); remaining > 0 {
+			w.timer.Reset(remaining)
+			return
+		}
+		if w.last.CompareAndSwap(last, -1) {
+			w.cancel(ErrNoProgress)
+			return
+		}
+		// A byte arrived before expiry won the CAS. Recheck its timestamp.
 	}
-	w.cancel(ErrNoProgress)
 }
 func (w *exchangeWatch) progress(n int) {
 	if n <= 0 {
 		return
 	}
-	w.mu.Lock()
-	if !w.stopped {
-		w.last = time.Now()
+	at := time.Since(w.started).Nanoseconds()
+	for last := w.last.Load(); last >= 0 && last < at; last = w.last.Load() {
+		if w.last.CompareAndSwap(last, at) {
+			break
+		}
 	}
-	w.mu.Unlock()
 	if w.report != nil {
 		w.report(n)
 	}
@@ -140,6 +154,7 @@ func (w *exchangeWatch) progress(n int) {
 func (w *exchangeWatch) stopIdle() {
 	w.mu.Lock()
 	w.stopped = true
+	w.last.Store(-1)
 	w.timer.Stop()
 	w.capTimer.Stop()
 	w.mu.Unlock()
