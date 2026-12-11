@@ -226,8 +226,8 @@ jobs:
             "${elevate[@]}" env DEBIAN_FRONTEND=noninteractive apt-get "${proxy_options[@]}" install -y --no-install-recommends chrony
           fi
           echo /usr/sbin >> "$GITHUB_PATH"
-          chronyd --version
-          chronyc --version
+          chronyd -v
+          chronyc -v
 
       - name: Real chrony NTS and config parsing
         run: TMPDIR=/tmp OUTPOSTNET_CHRONY_TEST=1 go test -race -count=1 -v ./internal/chrony
@@ -401,8 +401,8 @@ jobs:
             "${elevate[@]}" env DEBIAN_FRONTEND=noninteractive apt-get "${proxy_options[@]}" install -y --no-install-recommends chrony
           fi
           echo /usr/sbin >> "$GITHUB_PATH"
-          chronyd --version
-          chronyc --version
+          chronyd -v
+          chronyc -v
 
       - name: Real chrony NTS and config parsing
         run: TMPDIR=/tmp OUTPOSTNET_CHRONY_TEST=1 go test -race -count=1 -v ./internal/chrony
