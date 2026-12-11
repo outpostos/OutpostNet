@@ -54,7 +54,7 @@ class PrivateGoFetchTest(unittest.TestCase):
                 return result, size
 
             baseline, baseline_size = download('baseline')
-            run('sh', str(Path(__file__).with_name('ci-private-go.sh').resolve()))
+            run('sh', str(Path(__file__).with_name('ci-private-go.sh').resolve()), str(root / 'ssh' / 'config'))
             filtered, filtered_size = download('filtered')
             self.assertGreater(baseline_size, 1_000_000)
             self.assertLess(filtered_size, 100_000)

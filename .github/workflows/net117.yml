@@ -54,7 +54,7 @@ jobs:
           go-version-file: go.mod
           cache: true
       - name: Avoid obsolete blobs in private Go history
-        run: sh hack/ci-private-go.sh
+        run: sh hack/ci-private-go.sh "$CI_SSH_DIR/config"
 
       - name: Configure private Go module access
         env:

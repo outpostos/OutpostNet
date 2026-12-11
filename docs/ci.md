@@ -85,3 +85,11 @@ remains available, and file blobs are fetched when Go archives the pinned
 module. This avoids downloading obsolete evidence blobs from the entire Range
 history. The local Git-server regression test checks that module hashes match
 an ordinary fetch. Go's normal `go.sum` checks remain enabled.
+
+Private Git SSH connections use HTTP CONNECT through the ARC proxy to
+`ssh.github.com:443`, with the existing pinned GitHub host keys and deploy
+keys. The small Go transport helper uses only the installed toolchain; no
+additional apt/apk package is needed. Without a proxy, hosted jobs keep direct
+SSH. Offline tests check bidirectional bytes, a buffered SSH banner, and
+visible failure when CONNECT is rejected. This avoids the observed direct
+port-22 disconnect during large Range fetches.
