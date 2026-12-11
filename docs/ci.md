@@ -79,3 +79,9 @@ Share stress defaults to 2,000 attempts in both normal and contended modes.
 routing smoke that exercises CPU affinity too; it does not qualify the full
 batch. Chrony uses the preinstalled tools, with proxy-aware apt only as a
 fallback. Integration uses `TMPDIR=/tmp` for chronyc socket length limits.
+
+Private Go fetches use Git's promisor remote with `blob:none`: commit history
+remains available, and file blobs are fetched when Go archives the pinned
+module. This avoids downloading obsolete evidence blobs from the entire Range
+history. The local Git-server regression test checks that module hashes match
+an ordinary fetch. Go's normal `go.sum` checks remain enabled.

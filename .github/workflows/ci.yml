@@ -163,6 +163,9 @@ jobs:
           go-version-file: go.mod
           cache: true
 
+      - name: Avoid obsolete blobs in private Go history
+        run: sh hack/ci-private-go.sh
+
       - name: Configure private Go module access
         env:
           OUTPOSTRANGE_DEPLOY_KEY: ${{ secrets.OUTPOSTRANGE_DEPLOY_KEY }}
@@ -329,6 +332,9 @@ jobs:
           go-version-file: go.mod
           cache: true
 
+      - name: Avoid obsolete blobs in private Go history
+        run: sh hack/ci-private-go.sh
+
       - name: Configure private Go module access
         env:
           OUTPOSTRANGE_DEPLOY_KEY: ${{ secrets.OUTPOSTRANGE_DEPLOY_KEY }}
@@ -490,6 +496,9 @@ jobs:
           go-version-file: go.mod
           cache: true
 
+      - name: Avoid obsolete blobs in private Go history
+        run: sh hack/ci-private-go.sh
+
       - name: Configure private Go module access
         env:
           OUTPOSTRANGE_DEPLOY_KEY: ${{ secrets.OUTPOSTRANGE_DEPLOY_KEY }}
@@ -624,6 +633,9 @@ jobs:
         with:
           go-version-file: go.mod
           cache: true
+      - name: Avoid obsolete blobs in private Go history
+        run: sh hack/ci-private-go.sh
+
       - name: Configure private Go module access
         env:
           OUTPOSTRANGE_DEPLOY_KEY: ${{ secrets.OUTPOSTRANGE_DEPLOY_KEY }}
