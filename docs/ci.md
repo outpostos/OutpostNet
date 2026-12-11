@@ -72,6 +72,22 @@ extracted under runner temporary storage without sudo or host service changes.
 
 ## Resources and timing evidence
 
+NET-119F adds the fixed `dispatch-comparison` mode: 50 main/PR pairs with fresh
+sockets, unchanged 5 ms/16 MiB gates, all raw outcomes and load samples retained.
+It pins main's peer source at `f5f60dc` (identical to main `64f345b` there).
+It defaults to `QUAL_RUNS_ON`; use the hosted fallback when the shared Mac
+cannot obtain timing-valid capacity:
+
+```sh
+gh workflow run ci.yml -R outpostos/OutpostNet --ref fix/NET-115-replication-progress \
+  -f qualification=dispatch-comparison -f dispatch_runner=hosted
+```
+
+This mode builds only `pkg/peer`, whose dependency graph needs no private
+OutpostRange module. It records source revisions, compiler, CPU count, binary
+hashes and every attempt. Neither failed assertions nor invalid timing become
+passes; there are no retries within the batch.
+
 The shared Mac has four CPUs. Qualification matrices use `max-parallel: 1`
 when `QUAL_RUNS_ON` contains `self-hosted`; hosted matrices allow up to 20 jobs.
 Go uses two CPUs and compiles at most two packages concurrently.
