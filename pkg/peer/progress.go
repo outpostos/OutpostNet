@@ -66,12 +66,11 @@ type progressKey struct{}
 type progressFunc func(int)
 
 type exchangeWatch struct {
-	parent   context.Context
-	ctx      context.Context
-	cancel   context.CancelCauseFunc
-	capTimer *time.Timer
-	timer    *time.Timer
-	mu       sync.Mutex
+	parent context.Context
+	ctx    context.Context
+	cancel context.CancelCauseFunc
+	timer  *time.Timer
+	mu     sync.Mutex
 	// Monotonic elapsed nanoseconds; -1 freezes progress after idle expiry
 	// or shutdown. CAS orders byte progress against an expiring idle watch.
 	last    atomic.Int64
@@ -88,21 +87,8 @@ func watchExchange(parent context.Context, cfg EgressConfig, class Class) *excha
 	w := &exchangeWatch{parent: parent, ctx: ctx, cancel: cancel, started: time.Now(), idle: limits.NoProgress}
 	w.overall = limits.Overall
 	w.report, _ = parent.Value(progressKey{}).(progressFunc)
-	w.timer = time.AfterFunc(w.idle, w.expire)
-	w.capTimer = time.AfterFunc(limits.Overall, w.expireCap)
+	w.timer = time.AfterFunc(min(w.idle, w.overall), w.expire)
 	return w
-}
-func (w *exchangeWatch) expireCap() {
-	w.mu.Lock()
-	defer w.mu.Unlock()
-	if w.stopped {
-		return
-	}
-	if remaining := w.overall - time.Since(w.started); remaining > 0 {
-		w.capTimer.Reset(remaining)
-		return
-	}
-	w.cancel(ErrExchangeTimeout)
 }
 func (w *exchangeWatch) configure(limits ExchangeTimeouts) {
 	w.mu.Lock()
@@ -112,8 +98,8 @@ func (w *exchangeWatch) configure(limits ExchangeTimeouts) {
 		return
 	}
 	w.idle, w.overall = limits.NoProgress, limits.Overall
-	w.timer.Reset(max(0, w.idle-(time.Since(w.started)-time.Duration(last))))
-	w.capTimer.Reset(max(0, w.overall-time.Since(w.started)))
+	elapsed := time.Since(w.started)
+	w.timer.Reset(max(0, min(w.idle-(elapsed-time.Duration(last)), w.overall-elapsed)))
 }
 func (w *exchangeWatch) expire() {
 	w.mu.Lock()
@@ -123,11 +109,17 @@ func (w *exchangeWatch) expire() {
 	}
 	for {
 		last := w.last.Load()
+		elapsed := time.Since(w.started)
+		if elapsed >= w.overall {
+			w.cancel(ErrExchangeTimeout)
+			return
+		}
 		if last < 0 {
 			return
 		}
-		if remaining := w.idle - (time.Since(w.started) - time.Duration(last)); remaining > 0 {
-			w.timer.Reset(remaining)
+		if remaining := w.idle - (elapsed - time.Duration(last)); remaining > 0 {
+			// Byte progress never changes the cap measured from started.
+			w.timer.Reset(min(remaining, w.overall-elapsed))
 			return
 		}
 		if w.last.CompareAndSwap(last, -1) {
@@ -156,7 +148,6 @@ func (w *exchangeWatch) stopIdle() {
 	w.stopped = true
 	w.last.Store(-1)
 	w.timer.Stop()
-	w.capTimer.Stop()
 	w.mu.Unlock()
 }
 func (w *exchangeWatch) close() { w.stopIdle(); w.cancel(context.Canceled) }
@@ -195,50 +186,70 @@ func forwardProgress(ctx context.Context, enabled bool, watch *exchangeWatch, se
 	if !enabled {
 		return ctx, func() {}
 	}
-	var mu sync.Mutex
-	pending := false
-	done, joined := make(chan struct{}), make(chan struct{})
-	var start, stop sync.Once
-	run := func() {
-		defer close(joined)
-		tick := time.NewTicker(max(time.Millisecond, min(time.Second, watch.idle/4)))
-		defer tick.Stop()
-		for {
-			select {
-			case <-ctx.Done():
-				return
-			case <-done:
-				return
-			case <-tick.C:
-				mu.Lock()
-				changed := pending
-				pending = false
-				mu.Unlock()
-				if changed {
-					if err := send(response{Progress: true}); err != nil {
-						return
-					}
+	f := &progressForwarder{ctx: ctx, watch: watch, send: send}
+	return context.WithValue(ctx, progressKey{}, progressFunc(f.progress)), f.close
+}
+
+// Allocate notification channels and a ticker only after downstream bytes
+// arrive. The common short exchange needs only the reporter and its context.
+type progressForwarder struct {
+	ctx              context.Context
+	watch            *exchangeWatch
+	send             func(response) error
+	mu               sync.Mutex
+	pending, stopped bool
+	done, joined     chan struct{}
+}
+
+func (f *progressForwarder) progress(n int) {
+	f.watch.progress(n)
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.stopped {
+		return
+	}
+	f.pending = true
+	if f.done == nil {
+		f.done, f.joined = make(chan struct{}), make(chan struct{})
+		go f.run()
+	}
+}
+
+func (f *progressForwarder) run() {
+	defer close(f.joined)
+	tick := time.NewTicker(max(time.Millisecond, min(time.Second, f.watch.idle/4)))
+	defer tick.Stop()
+	for {
+		select {
+		case <-f.ctx.Done():
+			return
+		case <-f.done:
+			return
+		case <-tick.C:
+			f.mu.Lock()
+			changed := f.pending
+			f.pending = false
+			f.mu.Unlock()
+			if changed {
+				if err := f.send(response{Progress: true}); err != nil {
+					return
 				}
 			}
 		}
 	}
-	ctx = context.WithValue(ctx, progressKey{}, progressFunc(func(n int) {
-		watch.progress(n)
-		mu.Lock()
-		pending = true
-		mu.Unlock()
-		// A forwarder has nothing to send until its downstream transport
-		// reports bytes. Avoid a goroutine/ticker on the local dispatch path;
-		// the exchange watch still bounds silent callbacks independently.
-		start.Do(func() { go run() })
-	}))
-	return ctx, func() {
-		stop.Do(func() {
-			close(done)
-			// If no bytes arrived, join locally and prevent a late reporter
-			// from starting a worker after the final response.
-			start.Do(func() { close(joined) })
-			<-joined
-		})
+}
+
+func (f *progressForwarder) close() {
+	f.mu.Lock()
+	if !f.stopped {
+		f.stopped = true
+		if f.done != nil {
+			close(f.done)
+		}
+	}
+	joined := f.joined
+	f.mu.Unlock()
+	if joined != nil {
+		<-joined
 	}
 }
