@@ -8,8 +8,19 @@ on:
         type: choice
         options: [agent-ten, share-stress, startup-interleaved, startup-trace, startup-resident, startup-recovery]
         default: agent-ten
+      share_count:
+        description: 'Share stress attempts: 2000 qualifies; 1 is routing smoke only'
+        type: choice
+        options: ['2000', '1']
+        default: '2000'
+      share_mode:
+        description: 'Share stress modes (contended needs Linux)'
+        type: choice
+        options: [all, normal, contended]
+        default: all
   schedule:
     - cron: '17 8 * * *'
+
   push:
     branches: [main]
   pull_request:
@@ -17,9 +28,9 @@ on:
 
 jobs:
   ci:
-    if: inputs.qualification != 'share-stress' && inputs.qualification != 'startup-interleaved' && inputs.qualification != 'startup-trace' && inputs.qualification != 'startup-resident' && inputs.qualification != 'startup-recovery'
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
     name: Build & Test (${{ matrix.goos }}, ${{ matrix.goarch }}, ${{ matrix.transport }}, attempt ${{ matrix.attempt }})
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ubuntu-latest
     # Keep installs, caches and credentials inside this runner's work directory.
     env:
       RUNNER_TOOL_CACHE: ${{ github.workspace }}/../../_tool
@@ -37,15 +48,145 @@ jobs:
       GOMAXPROCS: '2'
       GOFLAGS: -p=2
     strategy:
-      # One HTTP + one agent job per PR. Manual/nightly qualification runs
-      # exactly ten full jobs per transport; keep failures and never retry a sibling.
+      # One complete HTTP suite and one complete agent suite per PR/push.
       fail-fast: false
-      max-parallel: ${{ contains(vars.CI_RUNS_ON, 'self-hosted') && 1 || 20 }}
+      max-parallel: 20
       matrix:
         goos: [linux]
         goarch: [amd64]
         transport: [http, agent]
-        attempt: ${{ fromJSON((github.event_name == 'workflow_dispatch' || github.event_name == 'schedule') && '[1,2,3,4,5,6,7,8,9,10]' || '[1]') }}
+        attempt: [1]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Configure private Go module access
+        env:
+          OUTPOSTRANGE_DEPLOY_KEY: ${{ secrets.OUTPOSTRANGE_DEPLOY_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${OUTPOSTRANGE_DEPLOY_KEY:-}" ]; then
+            echo "::error::secret OUTPOSTRANGE_DEPLOY_KEY is empty or unavailable (fork PRs do not receive secrets). It must hold the private half of the read-only deploy key on outpostos/OutpostRange." >&2
+            exit 1
+          fi
+          install -d -m 700 "$CI_SSH_DIR"
+          ( umask 077; printf '%s\n' "$OUTPOSTRANGE_DEPLOY_KEY" > "$CI_SSH_DIR"/outpostrange_deploy_key )
+          # GitHub official SSH host keys (pinned, no ssh-keyscan TOFU). Source:
+          # https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints
+          cat > "$CI_SSH_DIR"/known_hosts_github <<'KNOWN_HOSTS'
+          github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl
+          github.com ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBEmKSENjQEezOmxkZMy7opKgwFB9nkt5YRrYMjNuG5N87uRgg6CLrbo5wAdT/y6v0mKV0U2w0WZ2YB/++Tpockg=
+          github.com ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQCj7ndNxQowgcQnjshcLrqPEiiphnt+VTTvDP6mHBL9j1aNUkY4Ue1gvwnGLVlOhGeYrnZaMgRK6+PKCUXaDbC7qtbW8gIkhL7aGCsOr/C56SJMy/BCZfxd1nWzAOxSDPgVsmerOBYfNqltV9/hWCqBywINIR+5dIg6JTJ72pcEpEjcYgXkE2YEFXV1JHnsKgbLWNlhScqb2UmyRkQyytRLtL+38TGxkxCflmO+5Z8CSSNY7GidjMIZ7Q4zMjA2n1nGrlTDkzwDCsw+wqFPGQA179cnfGWOWRVruj16z6XyvxvjJwbz0wQZ75XK5tKSb7FNyeIEs4TT4jk+S4dhPeAUC5y+bDYirYgM4GC7uEnztnZyaVWQ7B381AK4Qdrwt51ZqExKbQpTUNn+EjqoTwvqNj4kqx5QUCI0ThS/YkOxJCXmPUWZbhjpCg56i+2aB6CmK2JGhn57K5mj0MNdBXA4/WnwH6XoPWJzK5Nyu2zB3nAZp+S5hpQs+p1vN1/wsjk=
+          KNOWN_HOSTS
+          chmod 600 "$CI_SSH_DIR"/known_hosts_github
+          {
+            echo "Host github-outpostrange"
+            echo "  HostName github.com"
+            echo "  User git"
+            echo "  IdentityFile \"$CI_SSH_DIR/outpostrange_deploy_key\""
+            echo "  IdentitiesOnly yes"
+            echo "  UserKnownHostsFile \"$CI_SSH_DIR/known_hosts_github\""
+            echo "  StrictHostKeyChecking yes"
+          } >> "$CI_SSH_DIR"/config
+          chmod 600 "$CI_SSH_DIR"/config
+          git config --global url."git@github-outpostrange:outpostos/OutpostRange".insteadOf "https://github.com/outpostos/OutpostRange"
+          echo "GOPRIVATE=github.com/outpostos" >> "$GITHUB_ENV"
+          echo "GONOSUMDB=github.com/outpostos" >> "$GITHUB_ENV"
+
+      - name: Install chrony for NTS integration
+        run: |
+          # Extract packages into the work directory; do not change host services.
+          mkdir -p "$RUNNER_TEMP/chrony"
+          cd "$RUNNER_TEMP/chrony"
+          apt-get download chrony libgnutls30t64 libnettle8t64 libhogweed6t64 libseccomp2
+          for package in ./*.deb; do dpkg-deb -x "$package" root; done
+          echo "$RUNNER_TEMP/chrony/root/usr/sbin" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/chrony/root/usr/bin" >> "$GITHUB_PATH"
+          echo "LD_LIBRARY_PATH=$RUNNER_TEMP/chrony/root/usr/lib/x86_64-linux-gnu" >> "$GITHUB_ENV"
+
+      - name: Real chrony NTS and config parsing
+        run: OUTPOSTNET_CHRONY_TEST=1 python3 hack/with-runner-capacity.py -- go test -race -count=1 -v ./internal/chrony
+
+      - name: Format check
+        run: python3 hack/with-runner-capacity.py -- make fmt && git diff --exit-code
+
+      - name: Local gate classification tests
+        run: python3 -m unittest discover -s hack -p "test_*.py" -v
+
+      - name: Build all packages
+        run: python3 hack/with-runner-capacity.py -- go build ./...
+
+      - name: Vet
+        run: python3 hack/with-runner-capacity.py -- make vet
+
+      - name: Test (race)
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 hack/with-runner-capacity.py -- python3 hack/local-test-gate.py --report "$RUNNER_TEMP/timing.json" --functional -- \
+            bash -o pipefail -c 'go test -race -count=1 -p 1 -json ./... | tee "$RUNNER_TEMP/tests.jsonl"'
+        env:
+          OUTPOSTNET_TEST_TRANSPORT: ${{ matrix.transport }}
+
+      - name: Build agent
+        run: python3 hack/with-runner-capacity.py -- make build-agent
+        env:
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+
+      - name: Retain all test samples and failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tests-${{ matrix.transport }}-${{ matrix.attempt }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/tests.jsonl
+            ${{ runner.temp }}/timing.json
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Remove private module credentials
+        if: always()
+        run: |
+          rm -rf "$CI_SSH_DIR" "$GIT_CONFIG_GLOBAL"
+          if [ -n "${CI_TEMP_ALIAS:-}" ]; then rm -f "$CI_TEMP_ALIAS"; fi
+
+  agent-ten:
+    if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.qualification == 'agent-ten')
+    name: Build & Test (${{ matrix.goos }}, ${{ matrix.goarch }}, ${{ matrix.transport }}, attempt ${{ matrix.attempt }})
+    runs-on: ${{ fromJSON(vars.QUAL_RUNS_ON || '"ubuntu-latest"') }}
+    # Keep installs, caches and credentials inside this runner's work directory.
+    env:
+      RUNNER_TOOL_CACHE: ${{ github.workspace }}/../../_tool
+      GOPATH: ${{ github.workspace }}/../_cache/go
+      GOCACHE: ${{ github.workspace }}/../_cache/go-build
+      GOBIN: ${{ github.workspace }}/../_cache/go/bin
+      XDG_CACHE_HOME: ${{ github.workspace }}/../_cache/xdg
+      npm_config_cache: ${{ github.workspace }}/../_cache/npm
+      TMPDIR: ${{ github.workspace }}/../../_temp
+      CI_SSH_DIR: ${{ github.workspace }}/../../_temp/private-go-ssh
+      GIT_CONFIG_GLOBAL: ${{ github.workspace }}/../../_temp/private-go.gitconfig
+      GIT_SSH_COMMAND: ssh -F "${{ github.workspace }}/../../_temp/private-go-ssh/config"
+      GOPRIVATE: github.com/outpostos
+      GONOSUMDB: github.com/outpostos
+      GOMAXPROCS: '2'
+      GOFLAGS: -p=2
+    strategy:
+      # Exactly ten full jobs per transport; retain failures without retries.
+      fail-fast: false
+      max-parallel: ${{ contains(vars.QUAL_RUNS_ON, 'self-hosted') && 1 || 20 }}
+      matrix:
+        goos: [linux]
+        goarch: [amd64]
+        transport: [http, agent]
+        attempt: [1,2,3,4,5,6,7,8,9,10]
 
     steps:
       - name: Checkout
@@ -59,7 +200,7 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-          cache: ${{ !contains(vars.CI_RUNS_ON, 'self-hosted') }}
+          cache: ${{ !contains(vars.QUAL_RUNS_ON, 'self-hosted') }}
 
       - name: Configure private Go module access
         env:
@@ -132,12 +273,9 @@ jobs:
         shell: bash
         run: |
           set -o pipefail
-          args=()
-          if [ "$QUALIFICATION" != true ]; then args=(--functional); fi
-          python3 hack/with-runner-capacity.py -- python3 hack/local-test-gate.py --report "$RUNNER_TEMP/timing.json" "${args[@]}" -- \
+          python3 hack/with-runner-capacity.py -- python3 hack/local-test-gate.py --report "$RUNNER_TEMP/timing.json" -- \
             bash -o pipefail -c 'go test -race -count=1 -p 1 -json ./... | tee "$RUNNER_TEMP/tests.jsonl"'
         env:
-          QUALIFICATION: ${{ github.event_name == 'workflow_dispatch' || github.event_name == 'schedule' }}
           OUTPOSTNET_TEST_TRANSPORT: ${{ matrix.transport }}
 
       - name: Build agent
@@ -165,8 +303,8 @@ jobs:
 
   share-stress:
     if: github.event_name == 'workflow_dispatch' && inputs.qualification == 'share-stress'
-    name: P1 share stress (${{ matrix.mode }}, 2000 attempts)
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    name: P1 share stress (${{ matrix.mode }}, ${{ inputs.share_count || '2000' }} attempts)
+    runs-on: ${{ fromJSON(vars.QUAL_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 180
     # Keep installs, caches and credentials inside this runner's work directory.
     env:
@@ -186,9 +324,9 @@ jobs:
       GOFLAGS: -p=2
     strategy:
       fail-fast: false
-      max-parallel: ${{ contains(vars.CI_RUNS_ON, 'self-hosted') && 1 || 20 }}
+      max-parallel: ${{ contains(vars.QUAL_RUNS_ON, 'self-hosted') && 1 || 20 }}
       matrix:
-        mode: [normal, contended]
+        mode: ${{ fromJSON(inputs.share_mode == 'normal' && '["normal"]' || inputs.share_mode == 'contended' && '["contended"]' || '["normal","contended"]') }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -201,7 +339,7 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-          cache: ${{ !contains(vars.CI_RUNS_ON, 'self-hosted') }}
+          cache: ${{ !contains(vars.QUAL_RUNS_ON, 'self-hosted') }}
 
       - name: Configure private Go module access
         env:
@@ -243,23 +381,28 @@ jobs:
           echo "::warning::SKIPPED (needs Linux): contended share stress (taskset CPU affinity)"
           echo "SKIPPED (needs Linux): contended share stress (taskset CPU affinity)" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Fixed 2000-count race stress
+      - name: Race stress (2000 qualifies; 1 is routing smoke only)
         if: runner.os == 'Linux' || matrix.mode == 'normal'
         shell: bash
         env:
           STRESS_MODE: ${{ matrix.mode }}
+          STRESS_COUNT: ${{ inputs.share_count || '2000' }}
         run: |
           set -euo pipefail
           { python3 -c 'import os; print(os.cpu_count())'; uptime; go version; } | tee "$RUNNER_TEMP/runner.txt"
+          case "$STRESS_COUNT" in 1|2000) ;; *) echo '::error::share_count must be 1 or 2000'; exit 1 ;; esac
+          if [ "$STRESS_COUNT" = 1 ]; then
+            echo 'Routing smoke only: does not qualify the 2000-attempt batch.' >> "$GITHUB_STEP_SUMMARY"
+          fi
           tests='^(TestEgressP1ShareAfterP3DuringConnectionPreparation|TestEgressP1SetupCreditSurvivesEmptyReadyQueue|TestEgressP1SetupDoesNotEarnCredit)$'
           if [ "$STRESS_MODE" = contended ]; then
             cpu=$(python3 -c 'import os; print(min(os.sched_getaffinity(0)))')
             taskset -c "$cpu" python3 -c 'while True: pass' &
             burner=$!
             trap 'kill "$burner" 2>/dev/null || true; wait "$burner" 2>/dev/null || true' EXIT
-            GOMAXPROCS=1 python3 hack/with-runner-capacity.py -- python3 hack/local-test-gate.py --report "$RUNNER_TEMP/timing.json" -- taskset -c "$cpu" go test -race -count=2000 -timeout=150m -p 1 -json ./pkg/peer -run "$tests" | tee "$RUNNER_TEMP/stress.jsonl"
+            GOMAXPROCS=1 python3 hack/with-runner-capacity.py -- python3 hack/local-test-gate.py --report "$RUNNER_TEMP/timing.json" -- taskset -c "$cpu" go test -race -count="$STRESS_COUNT" -timeout=150m -p 1 -json ./pkg/peer -run "$tests" | tee "$RUNNER_TEMP/stress.jsonl"
           else
-            python3 hack/with-runner-capacity.py -- python3 hack/local-test-gate.py --report "$RUNNER_TEMP/timing.json" -- go test -race -count=2000 -timeout=150m -p 1 -json ./pkg/peer -run "$tests" | tee "$RUNNER_TEMP/stress.jsonl"
+            python3 hack/with-runner-capacity.py -- python3 hack/local-test-gate.py --report "$RUNNER_TEMP/timing.json" -- go test -race -count="$STRESS_COUNT" -timeout=150m -p 1 -json ./pkg/peer -run "$tests" | tee "$RUNNER_TEMP/stress.jsonl"
           fi
 
       - name: Retain every stress attempt
@@ -283,11 +426,11 @@ jobs:
   startup:
     if: github.event_name == 'workflow_dispatch' && (inputs.qualification == 'startup-interleaved' || inputs.qualification == 'startup-trace' || inputs.qualification == 'startup-resident' || inputs.qualification == 'startup-recovery')
     name: First P0 (${{ inputs.qualification }}, shard ${{ matrix.shard }})
-    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
+    runs-on: ${{ fromJSON(vars.QUAL_RUNS_ON || '"ubuntu-latest"') }}
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      max-parallel: ${{ contains(vars.CI_RUNS_ON, 'self-hosted') && 1 || 20 }}
+      max-parallel: ${{ contains(vars.QUAL_RUNS_ON, 'self-hosted') && 1 || 20 }}
       matrix:
         shard: ${{ fromJSON(inputs.qualification == 'startup-trace' && '[1,2,3,4]' || '[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]') }}
     env:
@@ -321,7 +464,7 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-          cache: ${{ !contains(vars.CI_RUNS_ON, 'self-hosted') }}
+          cache: ${{ !contains(vars.QUAL_RUNS_ON, 'self-hosted') }}
       - name: Configure private Go module access
         env:
           OUTPOSTRANGE_DEPLOY_KEY: ${{ secrets.OUTPOSTRANGE_DEPLOY_KEY }}
