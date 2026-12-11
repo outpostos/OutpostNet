@@ -1,44 +1,39 @@
-# Hybrid CI runners and gates
+# CI runners and pending Linux gates
 
-Ordinary `pull_request` / `push` CI in `ci.yml` always runs on GitHub-hosted
-`ubuntu-latest`: formatting, classifier tests, all-package build, vet, complete
-HTTP and agent race suites, real chrony/NTS/config parsing, and the Linux amd64
-agent cross-build. Release builds also stay on hosted Ubuntu.
+All ordinary PR/push jobs use `${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}`.
+Qualification, benchmark and stress jobs use `${{ fromJSON(vars.QUAL_RUNS_ON || '"ubuntu-latest"') }}`.
+Both repository variables currently contain `["self-hosted","outpost-mac"]`.
+The repository runner is `outpost-mac-outpostnet` (labels `self-hosted,macOS,X64,outpost-mac`).
+Release workflows retain `ubuntu-latest`.
 
-Only manual/scheduled qualification jobs in `ci.yml` and `net117.yml` use the
-qualification runner selector:
+## Return to hosted runners
 
-| Workflow / batch | Runs and platform |
-| --- | --- |
-| `ci.yml`: `agent-ten` (manual or nightly) | Ten full suites per transport; portable checks run on the selected runner; real chrony/NTS explicitly skips on macOS. |
-| `ci.yml`: `share-stress` (manual) | 2,000 attempts per selected mode by default; normal is portable; contended requires Linux `taskset`. |
-| `ci.yml`: first-P0 startup modes (manual) | Original 20 × 100 pairs/attempts, or 4 × 25 trace pairs, on the selected runner; assertions and deadlines unchanged. |
-| `net117.yml` (manual) | NET-117 fsync attribution and filesystem probes; explicitly skips on macOS because it needs Linux/`findmnt`. This benchmark no longer runs per PR/push. |
-
-The Mac selector currently resolves to runner `outpost-mac-outpostnet`.
-
-## Runner variables
-
-| Repository variable | Meaning |
-| --- | --- |
-| `CI_RUNS_ON` | Retired and deleted. No workflow reads it; ordinary CI always uses literal `ubuntu-latest`. |
-| `QUAL_RUNS_ON` | JSON runner selector for manual/scheduled qualification only. Currently `["self-hosted","outpost-mac"]`; unset defaults to hosted `"ubuntu-latest"`. |
-
-Qualification uses `${{ fromJSON(vars.QUAL_RUNS_ON || '"ubuntu-latest"') }}`.
-To send qualification back to hosted, unset `QUAL_RUNS_ON` in Settings → Secrets
-and variables → Actions → Variables, or run:
+After GitHub-hosted billing is restored, unset the variables in Settings →
+Secrets and variables → Actions → Variables, or run:
 
 ```sh
+gh variable delete CI_RUNS_ON -R outpostos/OutpostNet
 gh variable delete QUAL_RUNS_ON -R outpostos/OutpostNet
 ```
 
-To select the Mac again:
+Each selector then falls back to hosted `ubuntu-latest`. Restore self-hosted
+routing by setting both variables back to `["self-hosted","outpost-mac"]`.
 
-```sh
-gh variable set QUAL_RUNS_ON -R outpostos/OutpostNet --body '["self-hosted","outpost-mac"]'
-```
+## Pending until a Linux runner exists
 
-Ordinary CI stays hosted in either case. Do not recreate `CI_RUNS_ON`.
+These gates are **pending until a Linux runner exists**:
+
+- Install chrony for NTS integration
+- Real chrony NTS and config parsing
+- contended share stress (taskset CPU affinity; qualification only)
+- NET-117 fsync attribution and filesystem probes (Linux/findmnt; qualification only)
+
+Each skipped gate emits `::warning::SKIPPED (needs Linux): <gate>` and the job
+summary line `SKIPPED (needs Linux): <gate>`. Skipped gates supply no passing
+or qualification evidence. A green Mac workflow proves only the gates it ran.
+Linux steps use `if: runner.os == 'Linux'`; selecting a Linux runner restores
+them. Tests requiring the real Linux kernel remain pending even if portable
+unit tests pass.
 
 ## Dispatching qualification
 
@@ -64,8 +59,7 @@ gh workflow run ci.yml -R outpostos/OutpostNet --ref ci/mac-self-hosted \
 
 Each Linux-only step omitted on the Mac emits `::warning::` and a job-summary
 line `SKIPPED (needs Linux): <gate>`. A successful Mac job does not qualify a
-skipped Linux gate. Portable chrony CLI/unit tests still run. Ordinary hosted CI
-runs the real chrony integration unconditionally. This integration uses
+skipped Linux gate. Portable chrony CLI/unit tests still run. Linux ordinary CI runs the real chrony integration. This integration uses
 `TMPDIR=/tmp` on disposable hosted Linux so chronyc can append its client socket
 subdirectories within the Unix socket limit. Linux chrony packages are
 extracted under runner temporary storage without sudo or host service changes.
@@ -90,7 +84,7 @@ passes; there are no retries within the batch.
 
 The shared Mac has four CPUs. Qualification matrices use `max-parallel: 1`
 when `QUAL_RUNS_ON` contains `self-hosted`; hosted matrices allow up to 20 jobs.
-Go uses two CPUs and compiles at most two packages concurrently.
+Ordinary Go jobs use two CPUs and compile at most one package at a time.
 
 `hack/local-test-gate.py` records 1-minute load throughout each suite, stress,
 startup/recovery shard and Linux attribution run. Timing counts only if **every**
@@ -98,7 +92,7 @@ sample is readable, finite and strictly less than nproc. Equal, higher or unknow
 load makes timing **INVALID**. The original outcomes and all load samples remain
 in artifacts; no attempts are retried to obtain qualification. Manual/nightly
 qualification exits 2 on invalid timing, including the one-attempt smoke.
-Ordinary hosted CI preserves functional exit status and reports invalid timing
+Ordinary CI preserves functional exit status and reports invalid timing
 without claiming performance qualification. Every assertion remains blocking.
 
 Heavy Mac commands use `hack/with-runner-capacity.py` and share a host lock with
@@ -113,3 +107,7 @@ removed by always-run cleanup. A short `/tmp/oc-<runner-hash>` symlink to
 `runner.temp` avoids chronyc and Darwin Unix socket path limits on both Linux
 and macOS and is cleaned up afterward.
 No host service or system installation is required.
+
+Ordinary jobs also use serialized race packages (`-p 1`) and always-run cleanup
+for per-job build/test output. Self-hosted ordinary Net matrices serialize
+with `max-parallel: 1`. Existing qualification routing is preserved.

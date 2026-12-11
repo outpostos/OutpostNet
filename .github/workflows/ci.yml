@@ -101,7 +101,7 @@ jobs:
   ci:
     if: github.event_name == 'pull_request' || github.event_name == 'push'
     name: Build & Test (${{ matrix.goos }}, ${{ matrix.goarch }}, ${{ matrix.transport }}, attempt ${{ matrix.attempt }})
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}
     # Keep installs, caches and credentials inside this runner's work directory.
     env:
       RUNNER_TOOL_CACHE: ${{ github.workspace }}/../../_tool
@@ -117,11 +117,11 @@ jobs:
       GOPRIVATE: github.com/outpostos
       GONOSUMDB: github.com/outpostos
       GOMAXPROCS: '2'
-      GOFLAGS: -p=2
+      GOFLAGS: -p=1
     strategy:
       # One complete HTTP suite and one complete agent suite per PR/push.
       fail-fast: false
-      max-parallel: 20
+      max-parallel: ${{ contains(vars.CI_RUNS_ON, 'self-hosted') && 1 || 20 }}
       matrix:
         goos: [linux]
         goarch: [amd64]
@@ -139,7 +139,7 @@ jobs:
         uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-          cache: true
+          cache: ${{ !contains(vars.CI_RUNS_ON, 'self-hosted') }}
 
       - name: Configure private Go module access
         env:
@@ -175,6 +175,7 @@ jobs:
           echo "GONOSUMDB=github.com/outpostos" >> "$GITHUB_ENV"
 
       - name: Install chrony for NTS integration
+        if: runner.os == 'Linux'
         run: |
           # Extract packages into the work directory; do not change host services.
           mkdir -p "$RUNNER_TEMP/chrony"
@@ -186,7 +187,16 @@ jobs:
           echo "LD_LIBRARY_PATH=$RUNNER_TEMP/chrony/root/usr/lib/x86_64-linux-gnu" >> "$GITHUB_ENV"
 
       - name: Real chrony NTS and config parsing
+        if: runner.os == 'Linux'
         run: TMPDIR=/tmp OUTPOSTNET_CHRONY_TEST=1 python3 hack/with-runner-capacity.py -- go test -race -count=1 -v ./internal/chrony
+
+      - name: Report pending Linux gates
+        if: ${{ always() && runner.os != 'Linux' }}
+        run: |
+          echo "::warning::SKIPPED (needs Linux): Install chrony for NTS integration"
+          echo "SKIPPED (needs Linux): Install chrony for NTS integration" >> "$GITHUB_STEP_SUMMARY"
+          echo "::warning::SKIPPED (needs Linux): Real chrony NTS and config parsing"
+          echo "SKIPPED (needs Linux): Real chrony NTS and config parsing" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Format check
         run: python3 hack/with-runner-capacity.py -- make fmt && git diff --exit-code
@@ -226,11 +236,12 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-      - name: Remove private module credentials
+      - name: Clean job credentials and build output
         if: always()
         run: |
           rm -rf "$CI_SSH_DIR" "$GIT_CONFIG_GLOBAL"
           if [ -n "${CI_TEMP_ALIAS:-}" ]; then rm -f "$CI_TEMP_ALIAS"; fi
+          rm -rf "$GITHUB_WORKSPACE/build" "$RUNNER_TEMP/chrony" "$RUNNER_TEMP/tests.jsonl" "$RUNNER_TEMP/timing.json"
 
   agent-ten:
     if: github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.qualification == 'agent-ten')
