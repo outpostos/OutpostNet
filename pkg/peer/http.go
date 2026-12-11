@@ -17,17 +17,20 @@ import (
 const InternalHTTPToken = "peer-codec"
 
 type httpMessage struct {
-	Path string
-	Data []byte
+	Path          string
+	Data          []byte
+	BinaryVersion int `json:"binary_version,omitempty"`
 }
 type httpResult struct {
-	Status int
-	Data   []byte
+	Status        int
+	Data          []byte
+	BinaryVersion int `json:"binary_version,omitempty"`
 }
 type httpTransport struct {
 	transport PeerTransport
 	service   string
 	classify  func(string, []byte) Class
+	group     *HTTPPeerGroup
 }
 
 func HTTPClient(t PeerTransport, service string, classify func(string) Class) *http.Client {
@@ -35,7 +38,13 @@ func HTTPClient(t PeerTransport, service string, classify func(string) Class) *h
 }
 
 func HTTPClientClassified(t PeerTransport, service string, classify func(string, []byte) Class) *http.Client {
-	return &http.Client{Transport: &httpTransport{t, service, classify}}
+	return HTTPClientClassifiedGroup(t, service, classify, nil)
+}
+
+// HTTPClientClassifiedGroup negotiates binary bodies across the whole service
+// group. Existing constructors retain JSON until membership is supplied.
+func HTTPClientClassifiedGroup(t PeerTransport, service string, classify func(string, []byte) Class, group *HTTPPeerGroup) *http.Client {
+	return &http.Client{Transport: &httpTransport{t, service, classify, group}}
 }
 func (t *httpTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 	defer r.Body.Close()
@@ -46,20 +55,22 @@ func (t *httpTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 	if len(data) > MaxFrameBytes {
 		return nil, errors.New("peer HTTP body exceeds limit")
 	}
-	encoded, err := json.Marshal(httpMessage{r.URL.Path, data})
+	node, err := decodeNodeAddress(r.URL.Host)
 	if err != nil {
 		return nil, err
 	}
-	node, err := decodeNodeAddress(r.URL.Host)
+	encoded, err := encodeHTTP(httpMessage{Path: r.URL.Path, Data: data, BinaryVersion: 1}, t.group.binary(node))
 	if err != nil {
 		return nil, err
 	}
 	out, err := t.transport.Message(r.Context(), node, t.service, t.classify(r.URL.Path, data), encoded)
 	if err != nil {
+		t.group.observe(node, 0)
 		return nil, err
 	}
 	var result httpResult
-	if err = json.Unmarshal(out, &result); err != nil {
+	if _, err = decodeHTTP(out, &result); err != nil {
+		t.group.observe(node, 0)
 		return nil, err
 	}
 	// Bind successful and resync metadata to the authenticated final destination.
@@ -68,9 +79,12 @@ func (t *httpTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 			Node string `json:"node_id"`
 		}
 		if json.Unmarshal(result.Data, &meta) != nil || meta.Node != node {
+			t.group.observe(node, 0)
 			return nil, errors.New("peer response node mismatch")
 		}
 	}
+	t.group.observe(node, result.BinaryVersion)
+	t.group.discover(t)
 	return &http.Response{StatusCode: result.Status, Header: http.Header{"Content-Type": []string{"application/json"}}, Body: io.NopCloser(bytes.NewReader(result.Data)), ContentLength: int64(len(result.Data)), Request: r}, nil
 }
 
@@ -83,8 +97,12 @@ func HTTPHandler(h http.Handler) MessageHandler {
 			return nil, errors.New("peer source is not authenticated")
 		}
 		var msg httpMessage
-		if err := json.Unmarshal(r.Data, &msg); err != nil {
+		raw, err := decodeHTTP(r.Data, &msg)
+		if err != nil {
 			return nil, err
+		}
+		if msg.Path == httpCapabilitiesPath {
+			return encodeHTTP(httpResult{Status: http.StatusNoContent, BinaryVersion: 1}, raw)
 		}
 		req, err := http.NewRequestWithContext(ctx, http.MethodPost, "http://host"+msg.Path, bytes.NewReader(msg.Data))
 		if err != nil {
@@ -100,7 +118,7 @@ func HTTPHandler(h http.Handler) MessageHandler {
 		if w.status == 0 {
 			w.status = 200
 		}
-		return json.Marshal(httpResult{w.status, w.data.Bytes()})
+		return encodeHTTP(httpResult{Status: w.status, Data: w.data.Bytes(), BinaryVersion: 1}, raw)
 	}
 }
 

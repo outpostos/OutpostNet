@@ -1,0 +1,53 @@
+::notice::WAITING (runner capacity): 1-minute load=4.20068359375, needs < nproc=4
+Mac CI command starting once: 1-minute load=3.93798828125 < nproc=4
+=== RUN   TestHTTPBinaryWholeGroupRollingUpgrade
+--- PASS: TestHTTPBinaryWholeGroupRollingUpgrade (0.00s)
+=== RUN   TestHTTPBinaryConcurrentAdvertisements
+--- PASS: TestHTTPBinaryConcurrentAdvertisements (0.00s)
+=== RUN   TestHTTPBinaryRejectsMalformedFrames
+--- PASS: TestHTTPBinaryRejectsMalformedFrames (0.00s)
+=== RUN   TestHTTPBinaryWireRatios
+=== RUN   TestHTTPBinaryWireRatios/state-page
+    http_binary_test.go:214: payload=786432 before=1048677 (1.333462 wire/payload) after=786547 (1.000146 wire/payload)
+=== RUN   TestHTTPBinaryWireRatios/delivery-envelope
+    http_binary_test.go:214: payload=65536 before=87496 (1.335083 wire/payload) after=65662 (1.001923 wire/payload)
+=== RUN   TestHTTPBinaryWireRatios/object-block
+    http_binary_test.go:214: payload=1048576 before=1048644 (1.000065 wire/payload) after=1048644 (1.000065 wire/payload)
+--- PASS: TestHTTPBinaryWireRatios (0.26s)
+    --- PASS: TestHTTPBinaryWireRatios/state-page (0.21s)
+    --- PASS: TestHTTPBinaryWireRatios/delivery-envelope (0.01s)
+    --- PASS: TestHTTPBinaryWireRatios/object-block (0.03s)
+=== RUN   TestBinaryHTTPHandlerPreservesPayloadAndAuthentication
+--- PASS: TestBinaryHTTPHandlerPreservesPayloadAndAuthentication (0.02s)
+PASS
+ok  	github.com/outpostos/OutpostNet/pkg/peer	3.546s
+=== RUN   TestPeerPushClassIsFixedByKeyArea
+--- PASS: TestPeerPushClassIsFixedByKeyArea (0.00s)
+=== RUN   TestPeerReplicationPreservesBatchVisibility
+--- PASS: TestPeerReplicationPreservesBatchVisibility (0.01s)
+PASS
+ok  	github.com/outpostos/OutpostNet/pkg/state	1.746s
+=== RUN   TestPeerSerialDurableHandoff
+--- PASS: TestPeerSerialDurableHandoff (0.11s)
+PASS
+ok  	github.com/outpostos/OutpostNet/pkg/delivery	1.802s
+=== RUN   TestEgressD7ControlPlaneFormula
+=== RUN   TestEgressD7ControlPlaneFormula/keys0_instances1
+    egress_formula_test.go:112: K=0 I=1 predicted=315.00 measured=315.35 B/s deviation=0.11%
+=== RUN   TestEgressD7ControlPlaneFormula/keys10_instances1
+    egress_formula_test.go:112: K=10 I=1 predicted=602.50 measured=600.65 B/s deviation=-0.31%
+=== RUN   TestEgressD7ControlPlaneFormula/keys20_instances1
+    egress_formula_test.go:112: K=20 I=1 predicted=890.00 measured=888.85 B/s deviation=-0.13%
+=== RUN   TestEgressD7ControlPlaneFormula/keys1000_instances50
+    egress_formula_test.go:112: K=1000 I=50 predicted=220.00 measured=219.70 B/s deviation=-0.14%
+=== RUN   TestEgressD7ControlPlaneFormula/keys10000_instances500
+    egress_formula_test.go:112: K=10000 I=500 predicted=220.00 measured=220.00 B/s deviation=0.00%
+--- PASS: TestEgressD7ControlPlaneFormula (3.50s)
+    --- PASS: TestEgressD7ControlPlaneFormula/keys0_instances1 (0.03s)
+    --- PASS: TestEgressD7ControlPlaneFormula/keys10_instances1 (0.04s)
+    --- PASS: TestEgressD7ControlPlaneFormula/keys20_instances1 (0.05s)
+    --- PASS: TestEgressD7ControlPlaneFormula/keys1000_instances50 (0.34s)
+    --- PASS: TestEgressD7ControlPlaneFormula/keys10000_instances500 (3.03s)
+PASS
+ok  	github.com/outpostos/OutpostNet/internal/agent	5.362s
+NET-3B-LAT2 local timing: invalid; original command exit=0

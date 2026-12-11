@@ -61,6 +61,50 @@ completed connections; see [NET-111 evidence](test-report-net111.md). The D10
 bound is link recovery to readiness ≤2 seconds at 6 Mbit/s. A missed bound or
 failed attempt is evidence of failure, not a budget exemption.
 
+## Binary HTTP message bodies (NET-122)
+
+State and delivery keep their existing domain JSON codecs, but their peer HTTP
+bridge now supports raw bodies. A binary message is `ONH1`, uint32 big-endian
+metadata length, uint32 body length, JSON metadata, then exactly that many raw
+body bytes. Requests carry the path and responses carry the HTTP status. Metadata
+is limited to 16 KiB. Decoders reject oversized, truncated, extra-byte and unknown
+version frames before accessing the body. `MaxFrameBytes` stays 4 MiB and the
+transport's existing base64-inclusive admission bound stays in place. Host HTTP
+request/response limits, authentication and remote persistence acknowledgements
+retain their validation paths. Application JSON byte fields remain JSON byte
+fields; this removes the additional peer bridge base64 layer.
+
+Each service learns `binary_version: 1` from authenticated responses. It sends
+binary only after **every configured member**, including disconnected members,
+advertises support. Old readers ignore the optional JSON field; new handlers
+answer in the request's encoding. Unknown membership keeps JSON. State syncers
+use their GossipEngine's complete PeerProvider automatically; direct syncer users
+can set `PeerSyncerConfig.PeerProvider`. Delivery uses its existing PeerProvider.
+Custom HTTP bridges can supply `NewHTTPPeerGroup` to
+`HTTPClientClassifiedGroup`. Membership must include disconnected configured
+peers, rather than just the currently reachable subset.
+
+After a successful call, a bounded background sweep queries unknown/old idle
+members using legacy JSON on P2, so an idle destination does not prevent upgrade
+forever. At most one sweep per service group runs every 30 seconds; each peer
+gets at most one second within a five-second total cap. Capability queries do not
+enter the domain HTTP handler or acknowledge application data. Their actual bytes
+use the ordinary scheduler and counters; budget them as an extra control term
+while discovery is incomplete. No background worker persists after a sweep.
+New membership or host restart requires fresh advertisements. A failed exchange
+invalidates that destination's capability; there is no automatic replay of an
+ambiguous call. Durable host retries then use JSON until the group qualifies
+again. Rollback can therefore cause one visible failed binary exchange to a
+replaced old reader. The caller's normal retry/replication logic owns recovery.
+
+This compatibility applies to the inner HTTP bridge on the existing resident
+transport. The earlier resident/outer-frame coordinated-upgrade requirement
+still applies. Objects use opaque `PeerTransport.Message` blocks and already
+have raw payloads; they require no HTTP bridge or object-specific Net handling.
+D8 meters encoded frame bytes for either encoding, including every header.
+Sizing and reproducible before/after ratios are in the
+[NET-122 report](test-report-net122.md).
+
 ## Agent configuration
 
 Use [node certificates](node-certificates.md) on every node. All participating

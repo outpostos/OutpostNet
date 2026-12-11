@@ -1,0 +1,6 @@
+Base 7a16198, before implementation
+Command: go test -race -count=1 ./pkg/peer -run '^TestBinaryHTTPHandlerPreservesPayloadAndAuthentication$'
+--- FAIL: TestBinaryHTTPHandlerPreservesPayloadAndAuthentication (0.00s)
+    http_binary_test.go:40: invalid character 'O' looking for beginning of value
+FAIL
+Exit: 1

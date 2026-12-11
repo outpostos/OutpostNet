@@ -10,17 +10,24 @@ import (
 
 type PeerSyncerConfig struct {
 	// KeyClasses fixes key-area/type prefixes at host construction. Default P2.
-	KeyClasses                        map[string]peer.Class
-	NodeID                            string
-	Service                           string
-	Transport                         peer.PeerTransport
+	KeyClasses map[string]peer.Class
+	NodeID     string
+	Service    string
+	Transport  peer.PeerTransport
+	// PeerProvider must include disconnected configured members. GossipEngine
+	// supplies its provider automatically when this field is nil.
+	PeerProvider                      PeerProvider
 	PolicyID                          string
 	MaxRequestBytes, MaxResponseBytes int64
 }
 
 // PeerSyncer reuses protocol 4.0 codecs, page limits and response validation.
 // Peer addresses in GossipEngine are authenticated node IDs in this mode.
-type PeerSyncer struct{ *HTTPSyncer }
+type PeerSyncer struct {
+	*HTTPSyncer
+	httpGroup     *peer.HTTPPeerGroup
+	explicitPeers bool
+}
 
 func NewPeerSyncer(cfg PeerSyncerConfig) (*PeerSyncer, error) {
 	if cfg.Transport == nil || !cfg.Transport.Shapes().Messages || cfg.Service == "" {
@@ -44,7 +51,11 @@ func NewPeerSyncer(cfg PeerSyncerConfig) (*PeerSyncer, error) {
 		}
 		return class
 	}
-	s, err := NewHTTPSyncer(HTTPSyncerConfig{NodeID: cfg.NodeID, AuthToken: peer.InternalHTTPToken, PolicyID: cfg.PolicyID, MaxRequestBytes: cfg.MaxRequestBytes, MaxResponseBytes: cfg.MaxResponseBytes, Client: peer.HTTPClientClassified(cfg.Transport, cfg.Service, func(path string, data []byte) peer.Class {
+	group := peer.NewHTTPPeerGroup(cfg.NodeID, nil)
+	if cfg.PeerProvider != nil {
+		group.SetPeers(cfg.PeerProvider.Peers)
+	}
+	s, err := NewHTTPSyncer(HTTPSyncerConfig{NodeID: cfg.NodeID, AuthToken: peer.InternalHTTPToken, PolicyID: cfg.PolicyID, MaxRequestBytes: cfg.MaxRequestBytes, MaxResponseBytes: cfg.MaxResponseBytes, Client: peer.HTTPClientClassifiedGroup(cfg.Transport, cfg.Service, func(path string, data []byte) peer.Class {
 		if path != PushPath {
 			return peer.P2
 		}
@@ -65,7 +76,7 @@ func NewPeerSyncer(cfg PeerSyncerConfig) (*PeerSyncer, error) {
 			}
 		}
 		return peer.P2
-	})})
+	}, group)})
 	if err != nil {
 		return nil, err
 	}
@@ -73,7 +84,7 @@ func NewPeerSyncer(cfg PeerSyncerConfig) (*PeerSyncer, error) {
 	// HTTP client is only a codec bridge; Auth.Client otherwise adds 10 s.
 	s.client.Timeout = 0
 	s.peerURL = peer.PeerURL
-	return &PeerSyncer{s}, nil
+	return &PeerSyncer{HTTPSyncer: s, httpGroup: group, explicitPeers: cfg.PeerProvider != nil}, nil
 }
 
 type PeerHandlerConfig struct {

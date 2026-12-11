@@ -1,6 +1,7 @@
 package delivery_test
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"os"
@@ -16,7 +17,11 @@ import (
 func TestPeerSerialDurableHandoff(t *testing.T) {
 	ctx := context.Background()
 	var ha, hb peer.MessageHandler
-	a, b := peer.NewSimulatedSerialPair("a", "b", func(ctx context.Context, r peer.Request) ([]byte, error) { return ha(ctx, r) }, func(ctx context.Context, r peer.Request) ([]byte, error) { return hb(ctx, r) })
+	encodings := make(chan bool, 4)
+	a, b := peer.NewSimulatedSerialPair("a", "b", func(ctx context.Context, r peer.Request) ([]byte, error) { return ha(ctx, r) }, func(ctx context.Context, r peer.Request) ([]byte, error) {
+		encodings <- bytes.HasPrefix(r.Data, []byte("ONH1"))
+		return hb(ctx, r)
+	})
 	transport := func(node, other string, p peer.PeerTransport) *delivery.PeerTransport {
 		wire, err := delivery.NewPeerTransport(delivery.PeerTransportConfig{NodeID: node, Service: "mesh.delivery", Transport: p, PeerProvider: state.NewStaticPeerProvider([]string{other})})
 		if err != nil {
@@ -61,6 +66,15 @@ func TestPeerSerialDurableHandoff(t *testing.T) {
 	}
 	if status, _ := out.Status(id); status != delivery.HandedOff {
 		t.Fatalf("receipt status %s", status)
+	}
+	if _, err = out.Send(ctx, delivery.Envelope{DestinationNodeID: "b", Mailbox: "tasks", Category: "TaskMirror/v1", Payload: []byte("second task"), ExpiryTime: time.Now().Add(time.Hour)}); err != nil {
+		t.Fatal(err)
+	}
+	if err = out.Flush(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if <-encodings || !<-encodings {
+		t.Fatal("delivery did not negotiate JSON then binary")
 	}
 	// The original source is fixed by the adapter, independent of caller claims.
 	forged := transport("forged", "b", a)

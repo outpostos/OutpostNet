@@ -1,6 +1,7 @@
 package state_test
 
 import (
+	"bytes"
 	"context"
 	"os"
 	"path/filepath"
@@ -18,7 +19,7 @@ func TestPeerReplicationPreservesBatchVisibility(t *testing.T) {
 	}
 	defer os.RemoveAll(dir)
 	client := peer.NewSocketClient(filepath.Join(dir, "agent.sock"))
-	wire, err := state.NewPeerSyncer(state.PeerSyncerConfig{NodeID: "writer@edge", Transport: client, Service: "mesh.state"})
+	wire, err := state.NewPeerSyncer(state.PeerSyncerConfig{NodeID: "writer@edge", Transport: client, Service: "mesh.state", PeerProvider: state.NewStaticPeerProvider([]string{"reader:edge"})})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -32,7 +33,12 @@ func TestPeerReplicationPreservesBatchVisibility(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	srv, err := peer.ListenUnix(ctx, filepath.Join(dir, "agent.sock"), func(ctx context.Context, r peer.Request) ([]byte, error) { r.Source = "writer@edge"; return h(ctx, r) }, nil)
+	encodings := make(chan bool, 2)
+	srv, err := peer.ListenUnix(ctx, filepath.Join(dir, "agent.sock"), func(ctx context.Context, r peer.Request) ([]byte, error) {
+		encodings <- bytes.HasPrefix(r.Data, []byte("ONH1"))
+		r.Source = "writer@edge"
+		return h(ctx, r)
+	}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -56,5 +62,8 @@ func TestPeerReplicationPreservesBatchVisibility(t *testing.T) {
 	}
 	if got, _ := target.ListEntries(ctx); len(got) != 2 {
 		t.Fatal("complete batch not visible")
+	}
+	if <-encodings || !<-encodings {
+		t.Fatal("state did not negotiate JSON then binary")
 	}
 }

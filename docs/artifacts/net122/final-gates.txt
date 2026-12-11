@@ -1,0 +1,67 @@
+::notice::WAITING (runner capacity): another Outpost CI command holds the Mac work lock
+::notice::WAITING (runner capacity): another Outpost CI command holds the Mac work lock
+::notice::WAITING (runner capacity): another Outpost CI command holds the Mac work lock
+::notice::WAITING (runner capacity): another Outpost CI command holds the Mac work lock
+::notice::WAITING (runner capacity): another Outpost CI command holds the Mac work lock
+::notice::WAITING (runner capacity): another Outpost CI command holds the Mac work lock
+::notice::WAITING (runner capacity): another Outpost CI command holds the Mac work lock
+::notice::WAITING (runner capacity): another Outpost CI command holds the Mac work lock
+::notice::WAITING (runner capacity): another Outpost CI command holds the Mac work lock
+::notice::WAITING (runner capacity): another Outpost CI command holds the Mac work lock
+::notice::WAITING (runner capacity): another Outpost CI command holds the Mac work lock
+::notice::WAITING (runner capacity): another Outpost CI command holds the Mac work lock
+::notice::WAITING (runner capacity): another Outpost CI command holds the Mac work lock
+::notice::WAITING (runner capacity): another Outpost CI command holds the Mac work lock
+::notice::WAITING (runner capacity): another Outpost CI command holds the Mac work lock
+::notice::WAITING (runner capacity): another Outpost CI command holds the Mac work lock
+::notice::WAITING (runner capacity): another Outpost CI command holds the Mac work lock
+::notice::WAITING (runner capacity): another Outpost CI command holds the Mac work lock
+::notice::WAITING (runner capacity): another Outpost CI command holds the Mac work lock
+::notice::WAITING (runner capacity): another Outpost CI command holds the Mac work lock
+::notice::WAITING (runner capacity): another Outpost CI command holds the Mac work lock
+::notice::WAITING (runner capacity): another Outpost CI command holds the Mac work lock
+::notice::WAITING (runner capacity): another Outpost CI command holds the Mac work lock
+::notice::WAITING (runner capacity): another Outpost CI command holds the Mac work lock
+::notice::WAITING (runner capacity): another Outpost CI command holds the Mac work lock
+::notice::WAITING (runner capacity): another Outpost CI command holds the Mac work lock
+::notice::WAITING (runner capacity): another Outpost CI command holds the Mac work lock
+::notice::WAITING (runner capacity): another Outpost CI command holds the Mac work lock
+::notice::WAITING (runner capacity): 1-minute load=4.201171875, needs < nproc=4
+Mac CI command starting once: 1-minute load=3.94482421875 < nproc=4
+RUN go build ./...
+EXIT 0
+RUN go vet ./...
+EXIT 0
+RUN make build-agent
+Building outpostnet-agent...
+go build -buildvcs=false -ldflags "-X github.com/outpostos/OutpostNet/pkg/version.gitVersion=v3.0.1-30-g7a16198-dirty -X github.com/outpostos/OutpostNet/pkg/version.gitCommit=7a16198 -X github.com/outpostos/OutpostNet/pkg/version.buildDate=2026-12-11T11:20:17-0800" -o build/outpostnet-agent ./cmd/outpostnet-agent
+EXIT 0
+RUN go test -race -count=1 -p 1 -v ./pkg/peer -run ^(TestHTTPBinary.*|TestBinaryHTTP.*)$
+=== RUN   TestHTTPBinaryWholeGroupRollingUpgrade
+--- PASS: TestHTTPBinaryWholeGroupRollingUpgrade (0.00s)
+=== RUN   TestHTTPBinaryConcurrentAdvertisements
+--- PASS: TestHTTPBinaryConcurrentAdvertisements (0.00s)
+=== RUN   TestHTTPBinaryDiscoversIdleMembers
+--- PASS: TestHTTPBinaryDiscoversIdleMembers (0.00s)
+=== RUN   TestHTTPBinaryRejectsMalformedFrames
+--- PASS: TestHTTPBinaryRejectsMalformedFrames (0.00s)
+=== RUN   TestHTTPBinaryWireRatios
+=== RUN   TestHTTPBinaryWireRatios/state-page
+    http_binary_test.go:241: payload=786432 before=1048677 (1.333462 wire/payload) after=786547 (1.000146 wire/payload)
+=== RUN   TestHTTPBinaryWireRatios/delivery-envelope
+    http_binary_test.go:241: payload=65536 before=87496 (1.335083 wire/payload) after=65662 (1.001923 wire/payload)
+=== RUN   TestHTTPBinaryWireRatios/object-block
+    http_binary_test.go:241: payload=1048576 before=1048644 (1.000065 wire/payload) after=1048644 (1.000065 wire/payload)
+--- PASS: TestHTTPBinaryWireRatios (0.24s)
+    --- PASS: TestHTTPBinaryWireRatios/state-page (0.20s)
+    --- PASS: TestHTTPBinaryWireRatios/delivery-envelope (0.01s)
+    --- PASS: TestHTTPBinaryWireRatios/object-block (0.03s)
+=== RUN   TestHTTPBinaryEgressCountsWireBytes
+--- PASS: TestHTTPBinaryEgressCountsWireBytes (0.01s)
+=== RUN   TestBinaryHTTPHandlerPreservesPayloadAndAuthentication
+--- PASS: TestBinaryHTTPHandlerPreservesPayloadAndAuthentication (0.02s)
+PASS
+ok  	github.com/outpostos/OutpostNet/pkg/peer	1.934s
+EXIT 0
+RUN Linux amd64 agent cross-build
+EXIT 0
