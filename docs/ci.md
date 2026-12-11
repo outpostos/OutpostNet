@@ -1,52 +1,56 @@
-# CI runners
+# GitHub-hosted CI runners
+
+OutpostNet is **PUBLIC** and stays on GitHub-hosted runners. Standard
+GitHub-hosted runners are free for public repositories. The repository
+variables `CI_RUNS_ON` and `QUAL_RUNS_ON` have been deleted; keep both unset.
 
 Ordinary PR/push jobs use `${{ fromJSON(vars.CI_RUNS_ON || '"ubuntu-latest"') }}`.
 Qualification, benchmark and stress jobs use `${{ fromJSON(vars.QUAL_RUNS_ON || '"ubuntu-latest"') }}`.
-Both repository variables contain the JSON string `"self-hosted"`. This selects
-the Linux Actions Runner Controller (ARC) scale set named `self-hosted`, shared
-by the entire outpostos organization. Each job logs its ephemeral runner pod
-name in its first step and in the job summary. Release workflows stay on
-`ubuntu-latest`.
+Both selectors therefore fall back to `ubuntu-latest`. Each job logs its
+runner name and platform. Release workflows also stay on `ubuntu-latest`.
+
+**Never route this public repository to the self-hosted ARC runner group.**
+Its privileged host must not be exposed to untrusted fork-PR code. Do not set
+either variable to `"self-hosted"` or any ARC selector, and do not enable public
+repository access to that runner group. The shared ARC configuration used by
+private repositories does not apply to OutpostNet.
 
 ## Capacity and cancellation
 
-ARC has minRunners 1 and maxRunners 2: **at most two concurrent jobs org-wide**.
-Matrices use `max-parallel: 1`; workflow concurrency groups cancel superseded
-runs for the same PR or branch and event. Separate repositories can still run
-at the same time. Go commands limit compilation parallelism and use
-`GOMAXPROCS=2`. There is no Mac runner or Mac host lock.
+The full-suite, share-stress and startup matrices retain `max-parallel: 1`;
+workflow concurrency groups cancel superseded runs for the same PR or branch
+and event. Go commands limit compilation parallelism and use `GOMAXPROCS=2`.
+There is no Mac runner or Mac host lock.
 
 ## Linux gates and tools
 
-The Ubuntu 24.04 runner is privileged and uses Docker in Docker. All Linux
-gates run, including real kernel tests and Docker builds where the repository
-has those gates. Missing capability failures must be reported with the gate
-name and concrete reason as **SKIPPED**, never as passing evidence.
+Ordinary hosted CI runs formatting, Python tooling checks, all-package build,
+vet, complete HTTP and agent race suites, real chrony/NTS/config parsing, and
+the Linux amd64 agent build. Linux gates run without Mac skip guards. Missing
+capability failures must be reported with the gate name and concrete reason
+as **SKIPPED**, never as passing evidence.
 
-The image supplies build-essential, make, pkg-config, iptables, iproute2,
-chrony, Python pip/venv, zstd and rsync. Jobs prefer these tools. ARC job
-network access uses HTTP(S) proxy `http://10.126.126.51:7890`; hosted fallback
-jobs do not receive this proxy. Any necessary apt operation uses that proxy
-and checks passwordless sudo before falling back to root execution.
-`setup-go`, `setup-node` and `setup-python` restore dependency caches as
-applicable. Go build/module caches are job-local and restored by setup-go;
-`/cache` is available on ARC but is not required for hosted fallback. Private
-module credentials and Git/SSH configuration stay in job temporary storage
-and are removed by always-run cleanup. Short Unix socket paths point into
-runner temporary storage and are cleaned up after each job.
+Jobs prefer preinstalled tools and install chrony with apt if necessary,
+checking passwordless sudo before falling back to root execution. Hosted
+jobs do not receive the ARC proxy. `setup-go` restores dependency caches;
+private module credentials and Git/SSH configuration stay in job temporary
+storage and are removed by always-run cleanup. Short Unix socket paths point
+into runner temporary storage and are cleaned up after each job.
 
-## Return to hosted runners
+## Keep hosted routing
 
-Once GitHub-hosted billing is restored, unset both variables in Settings →
-Secrets and variables → Actions → Variables, or run:
+Both variables are already deleted. Verify with
+`gh variable list -R outpostos/OutpostNet`. If either is recreated, remove it
+in Settings → Secrets and variables → Actions → Variables, or run the
+corresponding command:
 
 ```sh
 gh variable delete CI_RUNS_ON -R outpostos/OutpostNet
 gh variable delete QUAL_RUNS_ON -R outpostos/OutpostNet
 ```
 
-The expressions then fall back to `ubuntu-latest`. To restore ARC routing, set
-both variables to the JSON string `"self-hosted"` (including the double quotes).
+Keep both variables absent so ordinary CI and qualification use
+`ubuntu-latest`. There is no ARC opt-in for this public repository.
 
 ## Timing evidence
 
@@ -86,10 +90,9 @@ module. This avoids downloading obsolete evidence blobs from the entire Range
 history. The local Git-server regression test checks that module hashes match
 an ordinary fetch. Go's normal `go.sum` checks remain enabled.
 
-Private Git SSH connections use HTTP CONNECT through the ARC proxy to
-`ssh.github.com:443`, with the existing pinned GitHub host keys and deploy
-keys. The small Go transport helper uses only the installed toolchain; no
-additional apt/apk package is needed. Without a proxy, hosted jobs keep direct
-SSH. Offline tests check bidirectional bytes, a buffered SSH banner, and
-visible failure when CONNECT is rejected. This avoids the observed direct
-port-22 disconnect during large Range fetches.
+Hosted private Git fetches use direct SSH with pinned GitHub host keys and
+the read-only deploy key. The retained proxy helper supports HTTP CONNECT to
+`ssh.github.com:443` when a proxy is supplied; this does not authorize ARC
+routing for OutpostNet. It uses only the installed Go toolchain. Offline
+tests check bidirectional bytes, a buffered SSH banner, and visible failure
+when CONNECT is rejected.
