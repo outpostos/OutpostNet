@@ -261,3 +261,5 @@ own repositories and report their own replication status.
 ## License
 
 Apache 2.0 — see [LICENSE](LICENSE).
+
+CI runner selection, hosted fallback and Linux-only gates: [CI documentation](docs/ci.md).
