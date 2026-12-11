@@ -1,0 +1,29 @@
+test_below_capacity_pass (test_local_test_gate.LocalTimingGateTest.test_below_capacity_pass) ... ok
+test_below_capacity_preserves_failure (test_local_test_gate.LocalTimingGateTest.test_below_capacity_preserves_failure) ... ok
+test_equal_or_over_capacity_invalidates_even_success (test_local_test_gate.LocalTimingGateTest.test_equal_or_over_capacity_invalidates_even_success) ... ok
+test_invalid_timing_preserves_functional_status_but_blocks_qualification (test_local_test_gate.LocalTimingGateTest.test_invalid_timing_preserves_functional_status_but_blocks_qualification) ... NET-3B-LAT2 local timing: invalid; original command exit=0
+NET-3B-LAT2 local timing: invalid; original command exit=3
+NET-3B-LAT2 local timing: invalid; original command exit=0
+ok
+test_macos_records_load_without_nproc (test_local_test_gate.LocalTimingGateTest.test_macos_records_load_without_nproc) ... ok
+test_macos_sysctl_load_fallback (test_local_test_gate.LocalTimingGateTest.test_macos_sysctl_load_fallback) ... ok
+test_mid_run_overload_is_retained_after_recovery (test_local_test_gate.LocalTimingGateTest.test_mid_run_overload_is_retained_after_recovery) ... ok
+test_unreadable_load_is_invalid (test_local_test_gate.LocalTimingGateTest.test_unreadable_load_is_invalid) ... ok
+test_missing_and_duplicate_samples_fail_integrity_without_discarding (test_resident_recovery.RecoveryQualificationTests.test_missing_and_duplicate_samples_fail_integrity_without_discarding) ... ok
+test_rate_and_both_latency_budgets_are_checked (test_resident_recovery.RecoveryQualificationTests.test_rate_and_both_latency_budgets_are_checked) ... ok
+test_split_output_is_reassembled_and_process_failure_retained (test_resident_recovery.RecoveryQualificationTests.test_split_output_is_reassembled_and_process_failure_retained) ... ok
+test_equal_load_waits_and_failing_command_runs_once (test_runner_capacity.RunnerCapacityTest.test_equal_load_waits_and_failing_command_runs_once) ... ::notice::WAITING (runner capacity): 1-minute load=4, needs < nproc=4
+Mac CI command starting once: 1-minute load=3.5 < nproc=4
+ok
+test_linux_preserves_command_status_without_capacity_wait (test_runner_capacity.RunnerCapacityTest.test_linux_preserves_command_status_without_capacity_wait) ... ok
+test_unavailable_capacity_never_executes_command (test_runner_capacity.RunnerCapacityTest.test_unavailable_capacity_never_executes_command) ... ok
+test_alternation_balances_first_source (test_startup_qualification.StartupQualificationTests.test_alternation_balances_first_source) ... ok
+test_missing_or_duplicate_first_response_invalidates_attempt (test_startup_qualification.StartupQualificationTests.test_missing_or_duplicate_first_response_invalidates_attempt) ... ok
+test_non_latency_failure_is_retained (test_startup_qualification.StartupQualificationTests.test_non_latency_failure_is_retained) ... ok
+test_split_test2json_output_is_reassembled (test_startup_qualification.StartupQualificationTests.test_split_test2json_output_is_reassembled) ... ok
+test_two_sided_fisher_matches_architect_small_sample (test_startup_qualification.StartupQualificationTests.test_two_sided_fisher_matches_architect_small_sample) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.744s
+
+OK
