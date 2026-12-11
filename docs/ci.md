@@ -65,7 +65,9 @@ gh workflow run ci.yml -R outpostos/OutpostNet --ref ci/mac-self-hosted \
 Each Linux-only step omitted on the Mac emits `::warning::` and a job-summary
 line `SKIPPED (needs Linux): <gate>`. A successful Mac job does not qualify a
 skipped Linux gate. Portable chrony CLI/unit tests still run. Ordinary hosted CI
-runs the real chrony integration unconditionally. Linux chrony packages are
+runs the real chrony integration unconditionally. This integration uses
+`TMPDIR=/tmp` on disposable hosted Linux so chronyc can append its client socket
+subdirectories within the Unix socket limit. Linux chrony packages are
 extracted under runner temporary storage without sudo or host service changes.
 
 ## Resources and timing evidence

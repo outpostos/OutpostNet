@@ -115,7 +115,7 @@ jobs:
           echo "LD_LIBRARY_PATH=$RUNNER_TEMP/chrony/root/usr/lib/x86_64-linux-gnu" >> "$GITHUB_ENV"
 
       - name: Real chrony NTS and config parsing
-        run: OUTPOSTNET_CHRONY_TEST=1 python3 hack/with-runner-capacity.py -- go test -race -count=1 -v ./internal/chrony
+        run: TMPDIR=/tmp OUTPOSTNET_CHRONY_TEST=1 python3 hack/with-runner-capacity.py -- go test -race -count=1 -v ./internal/chrony
 
       - name: Format check
         run: python3 hack/with-runner-capacity.py -- make fmt && git diff --exit-code
@@ -251,7 +251,7 @@ jobs:
 
       - name: Real chrony NTS and config parsing
         if: runner.os == 'Linux'
-        run: OUTPOSTNET_CHRONY_TEST=1 python3 hack/with-runner-capacity.py -- go test -race -count=1 -v ./internal/chrony
+        run: TMPDIR=/tmp OUTPOSTNET_CHRONY_TEST=1 python3 hack/with-runner-capacity.py -- go test -race -count=1 -v ./internal/chrony
 
       - name: Report Linux-only gate skipped
         if: runner.os != 'Linux'
