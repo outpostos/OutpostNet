@@ -92,5 +92,6 @@ Tool installs and Go/Node caches stay under runner work storage. Self-hosted
 jobs reuse local Go caches; hosted jobs use Actions caching. Private module
 credentials and isolated Git/SSH configuration live in `runner.temp` and are
 removed by always-run cleanup. A short `/tmp/oc-<runner-hash>` symlink to
-`runner.temp` avoids Darwin Unix socket path limits and is cleaned up afterward.
+`runner.temp` avoids chronyc and Darwin Unix socket path limits on both Linux
+and macOS and is cleaned up afterward.
 No host service or system installation is required.

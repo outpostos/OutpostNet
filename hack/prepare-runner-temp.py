@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Give macOS Unix sockets a short path while retaining data in runner.temp."""
+"""Give Unix sockets a short path while retaining data in runner.temp."""
 import hashlib
 import os
 from pathlib import Path
