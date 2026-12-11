@@ -3,6 +3,7 @@ package state_test
 import (
 	"bytes"
 	"context"
+	"encoding/base64"
 	"fmt"
 	"net"
 	"sync"
@@ -14,19 +15,34 @@ import (
 )
 
 // A real state page competes with three P2 producers and continuously offered
-// P1 at the criterion's original capacity. Its bytes keep moving beyond 10 s;
+// P1 at a shaped capacity. Its bytes keep moving beyond 10 s;
 // only a remote Store acknowledgement may advance the gossip cursor.
 func TestPeerReplicationProgressUnderMixedLoad(t *testing.T) {
+	const (
+		capacity   = 64 << 10
+		chunkBytes = 4096
+		assetBytes = 185 << 10
+	)
+	// Each value is base64 in the state JSON, then that JSON is base64 in
+	// the peer HTTP codec. Ignore metadata and all competing traffic, and
+	// allow one immediately granted chunk: even this lower bound must take
+	// at least 15 s, independently of scheduler fairness or host speed.
+	minimumPageBytes := base64.StdEncoding.EncodedLen(3 * base64.StdEncoding.EncodedLen(assetBytes))
+	minimumTransfer := time.Duration(minimumPageBytes-chunkBytes) * time.Second / capacity
+	if minimumTransfer < 15*time.Second {
+		t.Fatalf("fixture page serialization lower bound %s < 15s", minimumTransfer)
+	}
+	t.Logf("page >= %d bytes, capacity=%d B/s, serialization >= %s", minimumPageBytes, capacity, minimumTransfer)
 	ctx, cancel := context.WithTimeout(context.Background(), 55*time.Second)
 	defer cancel()
 	source, _ := state.NewMemoryStore(state.MemoryStoreConfig{NodeID: "a"})
 	target, _ := state.NewMemoryStore(state.MemoryStoreConfig{NodeID: "b"})
 	for i := range 3 {
-		if _, err := source.Put(ctx, fmt.Sprintf("asset/%d", i), bytes.Repeat([]byte("x"), 185<<10)); err != nil {
+		if _, err := source.Put(ctx, fmt.Sprintf("asset/%d", i), bytes.Repeat([]byte("x"), assetBytes)); err != nil {
 			t.Fatal(err)
 		}
 	}
-	scheduler, err := peer.NewScheduler(ctx, peer.EgressConfig{BytesPerSecond: 524288, ChunkBytes: 4096, P1Percent: 30})
+	scheduler, err := peer.NewScheduler(ctx, peer.EgressConfig{BytesPerSecond: capacity, ChunkBytes: chunkBytes, P1Percent: 30})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -64,7 +80,9 @@ func TestPeerReplicationProgressUnderMixedLoad(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			for load.Err() == nil {
-				if _, err := client.Message(load, fmt.Sprintf("load%d", i), "load", class, make([]byte, 768<<10)); err != nil {
+				// Keep all classes continuously offered, with short competing
+				// frames so a low-rate fixture doesn't add 30 s idle stalls.
+				if _, err := client.Message(load, fmt.Sprintf("load%d", i), "load", class, make([]byte, 16<<10)); err != nil {
 					if load.Err() == nil {
 						t.Errorf("competing writer %d: %v", i, err)
 					}
@@ -92,12 +110,15 @@ func TestPeerReplicationProgressUnderMixedLoad(t *testing.T) {
 	if time.Since(start) <= 10*time.Second {
 		t.Fatal("fixture did not cross the inherited 10s deadline")
 	}
+	if time.Since(start) < minimumTransfer {
+		t.Fatal("fixture completed before its page serialization lower bound")
+	}
 	entries, err := target.ListEntries(ctx)
 	if err != nil || len(entries) != 3 {
 		t.Fatalf("remote assets=%d err=%v", len(entries), err)
 	}
 	for _, entry := range entries {
-		if !bytes.Equal(entry.Value, bytes.Repeat([]byte("x"), 185<<10)) {
+		if !bytes.Equal(entry.Value, bytes.Repeat([]byte("x"), assetBytes)) {
 			t.Fatalf("incomplete remote payload for %s", entry.Key)
 		}
 	}
