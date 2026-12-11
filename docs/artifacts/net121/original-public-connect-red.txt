@@ -1,0 +1,42 @@
+2026/12/09 06:44:33 INFO tunnel server listening addr=127.0.0.1:49189
+2026/12/09 06:44:33 INFO managed client connected addr=127.0.0.1:49189
+==================
+WARNING: DATA RACE
+Write at 0x00c0000003f8 by goroutine 15:
+  github.com/outpostos/OutpostNet/pkg/tunnel.(*ManagedClient).Connect()
+      <repo>/pkg/tunnel/lifecycle.go:198 +0x32c
+  github.com/outpostos/OutpostNet/pkg/tunnel.TestManagedClientConnectCloseHandoff.func2()
+      <repo>/pkg/tunnel/lifecycle_close_test.go:30 +0x4f
+
+Previous read at 0x00c0000003f8 by goroutine 25:
+  github.com/outpostos/OutpostNet/pkg/tunnel.(*ManagedClient).Close()
+      <repo>/pkg/tunnel/lifecycle.go:485 +0x3b
+  github.com/outpostos/OutpostNet/pkg/tunnel.TestManagedClientConnectCloseHandoff.func3()
+      <repo>/pkg/tunnel/lifecycle_close_test.go:36 +0x46
+
+Goroutine 15 (running) created at:
+  github.com/outpostos/OutpostNet/pkg/tunnel.TestManagedClientConnectCloseHandoff()
+      <repo>/pkg/tunnel/lifecycle_close_test.go:30 +0x4cc
+  testing.tRunner()
+      <go-root>/src/testing/testing.go:2036 +0x21c
+  testing.(*T).Run.gowrap1()
+      <go-root>/src/testing/testing.go:2101 +0x38
+
+Goroutine 25 (running) created at:
+  github.com/outpostos/OutpostNet/pkg/tunnel.TestManagedClientConnectCloseHandoff()
+      <repo>/pkg/tunnel/lifecycle_close_test.go:36 +0x6d2
+  testing.tRunner()
+      <go-root>/src/testing/testing.go:2036 +0x21c
+  testing.(*T).Run.gowrap1()
+      <go-root>/src/testing/testing.go:2101 +0x38
+==================
+--- FAIL: TestManagedClientConnectCloseHandoff (0.03s)
+    lifecycle_close_test.go:45: client reopened after Close: {State:reconnecting ServerAddr:127.0.0.1:49189 LastError: LastErrorTime:0001-01-01 00:00:00 +0000 UTC}
+    testing.go:1712: race detected during execution of test
+2026/12/09 06:44:34 INFO tunnel server listening addr=127.0.0.1:53696
+2026/12/09 06:44:34 INFO managed client connected addr=127.0.0.1:53696
+--- FAIL: TestManagedClientCloseDuringConnect (0.02s)
+    lifecycle_close_test.go:71: Connect succeeded after Close during initial dial
+FAIL
+FAIL	github.com/outpostos/OutpostNet/pkg/tunnel	0.609s
+FAIL

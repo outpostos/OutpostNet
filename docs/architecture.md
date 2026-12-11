@@ -138,6 +138,15 @@ imports:
   modes with certificate-bound identity ([HTTP authentication](http-node-auth.md))
 - Automatic recovery on network changes (QUIC protocol feature)
 
+### Managed tunnel shutdown
+
+`ManagedClient.Close` is idempotent and terminal. It cancels an initial dial,
+blocked authentication, initial retry backoff and automatic reconnection, and
+closes the active connection. A later `Connect` returns `net.ErrClosed`; create
+a new managed client to reconnect after an explicit close. Cancellation and
+connection publication share the client mutex, so a completed dial cannot
+reopen a closed client. State callbacks run outside that mutex.
+
 ### Peer Directory Management API
 
 When configured with `node_id`, `outpostnet-agent` also exposes a local HTTP API over a Unix socket. `PUT /v1/peers` replaces the full peer list using `node_id` and `addr`; `GET /v1/peers` reports tunnel status for assertions. For each node pair, the lexicographically smaller `node_id` dials as the QUIC client and the larger node accepts as the server, which avoids duplicate tunnels without a coordinator.

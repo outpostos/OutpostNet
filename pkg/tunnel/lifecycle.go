@@ -82,8 +82,11 @@ type ManagedClient struct {
 	draining bool          // set by GracefulShutdown; new streams are rejected
 	drained  chan struct{} // closed once draining && inflight == 0
 
-	// cancel for the managed lifecycle goroutine.
-	cancel context.CancelFunc
+	// Lifecycle state, protected by mu. Close is terminal, including before
+	// the initial dial or while ConnectUntilReady is backing off.
+	cancel   context.CancelFunc
+	closed   bool
+	closedCh chan struct{}
 }
 
 // NewManagedClient creates a new managed client.
@@ -98,14 +101,19 @@ func NewManagedClient(cfg ManagedClientConfig, logger *slog.Logger) *ManagedClie
 		cfg.MaxReconnectDelay = 30 * time.Second
 	}
 	return &ManagedClient{
-		cfg:    cfg,
-		logger: logger,
-		state:  StateDisconnected,
+		cfg:      cfg,
+		logger:   logger,
+		state:    StateDisconnected,
+		closedCh: make(chan struct{}),
 	}
 }
 
 func (mc *ManagedClient) setState(s ConnState) {
 	mc.mu.Lock()
+	if mc.closed && s != StateDisconnected {
+		mc.mu.Unlock()
+		return
+	}
 	mc.state = s
 	mc.mu.Unlock()
 	if mc.cfg.OnStateChange != nil {
@@ -173,32 +181,69 @@ func (mc *ManagedClient) ServerAddr() string {
 // Connect establishes the initial connection and starts monitoring.
 // It returns after the first connection is established or the context is cancelled.
 func (mc *ManagedClient) Connect(ctx context.Context) error {
-	mc.setState(StateConnecting)
+	return mc.connect(ctx, dialAndAuth)
+}
 
-	mc.mu.RLock()
+// connect keeps the dial boundary injectable for deterministic lifecycle tests.
+func (mc *ManagedClient) connect(ctx context.Context, dial func(context.Context, ClientConfig) (*quic.Conn, error)) error {
+	mc.mu.Lock()
+	if mc.closed {
+		mc.mu.Unlock()
+		return net.ErrClosed
+	}
+	if mc.cancel != nil {
+		mc.mu.Unlock()
+		return fmt.Errorf("managed client already started")
+	}
+	// Publish cancellation before any callback, dial or authentication can block.
+	connectCtx, cancel := context.WithCancel(ctx)
+	mc.cancel = cancel
+	mc.state = StateConnecting
 	cfg := mc.cfg.ClientConfig
-	mc.mu.RUnlock()
-	conn, err := dialAndAuth(ctx, cfg)
-	if err != nil {
-		mc.recordError(err)
-		mc.setState(StateDisconnected)
-		return err
+	mc.mu.Unlock()
+	if mc.cfg.OnStateChange != nil {
+		mc.cfg.OnStateChange(StateConnecting)
 	}
 
+	conn, err := dial(connectCtx, cfg)
+	if err == nil && !mc.installConnection(connectCtx, conn) {
+		err = connectCtx.Err()
+	}
+	if err != nil {
+		cancel()
+		mc.mu.Lock()
+		mc.cancel = nil
+		mc.lastError = err.Error()
+		mc.lastErrorTime = time.Now()
+		mc.state = StateDisconnected
+		mc.mu.Unlock()
+		if mc.cfg.OnStateChange != nil {
+			mc.cfg.OnStateChange(StateDisconnected)
+		}
+		return err
+	}
+	mc.logger.Info("managed client connected", "addr", cfg.ServerAddr)
+	go mc.monitor(connectCtx)
+	return nil
+}
+
+// installConnection serializes connection publication with Close. A successful
+// dial can finish just as cancellation arrives; never leave that connection live.
+func (mc *ManagedClient) installConnection(ctx context.Context, conn *quic.Conn) bool {
 	mc.mu.Lock()
+	if mc.closed || ctx.Err() != nil {
+		mc.mu.Unlock()
+		_ = conn.CloseWithError(0, "managed client closing")
+		return false
+	}
 	mc.conn = conn
+	mc.state = StateConnected
 	mc.mu.Unlock()
 	mc.serveReverseStreams(conn)
-	mc.setState(StateConnected)
-
-	mc.logger.Info("managed client connected", "addr", cfg.ServerAddr)
-
-	// Start monitoring the connection for failures.
-	monitorCtx, cancel := context.WithCancel(ctx)
-	mc.cancel = cancel
-	go mc.monitor(monitorCtx)
-
-	return nil
+	if mc.cfg.OnStateChange != nil {
+		mc.cfg.OnStateChange(StateConnected)
+	}
+	return true
 }
 
 // ConnectUntilReady retries the initial connection with the managed client's
@@ -215,6 +260,8 @@ func (mc *ManagedClient) ConnectUntilReady(ctx context.Context) {
 		select {
 		case <-ctx.Done():
 			mc.setState(StateDisconnected)
+			return
+		case <-mc.closedCh:
 			return
 		case <-time.After(delay):
 		}
@@ -288,11 +335,9 @@ func (mc *ManagedClient) reconnect(ctx context.Context) {
 			continue
 		}
 
-		mc.mu.Lock()
-		mc.conn = conn
-		mc.mu.Unlock()
-		mc.serveReverseStreams(conn)
-		mc.setState(StateConnected)
+		if !mc.installConnection(ctx, conn) {
+			return
+		}
 		mc.logger.Info("reconnected", "attempt", attempt)
 		return
 	}
@@ -480,18 +525,24 @@ func (mc *ManagedClient) GracefulShutdown(timeout time.Duration) error {
 	return mc.Close()
 }
 
-// Close immediately closes the client connection.
+// Close cancels dialing, authentication and reconnection and closes the active
+// connection. It is idempotent and terminal: later Connect calls return net.ErrClosed.
 func (mc *ManagedClient) Close() error {
+	mc.mu.Lock()
+	if !mc.closed {
+		mc.closed = true
+		close(mc.closedCh)
+	}
 	if mc.cancel != nil {
 		mc.cancel()
 	}
-
-	mc.mu.Lock()
 	conn := mc.conn
 	mc.conn = nil
+	mc.state = StateDisconnected
 	mc.mu.Unlock()
-
-	mc.setState(StateDisconnected)
+	if mc.cfg.OnStateChange != nil {
+		mc.cfg.OnStateChange(StateDisconnected)
+	}
 
 	if conn != nil {
 		return conn.CloseWithError(0, "managed client closing")
