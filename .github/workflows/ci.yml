@@ -260,6 +260,20 @@ jobs:
           GOOS: ${{ matrix.goos }}
           GOARCH: ${{ matrix.goarch }}
 
+      - name: Build D10 recovery qualification fixture
+        if: matrix.transport == 'agent'
+        run: go test -race -trimpath -c -o "$RUNNER_TEMP/net129-agent.test" ./internal/agent
+
+      - name: D10 recovery qualification (20 fixed attempts per scenario)
+        if: matrix.transport == 'agent'
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 hack/local-test-gate.py --report "$RUNNER_TEMP/net129-timing.json" -- \
+            "$RUNNER_TEMP/net129-agent.test" -test.v -test.count=20 -test.timeout=5m \
+            -test.run='^TestPeerResident(RelayFallback|AgentRestart|MembershipRecovery)$' \
+            | tee "$RUNNER_TEMP/net129-recovery.log"
+
       - name: Retain all test samples and failures
         if: always()
         uses: actions/upload-artifact@v4
@@ -268,6 +282,8 @@ jobs:
           path: |
             ${{ runner.temp }}/tests.jsonl
             ${{ runner.temp }}/timing.json
+            ${{ runner.temp }}/net129-timing.json
+            ${{ runner.temp }}/net129-recovery.log
           if-no-files-found: error
           retention-days: 90
 

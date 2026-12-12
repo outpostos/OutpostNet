@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net"
 	"sort"
+	"strings"
 	"sync"
 	"time"
 
@@ -12,22 +13,27 @@ import (
 )
 
 type ConnectionSample struct {
-	Peer                         string
-	Ready                        bool
-	Setups, Reconnects, Failures uint64
-	Setup, Recovery              time.Duration
-	ReadyAt                      time.Time
+	Peer                          string
+	Ready                         bool
+	Setups, Reconnects, Failures  uint64
+	Setup, Recovery               time.Duration
+	ReadyAt                       time.Time
+	PathUsableAt, RouteSelectedAt time.Time
+	AgentListeningAt              time.Time
+	Route                         string
 }
 type residentPeer struct {
-	resident  *residentSession
-	changed   chan struct{}
-	reachable bool
-	inbound   bool
-	dialing   bool
-	cancel    context.CancelFunc
-	since     time.Time
-	next      time.Time
-	stats     ConnectionSample
+	resident   *residentSession
+	changed    chan struct{}
+	reachable  bool
+	inbound    bool
+	dialing    bool
+	cancel     context.CancelFunc
+	since      time.Time
+	next       time.Time
+	stats      ConnectionSample
+	path       PeerPath
+	generation uint64
 }
 
 // ResidentTransport owns one authenticated, multiplexed session per known,
@@ -35,23 +41,52 @@ type residentPeer struct {
 // ready session and open a logical stream; they never dial or retry a message.
 type ResidentTransport struct {
 	*Client
-	ctx      context.Context
-	cancel   context.CancelFunc
-	identity *tlsutil.Identity
-	open     StreamOpener
-	known    func() map[string]bool
-	observe  func(ConnectionSample)
-	mu       sync.Mutex
-	peers    map[string]*residentPeer
-	incoming chan net.Conn
+	ctx          context.Context
+	cancel       context.CancelFunc
+	identity     *tlsutil.Identity
+	open         StreamOpener
+	known        func() map[string]PeerPath
+	refresh      chan struct{}
+	pollInterval time.Duration
+	observe      func(ConnectionSample)
+	mu           sync.Mutex
+	peers        map[string]*residentPeer
+	incoming     chan net.Conn
 }
 
 func NewResidentTransport(ctx context.Context, id *tlsutil.Identity, open StreamOpener, known func() map[string]bool, observe func(ConnectionSample)) (*ResidentTransport, error) {
+	if known == nil {
+		return nil, errors.New("resident transport requires link state")
+	}
+	return newResidentTransport(ctx, id, open, func() map[string]PeerPath {
+		paths := map[string]PeerPath{}
+		for node, reachable := range known() {
+			paths[node] = PeerPath{Reachable: reachable}
+		}
+		return paths
+	}, observe, 25*time.Millisecond)
+}
+
+// PeerPath identifies the selected authenticated outer path. UsableAt is the
+// native link-up timestamp; Route distinguishes a relay from a direct path.
+type PeerPath struct {
+	Reachable bool
+	Route     string
+	UsableAt  time.Time
+}
+
+// NewResidentTransportWithPaths also recognizes path replacement while a peer
+// remains reachable, cancelling obsolete attempts and clearing failed-path backoff.
+// The caller must call Refresh after membership, link or route changes.
+func NewResidentTransportWithPaths(ctx context.Context, id *tlsutil.Identity, open StreamOpener, known func() map[string]PeerPath, observe func(ConnectionSample)) (*ResidentTransport, error) {
+	return newResidentTransport(ctx, id, open, known, observe, 0)
+}
+func newResidentTransport(ctx context.Context, id *tlsutil.Identity, open StreamOpener, known func() map[string]PeerPath, observe func(ConnectionSample), pollInterval time.Duration) (*ResidentTransport, error) {
 	if id == nil || open == nil || known == nil {
 		return nil, errors.New("resident transport requires identity, opener and link state")
 	}
 	ctx, cancel := context.WithCancel(ctx)
-	t := &ResidentTransport{ctx: ctx, cancel: cancel, identity: id, open: open, known: known, observe: observe, peers: map[string]*residentPeer{}, incoming: make(chan net.Conn)}
+	t := &ResidentTransport{ctx: ctx, cancel: cancel, identity: id, open: open, known: known, observe: observe, peers: map[string]*residentPeer{}, incoming: make(chan net.Conn), refresh: make(chan struct{}, 1), pollInterval: pollInterval}
 	t.Client = &Client{Dial: t.dial}
 	go t.run()
 	return t, nil
@@ -112,17 +147,28 @@ func (t *ResidentTransport) Samples() []ConnectionSample {
 	sort.Slice(out, func(i, j int) bool { return out[i].Peer < out[j].Peer })
 	return out
 }
+
+// Refresh is a nonblocking membership/link/route event notification.
+func (t *ResidentTransport) Refresh() {
+	select {
+	case t.refresh <- struct{}{}:
+	default:
+	}
+}
 func (t *ResidentTransport) Close() { t.cancel() }
 func (t *ResidentTransport) run() {
-	tick := time.NewTicker(25 * time.Millisecond)
-	defer tick.Stop()
+	timer := time.NewTimer(time.Hour)
+	defer timer.Stop()
 	defer func() {
 		t.mu.Lock()
 		defer t.mu.Unlock()
 		for _, p := range t.peers {
 			if p.cancel != nil {
 				p.cancel()
+				p.cancel = nil
 			}
+			p.dialing = false
+			p.generation++
 			if p.resident != nil {
 				p.resident.session.Close()
 			}
@@ -131,14 +177,36 @@ func (t *ResidentTransport) run() {
 	}()
 	for {
 		t.reconcile(t.known())
+		// The event-driven provider sleeps indefinitely on healthy links. The
+		// timer is only for failed attempts. The bool-only compatibility API polls.
+		delay := t.pollInterval
+		retryScheduled := delay > 0
+		t.mu.Lock()
+		for node, p := range t.peers {
+			if p.reachable && p.resident == nil && !p.dialing && t.identity.NodeID() < node && !p.next.IsZero() {
+				if retry := time.Until(p.next); !retryScheduled || retry < delay {
+					delay = max(retry, 0)
+					retryScheduled = true
+				}
+			}
+		}
+		t.mu.Unlock()
+		var retry <-chan time.Time
+		if retryScheduled {
+			timer.Reset(delay)
+			retry = timer.C
+		} else {
+			timer.Stop()
+		}
 		select {
 		case <-t.ctx.Done():
 			return
-		case <-tick.C:
+		case <-t.refresh:
+		case <-retry:
 		}
 	}
 }
-func (t *ResidentTransport) reconcile(known map[string]bool) {
+func (t *ResidentTransport) reconcile(known map[string]PeerPath) {
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	now := time.Now()
@@ -148,18 +216,24 @@ func (t *ResidentTransport) reconcile(known map[string]bool) {
 		}
 	}
 	for node, p := range t.peers {
-		reachable := known[node] && node != t.identity.NodeID()
+		path := known[node]
+		reachable := path.Reachable && node != t.identity.NodeID()
 		// A relayed source is not an outer QUIC peer. A live authenticated inbound
 		// session is itself reachability evidence until explicit link state says no.
+		inboundOnly := false
 		if _, explicit := known[node]; !explicit && p.inbound && p.resident != nil && !p.resident.session.IsClosed() {
 			reachable = true
+			inboundOnly = true
 		}
 		if !reachable {
 			p.reachable = false
+			p.generation++
 			p.since = time.Time{}
 			if p.cancel != nil {
 				p.cancel()
+				p.cancel = nil
 			}
+			p.dialing = false
 			if p.resident != nil {
 				p.resident.session.Close()
 				p.resident = nil
@@ -167,14 +241,37 @@ func (t *ResidentTransport) reconcile(known map[string]bool) {
 			}
 			continue
 		}
-		if !p.reachable {
-			p.since = now
+		if !inboundOnly && (!p.reachable || path.Route != p.path.Route || !path.UsableAt.Equal(p.path.UsableAt)) {
+			p.generation++
+			if p.cancel != nil {
+				p.cancel()
+				p.cancel = nil
+			}
+			p.dialing = false
+			if p.resident != nil {
+				p.resident.session.Close()
+				p.resident = nil
+				t.signal(p)
+			}
+			p.path = path
+			p.since = path.UsableAt
+			if strings.HasPrefix(path.Route, "relay:") {
+				p.since = now
+			}
+			if p.since.IsZero() {
+				p.since = now
+			}
+			p.stats.PathUsableAt = p.since
+			p.stats.RouteSelectedAt = now
+			p.stats.Route = path.Route
 			p.reachable = true
 			p.next = time.Time{}
 		}
 		if p.resident != nil && p.resident.session.IsClosed() {
 			p.resident = nil
 			p.since = now
+			p.stats.PathUsableAt = now
+			p.next = time.Time{}
 			t.signal(p)
 		}
 		// Same deterministic role as the peer directory. The other endpoint uses
@@ -185,10 +282,10 @@ func (t *ResidentTransport) reconcile(known map[string]bool) {
 		p.dialing = true
 		ctx, cancel := context.WithTimeout(t.ctx, 2*time.Second)
 		p.cancel = cancel
-		go t.connect(ctx, node, p)
+		go t.connect(ctx, node, p, p.generation)
 	}
 }
-func (t *ResidentTransport) connect(ctx context.Context, node string, p *residentPeer) {
+func (t *ResidentTransport) connect(ctx context.Context, node string, p *residentPeer, generation uint64) {
 	start := time.Now()
 	rw, err := t.open(ctx, node, TunnelService(node))
 	var resident *residentSession
@@ -209,6 +306,13 @@ func (t *ResidentTransport) connect(ctx context.Context, node string, p *residen
 		}
 	}
 	t.mu.Lock()
+	if generation != p.generation {
+		if resident != nil {
+			resident.session.Close()
+		}
+		t.mu.Unlock()
+		return
+	}
 	p.dialing = false
 	p.cancel()
 	p.cancel = nil
@@ -219,6 +323,7 @@ func (t *ResidentTransport) connect(ctx context.Context, node string, p *residen
 		p.stats.Failures++
 		p.next = time.Now().Add(100 * time.Millisecond)
 		t.mu.Unlock()
+		t.Refresh()
 		return
 	}
 	t.install(p, resident, time.Since(start))
@@ -234,6 +339,9 @@ func (t *ResidentTransport) install(p *residentPeer, resident *residentSession, 
 		p.resident.session.Close()
 	}
 	p.resident = resident
+	if p.stats.PathUsableAt.IsZero() {
+		p.stats.PathUsableAt = time.Now().Add(-setup)
+	}
 	if p.stats.Setups > 0 {
 		p.stats.Reconnects++
 	}
@@ -250,7 +358,10 @@ func (t *ResidentTransport) install(p *residentPeer, resident *residentSession, 
 }
 
 func (t *ResidentTransport) acceptSession(resident *residentSession, source string) {
-	defer resident.session.Close()
+	defer func() {
+		resident.session.Close()
+		t.Refresh() // Session loss wakes the reconciler without waiting for a tick.
+	}()
 	for {
 		stream, err := resident.session.AcceptStreamWithContext(t.ctx)
 		if err != nil {

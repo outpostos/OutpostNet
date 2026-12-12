@@ -90,8 +90,18 @@ func (l *residentListener) session(raw net.Conn) {
 	if source >= l.pool.identity.NodeID() {
 		return
 	}
+	known := l.pool.known()
+	l.pool.reconcile(known)
 	l.pool.mu.Lock()
 	p := l.pool.entry(source)
+	if _, explicit := known[source]; !explicit {
+		// A relayed source has no local outer route-selection event. Record
+		// when the inbound authenticated path was first observed instead.
+		p.since = start
+		p.stats.PathUsableAt = start
+		p.stats.Route = "inbound"
+		p.stats.RouteSelectedAt = time.Time{}
+	}
 	l.pool.install(p, resident, time.Since(start))
 	p.inbound = true
 	sample := p.stats

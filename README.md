@@ -246,6 +246,7 @@ own repositories and report their own replication status.
 - [Unified peer transport and agent socket](docs/peer-transport.md)
 - [Binary peer HTTP bodies and NET-122 evidence](docs/test-report-net122.md)
 - [Resident peer connections, local dispatch and NET-111 evidence](docs/test-report-net111.md)
+- [Event-driven recovery, native D10 timestamps and NET-129 evidence](docs/test-report-net129.md)
 - [Priority egress scheduling and per-peer/class metering](docs/egress-scheduling.md)
 - [HTTP and agent qualification batches](docs/transport-qualification.md)
 - [D7 control-plane byte formula](docs/control-plane-budget-d7.md)

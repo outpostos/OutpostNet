@@ -191,3 +191,30 @@ func TestResidentConnectionMetricsRetainEverySetup(t *testing.T) {
 		t.Fatal("unregistered connection metrics", found)
 	}
 }
+
+func TestResidentNativeTimestamps(t *testing.T) {
+	m := NewMetrics()
+	m.ObservePeerConnection(peer.ConnectionSample{Peer: "b", PathUsableAt: time.Unix(100, 0), RouteSelectedAt: time.Unix(101, 0), ReadyAt: time.Unix(102, 0)})
+	families, err := m.registry.Gather()
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := map[string]float64{}
+	for _, f := range families {
+		if f.GetName() != "net_peer_connection_timestamp_seconds" {
+			continue
+		}
+		for _, metric := range f.Metric {
+			for _, label := range metric.Label {
+				if label.GetName() == "event" {
+					found[label.GetValue()] = metric.Gauge.GetValue()
+				}
+			}
+		}
+	}
+	for event, want := range map[string]float64{"path_usable": 100, "route_selected": 101, "ready": 102} {
+		if found[event] != want {
+			t.Fatalf("native %s=%v want %v", event, found[event], want)
+		}
+	}
+}

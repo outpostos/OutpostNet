@@ -58,7 +58,14 @@ Connection attempts have a two-second deadline. Native connection setup and
 link-to-ready durations, completed reconnect counts, readiness and failures
 are exposed to Range. The setup/recovery histograms on `/metrics` retain all
 completed connections; see [NET-111 evidence](test-report-net111.md). The D10
-bound is link recovery to readiness ≤2 seconds at 6 Mbit/s. A missed bound or
+bound is path availability to readiness ≤2 seconds at 6 Mbit/s: link up,
+relay route selected, or restarted agent listening (process boot excluded).
+Membership/link events wake the resident reconciler and path changes cancel
+obsolete attempts and their backoff. Peer-enabled agent QUIC liveness uses 250 ms keepalives
+and a one-second idle timeout so silent SIGKILL does not wait for the library's
+30-second default; physical-link budgeting must include maintenance traffic.
+Native start/ready timestamps and the hosted recovery batch are documented in
+[NET-129 evidence](test-report-net129.md). A missed bound or
 failed attempt is evidence of failure, not a budget exemption.
 
 ## Binary HTTP message bodies (NET-122)

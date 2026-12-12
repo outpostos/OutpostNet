@@ -324,3 +324,10 @@ pacing. Invalid budgets fail startup; changes require restart. See the complete
 Peer exchanges support `egress.no_progress_timeout` and `egress.exchange_timeout`
 (duration strings). See [peer exchange timeouts](peer-transport.md#exchange-timeouts-net-115)
 for defaults, class-rate derivation, local socket policy propagation and upgrade requirements.
+
+For agents with `peer_transport.socket_path` enabled, QUIC tunnels use 250 ms
+keepalives and a one-second idle timeout. This detects silent agent death within
+the ADR-0010 D10 two-second recovery budget. Allow for maintenance packets in the
+physical-link budget; a path that cannot sustain that liveness interval is
+reported disconnected and uses failed-attempt backoff. See
+[event-driven recovery and native timestamps](test-report-net129.md).
