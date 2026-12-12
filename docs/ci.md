@@ -18,8 +18,14 @@ private repositories does not apply to OutpostNet.
 ## Capacity and cancellation
 
 The full-suite, share-stress and startup matrices retain `max-parallel: 1`;
-workflow concurrency groups cancel superseded runs for the same PR or branch
-and event. Go commands limit compilation parallelism and use `GOMAXPROCS=2`.
+workflow concurrency groups cancel superseded ordinary PR/push runs for the
+same PR or branch and event. Manual qualification groups also include the
+qualification type and, for share stress, the requested count and mode, so
+different batches on one ref run side by side. Manual and scheduled runs do
+not cancel an in-progress run. Identical batches share a group and queue;
+GitHub keeps at most one pending run per group, replacing an older pending
+run if another identical batch is submitted. See [GitHub's concurrency rules](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency).
+Go commands limit compilation parallelism and use `GOMAXPROCS=2`.
 There is no Mac runner or Mac host lock.
 
 ## Linux gates and tools

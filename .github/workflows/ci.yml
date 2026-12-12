@@ -32,8 +32,9 @@ on:
     branches: [main]
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-${{ github.event_name }}
-  cancel-in-progress: true
+  # Keep qualification batches independent on the same ref, including share variants.
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-${{ github.event_name }}-${{ inputs.qualification || '' }}-${{ inputs.qualification == 'share-stress' && inputs.share_count || '' }}-${{ inputs.qualification == 'share-stress' && inputs.share_mode || '' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || github.event_name == 'push' }}
 
 jobs:
   dispatch-comparison:
