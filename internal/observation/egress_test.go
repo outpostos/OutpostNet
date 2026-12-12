@@ -78,3 +78,39 @@ func TestEgressQueueGaugesUsePeerObservationEvents(t *testing.T) {
 		}
 	}
 }
+
+func TestEgressServiceBacklogObservation(t *testing.T) {
+	r := testReporter(64)
+	start := r.Log().CurrentSeq()
+	r.UpdateEgress([]peer.EgressSample{{Peer: "b", Class: peer.P2, Services: []peer.EgressServiceSample{
+		{Service: "mesh.state", EligibleBacklog: 250 * time.Millisecond, BytesWhileEligible: 7},
+		{Service: "idle", EligibleBacklog: time.Second},
+	}}})
+	events, _, cancel, err := r.Log().SubscribeAfter(start)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cancel()
+	found := map[string]float64{}
+	for _, e := range events {
+		m := e.GetMetricSample()
+		if m.GetLabels()["service"] == "" {
+			continue
+		}
+		if len(m.GetLabels()) != 3 || m.GetLabels()["peer_node_id"] != "b" || m.GetLabels()["class"] != "P2" {
+			t.Fatal(m)
+		}
+		found[m.GetLabels()["service"]+"/"+m.GetName()] = m.GetValue()
+	}
+	for key, want := range map[string]float64{
+		"mesh.state/net_egress_service_eligible_backlog_nanoseconds_total": 250000000,
+		"mesh.state/net_egress_service_bytes_while_eligible_total":         7,
+		"idle/net_egress_service_eligible_backlog_nanoseconds_total":       1000000000,
+		"idle/net_egress_service_bytes_while_eligible_total":               0,
+	} {
+		got, ok := found[key]
+		if !ok || got != want {
+			t.Fatalf("%s: got %v (present %v), want %v", key, got, ok, want)
+		}
+	}
+}

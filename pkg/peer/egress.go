@@ -18,6 +18,8 @@ type EgressConfig = peerconfig.EgressConfig
 var ErrEgressFull = errors.New("peer egress queue full")
 
 type EgressSample struct {
+	// Services contains cumulative per-service counters for this peer/class.
+	Services                                      []EgressServiceSample
 	Peer                                          string
 	Class                                         Class
 	Bytes, Messages, Chunks, Failures, Downgraded uint64
@@ -34,6 +36,30 @@ type EgressSample struct {
 	// Samples include an ongoing episode, so stuck setup remains observable.
 	P1SubmittedIneligible    time.Duration
 	P1SubmittedIneligibleMax time.Duration
+}
+
+// EgressServiceSample measures sendable demand, excluding setup, remote
+// responses and physical-writer blocking. Bytes use the dispatch boundary,
+// including the last chunk, and count only actual writer acceptance.
+type EgressServiceSample struct {
+	Service            string
+	EligibleBacklog    time.Duration
+	BytesWhileEligible uint64
+}
+
+type egressServiceKey struct {
+	egressKey
+	service string
+}
+
+type serviceBacklog struct {
+	sample EgressServiceSample
+	since  time.Time
+}
+
+type peerTurn struct {
+	node  string
+	bytes int
 }
 
 type p1Wait struct {
@@ -72,13 +98,15 @@ type Scheduler struct {
 	queued          map[string]int
 	queuedHighWater map[string]int
 	stats           map[egressKey]EgressSample
+	services        map[egressServiceKey]*serviceBacklog
 	sequence        uint64 // Monotonic enqueue order across peers, within each class.
 	next            time.Time
 	// P1 byte debt; P2/P3 weighted service since both were ready.
 	p1, p2, p3     float64
 	p2Service      string
 	p2ServiceBytes int
-	providedP1     int // Pending demand retains already earned eligible-period debt.
+	p2Peers        map[string]peerTurn // Per-service byte rotation across peers.
+	providedP1     int                 // Pending demand retains already earned eligible-period debt.
 	p1Waits        map[string]*p1Wait
 	tokens         float64
 	refill         time.Time
@@ -282,6 +310,9 @@ func (w *egressStream) Write(data []byte) (int, error) {
 			v.Failures++
 		}
 		s.stats[k] = v
+		service := s.services[egressServiceKey{k, w.source}]
+		service.sample.BytesWhileEligible += uint64(got)
+		s.updateServiceBacklogs(time.Now())
 		s.updateP1Waits(time.Now(), s.eligibleP1())
 		s.mu.Unlock()
 		s.signal()
@@ -329,6 +360,7 @@ func (s *Scheduler) enqueue(j *writeJob) error {
 	copy(q[index+1:], q[index:])
 	q[index] = j
 	s.queues[k] = q
+	s.updateServiceBacklogs(time.Now())
 	s.updateP1Waits(time.Now(), s.eligibleP1())
 	s.signal()
 	return nil
@@ -340,6 +372,7 @@ func (s *Scheduler) run() {
 		if wait <= 0 {
 			if j := s.pick(); j != nil {
 				s.busy[j.node] = j
+				s.updateServiceBacklogs(time.Now())
 				s.updateP1Waits(time.Now(), s.eligibleP1())
 				if s.cfg.BytesPerSecond > 0 {
 					s.next = time.Now().Add(time.Duration(float64(time.Second) * float64(j.size) / float64(s.cfg.BytesPerSecond)))
@@ -361,6 +394,9 @@ func (s *Scheduler) run() {
 		select {
 		case <-s.ctx.Done():
 			timer.Stop()
+			s.mu.Lock()
+			s.updateServiceBacklogs(time.Now())
+			s.mu.Unlock()
 			return
 		case <-s.wake:
 		case <-timer.C:
@@ -430,7 +466,7 @@ func (s *Scheduler) pick() *writeJob {
 		class = P1
 	}
 	// Within P2 rotate opaque services by a chunk-sized byte quantum. Keep
-	// bounded-frame FIFO inside each service: a page producer cannot monopolize
+	// bounded-frame FIFO inside each service/peer: a page producer cannot monopolize
 	// all peers, and new calls within that service cannot extend an old page.
 	// No service gets a different class or a reserved idle allowance.
 	var chosen *writeJob
@@ -461,8 +497,46 @@ func (s *Scheduler) pick() *writeJob {
 			s.p2ServiceBytes = 0
 		}
 	}
+	peer := ""
+	if class == P2 {
+		turn := s.p2Peers[service]
+		current, first, next := false, "", ""
+		haveFirst, haveNext := false, false
+		for k, q := range s.queues {
+			if k.class != P2 || s.busy[k.node] != nil {
+				continue
+			}
+			for _, j := range q {
+				if j.service != service {
+					continue
+				}
+				current = current || k.node == turn.node
+				if !haveFirst || k.node < first {
+					first, haveFirst = k.node, true
+				}
+				if k.node > turn.node && (!haveNext || k.node < next) {
+					next, haveNext = k.node, true
+				}
+				break
+			}
+		}
+		if !current || turn.bytes >= s.cfg.ChunkBytes {
+			turn.node, turn.bytes = first, 0
+			if haveNext {
+				turn.node = next
+			}
+		}
+		if s.p2Peers == nil {
+			s.p2Peers = make(map[string]peerTurn)
+		}
+		s.p2Peers[service] = turn
+		peer = turn.node
+	}
 	for k, q := range s.queues {
 		if k.class != class || s.busy[k.node] != nil {
+			continue
+		}
+		if class == P2 && k.node != peer {
 			continue
 		}
 		for i, j := range q {
@@ -515,6 +589,9 @@ func (s *Scheduler) pick() *writeJob {
 	case P2:
 		s.p2Service = j.service
 		s.p2ServiceBytes += j.size
+		turn := s.p2Peers[j.service]
+		turn.bytes += j.size
+		s.p2Peers[j.service] = turn
 		s.p2 += float64(j.size)
 	case P3:
 		s.p3 += float64(j.size)
@@ -537,8 +614,15 @@ func (s *Scheduler) Samples() []EgressSample {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.updateP1Waits(time.Now(), s.eligibleP1())
+	s.updateServiceBacklogs(time.Now())
+	services := make(map[egressKey][]EgressServiceSample)
+	for k, v := range s.services {
+		services[k.egressKey] = append(services[k.egressKey], v.sample)
+	}
 	out := make([]EgressSample, 0, len(s.stats))
 	for k, v := range s.stats {
+		v.Services = services[k]
+		sort.Slice(v.Services, func(i, j int) bool { return v.Services[i].Service < v.Services[j].Service })
 		v.Peer = k.node
 		v.Class = k.class
 		v.QueuedBytes = uint64(s.queued[k.node])
@@ -562,9 +646,40 @@ func (s *Scheduler) release(j *writeJob) {
 	if s.busy[j.node] == j {
 		delete(s.busy, j.node)
 	}
+	s.updateServiceBacklogs(time.Now())
 	s.updateP1Waits(time.Now(), s.eligibleP1())
 	s.mu.Unlock()
 	s.signal()
+}
+
+// Call under mu at each queue/busy transition and when sampling. Each service
+// contributes union time, independent of overlapping frames or chunk count.
+// This shares the arbiter lock; no timer, IO or extra hot-path lock is needed.
+func (s *Scheduler) updateServiceBacklogs(now time.Time) {
+	if s.services == nil {
+		s.services = make(map[egressServiceKey]*serviceBacklog)
+	}
+	eligible := make(map[egressServiceKey]bool)
+	for k, q := range s.queues {
+		for _, j := range q {
+			key := egressServiceKey{k, j.service}
+			if s.services[key] == nil {
+				s.services[key] = &serviceBacklog{sample: EgressServiceSample{Service: j.service}}
+			}
+			if j.ctx.Err() == nil && s.ctx.Err() == nil && s.busy[k.node] == nil {
+				eligible[key] = true
+			}
+		}
+	}
+	for k, v := range s.services {
+		if !v.since.IsZero() {
+			v.sample.EligibleBacklog += now.Sub(v.since)
+		}
+		v.since = time.Time{}
+		if eligible[k] {
+			v.since = now
+		}
+	}
 }
 
 // All callers hold mu. A queued chunk cannot send while its peer is busy.

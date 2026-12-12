@@ -2,7 +2,6 @@ package peer_test
 
 import (
 	"context"
-	"fmt"
 	"net"
 	"sync"
 	"testing"
@@ -36,7 +35,21 @@ func (c *firstBodyGate) Write(b []byte) (int, error) {
 // New exchanges must not keep a ready, bounded P2 page partially transmitted
 // until its deadline. Exercise real framed messages and remote responses.
 func TestEgressP2PageCompletesAmidNewExchanges(t *testing.T) {
-	ctx, cancel := context.WithTimeout(context.Background(), 6*time.Second)
+	var readyMu sync.Mutex
+	ready := map[uint64]bool{}
+	queued := make(chan struct{}, 17)
+	observed := peer.WithFlowObserver(context.Background(), func(e peer.FlowEvent) {
+		if e.Kind != "queued" || e.Service != "opaque" {
+			return
+		}
+		readyMu.Lock()
+		if !ready[e.Flow] {
+			ready[e.Flow] = true
+			queued <- struct{}{}
+		}
+		readyMu.Unlock()
+	})
+	ctx, cancel := context.WithTimeout(observed, 6*time.Second)
 	defer cancel()
 	s, err := peer.NewScheduler(ctx, peer.EgressConfig{BytesPerSecond: 4 << 20, ChunkBytes: 4096})
 	if err != nil {
@@ -77,16 +90,17 @@ func TestEgressP2PageCompletesAmidNewExchanges(t *testing.T) {
 		workers.Add(1)
 		go func() {
 			defer workers.Done()
-			_, _ = wire.Message(ctx, fmt.Sprintf("other-%02d", i), "opaque", peer.P2, make([]byte, 768<<10))
+			_, _ = wire.Message(ctx, "page", "opaque", peer.P2, make([]byte, 768<<10))
 		}()
 	}
-	// Each physical first body write is held at the network boundary. This
-	// establishes all 17 live exchanges before releasing any full page.
-	for range 16 {
+	// Keep all 17 exchanges on one peer. FIFO is per service/peer: another
+	// destination must receive its share while these bounded frames complete.
+	// The first physical write is held; the others queue behind that peer.
+	for range 17 {
 		select {
-		case <-entered:
+		case <-queued:
 		case <-ctx.Done():
-			t.Fatal("competing exchange did not reach body write")
+			t.Fatal("competing exchange did not reach ready queue")
 		}
 	}
 	close(resume)
