@@ -117,6 +117,24 @@ func runReplicationFairShare(t *testing.T, sustained bool) {
 		defer server.Close()
 	}
 	client := pools["node1"]
+	// Membership reconciliation runs in the background. Observe native session
+	// readiness before opening any business call; do not retry workload failures.
+	for {
+		ready := 0
+		for _, sample := range client.Samples() {
+			if sample.Ready {
+				ready++
+			}
+		}
+		if ready == 3 {
+			break
+		}
+		select {
+		case <-ctx.Done():
+			t.Fatal("resident sessions not ready", ctx.Err())
+		case <-time.After(time.Millisecond):
+		}
+	}
 	for _, node := range []string{"node0", "node3", "node4"} {
 		if _, err := client.Message(ctx, node, "pages", peer.P1, nil); err != nil {
 			t.Fatal(err)
