@@ -28,6 +28,23 @@ run if another identical batch is submitted. See [GitHub's concurrency rules](ht
 Go commands limit compilation parallelism and use `GOMAXPROCS=2`.
 There is no Mac runner or Mac host lock.
 
+To smoke-test concurrency on a PR branch, submit these two different types
+back to back with the same `--ref`:
+
+```sh
+gh workflow run ci.yml -R outpostos/OutpostNet --ref <branch> \
+  -f qualification=share-stress -f share_count=1 -f share_mode=normal
+gh workflow run ci.yml -R outpostos/OutpostNet --ref <branch> \
+  -f qualification=dispatch-comparison -f dispatch_runner=hosted
+gh run list -R outpostos/OutpostNet --workflow ci.yml --branch <branch>
+```
+
+Confirm both jobs overlap on hosted runners and neither run is cancelled.
+While the ordinary PR job is running, push a documentation update: its old
+run must be cancelled and the new run must complete its ordinary checks.
+Retain the run URLs and conclusions on the PR. The one-attempt share run is
+routing smoke only; dispatch comparison keeps its fixed 50 + 50 attempts.
+
 ## Linux gates and tools
 
 Ordinary hosted CI runs formatting, Python tooling checks, all-package build,
