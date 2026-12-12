@@ -42,8 +42,10 @@ denominator. Require successful remote completions from
 every P1/P2 page producer and sustained activity in the measurement window;
 producer summaries include zero-completion producers. `p0`, `p1`, `low-page`,
 `tunnel-open` and window rows retain the Range priority fixture's field names;
-`p1-page` adds explicit large-P1 completions. The callback reports received bulk
-bytes when its stream closes. P3 pauses under continuous P1 congestion, per
+`p1-page` adds explicit large-P1 completions. The callback reports cumulative `stream-progress.received_bytes` every second,
+including while a stream remains open, and final `stream-received.bytes` on
+closure. Use progress deltas during the measured window; do not sum cumulative
+progress samples or add them to the final total. P3 pauses under continuous P1 congestion, per
 ADR-0010. Cancellation at the window boundary is recorded as `window-cancelled`, outside
 completed-call latency samples; retained summaries expose incomplete producers.
 The actual measurement deadline determines this boundary even if the context

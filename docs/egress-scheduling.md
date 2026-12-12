@@ -48,8 +48,12 @@ the routed connection. Stream writes are capped again as they arrive.
 
 Every peer has separate queues for each class. Within the selected class, the
 oldest ready chunk across eligible peers receives the next permit for P0/P1
-and open-ended streams. Bounded P2 request/reply frames retain the order of
-their first ready chunk until the frame finishes, including on the same peer.
+and open-ended streams. P2 rotates ready opaque service names by a chunk-sized byte quantum; the
+last chunk can exceed the quantum by at most one chunk. Within each service,
+bounded P2 request/reply frames retain their first-ready order until completion,
+including on the same peer. A large frame from one host service therefore
+cannot hold every other service behind its full body. Idle services reserve no
+capacity. Service names do not change class or P0 admission.
 New exchanges cannot indefinitely extend an older page's transmission. A busy
 physical peer is still skipped, and every permit remains at most one chunk;
 P0/P1 continue to preempt large P2 pages. Cancellation drops queued chunks and
@@ -243,3 +247,40 @@ Combined scheduler and resident-session qualification after rebasing onto #113:
 
 Exchange expiry is based on byte progress plus an overall cap; see
 [peer exchange timeouts](peer-transport.md#exchange-timeouts-net-115).
+
+## Per-exchange byte evidence (NET-128)
+
+Set `OUTPOSTNET_PEER_FLOW_TRACE=1` on each agent before the measurement to opt
+into native `peer flow` log records. Records contain node/peer IDs, opaque
+service name, class, requesting-process flow ID, direction, timestamp, event
+kind and bytes. No payload, state key, address or credential is logged. Enable
+this only for diagnosis: synchronous logging adds work to the traced run.
+Default operation creates no trace records and adds no wire metadata.
+
+The requesting agent assigns an optional `flow` metadata field, echoed in the
+receiver's trace identity. IDs belong to that requesting process epoch; keep
+process/restart boundaries separate. `request` and `reply` distinguish both
+halves. `submitted` precedes dial/readiness, `queued` records accepted chunks,
+`rejected` records failed chunk admission, `granted` records scheduler permits,
+`written` records actual writer acceptance, and `received` counts reads at the
+other endpoint. Grants and writer acceptance never prove remote persistence.
+Raw-frame receivers attribute header bytes after metadata decoding and then
+report each body read, including partial frames. Legacy JSON frames can only
+be attributed after the full JSON metadata/payload is decoded. Tracing on an
+untraced old sender cannot correlate that sender's flow IDs.
+
+`peer.WithFlowObserver` exposes the same opt-in evidence for embedding/tests;
+callbacks must be concurrent-safe and return promptly. Agent traces cover
+network endpoints, excluding the local callback/socket forwarding copies.
+Existing D8 observation counters remain the share authority. Aggregate all
+agents' logs over one clock-aligned, single-epoch measurement window:
+
+```sh
+python3 hack/peer-flow-accounting.py --start "$WINDOW_START" --end "$WINDOW_END"   source.log receiver0.log receiver3.log receiver4.log > flow-seconds.jsonl
+```
+
+Both JSON and text slog records are supported. Rows include zero-byte seconds
+for every observed flow, including flows submitted before the window. Compare
+services such as state and page producers on each peer; request grants without
+receiver reads distinguish local selection from downstream transport blockage.
+The diagnostic report retains the exact window and source pins.
