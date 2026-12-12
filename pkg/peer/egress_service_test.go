@@ -115,14 +115,24 @@ func TestEgressServiceFairShareAcrossPeers(t *testing.T) {
 		}
 		start("node4", "mesh.state", 64<<10)
 		start("node0", "mesh.state", 64<<10)
-		start("node3", "mesh.state", 700)
+		start("node3", "mesh.state", 64<<10)
 		start("node3", "range.priority", 64<<10)
 		start("node3", "range.delivery", 64<<10)
-		time.Sleep(2 * time.Second)
+		time.Sleep(20 * time.Second)
 		synctest.Wait()
 		row := serviceSample(t, s, "node3", peer.P2, "mesh.state")
-		if row.BytesWhileEligible < 700 {
-			t.Fatalf("node3 replication starved behind other peers' older frames: %+v", row)
+		var pool uint64
+		for _, sample := range s.Samples() {
+			if sample.Peer == "node3" && sample.Class == peer.P2 {
+				pool += sample.Bytes
+			}
+		}
+		// All three services remain backlogged for this peer throughout the
+		// window. Require >=50% of its P2 fair share, with one byte quantum
+		// for packetization, independently of traffic to the other peers.
+		t.Logf("service_bytes=%d peer_P2_bytes=%d eligible=%v fair_share=%d minimum=%d", row.BytesWhileEligible, pool, row.EligibleBacklog, pool/3, pool/6)
+		if row.EligibleBacklog < 19*time.Second || pool == 0 || (row.BytesWhileEligible+256)*6 < pool {
+			t.Fatalf("node3 replication starved: service=%+v peer_P2_bytes=%d minimum=%d", row, pool, pool/6)
 		}
 	})
 }

@@ -126,7 +126,7 @@ jobs:
     strategy:
       # One complete HTTP suite and one complete agent suite per PR/push.
       fail-fast: false
-      max-parallel: 1
+      max-parallel: 2
       matrix:
         goos: [linux]
         goarch: [amd64]
@@ -315,9 +315,9 @@ jobs:
       GOMAXPROCS: '2'
       GOFLAGS: -p=2
     strategy:
-      # Exactly ten full jobs per transport; retain failures without retries.
+      # Exactly ten full jobs per transport on isolated hosted runners; no retries.
       fail-fast: false
-      max-parallel: 1
+      max-parallel: 5
       matrix:
         goos: [linux]
         goarch: [amd64]
@@ -491,7 +491,7 @@ jobs:
       GOFLAGS: -p=2
     strategy:
       fail-fast: false
-      max-parallel: 1
+      max-parallel: 2
       matrix:
         mode: ${{ fromJSON(inputs.share_mode == 'normal' && '["normal"]' || inputs.share_mode == 'contended' && '["contended"]' || '["normal","contended"]') }}
     steps:
@@ -616,7 +616,7 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      max-parallel: 1
+      max-parallel: 5
       matrix:
         shard: ${{ fromJSON(inputs.qualification == 'startup-trace' && '[1,2,3,4]' || '[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]') }}
     env:

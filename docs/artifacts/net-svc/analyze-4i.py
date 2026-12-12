@@ -51,8 +51,16 @@ def analyze(path):
     busy = []
     waiting = []
     exchanges = []
+    other_replication_exchanges = []
     for (peer, service, cls, flow, direction), kinds in sorted(flows.items()):
         if peer != 'node3':
+            if service == 'mesh.state' and cls == 2 and kinds['granted']:
+                values = {kind: sum(e['bytes'] for e in es if START <= e['ts'] < END)
+                          for kind, es in kinds.items() if kind in ('queued', 'granted', 'written')}
+                if any(values.values()):
+                    other_replication_exchanges.append(dict(peer=peer, flow=flow, direction=direction,
+                        first_queued_seconds_from_window=(kinds['queued'][0]['ts']-START if kinds['queued'] else None),
+                        bytes=values))
             continue
         # Trace callbacks occur outside the lock. Pair by per-flow chunk order;
         # timestamps can invert by callback scheduling. Ignore inverted waits.
@@ -86,7 +94,11 @@ def analyze(path):
         for e in rows:
             if e['peer'] == 'node3' and e['class'] == 2 and second <= e['ts']-START < min(second+1, END-START):
                 values[e['service']][e['kind']] += e['bytes']
-        by_second.append(dict(second=second, services=dict(values)))
+        other = collections.defaultdict(collections.Counter)
+        for e in rows:
+            if e['peer'] in ('node0', 'node4') and e['service'] == 'mesh.state' and e['class'] == 2 and e['kind'] in ('granted', 'written') and second <= e['ts']-START < min(second+1, END-START):
+                other[e['peer']][e['kind']] += e['bytes']
+        by_second.append(dict(second=second, services=dict(values), other_replication_peers=dict(other)))
     return dict(source_sha256=EXPECTED, window_start=START, window_end=END,
                 peer='node3', service='mesh.state',
                 matched_backlog_dispatch_p2_bytes=pool_bytes,
@@ -98,7 +110,7 @@ def analyze(path):
                 diagnostic_eligible_backlog_seconds=eligible_lower_bound,
                 unmatched_chunks='excluded from duration; cancellation has no terminal flow event',
                 callback_order='callbacks outside lock; reconstructed time is diagnostic, not a native counter',
-                exchanges=exchanges, seconds=by_second)
+                exchanges=exchanges, other_replication_exchanges=other_replication_exchanges, seconds=by_second)
 
 
 if __name__ == '__main__':

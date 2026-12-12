@@ -3293,10 +3293,187 @@
   "matched_backlog_dispatch_mesh_state_bytes": 96890,
   "matched_backlog_dispatch_p2_bytes": 3663591,
   "matched_queue_seconds": 25.27491521835327,
+  "other_replication_exchanges": [
+    {
+      "bytes": {
+        "granted": 2477,
+        "queued": 2469,
+        "written": 2477
+      },
+      "direction": "reply",
+      "first_queued_seconds_from_window": -0.8789958953857422,
+      "flow": 1652,
+      "peer": "node0"
+    },
+    {
+      "bytes": {
+        "granted": 0,
+        "queued": 8,
+        "written": 0
+      },
+      "direction": "reply",
+      "first_queued_seconds_from_window": 12.217487096786499,
+      "flow": 1980,
+      "peer": "node0"
+    },
+    {
+      "bytes": {
+        "granted": 1038467,
+        "queued": 1038459,
+        "written": 1038467
+      },
+      "direction": "request",
+      "first_queued_seconds_from_window": -3.1039879322052,
+      "flow": 2952,
+      "peer": "node0"
+    },
+    {
+      "bytes": {
+        "granted": 8819,
+        "queued": 8811,
+        "written": 8819
+      },
+      "direction": "request",
+      "first_queued_seconds_from_window": -2.480828046798706,
+      "flow": 3002,
+      "peer": "node0"
+    },
+    {
+      "bytes": {
+        "granted": 188501,
+        "queued": 192597,
+        "written": 188501
+      },
+      "direction": "request",
+      "first_queued_seconds_from_window": 12.202769994735718,
+      "flow": 3715,
+      "peer": "node0"
+    },
+    {
+      "bytes": {
+        "granted": 0,
+        "queued": 8,
+        "written": 0
+      },
+      "direction": "request",
+      "first_queued_seconds_from_window": 12.247530937194824,
+      "flow": 3721,
+      "peer": "node0"
+    },
+    {
+      "bytes": {
+        "granted": 309,
+        "queued": 301,
+        "written": 309
+      },
+      "direction": "reply",
+      "first_queued_seconds_from_window": -3.2077629566192627,
+      "flow": 1615,
+      "peer": "node4"
+    },
+    {
+      "bytes": {
+        "granted": 309,
+        "queued": 309,
+        "written": 309
+      },
+      "direction": "reply",
+      "first_queued_seconds_from_window": 6.0236639976501465,
+      "flow": 1876,
+      "peer": "node4"
+    },
+    {
+      "bytes": {
+        "granted": 1060874,
+        "queued": 1064970,
+        "written": 1060874
+      },
+      "direction": "reply",
+      "first_queued_seconds_from_window": 6.210799932479858,
+      "flow": 1881,
+      "peer": "node4"
+    },
+    {
+      "bytes": {
+        "granted": 849966,
+        "queued": 845870,
+        "written": 849966
+      },
+      "direction": "request",
+      "first_queued_seconds_from_window": -5.624151945114136,
+      "flow": 2791,
+      "peer": "node4"
+    },
+    {
+      "bytes": {
+        "granted": 731,
+        "queued": 723,
+        "written": 731
+      },
+      "direction": "request",
+      "first_queued_seconds_from_window": -3.150624990463257,
+      "flow": 2948,
+      "peer": "node4"
+    },
+    {
+      "bytes": {
+        "granted": 607,
+        "queued": 607,
+        "written": 607
+      },
+      "direction": "request",
+      "first_queued_seconds_from_window": 6.047279119491577,
+      "flow": 3438,
+      "peer": "node4"
+    },
+    {
+      "bytes": {
+        "granted": 1038467,
+        "queued": 1038467,
+        "written": 1038467
+      },
+      "direction": "request",
+      "first_queued_seconds_from_window": 6.197572946548462,
+      "flow": 3447,
+      "peer": "node4"
+    },
+    {
+      "bytes": {
+        "granted": 0,
+        "queued": 8,
+        "written": 0
+      },
+      "direction": "request",
+      "first_queued_seconds_from_window": 7.131053924560547,
+      "flow": 3490,
+      "peer": "node4"
+    },
+    {
+      "bytes": {
+        "granted": 0,
+        "queued": 8,
+        "written": 0
+      },
+      "direction": "request",
+      "first_queued_seconds_from_window": 18.552917003631592,
+      "flow": 4012,
+      "peer": "node4"
+    }
+  ],
   "peer": "node3",
   "physical_busy_overlap_seconds": 0.6400661468505859,
   "seconds": [
     {
+      "other_replication_peers": {
+        "node0": {
+          "granted": 16469,
+          "written": 16469
+        },
+        "node4": {
+          "granted": 81920,
+          "written": 81920
+        }
+      },
       "second": 0,
       "services": {
         "mesh.objects": {
@@ -3328,6 +3505,16 @@
       }
     },
     {
+      "other_replication_peers": {
+        "node0": {
+          "granted": 4096,
+          "written": 4096
+        },
+        "node4": {
+          "granted": 167936,
+          "written": 167936
+        }
+      },
       "second": 1,
       "services": {
         "mesh.state": {
@@ -3348,6 +3535,16 @@
       }
     },
     {
+      "other_replication_peers": {
+        "node0": {
+          "granted": 24576,
+          "written": 24576
+        },
+        "node4": {
+          "granted": 131072,
+          "written": 131072
+        }
+      },
       "second": 2,
       "services": {
         "let.state": {
@@ -3377,6 +3574,16 @@
       }
     },
     {
+      "other_replication_peers": {
+        "node0": {
+          "granted": 4096,
+          "written": 4096
+        },
+        "node4": {
+          "granted": 167936,
+          "written": 167936
+        }
+      },
       "second": 3,
       "services": {
         "mesh.objects": {
@@ -3400,6 +3607,16 @@
       }
     },
     {
+      "other_replication_peers": {
+        "node0": {
+          "granted": 24576,
+          "written": 24576
+        },
+        "node4": {
+          "granted": 143360,
+          "written": 143360
+        }
+      },
       "second": 4,
       "services": {
         "range.delivery": {
@@ -3416,6 +3633,16 @@
       }
     },
     {
+      "other_replication_peers": {
+        "node0": {
+          "granted": 12288,
+          "written": 12288
+        },
+        "node4": {
+          "granted": 157750,
+          "written": 157750
+        }
+      },
       "second": 5,
       "services": {
         "mesh.objects": {
@@ -3440,6 +3667,16 @@
       }
     },
     {
+      "other_replication_peers": {
+        "node0": {
+          "granted": 167936,
+          "written": 167936
+        },
+        "node4": {
+          "granted": 1349,
+          "written": 1349
+        }
+      },
       "second": 6,
       "services": {
         "mesh.objects": {
@@ -3468,6 +3705,16 @@
       }
     },
     {
+      "other_replication_peers": {
+        "node0": {
+          "granted": 131072,
+          "written": 131072
+        },
+        "node4": {
+          "granted": 21164,
+          "written": 21164
+        }
+      },
       "second": 7,
       "services": {
         "let.state": {
@@ -3498,6 +3745,16 @@
       }
     },
     {
+      "other_replication_peers": {
+        "node0": {
+          "granted": 159744,
+          "written": 159744
+        },
+        "node4": {
+          "granted": 12288,
+          "written": 12288
+        }
+      },
       "second": 8,
       "services": {
         "mesh.objects": {
@@ -3520,6 +3777,16 @@
       }
     },
     {
+      "other_replication_peers": {
+        "node0": {
+          "granted": 163840,
+          "written": 163840
+        },
+        "node4": {
+          "granted": 12288,
+          "written": 12288
+        }
+      },
       "second": 9,
       "services": {
         "mesh.objects": {
@@ -3543,6 +3810,16 @@
       }
     },
     {
+      "other_replication_peers": {
+        "node0": {
+          "granted": 167936,
+          "written": 167936
+        },
+        "node4": {
+          "granted": 4096,
+          "written": 4096
+        }
+      },
       "second": 10,
       "services": {
         "range.delivery": {
@@ -3559,6 +3836,16 @@
       }
     },
     {
+      "other_replication_peers": {
+        "node0": {
+          "granted": 166019,
+          "written": 166019
+        },
+        "node4": {
+          "granted": 8192,
+          "written": 8192
+        }
+      },
       "second": 11,
       "services": {
         "mesh.objects": {
@@ -3583,6 +3870,16 @@
       }
     },
     {
+      "other_replication_peers": {
+        "node0": {
+          "granted": 11296,
+          "written": 11296
+        },
+        "node4": {
+          "granted": 139264,
+          "written": 139264
+        }
+      },
       "second": 12,
       "services": {
         "let.state": {
@@ -3618,6 +3915,12 @@
       }
     },
     {
+      "other_replication_peers": {
+        "node4": {
+          "granted": 172032,
+          "written": 172032
+        }
+      },
       "second": 13,
       "services": {
         "range.delivery": {
@@ -3634,6 +3937,16 @@
       }
     },
     {
+      "other_replication_peers": {
+        "node0": {
+          "granted": 28672,
+          "written": 28672
+        },
+        "node4": {
+          "granted": 143360,
+          "written": 143360
+        }
+      },
       "second": 14,
       "services": {
         "mesh.objects": {
@@ -3663,6 +3976,12 @@
       }
     },
     {
+      "other_replication_peers": {
+        "node4": {
+          "granted": 172032,
+          "written": 172032
+        }
+      },
       "second": 15,
       "services": {
         "mesh.objects": {
@@ -3686,6 +4005,16 @@
       }
     },
     {
+      "other_replication_peers": {
+        "node0": {
+          "granted": 4096,
+          "written": 4096
+        },
+        "node4": {
+          "granted": 155648,
+          "written": 155648
+        }
+      },
       "second": 16,
       "services": {
         "range.delivery": {
@@ -3702,6 +4031,16 @@
       }
     },
     {
+      "other_replication_peers": {
+        "node0": {
+          "granted": 24576,
+          "written": 24576
+        },
+        "node4": {
+          "granted": 139264,
+          "written": 139264
+        }
+      },
       "second": 17,
       "services": {
         "let.state": {
@@ -3736,6 +4075,12 @@
       }
     },
     {
+      "other_replication_peers": {
+        "node4": {
+          "granted": 174136,
+          "written": 174136
+        }
+      },
       "second": 18,
       "services": {
         "mesh.objects": {
@@ -3767,6 +4112,16 @@
       }
     },
     {
+      "other_replication_peers": {
+        "node0": {
+          "granted": 36864,
+          "written": 36864
+        },
+        "node4": {
+          "granted": 139264,
+          "written": 139264
+        }
+      },
       "second": 19,
       "services": {
         "range.delivery": {
@@ -3783,6 +4138,16 @@
       }
     },
     {
+      "other_replication_peers": {
+        "node0": {
+          "granted": 20480,
+          "written": 20480
+        },
+        "node4": {
+          "granted": 151552,
+          "written": 151552
+        }
+      },
       "second": 20,
       "services": {
         "mesh.objects": {
@@ -3805,6 +4170,12 @@
       }
     },
     {
+      "other_replication_peers": {
+        "node4": {
+          "granted": 172032,
+          "written": 172032
+        }
+      },
       "second": 21,
       "services": {
         "mesh.objects": {
@@ -3828,6 +4199,16 @@
       }
     },
     {
+      "other_replication_peers": {
+        "node0": {
+          "granted": 24576,
+          "written": 24576
+        },
+        "node4": {
+          "granted": 131072,
+          "written": 131072
+        }
+      },
       "second": 22,
       "services": {
         "let.state": {
@@ -3851,6 +4232,16 @@
       }
     },
     {
+      "other_replication_peers": {
+        "node0": {
+          "granted": 12288,
+          "written": 12288
+        },
+        "node4": {
+          "granted": 159744,
+          "written": 159744
+        }
+      },
       "second": 23,
       "services": {
         "mesh.objects": {
@@ -3873,6 +4264,16 @@
       }
     },
     {
+      "other_replication_peers": {
+        "node0": {
+          "granted": 32768,
+          "written": 32768
+        },
+        "node4": {
+          "granted": 143360,
+          "written": 143360
+        }
+      },
       "second": 24,
       "services": {
         "mesh.objects": {
@@ -3898,6 +4299,12 @@
       }
     },
     {
+      "other_replication_peers": {
+        "node4": {
+          "granted": 49152,
+          "written": 49152
+        }
+      },
       "second": 25,
       "services": {
         "range.delivery": {

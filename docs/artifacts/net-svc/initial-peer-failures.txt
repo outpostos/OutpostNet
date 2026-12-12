@@ -1,0 +1,11 @@
+--- FAIL: TestLocalSocketDispatchUnderPageLoad (4.06s)
+    dispatch_test.go:70: dispatch allocated_bytes=8915104 gc_cycles=2
+    dispatch_test.go:77: local dispatch n=100 p50=901.598µs p99=9.463374ms max=11.326988ms
+    dispatch_test.go:79: local dispatch p99 9.463374ms > 5ms
+--- FAIL: TestEgressP2PageCompletesAmidNewExchanges (3.01s)
+    egress_frame_progress_test.go:102: P2 page did not complete while new exchanges competed
+2026/12/12 14:07:05 WARN tunnel identity claim rejected
+2026/12/12 14:07:05 WARN node certificate rejected
+FAIL
+FAIL	github.com/outpostos/OutpostNet/pkg/peer	30.474s
+FAIL

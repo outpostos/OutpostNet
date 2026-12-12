@@ -57,8 +57,8 @@ type serviceBacklog struct {
 	since  time.Time
 }
 
-type peerTurn struct {
-	node  string
+type egressTurn struct {
+	key   string
 	bytes int
 }
 
@@ -102,14 +102,13 @@ type Scheduler struct {
 	sequence        uint64 // Monotonic enqueue order across peers, within each class.
 	next            time.Time
 	// P1 byte debt; P2/P3 weighted service since both were ready.
-	p1, p2, p3     float64
-	p2Service      string
-	p2ServiceBytes int
-	p2Peers        map[string]peerTurn // Per-service byte rotation across peers.
-	providedP1     int                 // Pending demand retains already earned eligible-period debt.
-	p1Waits        map[string]*p1Wait
-	tokens         float64
-	refill         time.Time
+	p1, p2, p3 float64
+	p2Peer     egressTurn
+	p2Services map[string]egressTurn // Per-peer byte rotation across services.
+	providedP1 int                   // Pending demand retains already earned eligible-period debt.
+	p1Waits    map[string]*p1Wait
+	tokens     float64
+	refill     time.Time
 }
 
 func NewScheduler(ctx context.Context, cfg EgressConfig) (*Scheduler, error) {
@@ -465,78 +464,38 @@ func (s *Scheduler) pick() *writeJob {
 		}
 		class = P1
 	}
-	// Within P2 rotate opaque services by a chunk-sized byte quantum. Keep
-	// bounded-frame FIFO inside each service/peer: a page producer cannot monopolize
-	// all peers, and new calls within that service cannot extend an old page.
-	// No service gets a different class or a reserved idle allowance.
+	// Rotate ready peers, then services within that peer, by byte quantum.
+	// Service fairness is per link: rotating services globally would divide a
+	// multi-peer service's share before competing with single-peer producers.
+	// Bounded-frame FIFO remains within each service/peer pair.
 	var chosen *writeJob
 	chosenIndex := 0
-	service := s.p2Service
+	node, service := "", ""
 	if class == P2 {
-		current, first, next := false, "", ""
-		haveFirst, haveNext := false, false
+		peers := make(map[string]bool)
 		for k, q := range s.queues {
-			if k.class != class || s.busy[k.node] != nil {
-				continue
-			}
-			for _, j := range q {
-				current = current || j.service == service
-				if !haveFirst || j.service < first {
-					first, haveFirst = j.service, true
-				}
-				if j.service > service && (!haveNext || j.service < next) {
-					next, haveNext = j.service, true
-				}
+			if k.class == P2 && s.busy[k.node] == nil && len(q) > 0 {
+				peers[k.node] = true
 			}
 		}
-		if !current || s.p2ServiceBytes >= s.cfg.ChunkBytes {
-			service = first
-			if haveNext {
-				service = next
-			}
-			s.p2ServiceBytes = 0
+		s.p2Peer = nextEgressTurn(s.p2Peer, peers, s.cfg.ChunkBytes)
+		node = s.p2Peer.key
+		services := make(map[string]bool)
+		for _, j := range s.queues[egressKey{node, P2}] {
+			services[j.service] = true
 		}
-	}
-	peer := ""
-	if class == P2 {
-		turn := s.p2Peers[service]
-		current, first, next := false, "", ""
-		haveFirst, haveNext := false, false
-		for k, q := range s.queues {
-			if k.class != P2 || s.busy[k.node] != nil {
-				continue
-			}
-			for _, j := range q {
-				if j.service != service {
-					continue
-				}
-				current = current || k.node == turn.node
-				if !haveFirst || k.node < first {
-					first, haveFirst = k.node, true
-				}
-				if k.node > turn.node && (!haveNext || k.node < next) {
-					next, haveNext = k.node, true
-				}
-				break
-			}
+		if s.p2Services == nil {
+			s.p2Services = make(map[string]egressTurn)
 		}
-		if !current || turn.bytes >= s.cfg.ChunkBytes {
-			turn.node, turn.bytes = first, 0
-			if haveNext {
-				turn.node = next
-			}
-		}
-		if s.p2Peers == nil {
-			s.p2Peers = make(map[string]peerTurn)
-		}
-		s.p2Peers[service] = turn
-		peer = turn.node
+		turn := nextEgressTurn(s.p2Services[node], services, s.cfg.ChunkBytes)
+		s.p2Services[node] = turn
+		service = turn.key
 	}
 	for k, q := range s.queues {
 		if k.class != class || s.busy[k.node] != nil {
 			continue
 		}
-		if class == P2 && k.node != peer {
+		if class == P2 && k.node != node {
 			continue
 		}
 		for i, j := range q {
@@ -552,7 +511,7 @@ func (s *Scheduler) pick() *writeJob {
 	if chosen == nil {
 		return nil
 	}
-	node := chosen.node
+	node = chosen.node
 	k := egressKey{node, class}
 	q := s.queues[k]
 	j := chosen
@@ -587,16 +546,37 @@ func (s *Scheduler) pick() *writeJob {
 	}
 	switch class {
 	case P2:
-		s.p2Service = j.service
-		s.p2ServiceBytes += j.size
-		turn := s.p2Peers[j.service]
+		s.p2Peer.bytes += j.size
+		turn := s.p2Services[node]
 		turn.bytes += j.size
-		s.p2Peers[j.service] = turn
+		s.p2Services[node] = turn
 		s.p2 += float64(j.size)
 	case P3:
 		s.p3 += float64(j.size)
 	}
 	return j
+}
+
+// Advance byte turns in lexical order, skipping absent demand. Empty names are
+// valid opaque keys; booleans distinguish them from an empty ready set.
+func nextEgressTurn(turn egressTurn, ready map[string]bool, quantum int) egressTurn {
+	if ready[turn.key] && turn.bytes < quantum {
+		return turn
+	}
+	first, next := "", ""
+	haveFirst, haveNext := false, false
+	for key := range ready {
+		if !haveFirst || key < first {
+			first, haveFirst = key, true
+		}
+		if key > turn.key && (!haveNext || key < next) {
+			next, haveNext = key, true
+		}
+	}
+	if haveNext {
+		return egressTurn{key: next}
+	}
+	return egressTurn{key: first}
 }
 
 func (s *Scheduler) MessageSent(node string, class Class) {
