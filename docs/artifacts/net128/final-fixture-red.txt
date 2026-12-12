@@ -1,0 +1,13 @@
+tar: Failed to set default locale
+=== RUN   TestPeerReplicationFairShareWithPageProducers
+2026/12/11 23:48:32 WARN state gossip: peer sync failed peer=node4 operation=push err="POST http://node-6e6f646534/state/v1/push: Post \"http://node-6e6f646534/state/v1/push\": context deadline exceeded" retryAt=2026-12-11T23:48:30.876-08:00
+2026/12/11 23:48:32 WARN state gossip: peer sync failed peer=node3 operation=push err="POST http://node-6e6f646533/state/v1/push: Post \"http://node-6e6f646533/state/v1/push\": context deadline exceeded" retryAt=2026-12-11T23:48:30.876-08:00
+2026/12/11 23:48:32 WARN state gossip: peer sync failed peer=node0 operation=push err="POST http://node-6e6f646530/state/v1/push: Post \"http://node-6e6f646530/state/v1/push\": context deadline exceeded" retryAt=2026-12-11T23:48:30.876-08:00
+    peer_fairness_test.go:21: replication under page load: POST http://node-6e6f646530/state/v1/push: Post "http://node-6e6f646530/state/v1/push": context deadline exceeded
+        POST http://node-6e6f646533/state/v1/push: Post "http://node-6e6f646533/state/v1/push": context deadline exceeded
+        POST http://node-6e6f646534/state/v1/push: Post "http://node-6e6f646534/state/v1/push": context deadline exceeded; samples=[{Peer:node0 Class:1 Bytes:77 Messages:1 Chunks:2 Failures:0 Downgraded:0 QueuedBytes:0 QueuedBytesHighWater:69 BytesWhileP1Backlogged:77 P1SubmittedIneligible:965.592µs P1SubmittedIneligibleMax:505.696µs} {Peer:node0 Class:2 Bytes:8 Messages:0 Chunks:1 Failures:0 Downgraded:0 QueuedBytes:0 QueuedBytesHighWater:69 BytesWhileP1Backlogged:0 P1SubmittedIneligible:0s P1SubmittedIneligibleMax:0s} {Peer:node3 Class:1 Bytes:286951 Messages:1 Chunks:76 Failures:0 Downgraded:0 QueuedBytes:12296 QueuedBytesHighWater:12304 BytesWhileP1Backlogged:286951 P1SubmittedIneligible:97.189026ms P1SubmittedIneligibleMax:994.269µs} {Peer:node3 Class:2 Bytes:663629 Messages:0 Chunks:164 Failures:0 Downgraded:0 QueuedBytes:12296 QueuedBytesHighWater:12304 BytesWhileP1Backlogged:663621 P1SubmittedIneligible:0s P1SubmittedIneligibleMax:0s} {Peer:node4 Class:1 Bytes:77 Messages:1 Chunks:2 Failures:0 Downgraded:0 QueuedBytes:0 QueuedBytesHighWater:69 BytesWhileP1Backlogged:77 P1SubmittedIneligible:888.076µs P1SubmittedIneligibleMax:605.73µs} {Peer:node4 Class:2 Bytes:0 Messages:0 Chunks:0 Failures:0 Downgraded:0 QueuedBytes:0 QueuedBytesHighWater:69 BytesWhileP1Backlogged:0 P1SubmittedIneligible:0s P1SubmittedIneligibleMax:0s}]
+--- FAIL: TestPeerReplicationFairShareWithPageProducers (2.05s)
+FAIL
+FAIL	github.com/outpostos/OutpostNet/pkg/state	5.224s
+FAIL
+Expected starvation reproduced with the old selector; instrumentation is identical.

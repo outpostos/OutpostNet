@@ -14,6 +14,7 @@ import (
 	"os"
 	"os/signal"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/outpostos/OutpostNet/pkg/peer"
@@ -53,10 +54,31 @@ func run() error {
 			return nil, errors.New("authenticated callback source required")
 		}
 		a, b := net.Pipe()
+		var received atomic.Int64
+		done := make(chan struct{})
+		go func() {
+			ticker := time.NewTicker(time.Second)
+			defer ticker.Stop()
+			for {
+				select {
+				case <-done:
+					return
+				case <-ticker.C:
+					log(map[string]any{"kind": "stream-progress", "time": time.Now().UnixMilli(), "received_bytes": received.Load()})
+				}
+			}
+		}()
 		go func() {
 			defer b.Close()
-			n, err := io.Copy(io.Discard, b)
-			log(map[string]any{"kind": "stream-received", "bytes": n, "ok": err == nil})
+			defer close(done)
+			var block [16 << 10]byte
+			var err error
+			for err == nil {
+				var n int
+				n, err = b.Read(block[:])
+				received.Add(int64(n))
+			}
+			log(map[string]any{"kind": "stream-received", "bytes": received.Load(), "ok": err == io.EOF})
 		}()
 		return a, nil
 	}

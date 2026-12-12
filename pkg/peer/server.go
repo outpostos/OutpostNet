@@ -127,7 +127,18 @@ func (s *Server) handle(ctx context.Context, c net.Conn, auth func(context.Conte
 	}
 	c = &progressConn{Conn: c, watch: watch}
 	var r Request
-	release, err := readFrameBorrowed(c, &r, s.borrowPayload)
+	var reader io.Reader = c
+	if observe, _ := ctx.Value(flowObserverKey{}).(func(FlowEvent)); observe != nil {
+		reader = &flowReader{Reader: c, bind: func(v any) *flowTrace {
+			r := v.(*Request)
+			node := source
+			if node == "" {
+				node = r.Source
+			}
+			return newFlow(ctx, node, r.Service, r.Class, "request", r.Flow)
+		}}
+	}
+	release, err := readFrameBorrowed(reader, &r, s.borrowPayload)
 	if release != nil {
 		defer release()
 	}
@@ -143,6 +154,9 @@ func (s *Server) handle(ctx context.Context, c net.Conn, auth func(context.Conte
 	}
 	if c, ok := original.(interface{ setReplyClass(Class) }); ok {
 		c.setReplyClass(ReplyClass(r))
+	}
+	if observe, _ := ctx.Value(flowObserverKey{}).(func(FlowEvent)); observe != nil {
+		ctx = context.WithValue(ctx, flowTraceKey{}, newFlow(ctx, r.Source, r.Service, ReplyClass(r), "reply", r.Flow))
 	}
 	if s.egress != nil {
 		class := ReplyClass(r)

@@ -1,0 +1,41 @@
+{
+  "http": {
+    "package_outcomes": {
+      "pass": 23,
+      "fail": 3
+    },
+    "failures": [
+      "TestPeerReplicationSustainedMixedLoadWindow",
+      "github.com/outpostos/OutpostNet/pkg/state",
+      "TestListenAndDial",
+      "github.com/outpostos/OutpostNet/pkg/tunnel",
+      "github.com/outpostos/OutpostNet/tools/egressload"
+    ],
+    "timing": "invalid"
+  },
+  "agent": {
+    "package_outcomes": {
+      "pass": 25,
+      "fail": 1
+    },
+    "failures": [
+      "TestLocalSocketDispatchUnderPageLoad",
+      "github.com/outpostos/OutpostNet/pkg/peer"
+    ],
+    "timing": "invalid"
+  },
+  "final-http": {
+    "package_outcomes": {
+      "pass": 14,
+      "fail": 2
+    },
+    "failures": [
+      "TestPeerBackloggedPagesAtRangeCapacity",
+      "TestPeerRelayAgentKillPreservesStoreCursorAndDurableDelivery",
+      "github.com/outpostos/OutpostNet/internal/agent",
+      "TestNodeBoundImportUnchangedWithLogical",
+      "github.com/outpostos/OutpostNet/internal/servicehost"
+    ],
+    "timing": "invalid"
+  }
+}
