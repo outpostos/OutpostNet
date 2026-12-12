@@ -1,3 +1,6 @@
+> Historical old-base record. Combined NET-130R qualification is recorded in
+> [the combined report](test-report-net130r.md).
+
 # NET-128: replication service progress under page load
 
 **Blocked on local gates and complete hosted qualification.** Product source is
