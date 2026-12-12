@@ -2,9 +2,11 @@ package agent
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"io"
 	"net"
+	"os"
 
 	"github.com/outpostos/OutpostNet/pkg/peer"
 	"github.com/outpostos/OutpostNet/pkg/tunnel"
@@ -22,7 +24,14 @@ func (a *Agent) startPeerTransport(ctx context.Context) (func(), error) {
 	if tm == nil || tm.identity == nil {
 		return nil, errors.New("peer transport requires certificate tunnels")
 	}
-	transport, err := peer.NewResidentTransportWithPaths(ctx, tm.identity, func(ctx context.Context, node, service string) (io.ReadWriteCloser, error) {
+	peerCtx := ctx
+	if os.Getenv("OUTPOSTNET_PEER_FLOW_TRACE") == "1" {
+		peerCtx = peer.WithFlowObserver(ctx, func(e peer.FlowEvent) {
+			data, _ := json.Marshal(e)
+			a.logger.Info("peer flow", "node_id", a.cfg.NodeID, "event", string(data))
+		})
+	}
+	transport, err := peer.NewResidentTransportWithPaths(peerCtx, tm.identity, func(ctx context.Context, node, service string) (io.ReadWriteCloser, error) {
 		if forward, reply, ok := peer.RouteClasses(ctx); ok {
 			ctx = tunnel.WithClasses(ctx, uint8(forward), uint8(reply))
 		}
@@ -59,7 +68,7 @@ func (a *Agent) startPeerTransport(ctx context.Context) (func(), error) {
 		transport.Close()
 		return nil, err
 	}
-	destination := peer.ServeResidentTunnel(ctx, remote, transport, func(ctx context.Context, r peer.Request) ([]byte, error) {
+	destination := peer.ServeResidentTunnel(peerCtx, remote, transport, func(ctx context.Context, r peer.Request) ([]byte, error) {
 		path := cfg.Endpoints[r.Service]
 		if path == "" {
 			return nil, errors.New("peer host endpoint unavailable")

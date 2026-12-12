@@ -46,6 +46,9 @@ type egressKey struct {
 	class Class
 }
 type writeJob struct {
+	trace        *flowTrace
+	grantedAt    time.Time
+	service      string
 	ctx          context.Context
 	node         string
 	class        Class
@@ -72,11 +75,13 @@ type Scheduler struct {
 	sequence        uint64 // Monotonic enqueue order across peers, within each class.
 	next            time.Time
 	// P1 byte debt; P2/P3 weighted service since both were ready.
-	p1, p2, p3 float64
-	providedP1 int // Pending demand retains already earned eligible-period debt.
-	p1Waits    map[string]*p1Wait
-	tokens     float64
-	refill     time.Time
+	p1, p2, p3     float64
+	p2Service      string
+	p2ServiceBytes int
+	providedP1     int // Pending demand retains already earned eligible-period debt.
+	p1Waits        map[string]*p1Wait
+	tokens         float64
+	refill         time.Time
 }
 
 func NewScheduler(ctx context.Context, cfg EgressConfig) (*Scheduler, error) {
@@ -167,6 +172,10 @@ func (s *Scheduler) wrap(ctx context.Context, node, source string, class Class, 
 	parent := ctx
 	ctx, cancel := context.WithCancel(ctx)
 	w := &egressStream{parent: parent, cancel: cancel, ReadWriteCloser: rw, scheduler: s, ctx: ctx, node: node, source: source, class: class, admitted: admitted}
+	w.trace, _ = ctx.Value(flowTraceKey{}).(*flowTrace)
+	if w.trace == nil {
+		w.trace = newFlow(s.ctx, node, source, class, "stream", 0)
+	}
 	w.stop = context.AfterFunc(ctx, func() { rw.Close() })
 	w.stopScheduler = context.AfterFunc(s.ctx, func() { rw.Close() })
 	return w
@@ -182,6 +191,7 @@ func (s *Scheduler) wrapFrame(ctx context.Context, node, source string, class Cl
 
 type egressStream struct {
 	parent context.Context
+	trace  *flowTrace
 	frame  bool
 	order  uint64 // Accessed only under scheduler.mu.
 	io.ReadWriteCloser
@@ -212,12 +222,18 @@ func (w *egressStream) Write(data []byte) (int, error) {
 		if !w.admitted {
 			class = s.Admit(w.node, w.source, class, n)
 		}
-		j := &writeJob{ctx: w.ctx, node: w.node, class: class, size: n, grant: make(chan struct{})}
+		j := &writeJob{trace: w.trace, service: w.source, ctx: w.ctx, node: w.node, class: class, size: n, grant: make(chan struct{})}
 		if w.frame && class == P2 {
 			j.frameOrder = &w.order
 		}
 		if err := s.enqueue(j); err != nil {
+			if w.trace != nil {
+				w.trace.emitClass("rejected", n, time.Now(), class)
+			}
 			return written, err
+		}
+		if w.trace != nil {
+			w.trace.emitClass("queued", n, time.Now(), class)
 		}
 		stop := context.AfterFunc(w.ctx, s.signal)
 		select {
@@ -247,6 +263,9 @@ func (w *egressStream) Write(data []byte) (int, error) {
 			return written, err
 		}
 		got, err := w.ReadWriteCloser.Write(data[:n])
+		if w.trace != nil {
+			w.trace.emitClass("written", got, time.Now(), class)
+		}
 		if got < n && err == nil {
 			err = io.ErrShortWrite
 		}
@@ -325,8 +344,14 @@ func (s *Scheduler) run() {
 				if s.cfg.BytesPerSecond > 0 {
 					s.next = time.Now().Add(time.Duration(float64(time.Second) * float64(j.size) / float64(s.cfg.BytesPerSecond)))
 				}
+				if j.trace != nil {
+					j.grantedAt = time.Now()
+				}
 				close(j.grant)
 				s.mu.Unlock()
+				if j.trace != nil {
+					j.trace.emitClass("granted", j.size, j.grantedAt, j.class)
+				}
 				continue
 			}
 			wait = time.Hour
@@ -404,17 +429,50 @@ func (s *Scheduler) pick() *writeJob {
 		}
 		class = P1
 	}
-	// Serve ready chunks in arrival order within the chosen class. A peer
-	// with several concurrent exchanges needs service for each exchange; a
-	// fixed share per peer can leave every page partially sent until timeout.
-	// Physical writes still exclude only their own peer.
+	// Within P2 rotate opaque services by a chunk-sized byte quantum. Keep
+	// bounded-frame FIFO inside each service: a page producer cannot monopolize
+	// all peers, and new calls within that service cannot extend an old page.
+	// No service gets a different class or a reserved idle allowance.
 	var chosen *writeJob
+	chosenIndex := 0
+	service := s.p2Service
+	if class == P2 {
+		current, first, next := false, "", ""
+		haveFirst, haveNext := false, false
+		for k, q := range s.queues {
+			if k.class != class || s.busy[k.node] != nil {
+				continue
+			}
+			for _, j := range q {
+				current = current || j.service == service
+				if !haveFirst || j.service < first {
+					first, haveFirst = j.service, true
+				}
+				if j.service > service && (!haveNext || j.service < next) {
+					next, haveNext = j.service, true
+				}
+			}
+		}
+		if !current || s.p2ServiceBytes >= s.cfg.ChunkBytes {
+			service = first
+			if haveNext {
+				service = next
+			}
+			s.p2ServiceBytes = 0
+		}
+	}
 	for k, q := range s.queues {
-		if k.class != class || len(q) == 0 || s.busy[k.node] != nil {
+		if k.class != class || s.busy[k.node] != nil {
 			continue
 		}
-		if chosen == nil || q[0].sequence < chosen.sequence {
-			chosen = q[0]
+		for i, j := range q {
+			if class == P2 && j.service != service {
+				continue
+			}
+			if chosen == nil || j.sequence < chosen.sequence {
+				chosen, chosenIndex = j, i
+			}
+			break // First matching job is this service's oldest frame/chunk.
 		}
 	}
 	if chosen == nil {
@@ -423,11 +481,11 @@ func (s *Scheduler) pick() *writeJob {
 	node := chosen.node
 	k := egressKey{node, class}
 	q := s.queues[k]
-	j := q[0]
+	j := chosen
 	// Capture demand before removing the selected chunk. Account only the
 	// bytes actually written, even if this grant is cancelled or short.
 	j.p1Backlogged = available[P1]
-	s.queues[k] = q[1:]
+	s.queues[k] = append(q[:chosenIndex], q[chosenIndex+1:]...)
 	s.queued[node] -= j.size
 	// The native window and credit use the identical eligibility snapshot,
 	// before dequeue, under mu. Setup cannot create unpayable share debt.
@@ -455,6 +513,8 @@ func (s *Scheduler) pick() *writeJob {
 	}
 	switch class {
 	case P2:
+		s.p2Service = j.service
+		s.p2ServiceBytes += j.size
 		s.p2 += float64(j.size)
 	case P3:
 		s.p3 += float64(j.size)

@@ -40,6 +40,7 @@ type PeerTransport interface {
 }
 
 type Request struct {
+	Flow     uint64 `json:"flow,omitempty"`
 	Progress bool   `json:"progress,omitempty"`
 	Node     string `json:"node"`
 	Source   string `json:"source,omitempty"`
@@ -62,6 +63,7 @@ type Client struct {
 	Dial        func(context.Context, string) (net.Conn, error)
 	Egress      *Scheduler
 	Timeouts    ExchangeTimeouts
+	flowContext context.Context
 	localSocket bool
 }
 
@@ -75,6 +77,16 @@ func (c *Client) exchange(ctx context.Context, r Request) (net.Conn, []byte, err
 	if r.Node == "" || r.Service == "" || r.Class > P3 {
 		return nil, nil, errors.New("invalid peer request")
 	}
+	trace := newFlow(ctx, r.Node, r.Service, r.Class, "request", 0)
+	if trace == nil && c.flowContext != nil {
+		trace = newFlow(c.flowContext, r.Node, r.Service, r.Class, "request", 0)
+	}
+	if trace == nil && c.Egress != nil {
+		trace = newFlow(c.Egress.ctx, r.Node, r.Service, r.Class, "request", 0)
+	}
+	if trace != nil {
+		r.Flow = trace.event.Flow
+	}
 	if c.Egress != nil {
 		if r.Class == P0 {
 			encoded, err := json.Marshal(r)
@@ -85,6 +97,11 @@ func (c *Client) exchange(ctx context.Context, r Request) (net.Conn, []byte, err
 		}
 	}
 	ctx = context.WithValue(ctx, routeClassKey{}, [2]Class{r.Class, ReplyClass(r)})
+	if trace != nil {
+		trace.event.Class = r.Class
+		ctx = context.WithValue(ctx, flowTraceKey{}, trace)
+		trace.emit("submitted", len(r.Data), time.Now())
+	}
 	r.Progress = true
 	watch := watchExchange(ctx, c.exchangeBudget(), r.Class)
 	defer watch.close()
@@ -125,11 +142,16 @@ func (c *Client) exchange(ctx context.Context, r Request) (net.Conn, []byte, err
 	if c.Egress != nil {
 		c.Egress.MessageSent(r.Node, r.Class)
 	}
+	var reader io.Reader = conn
+	if trace != nil {
+		reply := newFlow(WithFlowObserver(ctx, trace.observe), r.Node, r.Service, ReplyClass(r), "reply", r.Flow)
+		reader = &flowReader{Reader: conn, trace: reply}
+	}
 	var out response
 	configured := false
 	for {
 		out = response{}
-		if err = readFrame(conn, &out); err != nil {
+		if err = readFrame(reader, &out); err != nil {
 			return nil, nil, watch.err(err)
 		}
 		if !out.Progress {
@@ -261,7 +283,13 @@ func readFrameBorrowed(r io.Reader, v any, borrow bool) (func(), error) {
 		if _, err := io.ReadFull(r, b); err != nil {
 			return nil, err
 		}
-		return nil, json.Unmarshal(b, v)
+		err := json.Unmarshal(b, v)
+		if err == nil {
+			if o, ok := r.(interface{ frameMetadata(any) }); ok {
+				o.frameMetadata(v)
+			}
+		}
+		return nil, err
 	}
 	size &^= rawFrame
 	if size > maxMetadata {
@@ -280,6 +308,9 @@ func readFrameBorrowed(r io.Reader, v any, borrow bool) (func(), error) {
 	}
 	if err := json.Unmarshal(b, v); err != nil {
 		return nil, err
+	}
+	if o, ok := r.(interface{ frameMetadata(any) }); ok {
+		o.frameMetadata(v)
 	}
 	data, release := framePayload(int(payload), borrow)
 	for offset := 0; offset < len(data); {
