@@ -87,7 +87,7 @@ func newResidentTransport(ctx context.Context, id *tlsutil.Identity, open Stream
 	}
 	ctx, cancel := context.WithCancel(ctx)
 	t := &ResidentTransport{ctx: ctx, cancel: cancel, identity: id, open: open, known: known, observe: observe, peers: map[string]*residentPeer{}, incoming: make(chan net.Conn), refresh: make(chan struct{}, 1), pollInterval: pollInterval}
-	t.Client = &Client{Dial: t.dial}
+	t.Client = &Client{Dial: t.dial, flowContext: ctx}
 	go t.run()
 	return t, nil
 }
