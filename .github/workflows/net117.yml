@@ -1,6 +1,10 @@
 name: NET-117 Linux attribution
 on:
   workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
 jobs:
   benchmark:
     runs-on: ${{ fromJSON(vars.QUAL_RUNS_ON || '"ubuntu-latest"') }}
@@ -22,18 +26,37 @@ jobs:
       GOMEMLIMIT: 2GiB
       GOMAXPROCS: 2
     steps:
+      - name: Report Linux runner and configure ARC proxy
+        shell: bash
+        working-directory: ${{ github.workspace }}
+        env:
+          CI_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          set -euo pipefail
+          test "$RUNNER_OS" = Linux
+          printf 'Runner: %s (%s/%s)\n' "$RUNNER_NAME" "$RUNNER_OS" "$RUNNER_ARCH" | tee -a "$GITHUB_STEP_SUMMARY"
+          printf 'Kernel: %s; CPUs: %s\n' "$(uname -r)" "$(nproc)" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$CI_RUNNER_ENVIRONMENT" = self-hosted ]; then
+            proxy_url=http://10.126.126.51:7890
+            for key in http_proxy https_proxy HTTP_PROXY HTTPS_PROXY; do
+              printf '%s=%s\n' "$key" "$proxy_url" >> "$GITHUB_ENV"
+            done
+            printf 'no_proxy=%s\nNO_PROXY=%s\n' "${no_proxy:-localhost,127.0.0.1,::1,docker,.svc,.cluster.local}" "${NO_PROXY:-localhost,127.0.0.1,::1,docker,.svc,.cluster.local}" >> "$GITHUB_ENV"
+          fi
+
       # Historical sources and tools are needed only for the Linux attribution gate.
       - uses: actions/checkout@v4
-        if: runner.os == 'Linux'
         with:
           fetch-depth: 0
+          filter: blob:none
       - uses: actions/setup-go@v5
-        if: runner.os == 'Linux'
         with:
           go-version-file: go.mod
-          cache: ${{ !contains(vars.QUAL_RUNS_ON, 'self-hosted') }}
+          cache: true
+      - name: Avoid obsolete blobs in private Go history
+        run: sh hack/ci-private-go.sh "$CI_SSH_DIR/config"
+
       - name: Configure private Go module access
-        if: runner.os == 'Linux'
         env:
           OUTPOSTRANGE_DEPLOY_KEY: ${{ secrets.OUTPOSTRANGE_DEPLOY_KEY }}
         run: |
@@ -67,18 +90,11 @@ jobs:
           echo "GONOSUMDB=github.com/outpostos" >> "$GITHUB_ENV"
 
 
-      - name: Report Linux-only attribution skipped
-        if: runner.os != 'Linux'
-        run: |
-          echo "::warning::SKIPPED (needs Linux): NET-117 fsync attribution and filesystem probes"
-          echo "SKIPPED (needs Linux): NET-117 fsync attribution and filesystem probes" >> "$GITHUB_STEP_SUMMARY"
       - name: Record runner and filesystem
-        if: runner.os == 'Linux'
         run: |
           mkdir -p "$RUNNER_TEMP/results"
           { uname -sr; go version; findmnt -T /tmp -o FSTYPE,SOURCE,TARGET; df -h /tmp; } > "$RUNNER_TEMP/results/environment.txt"
       - name: Attribute baseline and candidate with identical probes
-        if: runner.os == 'Linux'
         shell: bash
         run: |
           set -euo pipefail
@@ -94,7 +110,7 @@ jobs:
             (cd "$tree" && NET117_OUTPUT="$RUNNER_TEMP/results/$variant" python3 "$GITHUB_WORKSPACE/hack/local-test-gate.py" --report "$RUNNER_TEMP/results/$variant/timing.json" -- go test -count=1 -timeout=35m -v ./pkg/state -run '^TestNET117Attribution$') | tee "$RUNNER_TEMP/results/$variant/test.txt"
           done
       - name: Retain every measurement
-        if: always() && runner.os == 'Linux'
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: net117-${{ github.run_id }}
