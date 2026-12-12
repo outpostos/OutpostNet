@@ -4,6 +4,7 @@ package agent
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"log/slog"
 	"net"
@@ -141,6 +142,10 @@ func (a *Agent) Run(ctx context.Context) error {
 		directory := NewPeerDirectory(a.cfg.NodeID, a.tunnels, a.logger)
 		a.mgmtServer = NewManagementServer(a.cfg.Management.SocketPath, directory, a.logger)
 		a.mgmtServer.timeReference = reference
+		a.mgmtServer.HandleReadOnly("/v1/peer-connections", func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			json.NewEncoder(w).Encode(a.tunnels.PeerConnectionSamples())
+		})
 		if err := a.mgmtServer.Start(ctx); err != nil {
 			return fmt.Errorf("start management server: %w", err)
 		}

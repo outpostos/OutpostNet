@@ -46,9 +46,14 @@ func (tm *TunnelManager) scheduleTunnel(ctx context.Context, node, service strin
 func (tm *TunnelManager) PeerConnectionSamples() []peer.ConnectionSample {
 	tm.mu.Lock()
 	transport := tm.peerConnections
+	listeningAt := tm.peerListeningAt
 	tm.mu.Unlock()
 	if transport == nil {
 		return nil
 	}
-	return transport.Samples()
+	samples := transport.Samples()
+	for i := range samples {
+		samples[i].AgentListeningAt = listeningAt
+	}
+	return samples
 }

@@ -29,6 +29,8 @@ type Metrics struct {
 	PeerConnectionSetup    *prometheus.HistogramVec
 	PeerConnectionRecovery *prometheus.HistogramVec
 	PeerReconnects         *prometheus.CounterVec
+	PeerConnectionTimes    *prometheus.GaugeVec
+	AgentListening         prometheus.Gauge
 	registry               *prometheus.Registry
 }
 
@@ -102,10 +104,12 @@ func NewMetrics() *Metrics {
 		PeerConnectionSetup:    prometheus.NewHistogramVec(prometheus.HistogramOpts{Name: "net_peer_connection_setup_seconds", Help: "Dial to authenticated resident session readiness", Buckets: []float64{.001, .005, .01, .05, .1, .25, .5, 1, 2}}, []string{"peer_node_id"}),
 		PeerConnectionRecovery: prometheus.NewHistogramVec(prometheus.HistogramOpts{Name: "net_peer_connection_recovery_seconds", Help: "Observed reachable link to resident session readiness", Buckets: []float64{.001, .005, .01, .05, .1, .25, .5, 1, 2}}, []string{"peer_node_id"}),
 		PeerReconnects:         prometheus.NewCounterVec(prometheus.CounterOpts{Name: "net_peer_reconnects_total", Help: "Resident peer sessions restored after a previous ready session"}, []string{"peer_node_id"}),
+		PeerConnectionTimes:    prometheus.NewGaugeVec(prometheus.GaugeOpts{Name: "net_peer_connection_timestamp_seconds", Help: "Native path usable, route selected and resident ready Unix timestamps"}, []string{"peer_node_id", "event"}),
+		AgentListening:         prometheus.NewGauge(prometheus.GaugeOpts{Name: "net_peer_agent_listening_timestamp_seconds", Help: "Native local peer listener readiness Unix timestamp; excludes process boot"}),
 		registry:               reg,
 	}
 
-	reg.MustRegister(m.PeerConnectionSetup, m.PeerConnectionRecovery, m.PeerReconnects,
+	reg.MustRegister(m.PeerConnectionTimes, m.AgentListening, m.PeerConnectionSetup, m.PeerConnectionRecovery, m.PeerReconnects,
 		m.TunnelState,
 		m.ActiveStreams,
 		m.BytesSentTotal,
@@ -199,6 +203,13 @@ func (m *Metrics) RelayError(errorType string) {
 }
 
 func (m *Metrics) ObservePeerConnection(s peer.ConnectionSample) {
+	for event, at := range map[string]time.Time{"path_usable": s.PathUsableAt, "route_selected": s.RouteSelectedAt, "ready": s.ReadyAt} {
+		value := 0.
+		if !at.IsZero() {
+			value = float64(at.UnixNano()) / 1e9
+		}
+		m.PeerConnectionTimes.WithLabelValues(s.Peer, event).Set(value)
+	}
 	m.PeerConnectionSetup.WithLabelValues(s.Peer).Observe(s.Setup.Seconds())
 	m.PeerConnectionRecovery.WithLabelValues(s.Peer).Observe(s.Recovery.Seconds())
 	if s.Setups > 1 {

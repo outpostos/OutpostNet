@@ -84,9 +84,13 @@ type ManagedClient struct {
 
 	// Lifecycle state, protected by mu. Close is terminal, including before
 	// the initial dial or while ConnectUntilReady is backing off.
-	cancel   context.CancelFunc
-	closed   bool
-	closedCh chan struct{}
+	cancel      context.CancelFunc
+	closed      bool
+	closedCh    chan struct{}
+	pathChanged chan struct{}
+	dialCancel  context.CancelFunc
+	pathVersion uint64
+	connectedAt time.Time
 }
 
 // NewManagedClient creates a new managed client.
@@ -101,10 +105,11 @@ func NewManagedClient(cfg ManagedClientConfig, logger *slog.Logger) *ManagedClie
 		cfg.MaxReconnectDelay = 30 * time.Second
 	}
 	return &ManagedClient{
-		cfg:      cfg,
-		logger:   logger,
-		state:    StateDisconnected,
-		closedCh: make(chan struct{}),
+		cfg:         cfg,
+		logger:      logger,
+		state:       StateDisconnected,
+		closedCh:    make(chan struct{}),
+		pathChanged: make(chan struct{}, 1),
 	}
 }
 
@@ -130,6 +135,7 @@ type ClientStatus struct {
 	// reconnects; compare LastErrorTime. Empty when nothing failed yet.
 	LastError     string
 	LastErrorTime time.Time
+	ConnectedAt   time.Time
 }
 
 // Status returns the current state, remote address and latest failure.
@@ -141,6 +147,7 @@ func (mc *ManagedClient) Status() ClientStatus {
 		ServerAddr:    mc.cfg.ServerAddr,
 		LastError:     mc.lastError,
 		LastErrorTime: mc.lastErrorTime,
+		ConnectedAt:   mc.connectedAt,
 	}
 }
 
@@ -205,9 +212,9 @@ func (mc *ManagedClient) connect(ctx context.Context, dial func(context.Context,
 		mc.cfg.OnStateChange(StateConnecting)
 	}
 
-	conn, err := dial(connectCtx, cfg)
-	if err == nil && !mc.installConnection(connectCtx, conn) {
-		err = connectCtx.Err()
+	conn, version, err := mc.dialCurrent(connectCtx, dial)
+	if err == nil && !mc.installConnection(connectCtx, conn, version) {
+		err = context.Canceled
 	}
 	if err != nil {
 		cancel()
@@ -229,14 +236,15 @@ func (mc *ManagedClient) connect(ctx context.Context, dial func(context.Context,
 
 // installConnection serializes connection publication with Close. A successful
 // dial can finish just as cancellation arrives; never leave that connection live.
-func (mc *ManagedClient) installConnection(ctx context.Context, conn *quic.Conn) bool {
+func (mc *ManagedClient) installConnection(ctx context.Context, conn *quic.Conn, version uint64) bool {
 	mc.mu.Lock()
-	if mc.closed || ctx.Err() != nil {
+	if mc.closed || ctx.Err() != nil || version != mc.pathVersion {
 		mc.mu.Unlock()
 		_ = conn.CloseWithError(0, "managed client closing")
 		return false
 	}
 	mc.conn = conn
+	mc.connectedAt = time.Now()
 	mc.state = StateConnected
 	mc.mu.Unlock()
 	mc.serveReverseStreams(conn)
@@ -263,6 +271,8 @@ func (mc *ManagedClient) ConnectUntilReady(ctx context.Context) {
 			return
 		case <-mc.closedCh:
 			return
+		case <-mc.pathChanged:
+			delay = mc.cfg.InitialReconnectDelay
 		case <-time.After(delay):
 		}
 
@@ -306,7 +316,7 @@ func (mc *ManagedClient) monitor(ctx context.Context) {
 func (mc *ManagedClient) reconnect(ctx context.Context) {
 	mc.setState(StateReconnecting)
 
-	delay := mc.cfg.InitialReconnectDelay
+	delay := time.Duration(0) // The loss event gets one immediate attempt.
 	attempt := 0
 
 	for {
@@ -314,6 +324,8 @@ func (mc *ManagedClient) reconnect(ctx context.Context) {
 		case <-ctx.Done():
 			mc.setState(StateDisconnected)
 			return
+		case <-mc.pathChanged:
+			delay = 0
 		case <-time.After(delay):
 		}
 
@@ -323,11 +335,14 @@ func (mc *ManagedClient) reconnect(ctx context.Context) {
 		mc.mu.RUnlock()
 		mc.logger.Info("reconnect attempt", "attempt", attempt, "delay", delay, "addr", cfg.ServerAddr)
 
-		conn, err := dialAndAuth(ctx, cfg)
+		conn, version, err := mc.dialCurrent(ctx, dialAndAuth)
 		if err != nil {
 			mc.recordError(err)
 			mc.logger.Error("reconnect failed", "attempt", attempt, "error", err)
-			// Exponential backoff.
+			// Back off only after a failed attempt.
+			if delay == 0 {
+				delay = mc.cfg.InitialReconnectDelay / 2
+			}
 			delay = time.Duration(math.Min(
 				float64(delay)*2,
 				float64(mc.cfg.MaxReconnectDelay),
@@ -335,8 +350,11 @@ func (mc *ManagedClient) reconnect(ctx context.Context) {
 			continue
 		}
 
-		if !mc.installConnection(ctx, conn) {
-			return
+		if !mc.installConnection(ctx, conn, version) {
+			if ctx.Err() != nil {
+				return
+			}
+			continue
 		}
 		mc.logger.Info("reconnected", "attempt", attempt)
 		return
@@ -384,8 +402,46 @@ func (mc *ManagedClient) serveReverseStreams(conn *quic.Conn) {
 	}()
 }
 
-// UpdateServerAddr closes the active connection so the existing managed
-// reconnect loop redials the new address with its normal backoff settings.
+// NotifyPathUsable interrupts failed-path backoff and any obsolete dial. Call
+// only for membership/link/route availability events, never for business retries.
+func (mc *ManagedClient) NotifyPathUsable() {
+	mc.mu.Lock()
+	mc.pathVersion++
+	if mc.dialCancel != nil {
+		mc.dialCancel()
+	}
+	mc.mu.Unlock()
+	select {
+	case mc.pathChanged <- struct{}{}:
+	default:
+	}
+}
+
+// dialCurrent binds an attempt to a path version. A late result from an old
+// address cannot be published after an availability event.
+func (mc *ManagedClient) dialCurrent(ctx context.Context, dial func(context.Context, ClientConfig) (*quic.Conn, error)) (*quic.Conn, uint64, error) {
+	mc.mu.Lock()
+	cfg, version := mc.cfg.ClientConfig, mc.pathVersion
+	dialCtx, cancel := context.WithCancel(ctx)
+	mc.dialCancel = cancel
+	mc.mu.Unlock()
+	conn, err := dial(dialCtx, cfg)
+	mc.mu.Lock()
+	obsolete := version != mc.pathVersion || dialCtx.Err() != nil
+	mc.dialCancel = nil
+	mc.mu.Unlock()
+	cancel()
+	if obsolete {
+		if conn != nil {
+			conn.CloseWithError(0, "path changed")
+		}
+		return nil, version, context.Canceled
+	}
+	return conn, version, err
+}
+
+// UpdateServerAddr closes the active connection and immediately wakes the
+// reconnect loop, including while it is backing off an unusable old address.
 func (mc *ManagedClient) UpdateServerAddr(ctx context.Context, addr string) error {
 	mc.mu.Lock()
 	if mc.cfg.ServerAddr == addr {
@@ -396,7 +452,15 @@ func (mc *ManagedClient) UpdateServerAddr(ctx context.Context, addr string) erro
 	mc.cfg.ServerAddr = addr
 	conn := mc.conn
 	mc.conn = nil
+	mc.pathVersion++
+	if mc.dialCancel != nil {
+		mc.dialCancel()
+	}
 	mc.mu.Unlock()
+	select {
+	case mc.pathChanged <- struct{}{}:
+	default:
+	}
 
 	mc.logger.Info("managed client remote address changed", "old_addr", oldAddr, "new_addr", addr)
 	if conn != nil {

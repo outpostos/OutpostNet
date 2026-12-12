@@ -22,7 +22,7 @@ func (a *Agent) startPeerTransport(ctx context.Context) (func(), error) {
 	if tm == nil || tm.identity == nil {
 		return nil, errors.New("peer transport requires certificate tunnels")
 	}
-	transport, err := peer.NewResidentTransport(ctx, tm.identity, func(ctx context.Context, node, service string) (io.ReadWriteCloser, error) {
+	transport, err := peer.NewResidentTransportWithPaths(ctx, tm.identity, func(ctx context.Context, node, service string) (io.ReadWriteCloser, error) {
 		if forward, reply, ok := peer.RouteClasses(ctx); ok {
 			ctx = tunnel.WithClasses(ctx, uint8(forward), uint8(reply))
 		}
@@ -41,7 +41,12 @@ func (a *Agent) startPeerTransport(ctx context.Context) (func(), error) {
 			}
 		}
 		return tm.OpenPeerStream(ctx, node, service)
-	}, func() map[string]bool { return a.residentPeers() }, func(sample peer.ConnectionSample) { a.metrics.ObservePeerConnection(sample) })
+	}, func() map[string]peer.PeerPath { return a.residentPaths() }, func(sample peer.ConnectionSample) {
+		a.metrics.ObservePeerConnection(sample)
+		a.logger.Info("resident peer ready", "peer_node_id", sample.Peer, "route", sample.Route,
+			"path_usable_at", sample.PathUsableAt.UTC(), "route_selected_at", sample.RouteSelectedAt.UTC(),
+			"ready_at", sample.ReadyAt.UTC(), "setup", sample.Setup, "recovery", sample.Recovery)
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -83,21 +88,43 @@ func (a *Agent) startPeerTransport(ctx context.Context) (func(), error) {
 // reverse links independently of requests. A configured region is not a node ID.
 func (a *Agent) residentPeers() map[string]bool {
 	peers := map[string]bool{}
-	tm := a.tunnels
-	for node, region := range a.cfg.PeerTransport.Routes {
-		client, ok := tm.RegionClient(region)
-		peers[node] = ok && client.Status().State == tunnel.StateConnected
-	}
-	for _, link := range tm.PeerLinks() {
-		if link.NodeID != "" {
-			peers[link.NodeID] = link.Status.State == tunnel.StateConnected
-		}
-		if client, ok := tm.RegionClient(link.Region); ok && client.PeerNodeID() != "" {
-			peers[client.PeerNodeID()] = link.Status.State == tunnel.StateConnected
-		}
-	}
-	for _, node := range tm.AcceptedPeers() {
-		peers[node] = true
+	for node, path := range a.residentPaths() {
+		peers[node] = path.Reachable
 	}
 	return peers
+}
+
+// Match the opener's route precedence. A failed direct membership link must
+// never overwrite the reachability of an explicitly selected relay path.
+func (a *Agent) residentPaths() map[string]peer.PeerPath {
+	paths := map[string]peer.PeerPath{}
+	tm := a.tunnels
+	for _, link := range tm.PeerLinks() {
+		node := link.NodeID
+		if node == "" {
+			if client, ok := tm.RegionClient(link.Region); ok {
+				node = client.PeerNodeID()
+			}
+		}
+		if node != "" {
+			paths[node] = peer.PeerPath{Reachable: link.Status.State == tunnel.StateConnected, Route: "direct:" + node, UsableAt: link.Status.ConnectedAt}
+		}
+	}
+	for _, srv := range tm.Servers() {
+		for _, node := range srv.AcceptedPeers() {
+			if _, selected := paths[node]; selected {
+				continue
+			}
+			paths[node] = peer.PeerPath{Reachable: true, Route: "accepted:" + node, UsableAt: srv.PeerConnectedAt(node)}
+		}
+	}
+	for node, region := range a.cfg.PeerTransport.Routes {
+		path := peer.PeerPath{Route: "relay:" + region}
+		if client, ok := tm.RegionClient(region); ok {
+			status := client.Status()
+			path.Reachable, path.UsableAt = status.State == tunnel.StateConnected, status.ConnectedAt
+		}
+		paths[node] = path
+	}
+	return paths
 }

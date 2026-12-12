@@ -28,8 +28,9 @@ type Server struct {
 
 	// lnMu guards listener: ListenAndServe sets it on its own goroutine while
 	// callers poll Addr() or call Close() concurrently.
-	lnMu     sync.Mutex
-	listener *quic.Listener
+	lnMu        sync.Mutex
+	listener    *quic.Listener
+	listeningAt time.Time
 
 	mu       sync.RWMutex
 	routes   map[string]string // serviceName → localAddr
@@ -37,8 +38,9 @@ type Server struct {
 
 	// peers maps a dialer's declared node_id to its latest accepted
 	// connection (ADR-0003 D5), so this side can open reverse streams.
-	peersMu sync.Mutex
-	peers   map[string]*quic.Conn
+	peersMu   sync.Mutex
+	peers     map[string]*quic.Conn
+	peerReady map[string]time.Time
 }
 
 // ErrNoPeerConn means no accepted connection is registered for the node_id:
@@ -87,7 +89,14 @@ func (s *Server) registerPeer(nodeID string, conn *quic.Conn) {
 	s.peersMu.Lock()
 	old := s.peers[nodeID]
 	s.peers[nodeID] = conn
+	if s.peerReady == nil {
+		s.peerReady = map[string]time.Time{}
+	}
+	s.peerReady[nodeID] = time.Now()
 	s.peersMu.Unlock()
+	if s.cfg.OnPeerChange != nil {
+		s.cfg.OnPeerChange()
+	}
 	if old != nil && old != conn {
 		s.logger.Info("accepted peer connection replaced", "node_id", nodeID, "remote", conn.RemoteAddr())
 	} else {
@@ -100,8 +109,19 @@ func (s *Server) unregisterPeer(nodeID string, conn *quic.Conn) {
 	s.peersMu.Lock()
 	if s.peers[nodeID] == conn {
 		delete(s.peers, nodeID)
+		delete(s.peerReady, nodeID)
 	}
 	s.peersMu.Unlock()
+	if s.cfg.OnPeerChange != nil {
+		s.cfg.OnPeerChange()
+	}
+}
+
+// PeerConnectedAt returns the native accepted-link authentication time.
+func (s *Server) PeerConnectedAt(node string) time.Time {
+	s.peersMu.Lock()
+	defer s.peersMu.Unlock()
+	return s.peerReady[node]
 }
 
 // NewServer creates a new tunnel server with the given configuration.
@@ -165,6 +185,7 @@ func (s *Server) ListenAndServe(ctx context.Context) error {
 	}
 	s.lnMu.Lock()
 	s.listener = listener
+	s.listeningAt = time.Now()
 	s.lnMu.Unlock()
 	s.logger.Info("tunnel server listening", "addr", listener.Addr())
 
@@ -197,6 +218,14 @@ func (s *Server) Addr() net.Addr {
 		return nil
 	}
 	return s.listener.Addr()
+}
+
+// ListeningAt is the native timestamp of the QUIC listen, before accepting
+// connections or initializing higher-level agent services.
+func (s *Server) ListeningAt() time.Time {
+	s.lnMu.Lock()
+	defer s.lnMu.Unlock()
+	return s.listeningAt
 }
 
 // Close stops the server.

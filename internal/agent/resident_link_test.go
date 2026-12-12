@@ -1,8 +1,10 @@
 package agent
 
 import (
+	"errors"
 	"net"
 	"sync"
+	"syscall"
 	"testing"
 	"time"
 )
@@ -54,7 +56,7 @@ func residentSixMbitLink(t *testing.T, target string) string {
 			source = addr
 			mu.Unlock()
 			delay(n)
-			if _, err = back.Write(data[:n]); err != nil {
+			if _, err = back.Write(data[:n]); err != nil && !errors.Is(err, syscall.ECONNREFUSED) {
 				return
 			}
 		}
@@ -65,6 +67,11 @@ func residentSixMbitLink(t *testing.T, target string) string {
 		var data [65535]byte
 		for {
 			n, err := back.Read(data[:])
+			// A killed UDP listener may emit ICMP port-unreachable. The link
+			// remains in place across restart; do not silently stop the shaper.
+			if errors.Is(err, syscall.ECONNREFUSED) {
+				continue
+			}
 			if err != nil {
 				return
 			}

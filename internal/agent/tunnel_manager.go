@@ -34,6 +34,7 @@ type TunnelManager struct {
 
 	egress          *peer.Scheduler
 	peerConnections *peer.ResidentTransport
+	peerListeningAt time.Time
 	egressCancel    context.CancelFunc
 	identity        *tlsutil.Identity
 	mu              sync.Mutex
@@ -80,6 +81,12 @@ func (tm *TunnelManager) SetLinkObserver(fn func()) {
 }
 
 func (tm *TunnelManager) notifyLinks() {
+	tm.mu.Lock()
+	transport := tm.peerConnections
+	tm.mu.Unlock()
+	if transport != nil {
+		transport.Refresh()
+	}
 	if fn := tm.linkObserver.Load(); fn != nil {
 		(*fn)()
 	}
@@ -241,12 +248,17 @@ func (tm *TunnelManager) startServer(ctx context.Context, tc agentconfig.TunnelC
 	if tc.RemoteRegion != "" {
 		srvLogger = srvLogger.With("remote_region", tc.RemoteRegion)
 	}
+	keepAlive, idleTimeout := tm.tunnelLiveness()
 	srv := tunnel.NewServer(tunnel.ServerConfig{
-		ListenAddr: tc.ListenAddr,
-		TLS:        tlsCfg,
-		Token:      tm.cfg.Auth.Token,
-		Identity:   tm.identity,
-		WrapStream: tm.scheduleTunnel,
+		ListenAddr:   tc.ListenAddr,
+		TLS:          tlsCfg,
+		Token:        tm.cfg.Auth.Token,
+		Identity:     tm.identity,
+		WrapStream:   tm.scheduleTunnel,
+		OnPeerChange: tm.notifyLinks,
+		// D10 must detect a silent agent death inside its 2s recovery budget.
+		KeepAlivePeriod: keepAlive,
+		MaxIdleTimeout:  idleTimeout,
 	}, srvLogger)
 
 	// Register all exports as routes on this server (Service export table).
@@ -271,7 +283,16 @@ func (tm *TunnelManager) startServer(ctx context.Context, tc agentconfig.TunnelC
 		time.Sleep(10 * time.Millisecond)
 	}
 
-	srvLogger.Info("tunnel server started", "addr", srv.Addr())
+	tm.mu.Lock()
+	if tm.peerListeningAt.IsZero() {
+		tm.peerListeningAt = srv.ListeningAt()
+	}
+	listeningAt := tm.peerListeningAt
+	tm.mu.Unlock()
+	if tm.metrics != nil {
+		tm.metrics.AgentListening.Set(float64(listeningAt.UnixNano()) / 1e9)
+	}
+	srvLogger.Info("tunnel server started", "addr", srv.Addr(), "agent_listening_at", listeningAt.UTC())
 	return nil
 }
 
@@ -308,14 +329,17 @@ func (tm *TunnelManager) newPeerManagedClient(remoteAddr, nodeID string) *tunnel
 }
 func (tm *TunnelManager) makeManagedClient(remoteAddr, remoteName, expectedID string) *tunnel.ManagedClient {
 	id := tm.identity
+	keepAlive, idleTimeout := tm.tunnelLiveness()
 	return tunnel.NewManagedClient(tunnel.ManagedClientConfig{
 		ClientConfig: tunnel.ClientConfig{
-			ServerAddr:     remoteAddr,
-			TLS:            tlsutil.ClientTLSConfig(tm.cfg.TLS.Insecure),
-			Token:          tm.cfg.Auth.Token,
-			NodeID:         tm.cfg.NodeID,
-			Identity:       id,
-			ExpectedPeerID: expectedID,
+			ServerAddr:      remoteAddr,
+			TLS:             tlsutil.ClientTLSConfig(tm.cfg.TLS.Insecure),
+			Token:           tm.cfg.Auth.Token,
+			NodeID:          tm.cfg.NodeID,
+			Identity:        id,
+			ExpectedPeerID:  expectedID,
+			KeepAlivePeriod: keepAlive,
+			MaxIdleTimeout:  idleTimeout,
 		},
 		InitialReconnectDelay: 1 * time.Second,
 		MaxReconnectDelay:     30 * time.Second,
@@ -325,6 +349,15 @@ func (tm *TunnelManager) makeManagedClient(remoteAddr, remoteName, expectedID st
 		},
 		StreamHandler: tm.serveReverseStream,
 	}, tm.logger.With("tunnel", "client", "remote", remoteName))
+}
+
+// Resident agents need silent-death detection inside D10's setup bound.
+// Legacy service-only agents retain the tunnel library's liveness defaults.
+func (tm *TunnelManager) tunnelLiveness() (time.Duration, time.Duration) {
+	if tm.cfg.PeerTransport.SocketPath != "" {
+		return 250 * time.Millisecond, time.Second
+	}
+	return 0, 0
 }
 
 // serveReverseStream routes a stream the remote side opened on a connection
@@ -569,22 +602,22 @@ func isServiceImport(imp agentconfig.ImportConfig) bool {
 // Stop gracefully shuts down all tunnels.
 func (tm *TunnelManager) Stop() {
 	tm.mu.Lock()
-	defer tm.mu.Unlock()
+	clients, servers := tm.clients, tm.servers
+	tm.clients = nil
+	tm.servers = nil
+	tm.clientsByNode = make(map[string]*tunnel.ManagedClient)
+	tm.clientsByRegion = make(map[string]*tunnel.ManagedClient)
+	tm.mu.Unlock()
 
 	if tm.egressCancel != nil {
 		tm.egressCancel()
 	}
-	for _, mc := range tm.clients {
+	for _, mc := range clients {
 		mc.GracefulShutdown(5 * time.Second)
 	}
-	tm.clients = nil
-	tm.clientsByNode = make(map[string]*tunnel.ManagedClient)
-	tm.clientsByRegion = make(map[string]*tunnel.ManagedClient)
-
-	for _, srv := range tm.servers {
+	for _, srv := range servers {
 		srv.Close()
 	}
-	tm.servers = nil
 
 	tm.logger.Info("all tunnels stopped")
 }
