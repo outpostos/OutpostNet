@@ -66,54 +66,86 @@ logs and validation results are retained in [the evidence directory](artifacts/n
 
 ## Full gates
 
+The final product/test source is `6f3c609`. The load rule remains every sampled
+one-minute load strictly below the four logical CPUs; unknown or higher load
+is INVALID. Functional success and timing qualification are reported separately.
+
 | Gate | Result |
 | --- | --- |
-| Format, build, vet | Pass |
-| Python tooling | 21 tests pass |
-| Linux amd64 cross-build; standalone agent build | Pass |
+| Final Mac format, build, vet and standalone agent build | Pass |
+| Python tooling; Linux amd64 cross-build | 21 tests pass; cross-build passes |
 | Final Mac tunnel package race suite | Pass, 17.276 s |
-| Final focused dialing race regressions | Pass, three repetitions including TLS-name checks |
-| Full local default race suite, source `40bfda2` | Exit **1**, 24 passing / 2 failing test packages, 1,274.30 s |
-| Local timing | **INVALID**: load **8.30–248.72**, four CPUs |
-| Full local HTTP/agent selectors | Not started after the default-suite blocker |
+| Final focused dialing races | Pass, three repetitions including TLS-name checks |
+| Full final Mac HTTP suite, GOMAXPROCS=2 | **Pass**, 26 test packages, exit 0, 920.54 s |
+| Final Mac HTTP timing | **INVALID**, load **2.10–4.23** on four CPUs |
+| Final Mac agent suite, GOMAXPROCS=1 | **INCOMPLETE**, stopped after the host-load blocker; 20 packages completed passing |
+| Final Mac agent timing | **INVALID**, load **2.96–241.03**, 1,086.91 s before termination |
+| Full Mac suite at load < nproc | **NOT QUALIFIED**, remaining acceptance criterion |
 | Real chrony/NTS on Mac | Skipped: requires Linux |
-| Hosted Linux HTTP and agent, source `40bfda2` | **Pass**, including real chrony/NTS and the fixed D10 recovery batch |
+| Hosted Linux HTTP and agent on `6f3c609` | **Pass**, including real chrony/NTS and fixed D10 recovery |
 
-The hosted run is [49128091909](https://github.com/outpostos/OutpostNet/actions/runs/49128091909).
-Both jobs ran on `ubuntu-latest` (GitHub Actions 1000003125/1000003126).
-That run predates the TLS-name preservation correction. Final Mac build, vet,
-agent build, focused dialing regressions and the complete tunnel package were
-checked again after that correction. The full all-package Mac suite was not
-repeated after its blocker. Current-head hosted checks are available on [PR #137](https://github.com/outpostos/OutpostNet/pull/137/checks).
+The final product CI run is
+[49133247058](https://github.com/outpostos/OutpostNet/actions/runs/49133247058),
+verified with `gh pr checks`. Both jobs ran on `ubuntu-latest` (GitHub Actions
+1000003131/1000003132). The final evidence commit changes documentation/artifacts
+only; its own ordinary checks are available on
+[PR #137](https://github.com/outpostos/OutpostNet/pull/137/checks).
 
-The full Mac command used `TMPDIR=/tmp GOMAXPROCS=2 GOFLAGS=-p=1`:
+The complete final HTTP command used:
 
 ```sh
-python3 hack/local-test-gate.py --report "$TIMING_REPORT" --functional -- \
+TMPDIR=/tmp GOMAXPROCS=2 GOFLAGS=-p=1 OUTPOSTNET_TEST_TRANSPORT=http \
+  python3 hack/local-test-gate.py --report "$TIMING_REPORT" --functional -- \
   go test -race -count=1 -p 1 -json ./...
 ```
 
-The transport selector was unset: matrix fixtures retain their original in-memory
-variants, while transport-specific and agent tests use their own real paths.
-This is the complete default `go test ./...` suite, not either explicit HTTP/agent
-qualification selector. Its record retains three failures:
+That run passed every test package, including the fixtures that failed during
+the earlier overloaded default-suite run. Its load briefly exceeded four, so
+it does not qualify timing. The required agent-mode run then used the same
+command with `OUTPOSTNET_TEST_TRANSPORT=agent` and `GOMAXPROCS=1` to leave CPU
+headroom; no test deadline or assertion changed. Host load nevertheless rose
+above 198 and reached **241.03**. Before stopping, the unchanged
+`TestEgressBatchVisibilityAt200K` hit its existing deadline after **120.09 s**
+(`egress_scale_test.go:34: context deadline exceeded`). The remaining Go test
+processes belonging to this attempt were terminated under the user's
+stop-on-blocker instruction. The wrapper retains command exit **-15** (SIGTERM),
+the pre-abort test failure, and the explicit **INCOMPLETE** status. No full
+agent pass is claimed, and no further local attempts were made.
+
+No startup timeout test failure was observed in either final Mac attempt.
+The remaining Mac qualification is blocked by the host environment; it has
+not been waived or repaired by widening fixture limits. Hosted Linux is green.
+
+### Retained earlier default-suite result
+
+The initial complete Mac run belongs to source `40bfda2`, before TLS-name
+preservation. Its selector was **unset**: matrix fixtures used their original
+in-memory variants, while transport-specific and agent tests used their own
+real paths. It is not an explicit HTTP/agent qualification run. Original
+result: exit **1**, 24 passing / 2 failing test packages, **1,274.30 s**, timing
+**INVALID**, load **8.30–248.72** on four CPUs. It retains three failures:
 
 - `TestChronyCLIWatchAppliesPeerAndCertificateChangesAndRetries`: watch did not
   converge within its unchanged five-second fixture limit.
-- `TestPeerBackloggedPagesAtRangeCapacity`: startup/resident connections succeeded;
-  later small P1 max was **1.211132093 s** against the existing one-second budget.
+- `TestPeerBackloggedPagesAtRangeCapacity`: startup succeeded; later small P1
+  max was **1.211132093 s** against the existing one-second budget.
 - `TestPeerBackloggedPagesWithSamePeerExchanges`: startup succeeded; later small
   P1 max was **1.698743649 s**, with background byte-progress timeouts.
 
-The remaining packages, including tunnel, peer, state, delivery and Service host,
-pass. No full-run startup timeout was observed. The three failures are retained
-and are not waived or changed in this scope. A full local pass at **load < nproc**
-is **not qualified**, and NET-136 must not be considered fully accepted on the
-strength of this overloaded run. Both explicit local HTTP and agent selectors remain unrun
-following the blocker. No local gate was rerun to discard a failure.
+Those outcomes remain in the original sanitized default-suite log and load
+report. The later HTTP pass does not erase that failed cohort. The earlier
+hosted [49128091909](https://github.com/outpostos/OutpostNet/actions/runs/49128091909)
+also passes on `40bfda2`; final hosted qualification is recorded separately.
 
-[Validation summary](artifacts/net136/validation.json),
-[per-second load samples](artifacts/net136/mac-default-timing.json), and the
-[complete sanitized default-suite JSON](artifacts/net136/mac-default.jsonl.gz) retain the
-original results. [The manifest](artifacts/net136/manifest.json) records sizes
-and SHA-256 hashes. No e5box, VM or ARC access was used.
+### Evidence
+
+[Validation summary](artifacts/net136/validation.json) records each source,
+selector, CPU setting, original exit and outcome.
+[The manifest](artifacts/net136/manifest.json) records source/file hashes and sizes.
+Complete sanitized [final HTTP JSON](artifacts/net136/final-mac-http.jsonl.gz),
+[partial agent JSON](artifacts/net136/final-mac-agent-partial.jsonl.gz),
+[HTTP load samples](artifacts/net136/final-mac-http-timing.json),
+[agent load samples](artifacts/net136/final-mac-agent-timing.json), and the
+[abort record](artifacts/net136/final-mac-agent-abort.json) are retained alongside
+the initial failed default-suite cohort and both red/green regressions.
+No e5box, VM or ARC access was used.
