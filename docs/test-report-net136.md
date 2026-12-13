@@ -34,7 +34,9 @@ the diagnosis; buffer limits were not changed.
 ## Change and coverage
 
 Darwin resolves the destination first and binds `udp4` or `udp6` accordingly,
-then uses `quic.Dial` on that socket. The single-use QUIC transport retains
+then uses `quic.Dial` on that socket. It retains the original hostname as the
+default TLS verification name and SNI, honors an explicit `TLS.ServerName`,
+and clones shared TLS configuration before setting a default. The single-use QUIC transport retains
 its existing lifecycle; the caller-owned socket closes on dial failure and
 when the connection ends, including a remote close. Other operating systems
 continue using `quic.DialAddr`.
@@ -44,7 +46,10 @@ budget, or fixture retry was changed. This follows ADR-0010's transport boundary
 and ADR-0008's existing authentication policy. The port-pressure regression
 uses the original product handshake deadline and identifies misdirected replies
 if it fails. Additional tests cover IPv4/IPv6 literals, hostname resolution,
-cancelled dialing, and socket cleanup on local and remote connection closure.
+cancelled dialing, socket cleanup on local and remote connection closure, and
+trusted-certificate hostname verification/SNI (including explicit overrides and
+shared-config immutability). The TLS-name regression first failed with empty
+SNI; its red log and final green logs are retained separately.
 
 Red and green commands:
 
@@ -66,7 +71,9 @@ logs and validation results are retained in [the evidence directory](artifacts/n
 | Format, build, vet | Pass |
 | Python tooling | 21 tests pass |
 | Linux amd64 cross-build; standalone agent build | Pass |
-| Full local default race suite | Exit **1**, 24 passing / 2 failing test packages, 1,274.30 s |
+| Final Mac tunnel package race suite | Pass, 17.276 s |
+| Final focused dialing race regressions | Pass, three repetitions including TLS-name checks |
+| Full local default race suite, source `40bfda2` | Exit **1**, 24 passing / 2 failing test packages, 1,274.30 s |
 | Local timing | **INVALID**: load **8.30–248.72**, four CPUs |
 | Full local HTTP/agent selectors | Not started after the default-suite blocker |
 | Real chrony/NTS on Mac | Skipped: requires Linux |
@@ -74,8 +81,10 @@ logs and validation results are retained in [the evidence directory](artifacts/n
 
 The hosted run is [49128091909](https://github.com/outpostos/OutpostNet/actions/runs/49128091909).
 Both jobs ran on `ubuntu-latest` (GitHub Actions 1000003125/1000003126).
-The final evidence commit changes documentation/artifacts only; current checks
-are available on [PR #137](https://github.com/outpostos/OutpostNet/pull/137/checks).
+That run predates the TLS-name preservation correction. Final Mac build, vet,
+agent build, focused dialing regressions and the complete tunnel package were
+checked again after that correction. The full all-package Mac suite was not
+repeated after its blocker. Current-head hosted checks are available on [PR #137](https://github.com/outpostos/OutpostNet/pull/137/checks).
 
 The full Mac command used `TMPDIR=/tmp GOMAXPROCS=2 GOFLAGS=-p=1`:
 

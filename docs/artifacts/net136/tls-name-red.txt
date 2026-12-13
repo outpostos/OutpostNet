@@ -1,0 +1,10 @@
+=== RUN   TestDialPreservesTLSName
+=== RUN   TestDialPreservesTLSName/explicit=
+    dial_test.go:153: TLS server name = "", want localhost
+=== RUN   TestDialPreservesTLSName/explicit=localhost
+--- FAIL: TestDialPreservesTLSName (0.03s)
+    --- FAIL: TestDialPreservesTLSName/explicit= (0.02s)
+    --- PASS: TestDialPreservesTLSName/explicit=localhost (0.01s)
+FAIL
+FAIL	github.com/outpostos/OutpostNet/pkg/tunnel	3.198s
+FAIL

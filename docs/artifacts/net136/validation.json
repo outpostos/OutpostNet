@@ -1,5 +1,4 @@
 {
-  "tested_source": "40bfda2097a2a1410b5c024d873ff03068edc312",
   "platform": "darwin/amd64",
   "macos": "13.7.8",
   "go": "go1.26.1",
@@ -53,7 +52,8 @@
       ],
       "labels": [
         "ubuntu-latest"
-      ]
+      ],
+      "source": "40bfda2097a2a1410b5c024d873ff03068edc312"
     },
     "mac_default": {
       "command": "go test -race -count=1 -p 1 -json ./...",
@@ -215,6 +215,32 @@
     },
     "mac_http_full": {
       "status": "not run after default full-suite blocker"
+    },
+    "final_dial_regressions": {
+      "command": "go test -race -count=3 -p 1 -v ./pkg/tunnel -run '^TestDial'",
+      "exit": 0,
+      "includes": "TLS hostname/SNI with certificate verification, explicit override and shared-config immutability"
+    },
+    "final_tunnel_race": {
+      "command": "go test -race -count=1 -p 1 ./pkg/tunnel",
+      "exit": 0,
+      "elapsed_seconds": 17.276
+    },
+    "final_build_vet_agent": {
+      "commands": [
+        "go build ./...",
+        "go vet ./...",
+        "make build-agent"
+      ],
+      "exit": 0
     }
+  },
+  "initial_full_suite_source": "40bfda2097a2a1410b5c024d873ff03068edc312",
+  "final_focused_source_sha256": {
+    "pkg/tunnel/tunnel.go": "f94eecf931352f387b4fe4ab9208a7d512a0701f9eb82e54aca60ae912b8645d",
+    "pkg/tunnel/dial_darwin.go": "2f8f2addf74b1eec1b2f40b8888a30a2d7618b36c79be34d21af8fef8a752648",
+    "pkg/tunnel/dial_other.go": "1cab520a6392fabc1c34edb5262bb96ce0fbdf55296ffe843a074a3c565c98a1",
+    "pkg/tunnel/dial_test.go": "01af94f74e86d63b48bb5007173bbbdd2301069bb84f2b7d9dfa340347113081",
+    "pkg/tunnel/dial_darwin_test.go": "511d7930682ed48793a46b7e692690ee59e4c64ab218df84976c484fe25177a8"
   }
 }

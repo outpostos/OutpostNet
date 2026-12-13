@@ -28,7 +28,18 @@ func dialQUIC(ctx context.Context, cfg ClientConfig) (*quic.Conn, error) {
 
 // quic.Dial owns its single-use transport, but the caller owns the UDP socket.
 func dialUDPSocket(ctx context.Context, cfg ClientConfig, socket *net.UDPConn, addr *net.UDPAddr) (*quic.Conn, error) {
-	conn, err := quic.Dial(ctx, socket, addr, cfg.tlsConfig(), cfg.quicConfig())
+	// DialAddr infers SNI and the verification name from the original hostname;
+	// Dial only sees addr's resolved IP. Preserve that behavior without mutating
+	// a TLS configuration shared by callers.
+	tlsCfg := cfg.tlsConfig().Clone()
+	if tlsCfg.ServerName == "" {
+		name, _, err := net.SplitHostPort(cfg.ServerAddr)
+		if err != nil {
+			name = cfg.ServerAddr
+		}
+		tlsCfg.ServerName = name
+	}
+	conn, err := quic.Dial(ctx, socket, addr, tlsCfg, cfg.quicConfig())
 	if err != nil {
 		socket.Close()
 		return nil, err

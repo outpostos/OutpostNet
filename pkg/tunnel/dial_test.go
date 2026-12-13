@@ -2,11 +2,15 @@ package tunnel
 
 import (
 	"context"
+	"crypto/tls"
+	"crypto/x509"
 	"net"
 	"testing"
 	"time"
 
 	"github.com/quic-go/quic-go"
+
+	"github.com/outpostos/OutpostNet/pkg/tunnel/tlsutil"
 )
 
 // Darwin can allocate a dual-stack wildcard socket a port already occupied by
@@ -96,6 +100,67 @@ func TestDialAddressFamilies(t *testing.T) {
 				server.CloseWithError(0, "done")
 			case <-ctx.Done():
 				t.Fatal(ctx.Err())
+			}
+		})
+	}
+}
+
+func TestDialPreservesTLSName(t *testing.T) {
+	for _, explicit := range []string{"", "LOCALHOST"} {
+		t.Run("explicit="+explicit, func(t *testing.T) {
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			addr, err := net.ResolveUDPAddr("udp", "localhost:0")
+			if err != nil {
+				t.Fatal(err)
+			}
+			cert, err := tlsutil.GenerateSelfSignedCert()
+			if err != nil {
+				t.Fatal(err)
+			}
+			leaf, err := x509.ParseCertificate(cert.Certificate[0])
+			if err != nil {
+				t.Fatal(err)
+			}
+			roots := x509.NewCertPool()
+			roots.AddCert(leaf)
+			sni := make(chan string, 1)
+			serverTLS := tlsutil.ServerTLSConfig(cert)
+			serverTLS.GetConfigForClient = func(hello *tls.ClientHelloInfo) (*tls.Config, error) {
+				select {
+				case sni <- hello.ServerName:
+				default:
+				}
+				return nil, nil
+			}
+			ln, err := Listen(ctx, ServerConfig{ListenAddr: addr.String(), TLS: serverTLS})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer ln.Close()
+			_, port, _ := net.SplitHostPort(ln.Addr().String())
+			clientTLS := tlsutil.ClientTLSConfig(false)
+			clientTLS.RootCAs = roots
+			clientTLS.ServerName = explicit
+			client, err := Dial(ctx, ClientConfig{ServerAddr: net.JoinHostPort("localhost", port), TLS: clientTLS})
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer client.CloseWithError(0, "done")
+			server, err := ln.Accept(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer server.CloseWithError(0, "done")
+			want := explicit
+			if want == "" {
+				want = "localhost"
+			}
+			if got := <-sni; got != want {
+				t.Fatalf("TLS server name = %q, want %q", got, want)
+			}
+			if clientTLS.ServerName != explicit {
+				t.Fatalf("shared TLS config mutated: ServerName = %q", clientTLS.ServerName)
 			}
 		})
 	}
