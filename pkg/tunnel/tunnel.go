@@ -164,7 +164,7 @@ func Listen(ctx context.Context, cfg ServerConfig) (*quic.Listener, error) {
 
 // Dial establishes a QUIC connection to the tunnel server.
 func Dial(ctx context.Context, cfg ClientConfig) (*quic.Conn, error) {
-	conn, err := quic.DialAddr(ctx, cfg.ServerAddr, cfg.tlsConfig(), cfg.quicConfig())
+	conn, err := dialQUIC(ctx, cfg)
 	if err != nil {
 		return nil, fmt.Errorf("quic dial %s: %w", cfg.ServerAddr, err)
 	}
