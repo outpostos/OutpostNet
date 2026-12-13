@@ -45,13 +45,15 @@ no new VM qualification or Range#143 acceptance is claimed here.
 
 ## Change and regression
 
-P2 rotates ready peers and then services within each peer by a chunk-sized
-byte quantum. Service fairness is measured on each link; a service spanning
-three peers does not have its link allowance divided against services targeting
-only one peer. Bounded-frame FIFO remains
-within each service/peer pair. Busy peers are skipped; idle peers/services
-reserve no capacity. P0/P1 selection, admission limits, classes, budgets,
-wire formats and remote acknowledgements are unchanged.
+P2 uses weighted byte turns per service/peer. All services contending on a
+peer receive equal byte weights. On an uncontended peer, the weight is the
+inverse of that service's eligible peer count: a competing producer cannot
+multiply its node allowance by opening more destinations. Bounded-frame FIFO
+remains within each service/peer pair. Per-peer virtual byte clocks preserve
+relative balances across physical blocking while the global clock lets other
+peers borrow capacity. Weight changes preserve outstanding charged bytes.
+P0/P1 selection, admission limits, classes, budgets, wire formats and remote
+acknowledgements retain their existing behavior.
 
 `EgressSample.Services` and two MetricSample counters expose per-peer/class/
 service eligible union duration and actual bytes with the dispatch boundary.
@@ -59,19 +61,29 @@ They share the existing arbiter lock. Physical blocking, cancellation,
 idle time and restart have explicit service-counter tests; the existing setup
 regressions remain in the complete suites. See [counter semantics](egress-scheduling.md#observation).
 
-The public `Client.Message` regression uses real bounded framing and three
-in-memory peer connections: older replication pages target node4 and node0;
-node3 has replication plus two page services. All remain backlogged for a
-20-second virtual window. The regression requires replication to receive at
-least 50% of that peer's P2 pool divided by its three eligible services, with
-one 256-byte quantum of packetization allowance.
+The public `Client.Message` regressions use real bounded framing over in-memory
+connections with virtual time. They cover three independent failure patterns:
 
-The original selector gives node3 zero bytes. A first attempt rotating services
-before peers also fails: **9,033 / 63,459 B** is below the required **10,576 B**.
-Peer-first selection passes with **9,289 / 27,363 B**, against **4,560 B** required;
-its eligible duration is 20 s. The [red replay](artifacts/net-svc/reproduce-red.py)
-restores each insufficient selector without changing accounting or the test.
-Virtual time and controlled IO make the test independent of host timing.
+- Loaded replication destination: three state destinations, with two page
+  services also targeting node3. Over 20 virtual seconds the original selector
+  sends zero state bytes to node3; service-first rotation sends 9,033 / 63,459 B,
+  below 10,576 B required. The weighted selector sends **22,345 / 67,043 B**,
+  against **11,173 B** required (50% of that link's three-service fair share).
+- Uncontended service fanout: one state destination against one producer service
+  spanning three other destinations. Equal peer rotation gives state only
+  20,550 / 81,935 B. The weighted selector gives **41,030 / 81,935 B**, preserving
+  its half of the P2 service budget up to one 256 B quantum.
+- Busy peer: unequal 256 B / 16 B chunks share a slow peer while another peer
+  borrows capacity. Clamping each service to the global byte clock erases paid
+  byte balances and gives the small writer only 80 / 23,632 B. The per-peer clock
+  gives it **1,488 / 3,024 B**, above the 756 B minimum.
+
+The [red replay](artifacts/net-svc/reproduce-red.py) restores each insufficient
+selector or the incorrect clock reset without changing accounting or assertions.
+The unchanged real mixed-load page test also passes: three full assets arrive
+and the remote Store advances the cursor after **45.06 s**, within its original
+55 s deadline and beyond the inherited 10 s timeout. Both real four-node mixed
+replication fixtures and the same-peer frame FIFO regression pass.
 
 ```sh
 python3 docs/artifacts/net-svc/reproduce-red.py
@@ -90,11 +102,18 @@ concurrent compilation and high host load. Both original failures are
 
 The first candidate `9a1219a` was superseded after the sustained per-link share
 assertion exposed its remaining service-first defect. Its three hosted campaigns
-were explicitly stopped; original completed and partial attempts and cancellation
+were explicitly stopped; uploaded completed/partial records and cancellation
 metadata are retained under `artifacts/net-svc/superseded-9a/`. They do not qualify
 the final selector. Ordinary CI on that source passed, separately from qualification.
 
-The final source is qualified by fresh fixed agent-ten, share-stress and
+The peer-first candidate `55c9d53` was also superseded: the existing
+`TestPeerReplicationProgressUnderMixedLoad` failed its unchanged 55 s deadline
+because equal peer allocations multiplied a single producer service's allowance.
+Its completed startup campaign and all available full-suite/share records are
+retained under `artifacts/net-svc/superseded-55/`. Unfinished cancelled attempts
+have no qualification verdict; unuploaded partial files cannot be recovered.
+
+The weighted source is qualified by fresh fixed agent-ten, share-stress and
 startup-resident batches. Their counts, harnesses, assertions and budgets are
 unchanged. Hosted matrix concurrency is now 5 complete suites, 2 share modes,
 and 5 startup shards; ordinary CI runs its two modes concurrently. Every job has

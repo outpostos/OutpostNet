@@ -194,3 +194,93 @@ func TestEgressServiceBacklogUnionCancellationAndIsolation(t *testing.T) {
 		}
 	})
 }
+
+// Uncontended links still share the node budget by opaque service. A producer
+// cannot multiply its allowance by opening the same service to more peers.
+func TestEgressServiceShareWithFanoutProducers(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		s, err := peer.NewScheduler(ctx, peer.EgressConfig{BytesPerSecond: 4096, ChunkBytes: 256})
+		if err != nil {
+			t.Fatal(err)
+		}
+		wire := &peer.Client{Egress: s, Dial: func(context.Context, string) (net.Conn, error) {
+			a, b := net.Pipe()
+			go func() { defer b.Close(); io.Copy(io.Discard, b) }()
+			return a, nil
+		}}
+		for _, entry := range []struct{ node, service string }{{"replica", "state"}, {"load1", "load"}, {"load2", "load"}, {"load3", "load"}} {
+			go func() { wire.Message(ctx, entry.node, entry.service, peer.P2, make([]byte, 128<<10)) }()
+			synctest.Wait()
+		}
+		time.Sleep(20 * time.Second)
+		synctest.Wait()
+		state := serviceSample(t, s, "replica", peer.P2, "state")
+		var pool uint64
+		for _, sample := range s.Samples() {
+			if sample.Class == peer.P2 {
+				pool += sample.Bytes
+			}
+		}
+		t.Logf("state_bytes=%d P2_bytes=%d minimum=%d", state.BytesWhileEligible, pool, pool/2)
+		if (state.BytesWhileEligible+256)*2 < pool {
+			t.Fatalf("fanout multiplied the competing service's allowance: state=%d P2=%d", state.BytesWhileEligible, pool)
+		}
+	})
+}
+
+type slowEgressSink struct{ ctx context.Context }
+
+func (*slowEgressSink) Read([]byte) (int, error) { return 0, io.EOF }
+func (*slowEgressSink) Close() error             { return nil }
+func (w *slowEgressSink) Write(b []byte) (int, error) {
+	select {
+	case <-time.After(time.Second):
+		return len(b), nil
+	case <-w.ctx.Done():
+		return 0, w.ctx.Err()
+	}
+}
+
+func TestEgressServiceShareSurvivesBusyPeer(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		ctx, cancel := context.WithCancel(context.Background())
+		defer cancel()
+		s, err := peer.NewScheduler(ctx, peer.EgressConfig{BytesPerSecond: 4096, ChunkBytes: 256})
+		if err != nil {
+			t.Fatal(err)
+		}
+		large := s.Wrap(ctx, "busy", "large", peer.P2, &slowEgressSink{ctx})
+		defer large.Close()
+		small := s.Wrap(ctx, "busy", "small", peer.P2, &slowEgressSink{ctx})
+		defer small.Close()
+		other := s.Wrap(ctx, "other", "bulk", peer.P2, &chunkSink{})
+		defer other.Close()
+		go large.Write(make([]byte, 1<<20))
+		synctest.Wait()
+		go func() {
+			for ctx.Err() == nil {
+				if _, err := small.Write(make([]byte, 16)); err != nil {
+					return
+				}
+			}
+		}()
+		synctest.Wait()
+		go other.Write(make([]byte, 1<<20))
+		synctest.Wait()
+		time.Sleep(100 * time.Second)
+		synctest.Wait()
+		row := serviceSample(t, s, "busy", peer.P2, "small")
+		var pool uint64
+		for _, sample := range s.Samples() {
+			if sample.Peer == "busy" && sample.Class == peer.P2 {
+				pool += sample.Bytes
+			}
+		}
+		t.Logf("small_bytes=%d busy_peer_P2_bytes=%d minimum=%d", row.BytesWhileEligible, pool, pool/4)
+		if (row.BytesWhileEligible+256)*4 < pool {
+			t.Fatalf("physical blocking erased byte fairness: small=%d total=%d", row.BytesWhileEligible, pool)
+		}
+	})
+}

@@ -47,16 +47,21 @@ grant admission. Non-allowlisted or excess P0 messages become P1 before opening
 the routed connection. Stream writes are capped again as they arrive.
 
 Every peer has separate queues for each class. P0, P1 and P3 select the oldest
-ready chunk across eligible peers once their class receives a permit. P2
-rotates ready peers, then ready opaque services within each peer, by a
-chunk-sized byte quantum; the last chunk can exceed the quantum by at most
-one chunk. Bounded P2 request/reply frames retain their first-ready order until
-completion within each service/peer pair. An older frame to one peer cannot occupy P2
-service turns until completion across every destination. Service turns belong
-to the selected peer, so a service spanning many peers does not lose its link
-share to services targeting just one peer. A large frame from one host service therefore
-cannot hold every other service behind its full body. Idle services reserve no
-capacity. Service names do not change class or P0 admission.
+ready chunk across eligible peers once their class receives a permit. P2 uses
+weighted byte turns for each opaque service/peer pair. Services sharing a peer
+have equal weights. On an uncontended peer, a service's weight is divided by its
+eligible peer count, preserving its share of the node budget when a competing
+service opens more destinations. Idle services reserve no capacity.
+
+Each peer retains its relative byte balances while a physical write blocks it;
+other peers can borrow capacity during that time without erasing those balances.
+The byte clock is virtual scheduling state, independent of wall time. Weight
+changes preserve the outstanding charged bytes. Every permit remains at most
+one configured chunk, so packetization can overshoot by one chunk.
+
+Bounded P2 request/reply frames retain first-ready FIFO within each service/peer
+pair. Older frames to another peer cannot hold that link behind their full
+bodies. Service names do not change class or P0 admission.
 New exchanges cannot indefinitely extend an older page's transmission. A busy
 physical peer is still skipped, and every permit remains at most one chunk;
 P0/P1 continue to preempt large P2 pages. Cancellation drops queued chunks and

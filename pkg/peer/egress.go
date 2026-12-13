@@ -55,12 +55,13 @@ type egressServiceKey struct {
 type serviceBacklog struct {
 	sample EgressServiceSample
 	since  time.Time
+	// P2 virtual byte start tag and the weight used for its outstanding turn.
+	tag, weight float64
 }
 
-type egressTurn struct {
-	key   string
-	bytes int
-}
+// A peer's local byte clock stops during physical blocking. Moving its global
+// offset preserves relative service balances when other peers borrow the link.
+type p2PeerClock struct{ base, offset float64 }
 
 type p1Wait struct {
 	submitted      int
@@ -103,9 +104,10 @@ type Scheduler struct {
 	next            time.Time
 	// P1 byte debt; P2/P3 weighted service since both were ready.
 	p1, p2, p3 float64
-	p2Peer     egressTurn
-	p2Services map[string]egressTurn // Per-peer byte rotation across services.
-	providedP1 int                   // Pending demand retains already earned eligible-period debt.
+	p2Clocks   map[string]*p2PeerClock
+	p2Virtual  float64
+	p2Last     egressServiceKey
+	providedP1 int // Pending demand retains already earned eligible-period debt.
 	p1Waits    map[string]*p1Wait
 	tokens     float64
 	refill     time.Time
@@ -464,54 +466,24 @@ func (s *Scheduler) pick() *writeJob {
 		}
 		class = P1
 	}
-	// Rotate ready peers, then services within that peer, by byte quantum.
-	// Service fairness is per link: rotating services globally would divide a
-	// multi-peer service's share before competing with single-peer producers.
-	// Bounded-frame FIFO remains within each service/peer pair.
 	var chosen *writeJob
 	chosenIndex := 0
-	node, service := "", ""
 	if class == P2 {
-		peers := make(map[string]bool)
+		chosen, chosenIndex = s.pickP2()
+	} else {
 		for k, q := range s.queues {
-			if k.class == P2 && s.busy[k.node] == nil && len(q) > 0 {
-				peers[k.node] = true
-			}
-		}
-		s.p2Peer = nextEgressTurn(s.p2Peer, peers, s.cfg.ChunkBytes)
-		node = s.p2Peer.key
-		services := make(map[string]bool)
-		for _, j := range s.queues[egressKey{node, P2}] {
-			services[j.service] = true
-		}
-		if s.p2Services == nil {
-			s.p2Services = make(map[string]egressTurn)
-		}
-		turn := nextEgressTurn(s.p2Services[node], services, s.cfg.ChunkBytes)
-		s.p2Services[node] = turn
-		service = turn.key
-	}
-	for k, q := range s.queues {
-		if k.class != class || s.busy[k.node] != nil {
-			continue
-		}
-		if class == P2 && k.node != node {
-			continue
-		}
-		for i, j := range q {
-			if class == P2 && j.service != service {
+			if k.class != class || s.busy[k.node] != nil {
 				continue
 			}
-			if chosen == nil || j.sequence < chosen.sequence {
-				chosen, chosenIndex = j, i
+			if chosen == nil || q[0].sequence < chosen.sequence {
+				chosen, chosenIndex = q[0], 0
 			}
-			break // First matching job is this service's oldest frame/chunk.
 		}
 	}
 	if chosen == nil {
 		return nil
 	}
-	node = chosen.node
+	node := chosen.node
 	k := egressKey{node, class}
 	q := s.queues[k]
 	j := chosen
@@ -546,10 +518,6 @@ func (s *Scheduler) pick() *writeJob {
 	}
 	switch class {
 	case P2:
-		s.p2Peer.bytes += j.size
-		turn := s.p2Services[node]
-		turn.bytes += j.size
-		s.p2Services[node] = turn
 		s.p2 += float64(j.size)
 	case P3:
 		s.p3 += float64(j.size)
@@ -557,26 +525,104 @@ func (s *Scheduler) pick() *writeJob {
 	return j
 }
 
-// Advance byte turns in lexical order, skipping absent demand. Empty names are
-// valid opaque keys; booleans distinguish them from an empty ready set.
-func nextEgressTurn(turn egressTurn, ready map[string]bool, quantum int) egressTurn {
-	if ready[turn.key] && turn.bytes < quantum {
-		return turn
+// pickP2 uses virtual byte start tags, retaining frame FIFO inside a pair.
+// On a contended peer every service has equal weight. On an uncontended peer,
+// divide by that service's eligible peer count: opening more destinations must
+// not multiply a competing service's share of the node budget.
+func (s *Scheduler) pickP2() (*writeJob, int) {
+	type candidate struct {
+		job   *writeJob
+		index int
 	}
-	first, next := "", ""
-	haveFirst, haveNext := false, false
-	for key := range ready {
-		if !haveFirst || key < first {
-			first, haveFirst = key, true
+	pairs := make(map[egressServiceKey]candidate)
+	peerCounts := make(map[string]int)
+	serviceCounts := make(map[string]int)
+	for k, q := range s.queues {
+		if k.class != P2 || s.busy[k.node] != nil {
+			continue
 		}
-		if key > turn.key && (!haveNext || key < next) {
-			next, haveNext = key, true
+		for i, j := range q {
+			key := egressServiceKey{k, j.service}
+			if _, exists := pairs[key]; exists {
+				continue
+			}
+			pairs[key] = candidate{j, i}
+			peerCounts[j.service]++
+			serviceCounts[k.node]++
 		}
 	}
-	if haveNext {
-		return egressTurn{key: next}
+	if s.services == nil {
+		s.services = make(map[egressServiceKey]*serviceBacklog)
 	}
-	return egressTurn{key: first}
+	if s.p2Clocks == nil {
+		s.p2Clocks = make(map[string]*p2PeerClock)
+	}
+	minimum := make(map[string]float64)
+	for key := range pairs {
+		clock := s.p2Clocks[key.node]
+		if clock == nil {
+			clock = &p2PeerClock{}
+			s.p2Clocks[key.node] = clock
+		}
+		weight := 1.0
+		if serviceCounts[key.node] == 1 {
+			weight /= float64(peerCounts[key.service])
+		}
+		v := s.services[key]
+		if v == nil {
+			v = &serviceBacklog{sample: EgressServiceSample{Service: key.service}}
+			s.services[key] = v
+		}
+		// Rescale only the outstanding charged bytes when fanout changes.
+		if v.weight > 0 && v.weight != weight && v.tag > clock.base {
+			v.tag = clock.base + (v.tag-clock.base)*v.weight/weight
+		} else {
+			v.tag = max(v.tag, clock.base)
+		}
+		v.weight = weight
+		if old, ok := minimum[key.node]; !ok || v.tag < old {
+			minimum[key.node] = v.tag
+		}
+	}
+	for node, tag := range minimum {
+		clock := s.p2Clocks[node]
+		clock.offset = max(clock.offset, s.p2Virtual-tag)
+	}
+	var chosen candidate
+	var selected egressServiceKey
+	var best *serviceBacklog
+	var bestTag float64
+	for key, candidate := range pairs {
+		v := s.services[key]
+		tag := v.tag + s.p2Clocks[key.node].offset
+		if best == nil || tag < bestTag || (tag == bestTag && p2TurnBefore(key, selected, s.p2Last)) {
+			chosen, selected, best, bestTag = candidate, key, v, tag
+		}
+	}
+	if best == nil {
+		return nil, 0
+	}
+	clock := s.p2Clocks[selected.node]
+	s.p2Virtual = bestTag
+	clock.base = best.tag
+	best.tag += float64(chosen.job.size) / best.weight
+	s.p2Last = selected
+	return chosen.job, chosen.index
+}
+
+// Round-robin equal tags, including peers returning from physical blocking.
+func p2TurnBefore(a, b, last egressServiceKey) bool {
+	less := func(x, y egressServiceKey) bool {
+		if x.node != y.node {
+			return x.node < y.node
+		}
+		return x.service < y.service
+	}
+	afterA, afterB := less(last, a), less(last, b)
+	if afterA != afterB {
+		return afterA
+	}
+	return less(a, b)
 }
 
 func (s *Scheduler) MessageSent(node string, class Class) {
