@@ -46,14 +46,22 @@ request P0. The protected socket is the trust boundary; `Request.Source` cannot
 grant admission. Non-allowlisted or excess P0 messages become P1 before opening
 the routed connection. Stream writes are capped again as they arrive.
 
-Every peer has separate queues for each class. Within the selected class, the
-oldest ready chunk across eligible peers receives the next permit for P0/P1
-and open-ended streams. P2 rotates ready opaque service names by a chunk-sized byte quantum; the
-last chunk can exceed the quantum by at most one chunk. Within each service,
-bounded P2 request/reply frames retain their first-ready order until completion,
-including on the same peer. A large frame from one host service therefore
-cannot hold every other service behind its full body. Idle services reserve no
-capacity. Service names do not change class or P0 admission.
+Every peer has separate queues for each class. P0, P1 and P3 select the oldest
+ready chunk across eligible peers once their class receives a permit. P2 uses
+weighted byte turns for each opaque service/peer pair. Services sharing a peer
+have equal weights. On an uncontended peer, a service's weight is divided by its
+eligible peer count, preserving its share of the node budget when a competing
+service opens more destinations. Idle services reserve no capacity.
+
+Each peer retains its relative byte balances while a physical write blocks it;
+other peers can borrow capacity during that time without erasing those balances.
+The byte clock is virtual scheduling state, independent of wall time. Weight
+changes preserve the outstanding charged bytes. Every permit remains at most
+one configured chunk, so packetization can overshoot by one chunk.
+
+Bounded P2 request/reply frames retain first-ready FIFO within each service/peer
+pair. Older frames to another peer cannot hold that link behind their full
+bodies. Service names do not change class or P0 admission.
 New exchanges cannot indefinitely extend an older page's transmission. A busy
 physical peer is still skipped, and every permit remains at most one chunk;
 P0/P1 continue to preempt large P2 pages. Cancellation drops queued chunks and
@@ -177,6 +185,33 @@ endpoints, and at the opaque stream layer at intermediate relays, avoiding
 double charging at an endpoint.
 
 ## Observation
+
+NET-SVC adds `EgressSample.Services` to each peer/class row. Each entry contains
+the opaque `Service`, cumulative `EligibleBacklog` duration and actual
+`BytesWhileEligible`. The observation timeline emits these as
+`net_egress_service_eligible_backlog_nanoseconds_total` and
+`net_egress_service_bytes_while_eligible_total`, labelled `peer_node_id`,
+`class=P0..P3` and `service`. Existing peer/class totals retain their labels.
+
+A service is eligible when at least one live chunk is queued for that peer
+and its physical writer is free. Pacing and competition with other services
+count as eligible waiting. Setup, response/persistence waits, busy physical
+writers, cancelled chunks and idle periods do not. Overlapping chunks/frames
+count union time. The arbiter updates duration at enqueue, grant, write release,
+cancellation and sampling under its existing lock; there is no additional
+hot-path lock. Samples include ongoing intervals and do not reset these counters.
+Only the peer queue high-water gauge resets on sampling.
+
+Bytes use the same dispatch-before-dequeue boundary as D8: include the last
+eligible chunk, count partial writer acceptance, and count no unperformed write
+or remote acknowledgement. A write finishing after a sample can add its bytes
+to the next sample; use settled boundaries or allow a chunk at window edges.
+All service counters reset on agent restart. Compare deltas within one process
+epoch. A service with zero eligible demand has no fairness-rate obligation;
+judge its share against the peer's P2 pool and contemporaneously eligible
+services during its eligible intervals. Whole-window received rates alone
+cannot distinguish demand limitation from starvation. The retained 4i diagnosis
+and deterministic regression are in the [NET-SVC report](test-report-net-svc.md).
 
 NET-102 adds two peer queue gauges to the same one-second MetricSample timeline,
 labelled only `peer_node_id` (no class label):

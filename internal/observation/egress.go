@@ -13,6 +13,18 @@ func (r *Reporter) UpdateEgress(samples []peer.EgressSample) {
 	defer r.mu.Unlock()
 	seenPeers := make(map[string]bool)
 	for _, s := range samples {
+		for _, service := range s.Services {
+			for _, v := range []struct {
+				name  string
+				value uint64
+			}{
+				{"net_egress_service_eligible_backlog_nanoseconds_total", uint64(service.EligibleBacklog)},
+				{"net_egress_service_bytes_while_eligible_total", service.BytesWhileEligible},
+			} {
+				value := float64(v.value)
+				r.log.Append(&observationv1alpha1.Event{Body: &observationv1alpha1.Event_MetricSample{MetricSample: &observationv1alpha1.MetricSample{Name: v.name, Value: &value, Labels: map[string]string{"peer_node_id": s.Peer, "class": "P" + strconv.Itoa(int(s.Class)), "service": service.Service}}}})
+			}
+		}
 		// Queue gauges aggregate classes; emit them once per peer, with no class
 		// label, so consumers cannot accidentally sum duplicated peer totals.
 		if !seenPeers[s.Peer] {
