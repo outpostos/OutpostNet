@@ -1,0 +1,3873 @@
+{
+  "jobs": [
+    {
+      "check_run_url": "https://api.github.com/repos/outpostos/OutpostNet/check-runs/150854751731",
+      "completed_at": "2026-12-13T00:17:20Z",
+      "conclusion": "success",
+      "created_at": "2026-12-13T00:01:40Z",
+      "head_branch": "feat/NET-SVC-eligible-backlog",
+      "head_sha": "fedeeb0183bedba517872b9bf001f30d8030cbe1",
+      "html_url": "https://github.com/outpostos/OutpostNet/actions/runs/49043354448/job/150854751731",
+      "id": 150854751731,
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "name": "Build & Test (linux, amd64, http, attempt 3)",
+      "node_id": "CR_kwDOPTzXkc8AAAAjH6TV8w",
+      "run_attempt": 1,
+      "run_id": 49043354448,
+      "run_url": "https://api.github.com/repos/outpostos/OutpostNet/actions/runs/49043354448",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions",
+      "runner_id": 1000003059,
+      "runner_name": "GitHub Actions 1000003059",
+      "started_at": "2026-12-13T00:01:41Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-13T00:01:43Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-13T00:01:42Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:43Z",
+          "conclusion": "success",
+          "name": "Report Linux runner and configure ARC proxy",
+          "number": 2,
+          "started_at": "2026-12-13T00:01:43Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:44Z",
+          "conclusion": "success",
+          "name": "Checkout",
+          "number": 3,
+          "started_at": "2026-12-13T00:01:43Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:44Z",
+          "conclusion": "success",
+          "name": "Prepare short test temp path",
+          "number": 4,
+          "started_at": "2026-12-13T00:01:44Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:52Z",
+          "conclusion": "success",
+          "name": "Set up Go",
+          "number": 5,
+          "started_at": "2026-12-13T00:01:44Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:52Z",
+          "conclusion": "success",
+          "name": "Avoid obsolete blobs in private Go history",
+          "number": 6,
+          "started_at": "2026-12-13T00:01:52Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:52Z",
+          "conclusion": "success",
+          "name": "Configure private Go module access",
+          "number": 7,
+          "started_at": "2026-12-13T00:01:52Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:52Z",
+          "conclusion": "success",
+          "name": "Ensure chrony for NTS integration",
+          "number": 8,
+          "started_at": "2026-12-13T00:01:52Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:02:49Z",
+          "conclusion": "success",
+          "name": "Real chrony NTS and config parsing",
+          "number": 9,
+          "started_at": "2026-12-13T00:01:52Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:02:54Z",
+          "conclusion": "success",
+          "name": "Format check",
+          "number": 10,
+          "started_at": "2026-12-13T00:02:49Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:03:09Z",
+          "conclusion": "success",
+          "name": "Local gate classification tests",
+          "number": 11,
+          "started_at": "2026-12-13T00:02:54Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:04:20Z",
+          "conclusion": "success",
+          "name": "Build all packages",
+          "number": 12,
+          "started_at": "2026-12-13T00:03:09Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:04:44Z",
+          "conclusion": "success",
+          "name": "Vet",
+          "number": 13,
+          "started_at": "2026-12-13T00:04:20Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:16Z",
+          "conclusion": "success",
+          "name": "Test (race)",
+          "number": 14,
+          "started_at": "2026-12-13T00:04:44Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:17Z",
+          "conclusion": "success",
+          "name": "Build agent",
+          "number": 15,
+          "started_at": "2026-12-13T00:17:16Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:17Z",
+          "conclusion": "success",
+          "name": "Retain all test samples and failures",
+          "number": 16,
+          "started_at": "2026-12-13T00:17:17Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:17Z",
+          "conclusion": "success",
+          "name": "Remove private module credentials",
+          "number": 17,
+          "started_at": "2026-12-13T00:17:17Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:18Z",
+          "conclusion": "success",
+          "name": "Post Set up Go",
+          "number": 33,
+          "started_at": "2026-12-13T00:17:17Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:18Z",
+          "conclusion": "success",
+          "name": "Post Checkout",
+          "number": 34,
+          "started_at": "2026-12-13T00:17:18Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:18Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 35,
+          "started_at": "2026-12-13T00:17:18Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://api.github.com/repos/outpostos/OutpostNet/actions/jobs/150854751731",
+      "workflow_name": "CI"
+    },
+    {
+      "check_run_url": "https://api.github.com/repos/outpostos/OutpostNet/check-runs/150854751796",
+      "completed_at": "2026-12-13T00:01:39Z",
+      "conclusion": "skipped",
+      "created_at": "2026-12-13T00:01:40Z",
+      "head_branch": "feat/NET-SVC-eligible-backlog",
+      "head_sha": "fedeeb0183bedba517872b9bf001f30d8030cbe1",
+      "html_url": "https://github.com/outpostos/OutpostNet/actions/runs/49043354448/job/150854751796",
+      "id": 150854751796,
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "name": "Build & Test (${{ matrix.goos }}, ${{ matrix.goarch }}, ${{ matrix.transport }}, attempt ${{ matrix.attempt }})",
+      "node_id": "CR_kwDOPTzXkc8AAAAjH6TWNA",
+      "run_attempt": 1,
+      "run_id": 49043354448,
+      "run_url": "https://api.github.com/repos/outpostos/OutpostNet/actions/runs/49043354448",
+      "runner_group_id": null,
+      "runner_group_name": null,
+      "runner_id": null,
+      "runner_name": null,
+      "started_at": "2026-12-13T00:01:40Z",
+      "status": "completed",
+      "steps": [],
+      "url": "https://api.github.com/repos/outpostos/OutpostNet/actions/jobs/150854751796",
+      "workflow_name": "CI"
+    },
+    {
+      "check_run_url": "https://api.github.com/repos/outpostos/OutpostNet/check-runs/150854751901",
+      "completed_at": "2026-12-13T00:16:46Z",
+      "conclusion": "success",
+      "created_at": "2026-12-13T00:01:40Z",
+      "head_branch": "feat/NET-SVC-eligible-backlog",
+      "head_sha": "fedeeb0183bedba517872b9bf001f30d8030cbe1",
+      "html_url": "https://github.com/outpostos/OutpostNet/actions/runs/49043354448/job/150854751901",
+      "id": 150854751901,
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "name": "Build & Test (linux, amd64, http, attempt 2)",
+      "node_id": "CR_kwDOPTzXkc8AAAAjH6TWnQ",
+      "run_attempt": 1,
+      "run_id": 49043354448,
+      "run_url": "https://api.github.com/repos/outpostos/OutpostNet/actions/runs/49043354448",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions",
+      "runner_id": 1000003060,
+      "runner_name": "GitHub Actions 1000003060",
+      "started_at": "2026-12-13T00:01:41Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-13T00:01:43Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-13T00:01:42Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:43Z",
+          "conclusion": "success",
+          "name": "Report Linux runner and configure ARC proxy",
+          "number": 2,
+          "started_at": "2026-12-13T00:01:43Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:44Z",
+          "conclusion": "success",
+          "name": "Checkout",
+          "number": 3,
+          "started_at": "2026-12-13T00:01:43Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:44Z",
+          "conclusion": "success",
+          "name": "Prepare short test temp path",
+          "number": 4,
+          "started_at": "2026-12-13T00:01:44Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:53Z",
+          "conclusion": "success",
+          "name": "Set up Go",
+          "number": 5,
+          "started_at": "2026-12-13T00:01:44Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:53Z",
+          "conclusion": "success",
+          "name": "Avoid obsolete blobs in private Go history",
+          "number": 6,
+          "started_at": "2026-12-13T00:01:53Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:53Z",
+          "conclusion": "success",
+          "name": "Configure private Go module access",
+          "number": 7,
+          "started_at": "2026-12-13T00:01:53Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:53Z",
+          "conclusion": "success",
+          "name": "Ensure chrony for NTS integration",
+          "number": 8,
+          "started_at": "2026-12-13T00:01:53Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:02:48Z",
+          "conclusion": "success",
+          "name": "Real chrony NTS and config parsing",
+          "number": 9,
+          "started_at": "2026-12-13T00:01:53Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:02:53Z",
+          "conclusion": "success",
+          "name": "Format check",
+          "number": 10,
+          "started_at": "2026-12-13T00:02:48Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:03:07Z",
+          "conclusion": "success",
+          "name": "Local gate classification tests",
+          "number": 11,
+          "started_at": "2026-12-13T00:02:53Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:04:10Z",
+          "conclusion": "success",
+          "name": "Build all packages",
+          "number": 12,
+          "started_at": "2026-12-13T00:03:07Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:04:31Z",
+          "conclusion": "success",
+          "name": "Vet",
+          "number": 13,
+          "started_at": "2026-12-13T00:04:10Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:16:41Z",
+          "conclusion": "success",
+          "name": "Test (race)",
+          "number": 14,
+          "started_at": "2026-12-13T00:04:31Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:16:42Z",
+          "conclusion": "success",
+          "name": "Build agent",
+          "number": 15,
+          "started_at": "2026-12-13T00:16:41Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:16:43Z",
+          "conclusion": "success",
+          "name": "Retain all test samples and failures",
+          "number": 16,
+          "started_at": "2026-12-13T00:16:42Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:16:43Z",
+          "conclusion": "success",
+          "name": "Remove private module credentials",
+          "number": 17,
+          "started_at": "2026-12-13T00:16:43Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:16:43Z",
+          "conclusion": "success",
+          "name": "Post Set up Go",
+          "number": 33,
+          "started_at": "2026-12-13T00:16:43Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:16:43Z",
+          "conclusion": "success",
+          "name": "Post Checkout",
+          "number": 34,
+          "started_at": "2026-12-13T00:16:43Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:16:43Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 35,
+          "started_at": "2026-12-13T00:16:43Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://api.github.com/repos/outpostos/OutpostNet/actions/jobs/150854751901",
+      "workflow_name": "CI"
+    },
+    {
+      "check_run_url": "https://api.github.com/repos/outpostos/OutpostNet/check-runs/150854751906",
+      "completed_at": "2026-12-13T00:44:35Z",
+      "conclusion": "success",
+      "created_at": "2026-12-13T00:01:40Z",
+      "head_branch": "feat/NET-SVC-eligible-backlog",
+      "head_sha": "fedeeb0183bedba517872b9bf001f30d8030cbe1",
+      "html_url": "https://github.com/outpostos/OutpostNet/actions/runs/49043354448/job/150854751906",
+      "id": 150854751906,
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "name": "Build & Test (linux, amd64, agent, attempt 2)",
+      "node_id": "CR_kwDOPTzXkc8AAAAjH6TWog",
+      "run_attempt": 1,
+      "run_id": 49043354448,
+      "run_url": "https://api.github.com/repos/outpostos/OutpostNet/actions/runs/49043354448",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions",
+      "runner_id": 1000003094,
+      "runner_name": "GitHub Actions 1000003094",
+      "started_at": "2026-12-13T00:29:37Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-13T00:29:39Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-13T00:29:38Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:29:39Z",
+          "conclusion": "success",
+          "name": "Report Linux runner and configure ARC proxy",
+          "number": 2,
+          "started_at": "2026-12-13T00:29:39Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:29:41Z",
+          "conclusion": "success",
+          "name": "Checkout",
+          "number": 3,
+          "started_at": "2026-12-13T00:29:39Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:29:41Z",
+          "conclusion": "success",
+          "name": "Prepare short test temp path",
+          "number": 4,
+          "started_at": "2026-12-13T00:29:41Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:29:47Z",
+          "conclusion": "success",
+          "name": "Set up Go",
+          "number": 5,
+          "started_at": "2026-12-13T00:29:41Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:29:47Z",
+          "conclusion": "success",
+          "name": "Avoid obsolete blobs in private Go history",
+          "number": 6,
+          "started_at": "2026-12-13T00:29:47Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:29:47Z",
+          "conclusion": "success",
+          "name": "Configure private Go module access",
+          "number": 7,
+          "started_at": "2026-12-13T00:29:47Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:29:47Z",
+          "conclusion": "success",
+          "name": "Ensure chrony for NTS integration",
+          "number": 8,
+          "started_at": "2026-12-13T00:29:47Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:30:43Z",
+          "conclusion": "success",
+          "name": "Real chrony NTS and config parsing",
+          "number": 9,
+          "started_at": "2026-12-13T00:29:47Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:30:50Z",
+          "conclusion": "success",
+          "name": "Format check",
+          "number": 10,
+          "started_at": "2026-12-13T00:30:43Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:31:03Z",
+          "conclusion": "success",
+          "name": "Local gate classification tests",
+          "number": 11,
+          "started_at": "2026-12-13T00:30:50Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:32:08Z",
+          "conclusion": "success",
+          "name": "Build all packages",
+          "number": 12,
+          "started_at": "2026-12-13T00:31:03Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:32:30Z",
+          "conclusion": "success",
+          "name": "Vet",
+          "number": 13,
+          "started_at": "2026-12-13T00:32:08Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:44:30Z",
+          "conclusion": "success",
+          "name": "Test (race)",
+          "number": 14,
+          "started_at": "2026-12-13T00:32:30Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:44:30Z",
+          "conclusion": "success",
+          "name": "Build agent",
+          "number": 15,
+          "started_at": "2026-12-13T00:44:30Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:44:32Z",
+          "conclusion": "success",
+          "name": "Retain all test samples and failures",
+          "number": 16,
+          "started_at": "2026-12-13T00:44:30Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:44:32Z",
+          "conclusion": "success",
+          "name": "Remove private module credentials",
+          "number": 17,
+          "started_at": "2026-12-13T00:44:32Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:44:32Z",
+          "conclusion": "success",
+          "name": "Post Set up Go",
+          "number": 33,
+          "started_at": "2026-12-13T00:44:32Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:44:32Z",
+          "conclusion": "success",
+          "name": "Post Checkout",
+          "number": 34,
+          "started_at": "2026-12-13T00:44:32Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:44:32Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 35,
+          "started_at": "2026-12-13T00:44:32Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://api.github.com/repos/outpostos/OutpostNet/actions/jobs/150854751906",
+      "workflow_name": "CI"
+    },
+    {
+      "check_run_url": "https://api.github.com/repos/outpostos/OutpostNet/check-runs/150854751912",
+      "completed_at": "2026-12-13T00:46:30Z",
+      "conclusion": "success",
+      "created_at": "2026-12-13T00:01:40Z",
+      "head_branch": "feat/NET-SVC-eligible-backlog",
+      "head_sha": "fedeeb0183bedba517872b9bf001f30d8030cbe1",
+      "html_url": "https://github.com/outpostos/OutpostNet/actions/runs/49043354448/job/150854751912",
+      "id": 150854751912,
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "name": "Build & Test (linux, amd64, agent, attempt 4)",
+      "node_id": "CR_kwDOPTzXkc8AAAAjH6TWqA",
+      "run_attempt": 1,
+      "run_id": 49043354448,
+      "run_url": "https://api.github.com/repos/outpostos/OutpostNet/actions/runs/49043354448",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions",
+      "runner_id": 1000003096,
+      "runner_name": "GitHub Actions 1000003096",
+      "started_at": "2026-12-13T00:32:19Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-13T00:32:22Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-13T00:32:20Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:32:22Z",
+          "conclusion": "success",
+          "name": "Report Linux runner and configure ARC proxy",
+          "number": 2,
+          "started_at": "2026-12-13T00:32:22Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:32:28Z",
+          "conclusion": "success",
+          "name": "Checkout",
+          "number": 3,
+          "started_at": "2026-12-13T00:32:22Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:32:28Z",
+          "conclusion": "success",
+          "name": "Prepare short test temp path",
+          "number": 4,
+          "started_at": "2026-12-13T00:32:28Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:32:36Z",
+          "conclusion": "success",
+          "name": "Set up Go",
+          "number": 5,
+          "started_at": "2026-12-13T00:32:28Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:32:36Z",
+          "conclusion": "success",
+          "name": "Avoid obsolete blobs in private Go history",
+          "number": 6,
+          "started_at": "2026-12-13T00:32:36Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:32:36Z",
+          "conclusion": "success",
+          "name": "Configure private Go module access",
+          "number": 7,
+          "started_at": "2026-12-13T00:32:36Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:32:36Z",
+          "conclusion": "success",
+          "name": "Ensure chrony for NTS integration",
+          "number": 8,
+          "started_at": "2026-12-13T00:32:36Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:33:29Z",
+          "conclusion": "success",
+          "name": "Real chrony NTS and config parsing",
+          "number": 9,
+          "started_at": "2026-12-13T00:32:36Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:33:36Z",
+          "conclusion": "success",
+          "name": "Format check",
+          "number": 10,
+          "started_at": "2026-12-13T00:33:29Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:33:48Z",
+          "conclusion": "success",
+          "name": "Local gate classification tests",
+          "number": 11,
+          "started_at": "2026-12-13T00:33:36Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:34:44Z",
+          "conclusion": "success",
+          "name": "Build all packages",
+          "number": 12,
+          "started_at": "2026-12-13T00:33:48Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:35:03Z",
+          "conclusion": "success",
+          "name": "Vet",
+          "number": 13,
+          "started_at": "2026-12-13T00:34:44Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:22Z",
+          "conclusion": "success",
+          "name": "Test (race)",
+          "number": 14,
+          "started_at": "2026-12-13T00:35:03Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:23Z",
+          "conclusion": "success",
+          "name": "Build agent",
+          "number": 15,
+          "started_at": "2026-12-13T00:46:22Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:25Z",
+          "conclusion": "success",
+          "name": "Retain all test samples and failures",
+          "number": 16,
+          "started_at": "2026-12-13T00:46:23Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:25Z",
+          "conclusion": "success",
+          "name": "Remove private module credentials",
+          "number": 17,
+          "started_at": "2026-12-13T00:46:25Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:25Z",
+          "conclusion": "success",
+          "name": "Post Set up Go",
+          "number": 33,
+          "started_at": "2026-12-13T00:46:25Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:25Z",
+          "conclusion": "success",
+          "name": "Post Checkout",
+          "number": 34,
+          "started_at": "2026-12-13T00:46:25Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:25Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 35,
+          "started_at": "2026-12-13T00:46:25Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://api.github.com/repos/outpostos/OutpostNet/actions/jobs/150854751912",
+      "workflow_name": "CI"
+    },
+    {
+      "check_run_url": "https://api.github.com/repos/outpostos/OutpostNet/check-runs/150854751920",
+      "completed_at": "2026-12-13T00:15:16Z",
+      "conclusion": "success",
+      "created_at": "2026-12-13T00:01:40Z",
+      "head_branch": "feat/NET-SVC-eligible-backlog",
+      "head_sha": "fedeeb0183bedba517872b9bf001f30d8030cbe1",
+      "html_url": "https://github.com/outpostos/OutpostNet/actions/runs/49043354448/job/150854751920",
+      "id": 150854751920,
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "name": "Build & Test (linux, amd64, http, attempt 4)",
+      "node_id": "CR_kwDOPTzXkc8AAAAjH6TWsA",
+      "run_attempt": 1,
+      "run_id": 49043354448,
+      "run_url": "https://api.github.com/repos/outpostos/OutpostNet/actions/runs/49043354448",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions",
+      "runner_id": 1000003061,
+      "runner_name": "GitHub Actions 1000003061",
+      "started_at": "2026-12-13T00:01:42Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-13T00:01:45Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-13T00:01:43Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:45Z",
+          "conclusion": "success",
+          "name": "Report Linux runner and configure ARC proxy",
+          "number": 2,
+          "started_at": "2026-12-13T00:01:45Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:46Z",
+          "conclusion": "success",
+          "name": "Checkout",
+          "number": 3,
+          "started_at": "2026-12-13T00:01:45Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:46Z",
+          "conclusion": "success",
+          "name": "Prepare short test temp path",
+          "number": 4,
+          "started_at": "2026-12-13T00:01:46Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:54Z",
+          "conclusion": "success",
+          "name": "Set up Go",
+          "number": 5,
+          "started_at": "2026-12-13T00:01:46Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:54Z",
+          "conclusion": "success",
+          "name": "Avoid obsolete blobs in private Go history",
+          "number": 6,
+          "started_at": "2026-12-13T00:01:54Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:54Z",
+          "conclusion": "success",
+          "name": "Configure private Go module access",
+          "number": 7,
+          "started_at": "2026-12-13T00:01:54Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:54Z",
+          "conclusion": "success",
+          "name": "Ensure chrony for NTS integration",
+          "number": 8,
+          "started_at": "2026-12-13T00:01:54Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:02:45Z",
+          "conclusion": "success",
+          "name": "Real chrony NTS and config parsing",
+          "number": 9,
+          "started_at": "2026-12-13T00:01:54Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:02:53Z",
+          "conclusion": "success",
+          "name": "Format check",
+          "number": 10,
+          "started_at": "2026-12-13T00:02:45Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:03:04Z",
+          "conclusion": "success",
+          "name": "Local gate classification tests",
+          "number": 11,
+          "started_at": "2026-12-13T00:02:53Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:03:59Z",
+          "conclusion": "success",
+          "name": "Build all packages",
+          "number": 12,
+          "started_at": "2026-12-13T00:03:04Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:04:17Z",
+          "conclusion": "success",
+          "name": "Vet",
+          "number": 13,
+          "started_at": "2026-12-13T00:03:59Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:15:10Z",
+          "conclusion": "success",
+          "name": "Test (race)",
+          "number": 14,
+          "started_at": "2026-12-13T00:04:17Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:15:10Z",
+          "conclusion": "success",
+          "name": "Build agent",
+          "number": 15,
+          "started_at": "2026-12-13T00:15:10Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:15:12Z",
+          "conclusion": "success",
+          "name": "Retain all test samples and failures",
+          "number": 16,
+          "started_at": "2026-12-13T00:15:10Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:15:12Z",
+          "conclusion": "success",
+          "name": "Remove private module credentials",
+          "number": 17,
+          "started_at": "2026-12-13T00:15:12Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:15:12Z",
+          "conclusion": "success",
+          "name": "Post Set up Go",
+          "number": 33,
+          "started_at": "2026-12-13T00:15:12Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:15:12Z",
+          "conclusion": "success",
+          "name": "Post Checkout",
+          "number": 34,
+          "started_at": "2026-12-13T00:15:12Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:15:12Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 35,
+          "started_at": "2026-12-13T00:15:12Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://api.github.com/repos/outpostos/OutpostNet/actions/jobs/150854751920",
+      "workflow_name": "CI"
+    },
+    {
+      "check_run_url": "https://api.github.com/repos/outpostos/OutpostNet/check-runs/150854751921",
+      "completed_at": "2026-12-13T00:17:37Z",
+      "conclusion": "success",
+      "created_at": "2026-12-13T00:01:40Z",
+      "head_branch": "feat/NET-SVC-eligible-backlog",
+      "head_sha": "fedeeb0183bedba517872b9bf001f30d8030cbe1",
+      "html_url": "https://github.com/outpostos/OutpostNet/actions/runs/49043354448/job/150854751921",
+      "id": 150854751921,
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "name": "Build & Test (linux, amd64, http, attempt 1)",
+      "node_id": "CR_kwDOPTzXkc8AAAAjH6TWsQ",
+      "run_attempt": 1,
+      "run_id": 49043354448,
+      "run_url": "https://api.github.com/repos/outpostos/OutpostNet/actions/runs/49043354448",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions",
+      "runner_id": 1000003062,
+      "runner_name": "GitHub Actions 1000003062",
+      "started_at": "2026-12-13T00:01:42Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-13T00:01:44Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-13T00:01:43Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:44Z",
+          "conclusion": "success",
+          "name": "Report Linux runner and configure ARC proxy",
+          "number": 2,
+          "started_at": "2026-12-13T00:01:44Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:45Z",
+          "conclusion": "success",
+          "name": "Checkout",
+          "number": 3,
+          "started_at": "2026-12-13T00:01:44Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:45Z",
+          "conclusion": "success",
+          "name": "Prepare short test temp path",
+          "number": 4,
+          "started_at": "2026-12-13T00:01:45Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:53Z",
+          "conclusion": "success",
+          "name": "Set up Go",
+          "number": 5,
+          "started_at": "2026-12-13T00:01:45Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:53Z",
+          "conclusion": "success",
+          "name": "Avoid obsolete blobs in private Go history",
+          "number": 6,
+          "started_at": "2026-12-13T00:01:53Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:53Z",
+          "conclusion": "success",
+          "name": "Configure private Go module access",
+          "number": 7,
+          "started_at": "2026-12-13T00:01:53Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:53Z",
+          "conclusion": "success",
+          "name": "Ensure chrony for NTS integration",
+          "number": 8,
+          "started_at": "2026-12-13T00:01:53Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:02:51Z",
+          "conclusion": "success",
+          "name": "Real chrony NTS and config parsing",
+          "number": 9,
+          "started_at": "2026-12-13T00:01:53Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:02:57Z",
+          "conclusion": "success",
+          "name": "Format check",
+          "number": 10,
+          "started_at": "2026-12-13T00:02:51Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:03:12Z",
+          "conclusion": "success",
+          "name": "Local gate classification tests",
+          "number": 11,
+          "started_at": "2026-12-13T00:02:57Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:04:25Z",
+          "conclusion": "success",
+          "name": "Build all packages",
+          "number": 12,
+          "started_at": "2026-12-13T00:03:12Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:04:49Z",
+          "conclusion": "success",
+          "name": "Vet",
+          "number": 13,
+          "started_at": "2026-12-13T00:04:25Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:32Z",
+          "conclusion": "success",
+          "name": "Test (race)",
+          "number": 14,
+          "started_at": "2026-12-13T00:04:49Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:33Z",
+          "conclusion": "success",
+          "name": "Build agent",
+          "number": 15,
+          "started_at": "2026-12-13T00:17:32Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:34Z",
+          "conclusion": "success",
+          "name": "Retain all test samples and failures",
+          "number": 16,
+          "started_at": "2026-12-13T00:17:33Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:34Z",
+          "conclusion": "success",
+          "name": "Remove private module credentials",
+          "number": 17,
+          "started_at": "2026-12-13T00:17:34Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:34Z",
+          "conclusion": "success",
+          "name": "Post Set up Go",
+          "number": 33,
+          "started_at": "2026-12-13T00:17:34Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:34Z",
+          "conclusion": "success",
+          "name": "Post Checkout",
+          "number": 34,
+          "started_at": "2026-12-13T00:17:34Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:35Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 35,
+          "started_at": "2026-12-13T00:17:34Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://api.github.com/repos/outpostos/OutpostNet/actions/jobs/150854751921",
+      "workflow_name": "CI"
+    },
+    {
+      "check_run_url": "https://api.github.com/repos/outpostos/OutpostNet/check-runs/150854751925",
+      "completed_at": "2026-12-13T00:46:29Z",
+      "conclusion": "success",
+      "created_at": "2026-12-13T00:01:40Z",
+      "head_branch": "feat/NET-SVC-eligible-backlog",
+      "head_sha": "fedeeb0183bedba517872b9bf001f30d8030cbe1",
+      "html_url": "https://github.com/outpostos/OutpostNet/actions/runs/49043354448/job/150854751925",
+      "id": 150854751925,
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "name": "Build & Test (linux, amd64, agent, attempt 3)",
+      "node_id": "CR_kwDOPTzXkc8AAAAjH6TWtQ",
+      "run_attempt": 1,
+      "run_id": 49043354448,
+      "run_url": "https://api.github.com/repos/outpostos/OutpostNet/actions/runs/49043354448",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions",
+      "runner_id": 1000003095,
+      "runner_name": "GitHub Actions 1000003095",
+      "started_at": "2026-12-13T00:31:00Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-13T00:31:02Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-13T00:31:01Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:31:02Z",
+          "conclusion": "success",
+          "name": "Report Linux runner and configure ARC proxy",
+          "number": 2,
+          "started_at": "2026-12-13T00:31:02Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:31:03Z",
+          "conclusion": "success",
+          "name": "Checkout",
+          "number": 3,
+          "started_at": "2026-12-13T00:31:02Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:31:03Z",
+          "conclusion": "success",
+          "name": "Prepare short test temp path",
+          "number": 4,
+          "started_at": "2026-12-13T00:31:03Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:31:11Z",
+          "conclusion": "success",
+          "name": "Set up Go",
+          "number": 5,
+          "started_at": "2026-12-13T00:31:03Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:31:11Z",
+          "conclusion": "success",
+          "name": "Avoid obsolete blobs in private Go history",
+          "number": 6,
+          "started_at": "2026-12-13T00:31:11Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:31:11Z",
+          "conclusion": "success",
+          "name": "Configure private Go module access",
+          "number": 7,
+          "started_at": "2026-12-13T00:31:11Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:31:11Z",
+          "conclusion": "success",
+          "name": "Ensure chrony for NTS integration",
+          "number": 8,
+          "started_at": "2026-12-13T00:31:11Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:32:09Z",
+          "conclusion": "success",
+          "name": "Real chrony NTS and config parsing",
+          "number": 9,
+          "started_at": "2026-12-13T00:31:11Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:32:15Z",
+          "conclusion": "success",
+          "name": "Format check",
+          "number": 10,
+          "started_at": "2026-12-13T00:32:09Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:32:29Z",
+          "conclusion": "success",
+          "name": "Local gate classification tests",
+          "number": 11,
+          "started_at": "2026-12-13T00:32:15Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:33:37Z",
+          "conclusion": "success",
+          "name": "Build all packages",
+          "number": 12,
+          "started_at": "2026-12-13T00:32:29Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:34:00Z",
+          "conclusion": "success",
+          "name": "Vet",
+          "number": 13,
+          "started_at": "2026-12-13T00:33:37Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:24Z",
+          "conclusion": "success",
+          "name": "Test (race)",
+          "number": 14,
+          "started_at": "2026-12-13T00:34:00Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:25Z",
+          "conclusion": "success",
+          "name": "Build agent",
+          "number": 15,
+          "started_at": "2026-12-13T00:46:24Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:26Z",
+          "conclusion": "success",
+          "name": "Retain all test samples and failures",
+          "number": 16,
+          "started_at": "2026-12-13T00:46:25Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:26Z",
+          "conclusion": "success",
+          "name": "Remove private module credentials",
+          "number": 17,
+          "started_at": "2026-12-13T00:46:26Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:26Z",
+          "conclusion": "success",
+          "name": "Post Set up Go",
+          "number": 33,
+          "started_at": "2026-12-13T00:46:26Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:26Z",
+          "conclusion": "success",
+          "name": "Post Checkout",
+          "number": 34,
+          "started_at": "2026-12-13T00:46:26Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:26Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 35,
+          "started_at": "2026-12-13T00:46:26Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://api.github.com/repos/outpostos/OutpostNet/actions/jobs/150854751925",
+      "workflow_name": "CI"
+    },
+    {
+      "check_run_url": "https://api.github.com/repos/outpostos/OutpostNet/check-runs/150854751938",
+      "completed_at": "2026-12-13T00:32:17Z",
+      "conclusion": "success",
+      "created_at": "2026-12-13T00:01:40Z",
+      "head_branch": "feat/NET-SVC-eligible-backlog",
+      "head_sha": "fedeeb0183bedba517872b9bf001f30d8030cbe1",
+      "html_url": "https://github.com/outpostos/OutpostNet/actions/runs/49043354448/job/150854751938",
+      "id": 150854751938,
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "name": "Build & Test (linux, amd64, http, attempt 8)",
+      "node_id": "CR_kwDOPTzXkc8AAAAjH6TWwg",
+      "run_attempt": 1,
+      "run_id": 49043354448,
+      "run_url": "https://api.github.com/repos/outpostos/OutpostNet/actions/runs/49043354448",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions",
+      "runner_id": 1000003084,
+      "runner_name": "GitHub Actions 1000003084",
+      "started_at": "2026-12-13T00:16:47Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-13T00:16:49Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-13T00:16:48Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:16:49Z",
+          "conclusion": "success",
+          "name": "Report Linux runner and configure ARC proxy",
+          "number": 2,
+          "started_at": "2026-12-13T00:16:49Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:16:50Z",
+          "conclusion": "success",
+          "name": "Checkout",
+          "number": 3,
+          "started_at": "2026-12-13T00:16:49Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:16:50Z",
+          "conclusion": "success",
+          "name": "Prepare short test temp path",
+          "number": 4,
+          "started_at": "2026-12-13T00:16:50Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:16:58Z",
+          "conclusion": "success",
+          "name": "Set up Go",
+          "number": 5,
+          "started_at": "2026-12-13T00:16:50Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:16:58Z",
+          "conclusion": "success",
+          "name": "Avoid obsolete blobs in private Go history",
+          "number": 6,
+          "started_at": "2026-12-13T00:16:58Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:16:58Z",
+          "conclusion": "success",
+          "name": "Configure private Go module access",
+          "number": 7,
+          "started_at": "2026-12-13T00:16:58Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:16:58Z",
+          "conclusion": "success",
+          "name": "Ensure chrony for NTS integration",
+          "number": 8,
+          "started_at": "2026-12-13T00:16:58Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:56Z",
+          "conclusion": "success",
+          "name": "Real chrony NTS and config parsing",
+          "number": 9,
+          "started_at": "2026-12-13T00:16:58Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:18:01Z",
+          "conclusion": "success",
+          "name": "Format check",
+          "number": 10,
+          "started_at": "2026-12-13T00:17:56Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:18:16Z",
+          "conclusion": "success",
+          "name": "Local gate classification tests",
+          "number": 11,
+          "started_at": "2026-12-13T00:18:01Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:19:27Z",
+          "conclusion": "success",
+          "name": "Build all packages",
+          "number": 12,
+          "started_at": "2026-12-13T00:18:16Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:19:51Z",
+          "conclusion": "success",
+          "name": "Vet",
+          "number": 13,
+          "started_at": "2026-12-13T00:19:27Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:32:13Z",
+          "conclusion": "success",
+          "name": "Test (race)",
+          "number": 14,
+          "started_at": "2026-12-13T00:19:51Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:32:13Z",
+          "conclusion": "success",
+          "name": "Build agent",
+          "number": 15,
+          "started_at": "2026-12-13T00:32:13Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:32:14Z",
+          "conclusion": "success",
+          "name": "Retain all test samples and failures",
+          "number": 16,
+          "started_at": "2026-12-13T00:32:13Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:32:14Z",
+          "conclusion": "success",
+          "name": "Remove private module credentials",
+          "number": 17,
+          "started_at": "2026-12-13T00:32:14Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:32:14Z",
+          "conclusion": "success",
+          "name": "Post Set up Go",
+          "number": 33,
+          "started_at": "2026-12-13T00:32:14Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:32:15Z",
+          "conclusion": "success",
+          "name": "Post Checkout",
+          "number": 34,
+          "started_at": "2026-12-13T00:32:14Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:32:15Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 35,
+          "started_at": "2026-12-13T00:32:15Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://api.github.com/repos/outpostos/OutpostNet/actions/jobs/150854751938",
+      "workflow_name": "CI"
+    },
+    {
+      "check_run_url": "https://api.github.com/repos/outpostos/OutpostNet/check-runs/150854751957",
+      "completed_at": "2026-12-13T00:15:28Z",
+      "conclusion": "success",
+      "created_at": "2026-12-13T00:01:40Z",
+      "head_branch": "feat/NET-SVC-eligible-backlog",
+      "head_sha": "fedeeb0183bedba517872b9bf001f30d8030cbe1",
+      "html_url": "https://github.com/outpostos/OutpostNet/actions/runs/49043354448/job/150854751957",
+      "id": 150854751957,
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "name": "Build & Test (linux, amd64, http, attempt 5)",
+      "node_id": "CR_kwDOPTzXkc8AAAAjH6TW1Q",
+      "run_attempt": 1,
+      "run_id": 49043354448,
+      "run_url": "https://api.github.com/repos/outpostos/OutpostNet/actions/runs/49043354448",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions",
+      "runner_id": 1000003063,
+      "runner_name": "GitHub Actions 1000003063",
+      "started_at": "2026-12-13T00:01:42Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-13T00:01:44Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-13T00:01:42Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:44Z",
+          "conclusion": "success",
+          "name": "Report Linux runner and configure ARC proxy",
+          "number": 2,
+          "started_at": "2026-12-13T00:01:44Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:45Z",
+          "conclusion": "success",
+          "name": "Checkout",
+          "number": 3,
+          "started_at": "2026-12-13T00:01:44Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:45Z",
+          "conclusion": "success",
+          "name": "Prepare short test temp path",
+          "number": 4,
+          "started_at": "2026-12-13T00:01:45Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:53Z",
+          "conclusion": "success",
+          "name": "Set up Go",
+          "number": 5,
+          "started_at": "2026-12-13T00:01:45Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:53Z",
+          "conclusion": "success",
+          "name": "Avoid obsolete blobs in private Go history",
+          "number": 6,
+          "started_at": "2026-12-13T00:01:53Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:53Z",
+          "conclusion": "success",
+          "name": "Configure private Go module access",
+          "number": 7,
+          "started_at": "2026-12-13T00:01:53Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:01:53Z",
+          "conclusion": "success",
+          "name": "Ensure chrony for NTS integration",
+          "number": 8,
+          "started_at": "2026-12-13T00:01:53Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:02:45Z",
+          "conclusion": "success",
+          "name": "Real chrony NTS and config parsing",
+          "number": 9,
+          "started_at": "2026-12-13T00:01:53Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:02:51Z",
+          "conclusion": "success",
+          "name": "Format check",
+          "number": 10,
+          "started_at": "2026-12-13T00:02:45Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:03:03Z",
+          "conclusion": "success",
+          "name": "Local gate classification tests",
+          "number": 11,
+          "started_at": "2026-12-13T00:02:51Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:03:57Z",
+          "conclusion": "success",
+          "name": "Build all packages",
+          "number": 12,
+          "started_at": "2026-12-13T00:03:03Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:04:14Z",
+          "conclusion": "success",
+          "name": "Vet",
+          "number": 13,
+          "started_at": "2026-12-13T00:03:57Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:15:21Z",
+          "conclusion": "success",
+          "name": "Test (race)",
+          "number": 14,
+          "started_at": "2026-12-13T00:04:14Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:15:22Z",
+          "conclusion": "success",
+          "name": "Build agent",
+          "number": 15,
+          "started_at": "2026-12-13T00:15:21Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:15:23Z",
+          "conclusion": "success",
+          "name": "Retain all test samples and failures",
+          "number": 16,
+          "started_at": "2026-12-13T00:15:22Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:15:23Z",
+          "conclusion": "success",
+          "name": "Remove private module credentials",
+          "number": 17,
+          "started_at": "2026-12-13T00:15:23Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:15:23Z",
+          "conclusion": "success",
+          "name": "Post Set up Go",
+          "number": 33,
+          "started_at": "2026-12-13T00:15:23Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:15:23Z",
+          "conclusion": "success",
+          "name": "Post Checkout",
+          "number": 34,
+          "started_at": "2026-12-13T00:15:23Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:15:24Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 35,
+          "started_at": "2026-12-13T00:15:24Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://api.github.com/repos/outpostos/OutpostNet/actions/jobs/150854751957",
+      "workflow_name": "CI"
+    },
+    {
+      "check_run_url": "https://api.github.com/repos/outpostos/OutpostNet/check-runs/150854751974",
+      "completed_at": "2026-12-13T00:33:13Z",
+      "conclusion": "success",
+      "created_at": "2026-12-13T00:01:40Z",
+      "head_branch": "feat/NET-SVC-eligible-backlog",
+      "head_sha": "fedeeb0183bedba517872b9bf001f30d8030cbe1",
+      "html_url": "https://github.com/outpostos/OutpostNet/actions/runs/49043354448/job/150854751974",
+      "id": 150854751974,
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "name": "Build & Test (linux, amd64, http, attempt 10)",
+      "node_id": "CR_kwDOPTzXkc8AAAAjH6TW5g",
+      "run_attempt": 1,
+      "run_id": 49043354448,
+      "run_url": "https://api.github.com/repos/outpostos/OutpostNet/actions/runs/49043354448",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions",
+      "runner_id": 1000003086,
+      "runner_name": "GitHub Actions 1000003086",
+      "started_at": "2026-12-13T00:17:39Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-13T00:17:41Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-13T00:17:40Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:41Z",
+          "conclusion": "success",
+          "name": "Report Linux runner and configure ARC proxy",
+          "number": 2,
+          "started_at": "2026-12-13T00:17:41Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:43Z",
+          "conclusion": "success",
+          "name": "Checkout",
+          "number": 3,
+          "started_at": "2026-12-13T00:17:41Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:43Z",
+          "conclusion": "success",
+          "name": "Prepare short test temp path",
+          "number": 4,
+          "started_at": "2026-12-13T00:17:43Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:51Z",
+          "conclusion": "success",
+          "name": "Set up Go",
+          "number": 5,
+          "started_at": "2026-12-13T00:17:43Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:51Z",
+          "conclusion": "success",
+          "name": "Avoid obsolete blobs in private Go history",
+          "number": 6,
+          "started_at": "2026-12-13T00:17:51Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:51Z",
+          "conclusion": "success",
+          "name": "Configure private Go module access",
+          "number": 7,
+          "started_at": "2026-12-13T00:17:51Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:51Z",
+          "conclusion": "success",
+          "name": "Ensure chrony for NTS integration",
+          "number": 8,
+          "started_at": "2026-12-13T00:17:51Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:18:49Z",
+          "conclusion": "success",
+          "name": "Real chrony NTS and config parsing",
+          "number": 9,
+          "started_at": "2026-12-13T00:17:51Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:18:57Z",
+          "conclusion": "success",
+          "name": "Format check",
+          "number": 10,
+          "started_at": "2026-12-13T00:18:49Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:19:11Z",
+          "conclusion": "success",
+          "name": "Local gate classification tests",
+          "number": 11,
+          "started_at": "2026-12-13T00:18:57Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:20:20Z",
+          "conclusion": "success",
+          "name": "Build all packages",
+          "number": 12,
+          "started_at": "2026-12-13T00:19:11Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:20:44Z",
+          "conclusion": "success",
+          "name": "Vet",
+          "number": 13,
+          "started_at": "2026-12-13T00:20:20Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:33:08Z",
+          "conclusion": "success",
+          "name": "Test (race)",
+          "number": 14,
+          "started_at": "2026-12-13T00:20:44Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:33:08Z",
+          "conclusion": "success",
+          "name": "Build agent",
+          "number": 15,
+          "started_at": "2026-12-13T00:33:08Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:33:10Z",
+          "conclusion": "success",
+          "name": "Retain all test samples and failures",
+          "number": 16,
+          "started_at": "2026-12-13T00:33:08Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:33:10Z",
+          "conclusion": "success",
+          "name": "Remove private module credentials",
+          "number": 17,
+          "started_at": "2026-12-13T00:33:10Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:33:10Z",
+          "conclusion": "success",
+          "name": "Post Set up Go",
+          "number": 33,
+          "started_at": "2026-12-13T00:33:10Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:33:10Z",
+          "conclusion": "success",
+          "name": "Post Checkout",
+          "number": 34,
+          "started_at": "2026-12-13T00:33:10Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:33:10Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 35,
+          "started_at": "2026-12-13T00:33:10Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://api.github.com/repos/outpostos/OutpostNet/actions/jobs/150854751974",
+      "workflow_name": "CI"
+    },
+    {
+      "check_run_url": "https://api.github.com/repos/outpostos/OutpostNet/check-runs/150854752005",
+      "completed_at": "2026-12-13T00:29:23Z",
+      "conclusion": "success",
+      "created_at": "2026-12-13T00:01:40Z",
+      "head_branch": "feat/NET-SVC-eligible-backlog",
+      "head_sha": "fedeeb0183bedba517872b9bf001f30d8030cbe1",
+      "html_url": "https://github.com/outpostos/OutpostNet/actions/runs/49043354448/job/150854752005",
+      "id": 150854752005,
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "name": "Build & Test (linux, amd64, http, attempt 7)",
+      "node_id": "CR_kwDOPTzXkc8AAAAjH6TXBQ",
+      "run_attempt": 1,
+      "run_id": 49043354448,
+      "run_url": "https://api.github.com/repos/outpostos/OutpostNet/actions/runs/49043354448",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions",
+      "runner_id": 1000003083,
+      "runner_name": "GitHub Actions 1000003083",
+      "started_at": "2026-12-13T00:15:30Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-13T00:15:32Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-13T00:15:31Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:15:32Z",
+          "conclusion": "success",
+          "name": "Report Linux runner and configure ARC proxy",
+          "number": 2,
+          "started_at": "2026-12-13T00:15:32Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:15:33Z",
+          "conclusion": "success",
+          "name": "Checkout",
+          "number": 3,
+          "started_at": "2026-12-13T00:15:32Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:15:33Z",
+          "conclusion": "success",
+          "name": "Prepare short test temp path",
+          "number": 4,
+          "started_at": "2026-12-13T00:15:33Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:15:40Z",
+          "conclusion": "success",
+          "name": "Set up Go",
+          "number": 5,
+          "started_at": "2026-12-13T00:15:33Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:15:40Z",
+          "conclusion": "success",
+          "name": "Avoid obsolete blobs in private Go history",
+          "number": 6,
+          "started_at": "2026-12-13T00:15:40Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:15:40Z",
+          "conclusion": "success",
+          "name": "Configure private Go module access",
+          "number": 7,
+          "started_at": "2026-12-13T00:15:40Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:15:40Z",
+          "conclusion": "success",
+          "name": "Ensure chrony for NTS integration",
+          "number": 8,
+          "started_at": "2026-12-13T00:15:40Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:16:33Z",
+          "conclusion": "success",
+          "name": "Real chrony NTS and config parsing",
+          "number": 9,
+          "started_at": "2026-12-13T00:15:40Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:16:40Z",
+          "conclusion": "success",
+          "name": "Format check",
+          "number": 10,
+          "started_at": "2026-12-13T00:16:33Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:16:52Z",
+          "conclusion": "success",
+          "name": "Local gate classification tests",
+          "number": 11,
+          "started_at": "2026-12-13T00:16:40Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:47Z",
+          "conclusion": "success",
+          "name": "Build all packages",
+          "number": 12,
+          "started_at": "2026-12-13T00:16:52Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:18:05Z",
+          "conclusion": "success",
+          "name": "Vet",
+          "number": 13,
+          "started_at": "2026-12-13T00:17:47Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:29:16Z",
+          "conclusion": "success",
+          "name": "Test (race)",
+          "number": 14,
+          "started_at": "2026-12-13T00:18:05Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:29:17Z",
+          "conclusion": "success",
+          "name": "Build agent",
+          "number": 15,
+          "started_at": "2026-12-13T00:29:16Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:29:19Z",
+          "conclusion": "success",
+          "name": "Retain all test samples and failures",
+          "number": 16,
+          "started_at": "2026-12-13T00:29:17Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:29:19Z",
+          "conclusion": "success",
+          "name": "Remove private module credentials",
+          "number": 17,
+          "started_at": "2026-12-13T00:29:19Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:29:19Z",
+          "conclusion": "success",
+          "name": "Post Set up Go",
+          "number": 33,
+          "started_at": "2026-12-13T00:29:19Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:29:19Z",
+          "conclusion": "success",
+          "name": "Post Checkout",
+          "number": 34,
+          "started_at": "2026-12-13T00:29:19Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:29:19Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 35,
+          "started_at": "2026-12-13T00:29:19Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://api.github.com/repos/outpostos/OutpostNet/actions/jobs/150854752005",
+      "workflow_name": "CI"
+    },
+    {
+      "check_run_url": "https://api.github.com/repos/outpostos/OutpostNet/check-runs/150854752025",
+      "completed_at": "2026-12-13T00:30:58Z",
+      "conclusion": "success",
+      "created_at": "2026-12-13T00:01:40Z",
+      "head_branch": "feat/NET-SVC-eligible-backlog",
+      "head_sha": "fedeeb0183bedba517872b9bf001f30d8030cbe1",
+      "html_url": "https://github.com/outpostos/OutpostNet/actions/runs/49043354448/job/150854752025",
+      "id": 150854752025,
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "name": "Build & Test (linux, amd64, http, attempt 9)",
+      "node_id": "CR_kwDOPTzXkc8AAAAjH6TXGQ",
+      "run_attempt": 1,
+      "run_id": 49043354448,
+      "run_url": "https://api.github.com/repos/outpostos/OutpostNet/actions/runs/49043354448",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions",
+      "runner_id": 1000003085,
+      "runner_name": "GitHub Actions 1000003085",
+      "started_at": "2026-12-13T00:17:22Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-13T00:17:24Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-13T00:17:22Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:24Z",
+          "conclusion": "success",
+          "name": "Report Linux runner and configure ARC proxy",
+          "number": 2,
+          "started_at": "2026-12-13T00:17:24Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:26Z",
+          "conclusion": "success",
+          "name": "Checkout",
+          "number": 3,
+          "started_at": "2026-12-13T00:17:24Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:26Z",
+          "conclusion": "success",
+          "name": "Prepare short test temp path",
+          "number": 4,
+          "started_at": "2026-12-13T00:17:26Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:33Z",
+          "conclusion": "success",
+          "name": "Set up Go",
+          "number": 5,
+          "started_at": "2026-12-13T00:17:26Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:33Z",
+          "conclusion": "success",
+          "name": "Avoid obsolete blobs in private Go history",
+          "number": 6,
+          "started_at": "2026-12-13T00:17:33Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:33Z",
+          "conclusion": "success",
+          "name": "Configure private Go module access",
+          "number": 7,
+          "started_at": "2026-12-13T00:17:33Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:33Z",
+          "conclusion": "success",
+          "name": "Ensure chrony for NTS integration",
+          "number": 8,
+          "started_at": "2026-12-13T00:17:33Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:18:26Z",
+          "conclusion": "success",
+          "name": "Real chrony NTS and config parsing",
+          "number": 9,
+          "started_at": "2026-12-13T00:17:33Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:18:33Z",
+          "conclusion": "success",
+          "name": "Format check",
+          "number": 10,
+          "started_at": "2026-12-13T00:18:26Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:18:45Z",
+          "conclusion": "success",
+          "name": "Local gate classification tests",
+          "number": 11,
+          "started_at": "2026-12-13T00:18:33Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:19:39Z",
+          "conclusion": "success",
+          "name": "Build all packages",
+          "number": 12,
+          "started_at": "2026-12-13T00:18:45Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:19:58Z",
+          "conclusion": "success",
+          "name": "Vet",
+          "number": 13,
+          "started_at": "2026-12-13T00:19:39Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:30:52Z",
+          "conclusion": "success",
+          "name": "Test (race)",
+          "number": 14,
+          "started_at": "2026-12-13T00:19:58Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:30:53Z",
+          "conclusion": "success",
+          "name": "Build agent",
+          "number": 15,
+          "started_at": "2026-12-13T00:30:52Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:30:54Z",
+          "conclusion": "success",
+          "name": "Retain all test samples and failures",
+          "number": 16,
+          "started_at": "2026-12-13T00:30:53Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:30:54Z",
+          "conclusion": "success",
+          "name": "Remove private module credentials",
+          "number": 17,
+          "started_at": "2026-12-13T00:30:54Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:30:54Z",
+          "conclusion": "success",
+          "name": "Post Set up Go",
+          "number": 33,
+          "started_at": "2026-12-13T00:30:54Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:30:55Z",
+          "conclusion": "success",
+          "name": "Post Checkout",
+          "number": 34,
+          "started_at": "2026-12-13T00:30:54Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:30:55Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 35,
+          "started_at": "2026-12-13T00:30:55Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://api.github.com/repos/outpostos/OutpostNet/actions/jobs/150854752025",
+      "workflow_name": "CI"
+    },
+    {
+      "check_run_url": "https://api.github.com/repos/outpostos/OutpostNet/check-runs/150854752039",
+      "completed_at": "2026-12-13T00:48:48Z",
+      "conclusion": "success",
+      "created_at": "2026-12-13T00:01:40Z",
+      "head_branch": "feat/NET-SVC-eligible-backlog",
+      "head_sha": "fedeeb0183bedba517872b9bf001f30d8030cbe1",
+      "html_url": "https://github.com/outpostos/OutpostNet/actions/runs/49043354448/job/150854752039",
+      "id": 150854752039,
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "name": "Build & Test (linux, amd64, agent, attempt 5)",
+      "node_id": "CR_kwDOPTzXkc8AAAAjH6TXJw",
+      "run_attempt": 1,
+      "run_id": 49043354448,
+      "run_url": "https://api.github.com/repos/outpostos/OutpostNet/actions/runs/49043354448",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions",
+      "runner_id": 1000003097,
+      "runner_name": "GitHub Actions 1000003097",
+      "started_at": "2026-12-13T00:33:15Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-13T00:33:17Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-13T00:33:15Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:33:17Z",
+          "conclusion": "success",
+          "name": "Report Linux runner and configure ARC proxy",
+          "number": 2,
+          "started_at": "2026-12-13T00:33:17Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:33:18Z",
+          "conclusion": "success",
+          "name": "Checkout",
+          "number": 3,
+          "started_at": "2026-12-13T00:33:17Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:33:18Z",
+          "conclusion": "success",
+          "name": "Prepare short test temp path",
+          "number": 4,
+          "started_at": "2026-12-13T00:33:18Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:33:26Z",
+          "conclusion": "success",
+          "name": "Set up Go",
+          "number": 5,
+          "started_at": "2026-12-13T00:33:18Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:33:26Z",
+          "conclusion": "success",
+          "name": "Avoid obsolete blobs in private Go history",
+          "number": 6,
+          "started_at": "2026-12-13T00:33:26Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:33:26Z",
+          "conclusion": "success",
+          "name": "Configure private Go module access",
+          "number": 7,
+          "started_at": "2026-12-13T00:33:26Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:33:26Z",
+          "conclusion": "success",
+          "name": "Ensure chrony for NTS integration",
+          "number": 8,
+          "started_at": "2026-12-13T00:33:26Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:34:24Z",
+          "conclusion": "success",
+          "name": "Real chrony NTS and config parsing",
+          "number": 9,
+          "started_at": "2026-12-13T00:33:26Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:34:29Z",
+          "conclusion": "success",
+          "name": "Format check",
+          "number": 10,
+          "started_at": "2026-12-13T00:34:24Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:34:43Z",
+          "conclusion": "success",
+          "name": "Local gate classification tests",
+          "number": 11,
+          "started_at": "2026-12-13T00:34:29Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:35:51Z",
+          "conclusion": "success",
+          "name": "Build all packages",
+          "number": 12,
+          "started_at": "2026-12-13T00:34:43Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:36:15Z",
+          "conclusion": "success",
+          "name": "Vet",
+          "number": 13,
+          "started_at": "2026-12-13T00:35:51Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:48:44Z",
+          "conclusion": "success",
+          "name": "Test (race)",
+          "number": 14,
+          "started_at": "2026-12-13T00:36:15Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:48:45Z",
+          "conclusion": "success",
+          "name": "Build agent",
+          "number": 15,
+          "started_at": "2026-12-13T00:48:44Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:48:46Z",
+          "conclusion": "success",
+          "name": "Retain all test samples and failures",
+          "number": 16,
+          "started_at": "2026-12-13T00:48:45Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:48:46Z",
+          "conclusion": "success",
+          "name": "Remove private module credentials",
+          "number": 17,
+          "started_at": "2026-12-13T00:48:46Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:48:46Z",
+          "conclusion": "success",
+          "name": "Post Set up Go",
+          "number": 33,
+          "started_at": "2026-12-13T00:48:46Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:48:46Z",
+          "conclusion": "success",
+          "name": "Post Checkout",
+          "number": 34,
+          "started_at": "2026-12-13T00:48:46Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:48:46Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 35,
+          "started_at": "2026-12-13T00:48:46Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://api.github.com/repos/outpostos/OutpostNet/actions/jobs/150854752039",
+      "workflow_name": "CI"
+    },
+    {
+      "check_run_url": "https://api.github.com/repos/outpostos/OutpostNet/check-runs/150854752059",
+      "completed_at": "2026-12-13T00:45:16Z",
+      "conclusion": "success",
+      "created_at": "2026-12-13T00:01:40Z",
+      "head_branch": "feat/NET-SVC-eligible-backlog",
+      "head_sha": "fedeeb0183bedba517872b9bf001f30d8030cbe1",
+      "html_url": "https://github.com/outpostos/OutpostNet/actions/runs/49043354448/job/150854752059",
+      "id": 150854752059,
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "name": "Build & Test (linux, amd64, agent, attempt 1)",
+      "node_id": "CR_kwDOPTzXkc8AAAAjH6TXOw",
+      "run_attempt": 1,
+      "run_id": 49043354448,
+      "run_url": "https://api.github.com/repos/outpostos/OutpostNet/actions/runs/49043354448",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions",
+      "runner_id": 1000003093,
+      "runner_name": "GitHub Actions 1000003093",
+      "started_at": "2026-12-13T00:29:25Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-13T00:29:27Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-13T00:29:26Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:29:27Z",
+          "conclusion": "success",
+          "name": "Report Linux runner and configure ARC proxy",
+          "number": 2,
+          "started_at": "2026-12-13T00:29:27Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:29:29Z",
+          "conclusion": "success",
+          "name": "Checkout",
+          "number": 3,
+          "started_at": "2026-12-13T00:29:27Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:29:29Z",
+          "conclusion": "success",
+          "name": "Prepare short test temp path",
+          "number": 4,
+          "started_at": "2026-12-13T00:29:29Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:29:37Z",
+          "conclusion": "success",
+          "name": "Set up Go",
+          "number": 5,
+          "started_at": "2026-12-13T00:29:29Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:29:37Z",
+          "conclusion": "success",
+          "name": "Avoid obsolete blobs in private Go history",
+          "number": 6,
+          "started_at": "2026-12-13T00:29:37Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:29:37Z",
+          "conclusion": "success",
+          "name": "Configure private Go module access",
+          "number": 7,
+          "started_at": "2026-12-13T00:29:37Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:29:37Z",
+          "conclusion": "success",
+          "name": "Ensure chrony for NTS integration",
+          "number": 8,
+          "started_at": "2026-12-13T00:29:37Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:30:34Z",
+          "conclusion": "success",
+          "name": "Real chrony NTS and config parsing",
+          "number": 9,
+          "started_at": "2026-12-13T00:29:37Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:30:42Z",
+          "conclusion": "success",
+          "name": "Format check",
+          "number": 10,
+          "started_at": "2026-12-13T00:30:34Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:30:57Z",
+          "conclusion": "success",
+          "name": "Local gate classification tests",
+          "number": 11,
+          "started_at": "2026-12-13T00:30:42Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:32:08Z",
+          "conclusion": "success",
+          "name": "Build all packages",
+          "number": 12,
+          "started_at": "2026-12-13T00:30:57Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:32:31Z",
+          "conclusion": "success",
+          "name": "Vet",
+          "number": 13,
+          "started_at": "2026-12-13T00:32:08Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:45:10Z",
+          "conclusion": "success",
+          "name": "Test (race)",
+          "number": 14,
+          "started_at": "2026-12-13T00:32:31Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:45:11Z",
+          "conclusion": "success",
+          "name": "Build agent",
+          "number": 15,
+          "started_at": "2026-12-13T00:45:10Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:45:13Z",
+          "conclusion": "success",
+          "name": "Retain all test samples and failures",
+          "number": 16,
+          "started_at": "2026-12-13T00:45:11Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:45:13Z",
+          "conclusion": "success",
+          "name": "Remove private module credentials",
+          "number": 17,
+          "started_at": "2026-12-13T00:45:13Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:45:13Z",
+          "conclusion": "success",
+          "name": "Post Set up Go",
+          "number": 33,
+          "started_at": "2026-12-13T00:45:13Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:45:13Z",
+          "conclusion": "success",
+          "name": "Post Checkout",
+          "number": 34,
+          "started_at": "2026-12-13T00:45:13Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:45:13Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 35,
+          "started_at": "2026-12-13T00:45:13Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://api.github.com/repos/outpostos/OutpostNet/actions/jobs/150854752059",
+      "workflow_name": "CI"
+    },
+    {
+      "check_run_url": "https://api.github.com/repos/outpostos/OutpostNet/check-runs/150854752090",
+      "completed_at": "2026-12-13T00:29:35Z",
+      "conclusion": "success",
+      "created_at": "2026-12-13T00:01:40Z",
+      "head_branch": "feat/NET-SVC-eligible-backlog",
+      "head_sha": "fedeeb0183bedba517872b9bf001f30d8030cbe1",
+      "html_url": "https://github.com/outpostos/OutpostNet/actions/runs/49043354448/job/150854752090",
+      "id": 150854752090,
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "name": "Build & Test (linux, amd64, http, attempt 6)",
+      "node_id": "CR_kwDOPTzXkc8AAAAjH6TXWg",
+      "run_attempt": 1,
+      "run_id": 49043354448,
+      "run_url": "https://api.github.com/repos/outpostos/OutpostNet/actions/runs/49043354448",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions",
+      "runner_id": 1000003082,
+      "runner_name": "GitHub Actions 1000003082",
+      "started_at": "2026-12-13T00:15:18Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-13T00:15:20Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-13T00:15:19Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:15:20Z",
+          "conclusion": "success",
+          "name": "Report Linux runner and configure ARC proxy",
+          "number": 2,
+          "started_at": "2026-12-13T00:15:20Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:15:22Z",
+          "conclusion": "success",
+          "name": "Checkout",
+          "number": 3,
+          "started_at": "2026-12-13T00:15:20Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:15:22Z",
+          "conclusion": "success",
+          "name": "Prepare short test temp path",
+          "number": 4,
+          "started_at": "2026-12-13T00:15:22Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:15:29Z",
+          "conclusion": "success",
+          "name": "Set up Go",
+          "number": 5,
+          "started_at": "2026-12-13T00:15:22Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:15:29Z",
+          "conclusion": "success",
+          "name": "Avoid obsolete blobs in private Go history",
+          "number": 6,
+          "started_at": "2026-12-13T00:15:29Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:15:29Z",
+          "conclusion": "success",
+          "name": "Configure private Go module access",
+          "number": 7,
+          "started_at": "2026-12-13T00:15:29Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:15:29Z",
+          "conclusion": "success",
+          "name": "Ensure chrony for NTS integration",
+          "number": 8,
+          "started_at": "2026-12-13T00:15:29Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:16:22Z",
+          "conclusion": "success",
+          "name": "Real chrony NTS and config parsing",
+          "number": 9,
+          "started_at": "2026-12-13T00:15:29Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:16:27Z",
+          "conclusion": "success",
+          "name": "Format check",
+          "number": 10,
+          "started_at": "2026-12-13T00:16:22Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:16:40Z",
+          "conclusion": "success",
+          "name": "Local gate classification tests",
+          "number": 11,
+          "started_at": "2026-12-13T00:16:27Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:38Z",
+          "conclusion": "success",
+          "name": "Build all packages",
+          "number": 12,
+          "started_at": "2026-12-13T00:16:40Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:17:58Z",
+          "conclusion": "success",
+          "name": "Vet",
+          "number": 13,
+          "started_at": "2026-12-13T00:17:38Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:29:30Z",
+          "conclusion": "success",
+          "name": "Test (race)",
+          "number": 14,
+          "started_at": "2026-12-13T00:17:58Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:29:31Z",
+          "conclusion": "success",
+          "name": "Build agent",
+          "number": 15,
+          "started_at": "2026-12-13T00:29:30Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:29:32Z",
+          "conclusion": "success",
+          "name": "Retain all test samples and failures",
+          "number": 16,
+          "started_at": "2026-12-13T00:29:31Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:29:32Z",
+          "conclusion": "success",
+          "name": "Remove private module credentials",
+          "number": 17,
+          "started_at": "2026-12-13T00:29:32Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:29:32Z",
+          "conclusion": "success",
+          "name": "Post Set up Go",
+          "number": 33,
+          "started_at": "2026-12-13T00:29:32Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:29:32Z",
+          "conclusion": "success",
+          "name": "Post Checkout",
+          "number": 34,
+          "started_at": "2026-12-13T00:29:32Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:29:32Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 35,
+          "started_at": "2026-12-13T00:29:32Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://api.github.com/repos/outpostos/OutpostNet/actions/jobs/150854752090",
+      "workflow_name": "CI"
+    },
+    {
+      "check_run_url": "https://api.github.com/repos/outpostos/OutpostNet/check-runs/150854753305",
+      "completed_at": "2026-12-13T01:00:56Z",
+      "conclusion": "success",
+      "created_at": "2026-12-13T00:01:40Z",
+      "head_branch": "feat/NET-SVC-eligible-backlog",
+      "head_sha": "fedeeb0183bedba517872b9bf001f30d8030cbe1",
+      "html_url": "https://github.com/outpostos/OutpostNet/actions/runs/49043354448/job/150854753305",
+      "id": 150854753305,
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "name": "Build & Test (linux, amd64, agent, attempt 7)",
+      "node_id": "CR_kwDOPTzXkc8AAAAjH6TcGQ",
+      "run_attempt": 1,
+      "run_id": 49043354448,
+      "run_url": "https://api.github.com/repos/outpostos/OutpostNet/actions/runs/49043354448",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions",
+      "runner_id": 1000003100,
+      "runner_name": "GitHub Actions 1000003100",
+      "started_at": "2026-12-13T00:45:18Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-13T00:45:20Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-13T00:45:19Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:45:20Z",
+          "conclusion": "success",
+          "name": "Report Linux runner and configure ARC proxy",
+          "number": 2,
+          "started_at": "2026-12-13T00:45:20Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:45:21Z",
+          "conclusion": "success",
+          "name": "Checkout",
+          "number": 3,
+          "started_at": "2026-12-13T00:45:20Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:45:21Z",
+          "conclusion": "success",
+          "name": "Prepare short test temp path",
+          "number": 4,
+          "started_at": "2026-12-13T00:45:21Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:45:30Z",
+          "conclusion": "success",
+          "name": "Set up Go",
+          "number": 5,
+          "started_at": "2026-12-13T00:45:21Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:45:30Z",
+          "conclusion": "success",
+          "name": "Avoid obsolete blobs in private Go history",
+          "number": 6,
+          "started_at": "2026-12-13T00:45:30Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:45:30Z",
+          "conclusion": "success",
+          "name": "Configure private Go module access",
+          "number": 7,
+          "started_at": "2026-12-13T00:45:30Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:45:30Z",
+          "conclusion": "success",
+          "name": "Ensure chrony for NTS integration",
+          "number": 8,
+          "started_at": "2026-12-13T00:45:30Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:28Z",
+          "conclusion": "success",
+          "name": "Real chrony NTS and config parsing",
+          "number": 9,
+          "started_at": "2026-12-13T00:45:30Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:34Z",
+          "conclusion": "success",
+          "name": "Format check",
+          "number": 10,
+          "started_at": "2026-12-13T00:46:28Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:48Z",
+          "conclusion": "success",
+          "name": "Local gate classification tests",
+          "number": 11,
+          "started_at": "2026-12-13T00:46:34Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:47:56Z",
+          "conclusion": "success",
+          "name": "Build all packages",
+          "number": 12,
+          "started_at": "2026-12-13T00:46:48Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:48:20Z",
+          "conclusion": "success",
+          "name": "Vet",
+          "number": 13,
+          "started_at": "2026-12-13T00:47:56Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:00:51Z",
+          "conclusion": "success",
+          "name": "Test (race)",
+          "number": 14,
+          "started_at": "2026-12-13T00:48:20Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:00:52Z",
+          "conclusion": "success",
+          "name": "Build agent",
+          "number": 15,
+          "started_at": "2026-12-13T01:00:51Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:00:53Z",
+          "conclusion": "success",
+          "name": "Retain all test samples and failures",
+          "number": 16,
+          "started_at": "2026-12-13T01:00:52Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:00:53Z",
+          "conclusion": "success",
+          "name": "Remove private module credentials",
+          "number": 17,
+          "started_at": "2026-12-13T01:00:53Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:00:53Z",
+          "conclusion": "success",
+          "name": "Post Set up Go",
+          "number": 33,
+          "started_at": "2026-12-13T01:00:53Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:00:54Z",
+          "conclusion": "success",
+          "name": "Post Checkout",
+          "number": 34,
+          "started_at": "2026-12-13T01:00:53Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:00:54Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 35,
+          "started_at": "2026-12-13T01:00:54Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://api.github.com/repos/outpostos/OutpostNet/actions/jobs/150854753305",
+      "workflow_name": "CI"
+    },
+    {
+      "check_run_url": "https://api.github.com/repos/outpostos/OutpostNet/check-runs/150854753334",
+      "completed_at": "2026-12-13T01:02:22Z",
+      "conclusion": "success",
+      "created_at": "2026-12-13T00:01:40Z",
+      "head_branch": "feat/NET-SVC-eligible-backlog",
+      "head_sha": "fedeeb0183bedba517872b9bf001f30d8030cbe1",
+      "html_url": "https://github.com/outpostos/OutpostNet/actions/runs/49043354448/job/150854753334",
+      "id": 150854753334,
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "name": "Build & Test (linux, amd64, agent, attempt 8)",
+      "node_id": "CR_kwDOPTzXkc8AAAAjH6TcNg",
+      "run_attempt": 1,
+      "run_id": 49043354448,
+      "run_url": "https://api.github.com/repos/outpostos/OutpostNet/actions/runs/49043354448",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions",
+      "runner_id": 1000003101,
+      "runner_name": "GitHub Actions 1000003101",
+      "started_at": "2026-12-13T00:46:31Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-13T00:46:33Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-13T00:46:32Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:33Z",
+          "conclusion": "success",
+          "name": "Report Linux runner and configure ARC proxy",
+          "number": 2,
+          "started_at": "2026-12-13T00:46:33Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:35Z",
+          "conclusion": "success",
+          "name": "Checkout",
+          "number": 3,
+          "started_at": "2026-12-13T00:46:33Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:35Z",
+          "conclusion": "success",
+          "name": "Prepare short test temp path",
+          "number": 4,
+          "started_at": "2026-12-13T00:46:35Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:42Z",
+          "conclusion": "success",
+          "name": "Set up Go",
+          "number": 5,
+          "started_at": "2026-12-13T00:46:35Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:42Z",
+          "conclusion": "success",
+          "name": "Avoid obsolete blobs in private Go history",
+          "number": 6,
+          "started_at": "2026-12-13T00:46:42Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:42Z",
+          "conclusion": "success",
+          "name": "Configure private Go module access",
+          "number": 7,
+          "started_at": "2026-12-13T00:46:42Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:42Z",
+          "conclusion": "success",
+          "name": "Ensure chrony for NTS integration",
+          "number": 8,
+          "started_at": "2026-12-13T00:46:42Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:47:40Z",
+          "conclusion": "success",
+          "name": "Real chrony NTS and config parsing",
+          "number": 9,
+          "started_at": "2026-12-13T00:46:42Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:47:48Z",
+          "conclusion": "success",
+          "name": "Format check",
+          "number": 10,
+          "started_at": "2026-12-13T00:47:40Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:48:03Z",
+          "conclusion": "success",
+          "name": "Local gate classification tests",
+          "number": 11,
+          "started_at": "2026-12-13T00:47:48Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:49:13Z",
+          "conclusion": "success",
+          "name": "Build all packages",
+          "number": 12,
+          "started_at": "2026-12-13T00:48:03Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:49:36Z",
+          "conclusion": "success",
+          "name": "Vet",
+          "number": 13,
+          "started_at": "2026-12-13T00:49:13Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:02:15Z",
+          "conclusion": "success",
+          "name": "Test (race)",
+          "number": 14,
+          "started_at": "2026-12-13T00:49:36Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:02:16Z",
+          "conclusion": "success",
+          "name": "Build agent",
+          "number": 15,
+          "started_at": "2026-12-13T01:02:15Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:02:18Z",
+          "conclusion": "success",
+          "name": "Retain all test samples and failures",
+          "number": 16,
+          "started_at": "2026-12-13T01:02:16Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:02:18Z",
+          "conclusion": "success",
+          "name": "Remove private module credentials",
+          "number": 17,
+          "started_at": "2026-12-13T01:02:18Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:02:18Z",
+          "conclusion": "success",
+          "name": "Post Set up Go",
+          "number": 33,
+          "started_at": "2026-12-13T01:02:18Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:02:18Z",
+          "conclusion": "success",
+          "name": "Post Checkout",
+          "number": 34,
+          "started_at": "2026-12-13T01:02:18Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:02:18Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 35,
+          "started_at": "2026-12-13T01:02:18Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://api.github.com/repos/outpostos/OutpostNet/actions/jobs/150854753334",
+      "workflow_name": "CI"
+    },
+    {
+      "check_run_url": "https://api.github.com/repos/outpostos/OutpostNet/check-runs/150854753361",
+      "completed_at": "2026-12-13T01:00:03Z",
+      "conclusion": "success",
+      "created_at": "2026-12-13T00:01:40Z",
+      "head_branch": "feat/NET-SVC-eligible-backlog",
+      "head_sha": "fedeeb0183bedba517872b9bf001f30d8030cbe1",
+      "html_url": "https://github.com/outpostos/OutpostNet/actions/runs/49043354448/job/150854753361",
+      "id": 150854753361,
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "name": "Build & Test (linux, amd64, agent, attempt 6)",
+      "node_id": "CR_kwDOPTzXkc8AAAAjH6TcUQ",
+      "run_attempt": 1,
+      "run_id": 49043354448,
+      "run_url": "https://api.github.com/repos/outpostos/OutpostNet/actions/runs/49043354448",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions",
+      "runner_id": 1000003099,
+      "runner_name": "GitHub Actions 1000003099",
+      "started_at": "2026-12-13T00:44:37Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-13T00:44:39Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-13T00:44:38Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:44:39Z",
+          "conclusion": "success",
+          "name": "Report Linux runner and configure ARC proxy",
+          "number": 2,
+          "started_at": "2026-12-13T00:44:39Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:44:40Z",
+          "conclusion": "success",
+          "name": "Checkout",
+          "number": 3,
+          "started_at": "2026-12-13T00:44:39Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:44:40Z",
+          "conclusion": "success",
+          "name": "Prepare short test temp path",
+          "number": 4,
+          "started_at": "2026-12-13T00:44:40Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:44:48Z",
+          "conclusion": "success",
+          "name": "Set up Go",
+          "number": 5,
+          "started_at": "2026-12-13T00:44:40Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:44:48Z",
+          "conclusion": "success",
+          "name": "Avoid obsolete blobs in private Go history",
+          "number": 6,
+          "started_at": "2026-12-13T00:44:48Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:44:48Z",
+          "conclusion": "success",
+          "name": "Configure private Go module access",
+          "number": 7,
+          "started_at": "2026-12-13T00:44:48Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:44:48Z",
+          "conclusion": "success",
+          "name": "Ensure chrony for NTS integration",
+          "number": 8,
+          "started_at": "2026-12-13T00:44:48Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:45:45Z",
+          "conclusion": "success",
+          "name": "Real chrony NTS and config parsing",
+          "number": 9,
+          "started_at": "2026-12-13T00:44:48Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:45:51Z",
+          "conclusion": "success",
+          "name": "Format check",
+          "number": 10,
+          "started_at": "2026-12-13T00:45:45Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:05Z",
+          "conclusion": "success",
+          "name": "Local gate classification tests",
+          "number": 11,
+          "started_at": "2026-12-13T00:45:51Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:47:12Z",
+          "conclusion": "success",
+          "name": "Build all packages",
+          "number": 12,
+          "started_at": "2026-12-13T00:46:05Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:47:35Z",
+          "conclusion": "success",
+          "name": "Vet",
+          "number": 13,
+          "started_at": "2026-12-13T00:47:12Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:59:58Z",
+          "conclusion": "success",
+          "name": "Test (race)",
+          "number": 14,
+          "started_at": "2026-12-13T00:47:35Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:59:59Z",
+          "conclusion": "success",
+          "name": "Build agent",
+          "number": 15,
+          "started_at": "2026-12-13T00:59:58Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:00:00Z",
+          "conclusion": "success",
+          "name": "Retain all test samples and failures",
+          "number": 16,
+          "started_at": "2026-12-13T00:59:59Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:00:00Z",
+          "conclusion": "success",
+          "name": "Remove private module credentials",
+          "number": 17,
+          "started_at": "2026-12-13T01:00:00Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:00:00Z",
+          "conclusion": "success",
+          "name": "Post Set up Go",
+          "number": 33,
+          "started_at": "2026-12-13T01:00:00Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:00:01Z",
+          "conclusion": "success",
+          "name": "Post Checkout",
+          "number": 34,
+          "started_at": "2026-12-13T01:00:00Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:00:01Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 35,
+          "started_at": "2026-12-13T01:00:01Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://api.github.com/repos/outpostos/OutpostNet/actions/jobs/150854753361",
+      "workflow_name": "CI"
+    },
+    {
+      "check_run_url": "https://api.github.com/repos/outpostos/OutpostNet/check-runs/150854753406",
+      "completed_at": "2026-12-13T01:01:04Z",
+      "conclusion": "success",
+      "created_at": "2026-12-13T00:01:40Z",
+      "head_branch": "feat/NET-SVC-eligible-backlog",
+      "head_sha": "fedeeb0183bedba517872b9bf001f30d8030cbe1",
+      "html_url": "https://github.com/outpostos/OutpostNet/actions/runs/49043354448/job/150854753406",
+      "id": 150854753406,
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "name": "Build & Test (linux, amd64, agent, attempt 9)",
+      "node_id": "CR_kwDOPTzXkc8AAAAjH6Tcfg",
+      "run_attempt": 1,
+      "run_id": 49043354448,
+      "run_url": "https://api.github.com/repos/outpostos/OutpostNet/actions/runs/49043354448",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions",
+      "runner_id": 1000003102,
+      "runner_name": "GitHub Actions 1000003102",
+      "started_at": "2026-12-13T00:46:32Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-13T00:46:34Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-13T00:46:33Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:34Z",
+          "conclusion": "success",
+          "name": "Report Linux runner and configure ARC proxy",
+          "number": 2,
+          "started_at": "2026-12-13T00:46:34Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:36Z",
+          "conclusion": "success",
+          "name": "Checkout",
+          "number": 3,
+          "started_at": "2026-12-13T00:46:34Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:36Z",
+          "conclusion": "success",
+          "name": "Prepare short test temp path",
+          "number": 4,
+          "started_at": "2026-12-13T00:46:36Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:42Z",
+          "conclusion": "success",
+          "name": "Set up Go",
+          "number": 5,
+          "started_at": "2026-12-13T00:46:36Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:42Z",
+          "conclusion": "success",
+          "name": "Avoid obsolete blobs in private Go history",
+          "number": 6,
+          "started_at": "2026-12-13T00:46:42Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:42Z",
+          "conclusion": "success",
+          "name": "Configure private Go module access",
+          "number": 7,
+          "started_at": "2026-12-13T00:46:42Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:46:42Z",
+          "conclusion": "success",
+          "name": "Ensure chrony for NTS integration",
+          "number": 8,
+          "started_at": "2026-12-13T00:46:42Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:47:36Z",
+          "conclusion": "success",
+          "name": "Real chrony NTS and config parsing",
+          "number": 9,
+          "started_at": "2026-12-13T00:46:42Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:47:43Z",
+          "conclusion": "success",
+          "name": "Format check",
+          "number": 10,
+          "started_at": "2026-12-13T00:47:36Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:47:58Z",
+          "conclusion": "success",
+          "name": "Local gate classification tests",
+          "number": 11,
+          "started_at": "2026-12-13T00:47:43Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:48:57Z",
+          "conclusion": "success",
+          "name": "Build all packages",
+          "number": 12,
+          "started_at": "2026-12-13T00:47:58Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:49:17Z",
+          "conclusion": "success",
+          "name": "Vet",
+          "number": 13,
+          "started_at": "2026-12-13T00:48:57Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:00:57Z",
+          "conclusion": "success",
+          "name": "Test (race)",
+          "number": 14,
+          "started_at": "2026-12-13T00:49:17Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:00:57Z",
+          "conclusion": "success",
+          "name": "Build agent",
+          "number": 15,
+          "started_at": "2026-12-13T01:00:57Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:00:59Z",
+          "conclusion": "success",
+          "name": "Retain all test samples and failures",
+          "number": 16,
+          "started_at": "2026-12-13T01:00:57Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:00:59Z",
+          "conclusion": "success",
+          "name": "Remove private module credentials",
+          "number": 17,
+          "started_at": "2026-12-13T01:00:59Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:00:59Z",
+          "conclusion": "success",
+          "name": "Post Set up Go",
+          "number": 33,
+          "started_at": "2026-12-13T01:00:59Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:00:59Z",
+          "conclusion": "success",
+          "name": "Post Checkout",
+          "number": 34,
+          "started_at": "2026-12-13T01:00:59Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:01:00Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 35,
+          "started_at": "2026-12-13T01:00:59Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://api.github.com/repos/outpostos/OutpostNet/actions/jobs/150854753406",
+      "workflow_name": "CI"
+    },
+    {
+      "check_run_url": "https://api.github.com/repos/outpostos/OutpostNet/check-runs/150854753471",
+      "completed_at": "2026-12-13T01:04:19Z",
+      "conclusion": "success",
+      "created_at": "2026-12-13T00:01:40Z",
+      "head_branch": "feat/NET-SVC-eligible-backlog",
+      "head_sha": "fedeeb0183bedba517872b9bf001f30d8030cbe1",
+      "html_url": "https://github.com/outpostos/OutpostNet/actions/runs/49043354448/job/150854753471",
+      "id": 150854753471,
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "name": "Build & Test (linux, amd64, agent, attempt 10)",
+      "node_id": "CR_kwDOPTzXkc8AAAAjH6Tcvw",
+      "run_attempt": 1,
+      "run_id": 49043354448,
+      "run_url": "https://api.github.com/repos/outpostos/OutpostNet/actions/runs/49043354448",
+      "runner_group_id": 0,
+      "runner_group_name": "GitHub Actions",
+      "runner_id": 1000003104,
+      "runner_name": "GitHub Actions 1000003104",
+      "started_at": "2026-12-13T00:48:50Z",
+      "status": "completed",
+      "steps": [
+        {
+          "completed_at": "2026-12-13T00:48:51Z",
+          "conclusion": "success",
+          "name": "Set up job",
+          "number": 1,
+          "started_at": "2026-12-13T00:48:50Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:48:51Z",
+          "conclusion": "success",
+          "name": "Report Linux runner and configure ARC proxy",
+          "number": 2,
+          "started_at": "2026-12-13T00:48:51Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:48:53Z",
+          "conclusion": "success",
+          "name": "Checkout",
+          "number": 3,
+          "started_at": "2026-12-13T00:48:51Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:48:53Z",
+          "conclusion": "success",
+          "name": "Prepare short test temp path",
+          "number": 4,
+          "started_at": "2026-12-13T00:48:53Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:48:59Z",
+          "conclusion": "success",
+          "name": "Set up Go",
+          "number": 5,
+          "started_at": "2026-12-13T00:48:53Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:48:59Z",
+          "conclusion": "success",
+          "name": "Avoid obsolete blobs in private Go history",
+          "number": 6,
+          "started_at": "2026-12-13T00:48:59Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:49:00Z",
+          "conclusion": "success",
+          "name": "Configure private Go module access",
+          "number": 7,
+          "started_at": "2026-12-13T00:48:59Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:49:00Z",
+          "conclusion": "success",
+          "name": "Ensure chrony for NTS integration",
+          "number": 8,
+          "started_at": "2026-12-13T00:49:00Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:49:56Z",
+          "conclusion": "success",
+          "name": "Real chrony NTS and config parsing",
+          "number": 9,
+          "started_at": "2026-12-13T00:49:00Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:50:01Z",
+          "conclusion": "success",
+          "name": "Format check",
+          "number": 10,
+          "started_at": "2026-12-13T00:49:56Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:50:15Z",
+          "conclusion": "success",
+          "name": "Local gate classification tests",
+          "number": 11,
+          "started_at": "2026-12-13T00:50:01Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:51:20Z",
+          "conclusion": "success",
+          "name": "Build all packages",
+          "number": 12,
+          "started_at": "2026-12-13T00:50:15Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T00:51:42Z",
+          "conclusion": "success",
+          "name": "Vet",
+          "number": 13,
+          "started_at": "2026-12-13T00:51:20Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:04:15Z",
+          "conclusion": "success",
+          "name": "Test (race)",
+          "number": 14,
+          "started_at": "2026-12-13T00:51:42Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:04:16Z",
+          "conclusion": "success",
+          "name": "Build agent",
+          "number": 15,
+          "started_at": "2026-12-13T01:04:15Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:04:17Z",
+          "conclusion": "success",
+          "name": "Retain all test samples and failures",
+          "number": 16,
+          "started_at": "2026-12-13T01:04:16Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:04:17Z",
+          "conclusion": "success",
+          "name": "Remove private module credentials",
+          "number": 17,
+          "started_at": "2026-12-13T01:04:17Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:04:17Z",
+          "conclusion": "success",
+          "name": "Post Set up Go",
+          "number": 33,
+          "started_at": "2026-12-13T01:04:17Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:04:17Z",
+          "conclusion": "success",
+          "name": "Post Checkout",
+          "number": 34,
+          "started_at": "2026-12-13T01:04:17Z",
+          "status": "completed"
+        },
+        {
+          "completed_at": "2026-12-13T01:04:17Z",
+          "conclusion": "success",
+          "name": "Complete job",
+          "number": 35,
+          "started_at": "2026-12-13T01:04:17Z",
+          "status": "completed"
+        }
+      ],
+      "url": "https://api.github.com/repos/outpostos/OutpostNet/actions/jobs/150854753471",
+      "workflow_name": "CI"
+    },
+    {
+      "check_run_url": "https://api.github.com/repos/outpostos/OutpostNet/check-runs/150854785907",
+      "completed_at": "2026-12-13T00:01:39Z",
+      "conclusion": "skipped",
+      "created_at": "2026-12-13T00:01:46Z",
+      "head_branch": "feat/NET-SVC-eligible-backlog",
+      "head_sha": "fedeeb0183bedba517872b9bf001f30d8030cbe1",
+      "html_url": "https://github.com/outpostos/OutpostNet/actions/runs/49043354448/job/150854785907",
+      "id": 150854785907,
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "name": "Paired local dispatch (50 main + 50 PR)",
+      "node_id": "CR_kwDOPTzXkc8AAAAjH6Vbcw",
+      "run_attempt": 1,
+      "run_id": 49043354448,
+      "run_url": "https://api.github.com/repos/outpostos/OutpostNet/actions/runs/49043354448",
+      "runner_group_id": null,
+      "runner_group_name": null,
+      "runner_id": null,
+      "runner_name": null,
+      "started_at": "2026-12-13T00:01:46Z",
+      "status": "completed",
+      "steps": [],
+      "url": "https://api.github.com/repos/outpostos/OutpostNet/actions/jobs/150854785907",
+      "workflow_name": "CI"
+    },
+    {
+      "check_run_url": "https://api.github.com/repos/outpostos/OutpostNet/check-runs/150854795336",
+      "completed_at": "2026-12-13T00:01:39Z",
+      "conclusion": "skipped",
+      "created_at": "2026-12-13T00:01:48Z",
+      "head_branch": "feat/NET-SVC-eligible-backlog",
+      "head_sha": "fedeeb0183bedba517872b9bf001f30d8030cbe1",
+      "html_url": "https://github.com/outpostos/OutpostNet/actions/runs/49043354448/job/150854795336",
+      "id": 150854795336,
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "name": "First P0 (${{ inputs.qualification }}, shard ${{ matrix.shard }})",
+      "node_id": "CR_kwDOPTzXkc8AAAAjH6WASA",
+      "run_attempt": 1,
+      "run_id": 49043354448,
+      "run_url": "https://api.github.com/repos/outpostos/OutpostNet/actions/runs/49043354448",
+      "runner_group_id": null,
+      "runner_group_name": null,
+      "runner_id": null,
+      "runner_name": null,
+      "started_at": "2026-12-13T00:01:48Z",
+      "status": "completed",
+      "steps": [],
+      "url": "https://api.github.com/repos/outpostos/OutpostNet/actions/jobs/150854795336",
+      "workflow_name": "CI"
+    },
+    {
+      "check_run_url": "https://api.github.com/repos/outpostos/OutpostNet/check-runs/150854798096",
+      "completed_at": "2026-12-13T00:01:39Z",
+      "conclusion": "skipped",
+      "created_at": "2026-12-13T00:01:49Z",
+      "head_branch": "feat/NET-SVC-eligible-backlog",
+      "head_sha": "fedeeb0183bedba517872b9bf001f30d8030cbe1",
+      "html_url": "https://github.com/outpostos/OutpostNet/actions/runs/49043354448/job/150854798096",
+      "id": 150854798096,
+      "labels": [
+        "ubuntu-latest"
+      ],
+      "name": "P1 share stress (${{ matrix.mode }}, ${{ (inputs.share_count || '2000') }} attempts)",
+      "node_id": "CR_kwDOPTzXkc8AAAAjH6WLEA",
+      "run_attempt": 1,
+      "run_id": 49043354448,
+      "run_url": "https://api.github.com/repos/outpostos/OutpostNet/actions/runs/49043354448",
+      "runner_group_id": null,
+      "runner_group_name": null,
+      "runner_id": null,
+      "runner_name": null,
+      "started_at": "2026-12-13T00:01:49Z",
+      "status": "completed",
+      "steps": [],
+      "url": "https://api.github.com/repos/outpostos/OutpostNet/actions/jobs/150854798096",
+      "workflow_name": "CI"
+    }
+  ],
+  "total_count": 24
+}

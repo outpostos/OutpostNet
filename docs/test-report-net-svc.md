@@ -100,30 +100,76 @@ concurrent compilation and high host load. Both original failures are
 
 ## Qualification
 
-The first candidate `9a1219a` was superseded after the sustained per-link share
-assertion exposed its remaining service-first defect. Its three hosted campaigns
-were explicitly stopped; uploaded completed/partial records and cancellation
-metadata are retained under `artifacts/net-svc/superseded-9a/`. They do not qualify
-the final selector. Ordinary CI on that source passed, separately from qualification.
+Implementation source: `fedeeb0183bedba517872b9bf001f30d8030cbe1`.
+All runtime, test, dependency, harness and workflow file hashes are retained in
+[source provenance](artifacts/net-svc/source-hashes.json). The evidence commit
+changes documentation only.
 
-The peer-first candidate `55c9d53` was also superseded: the existing
-`TestPeerReplicationProgressUnderMixedLoad` failed its unchanged 55 s deadline
-because equal peer allocations multiplied a single producer service's allowance.
-Its completed startup campaign and all available full-suite/share records are
-retained under `artifacts/net-svc/superseded-55/`. Unfinished cancelled attempts
-have no qualification verdict; unuploaded partial files cannot be recovered.
+| Required batch | Result |
+| --- | --- |
+| [agent-ten](https://github.com/outpostos/OutpostNet/actions/runs/49043354448) | **PASS:** 20/20 complete suites (10 HTTP, 10 agent), 26 test packages each. All required accounting, fairness, fanout, busy-peer and real replication regressions are present; zero failures and every timing verdict PASS. |
+| [share-stress](https://github.com/outpostos/OutpostNet/actions/runs/49043360702) | **PASS:** three tests × 2,000 attempts × normal/contended = 12,000 executions; zero failures. Both original commands exit zero with valid timing. Maximum load 1.168 normal / 1.485 contended on four CPUs. |
+| [startup-resident](https://github.com/outpostos/OutpostNet/actions/runs/49043369245) candidate | **PASS:** 2,000/2,000 first-P0 responses; zero test, response, integrity, latency or recovery failures. First P0 p99 **48.140 ms**, max **57.444 ms** against 500 ms. Recovery p99 **35.752 ms**, max **38.923 ms** against 2 s. |
+| Startup legacy control | **257/2,000** first-P0 overruns/test failures; zero missing/integrity/response errors. Pinned `fe0683b7`, p99 **606.932 ms**, max **777.669 ms**. |
 
-The weighted source is qualified by fresh fixed agent-ten, share-stress and
-startup-resident batches. Their counts, harnesses, assertions and budgets are
-unchanged. Hosted matrix concurrency is now 5 complete suites, 2 share modes,
-and 5 startup shards; ordinary CI runs its two modes concurrently. Every job has
-an isolated GitHub-hosted runner. No ARC route or CPU contention within a runner
-is added. Final campaign pins and audited results will be recorded here.
+The paired startup workflow is red because the legacy control exceeds its
+budget. Candidate and control results are retained separately; no candidate
+failure is discarded. All twenty shards, 100 alternating pairs per shard and
+all **4,000 original raw-log SHA-256 checks** are present. The startup-only
+harness intentionally cancels its P1/page producers after the first P0; those
+records do not qualify steady P1/page completion. The full suites check those
+independently. See the [evidence index](artifacts/net-svc/README.md),
+[acceptance audit](artifacts/net-svc/acceptance-audit.json),
+[full-suite audit](artifacts/net-svc/agent-ten-audit.json),
+[share audit](artifacts/net-svc/share-audit.json) and
+[startup audit](artifacts/net-svc/startup-audit.json).
 
-The default Mac Go 1.26.1 full suites each passed 25 packages and hit a QUIC
-handshake timeout in unchanged tunnel tests (HTTP: `TestOldDialerAgainstNewAcceptor`;
-agent: `TestManagedClientReconnect`). The isolated old-dialer test passed without
-changes. The local dispatch timing assertion also failed under host load. These
-failures and invalid timing reports are retained. Go 1.25.0 matches CI; final
-complete local gates use that toolchain. Linux-only real chrony/NTS is unavailable
-on the Mac and must pass on hosted Linux.
+All campaigns use their first attempt on the same implementation source, with
+unchanged counts, tests, assertions, class budgets and deadlines. Matrix jobs
+run concurrently on isolated GitHub-hosted `ubuntu-latest` runners: five full
+suites, two share modes and five startup shards. Ordinary CI runs its two modes
+concurrently. Every assigned runner's group is `GitHub Actions`; no ARC is used.
+[Ordinary implementation CI](https://github.com/outpostos/OutpostNet/actions/runs/49043212552)
+passes HTTP/agent, including real Linux chrony/NTS and fixed recovery checks.
+Final-head CI is linked from the PR.
+
+### Complete Mac gates remain blocked
+
+Build/vet, formatting, Python checks, actionlint, focused race validation and
+20 repeated service-regression runs pass with CI's Go 1.25.0. The complete
+Mac race commands were run and **do not pass**:
+
+- HTTP: 24/26 test packages pass. `TestStableEntryRejectedWithoutValidToken`
+  times out awaiting readiness; `TestCertificateTunnelAuthorizesBothDirectionsWithoutToken`
+  hits a QUIC startup timeout.
+- Agent: 25/26 packages pass. `TestAgentBoundAddrsResolvePortZero` hits the same
+  five-second QUIC dial timeout before readiness.
+- The original main commit `82fd97b` was run in a separate checkout with the
+  same Go 1.25.0 command/environment: 25/26 packages pass;
+  `TestManagedClientGracefulShutdownRejectsNewStreams` hits an unchanged QUIC
+  startup timeout. The failures predate this patch and vary between tests.
+- Isolated old-dialer and Service wrong-token diagnostics pass without changes.
+  Earlier Go 1.26.1 full runs and dispatch timing failures are also retained.
+
+The complete local timing reports are INVALID; their original nonzero exits
+remain nonzero. No timeout was increased, test skipped, or unrelated Service/
+QUIC code changed to obtain a pass. This is an **AGENTS local-gate blocker**,
+not a claim that every local check passed. See
+[local outcomes](artifacts/net-svc/local-validation.json) and
+[baseline comparison](artifacts/net-svc/baseline-validation.json).
+Linux-only real chrony/NTS is unavailable on the Mac (SKIPPED locally) and passes
+in hosted Linux CI. No merge is performed; the blocker is reported on the issue.
+
+### Superseded selectors
+
+`9a1219a` was stopped after the sustained per-link assertion showed its
+service-first defect. `55c9d53` was stopped after the unchanged mixed-load page
+fixture exposed its fanout regression. Their uploaded completed/partial records
+and cancellation metadata are retained in `superseded-9a/` and `superseded-55/`.
+They do not qualify the weighted implementation. Unuploaded files from cancelled
+attempts cannot be recovered and receive no invented verdict. These are distinct
+source revisions; no failed final-source cohort was retried.
+
+The next OutpostRange#143 criterion-1 VM confirmation remains separate. No VM was
+touched and no product process was run on e5box; only the retained archive was
+copied read-only. Source commits use noreply emails and the required Codex trailer.
