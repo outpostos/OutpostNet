@@ -61,12 +61,47 @@ logs and validation results are retained in [the evidence directory](artifacts/n
 
 ## Full gates
 
-Build, vet, formatting, all 21 Python tooling tests, and Linux amd64 cross-build
-pass locally. Full-suite load and original outcomes are retained separately:
-only runs with every sample strictly below four qualify timing. Real chrony/NTS
-requires Linux and is checked by ordinary hosted CI.
+| Gate | Result |
+| --- | --- |
+| Format, build, vet | Pass |
+| Python tooling | 21 tests pass |
+| Linux amd64 cross-build; standalone agent build | Pass |
+| Full local HTTP race suite | Exit **1**, 24 passing / 2 failing test packages, 1,274.30 s |
+| Local timing | **INVALID**: load **8.30–248.72**, four CPUs |
+| Full local agent suite | Not started after the HTTP blocker |
+| Real chrony/NTS on Mac | Skipped: requires Linux |
+| Hosted Linux HTTP and agent, source `40bfda2` | **Pass**, including real chrony/NTS and the fixed D10 recovery batch |
 
-The first full local HTTP run encountered an unchanged chrony-watch convergence
-failure while the host was overloaded. This patch does not change chrony
-fixtures or waive that failure. Final full-suite and CI outcomes are recorded
-with the completed validation evidence.
+The hosted run is [49128091909](https://github.com/outpostos/OutpostNet/actions/runs/49128091909).
+Both jobs ran on `ubuntu-latest` (GitHub Actions 1000003125/1000003126).
+The final evidence commit changes documentation/artifacts only; current checks
+are available on [PR #137](https://github.com/outpostos/OutpostNet/pull/137/checks).
+
+The full Mac command used `TMPDIR=/tmp GOMAXPROCS=2 GOFLAGS=-p=1`:
+
+```sh
+python3 hack/local-test-gate.py --report "$TIMING_REPORT" --functional -- \
+  go test -race -count=1 -p 1 -json ./...
+```
+
+All tests ran; the complete HTTP record retains three failures:
+
+- `TestChronyCLIWatchAppliesPeerAndCertificateChangesAndRetries`: watch did not
+  converge within its unchanged five-second fixture limit.
+- `TestPeerBackloggedPagesAtRangeCapacity`: startup/resident connections succeeded;
+  later small P1 max was **1.211132093 s** against the existing one-second budget.
+- `TestPeerBackloggedPagesWithSamePeerExchanges`: startup succeeded; later small
+  P1 max was **1.698743649 s**, with background byte-progress timeouts.
+
+The remaining packages, including tunnel, peer, state, delivery and Service host,
+pass. No full-run startup timeout was observed. The three failures are retained
+and are not waived or changed in this scope. A full local pass at **load < nproc**
+is **not qualified**, and NET-136 must not be considered fully accepted on the
+strength of this overloaded run. The full local agent selector remains unrun
+following the blocker. No local gate was rerun to discard a failure.
+
+[Validation summary](artifacts/net136/validation.json),
+[per-second load samples](artifacts/net136/mac-http-timing.json), and the
+[complete sanitized HTTP JSON](artifacts/net136/mac-http.jsonl.gz) retain the
+original results. [The manifest](artifacts/net136/manifest.json) records sizes
+and SHA-256 hashes. No e5box, VM or ARC access was used.

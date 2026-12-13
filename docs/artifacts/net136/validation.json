@@ -1,0 +1,216 @@
+{
+  "tested_source": "40bfda2097a2a1410b5c024d873ff03068edc312",
+  "platform": "darwin/amd64",
+  "macos": "13.7.8",
+  "go": "go1.26.1",
+  "nproc": 4,
+  "gomaxprocs": 2,
+  "package_parallelism": 1,
+  "commands": {
+    "format": {
+      "command": "make fmt; git diff --check",
+      "exit": 0
+    },
+    "build": {
+      "command": "go build ./...",
+      "exit": 0
+    },
+    "vet": {
+      "command": "go vet ./...",
+      "exit": 0
+    },
+    "python": {
+      "command": "python3 -m unittest discover -s hack -p 'test_*.py' -v",
+      "exit": 0,
+      "tests": 21
+    },
+    "linux_cross_build": {
+      "command": "CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build ./...",
+      "exit": 0
+    },
+    "agent_build": {
+      "command": "make build-agent",
+      "exit": 0
+    },
+    "dial_regressions": {
+      "command": "go test -race -count=3 -v ./pkg/tunnel -run '^TestDial'",
+      "exit": 0
+    },
+    "mac_http": {
+      "command": "go test -race -count=1 -p 1 -json ./...",
+      "exit": 1,
+      "elapsed_seconds": 1274.295585220214,
+      "timing_verdict": "invalid",
+      "load_min": 8.29638671875,
+      "load_max": 248.720703125,
+      "packages": [
+        {
+          "Package": "github.com/outpostos/OutpostNet/cmd/outpostnet-agent/app",
+          "Action": "fail",
+          "Elapsed": 9.078
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/cmd/outpostnet-state-reset",
+          "Action": "pass",
+          "Elapsed": 3.373
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/deploy/docker",
+          "Action": "pass",
+          "Elapsed": 6.383
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/internal/agent",
+          "Action": "fail",
+          "Elapsed": 118.728
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/internal/chrony",
+          "Action": "pass",
+          "Elapsed": 69.338
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/internal/controller/reconciler",
+          "Action": "pass",
+          "Elapsed": 10.069
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/internal/controller/webhook",
+          "Action": "pass",
+          "Elapsed": 5.664
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/internal/meshdirectory",
+          "Action": "pass",
+          "Elapsed": 4.655
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/internal/observation",
+          "Action": "pass",
+          "Elapsed": 4.917
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/internal/server",
+          "Action": "pass",
+          "Elapsed": 4.934
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/internal/servicehost",
+          "Action": "pass",
+          "Elapsed": 47.36
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/internal/sidecar",
+          "Action": "pass",
+          "Elapsed": 3.972
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/internal/testnet",
+          "Action": "pass",
+          "Elapsed": 4.391
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/pkg/agentconfig",
+          "Action": "pass",
+          "Elapsed": 3.319
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/pkg/annotations",
+          "Action": "pass",
+          "Elapsed": 4.291
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/pkg/config",
+          "Action": "pass",
+          "Elapsed": 2.763
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/pkg/delivery",
+          "Action": "pass",
+          "Elapsed": 311.89
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/pkg/peer",
+          "Action": "pass",
+          "Elapsed": 22.846
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/pkg/protocol",
+          "Action": "pass",
+          "Elapsed": 2.271
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/pkg/service",
+          "Action": "pass",
+          "Elapsed": 7.463
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/pkg/state",
+          "Action": "pass",
+          "Elapsed": 442.487
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/pkg/tunnel",
+          "Action": "pass",
+          "Elapsed": 18.705
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/pkg/tunnel/tlsutil",
+          "Action": "pass",
+          "Elapsed": 1.756
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/test/e2e",
+          "Action": "pass",
+          "Elapsed": 3.717
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/tools/digestcost",
+          "Action": "pass",
+          "Elapsed": 1.775
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/tools/egressload",
+          "Action": "pass",
+          "Elapsed": 1.867
+        }
+      ],
+      "failed_tests": [
+        {
+          "Package": "github.com/outpostos/OutpostNet/cmd/outpostnet-agent/app",
+          "Test": "TestChronyCLIWatchAppliesPeerAndCertificateChangesAndRetries",
+          "Elapsed": 5.04
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/internal/agent",
+          "Test": "TestPeerBackloggedPagesAtRangeCapacity",
+          "Elapsed": 45.26
+        },
+        {
+          "Package": "github.com/outpostos/OutpostNet/internal/agent",
+          "Test": "TestPeerBackloggedPagesWithSamePeerExchanges",
+          "Elapsed": 45.72
+        }
+      ]
+    },
+    "mac_agent_full": {
+      "status": "not run after full HTTP blocker"
+    },
+    "local_real_chrony_nts": {
+      "status": "skipped: Linux-only capability"
+    },
+    "hosted_linux": {
+      "run": "https://github.com/outpostos/OutpostNet/actions/runs/49128091909",
+      "http": "pass",
+      "agent": "pass",
+      "d10_fixed_batch": "pass",
+      "runners": [
+        "GitHub Actions 1000003125",
+        "GitHub Actions 1000003126"
+      ],
+      "labels": [
+        "ubuntu-latest"
+      ]
+    }
+  }
+}
