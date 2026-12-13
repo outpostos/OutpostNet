@@ -249,6 +249,7 @@ own repositories and report their own replication status.
 - [Event-driven recovery, native D10 timestamps and NET-129 evidence](docs/test-report-net129.md)
 - [Priority egress scheduling and per-peer/class metering](docs/egress-scheduling.md)
 - [HTTP and agent qualification batches](docs/transport-qualification.md)
+- [macOS QUIC startup diagnosis and regression (NET-136)](docs/test-report-net136.md)
 - [D7 control-plane byte formula](docs/control-plane-budget-d7.md)
 - [Durable delivery library (`pkg/delivery`)](docs/delivery.md)
 - [Deployment Examples](deploy/examples/)

@@ -249,6 +249,11 @@ removes the Unix socket and cancels active calls.
 
 ## Validation
 
+On macOS, tunnel dialing binds a UDP socket in the resolved destination's IP
+family. This avoids Darwin assigning a dual-stack ephemeral socket a port
+already occupied by an IPv4 loopback socket, which misdirects handshake replies
+and causes startup timeouts. See [NET-136 diagnosis and regression](test-report-net136.md).
+
 ```sh
 # Mac users can shorten Unix socket paths for existing tests with TMPDIR=/tmp.
 OUTPOSTNET_TEST_TRANSPORT=http go test -race -count=1 ./...
