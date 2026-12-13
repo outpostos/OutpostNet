@@ -36,7 +36,26 @@
       "command": "go test -race -count=3 -v ./pkg/tunnel -run '^TestDial'",
       "exit": 0
     },
-    "mac_http": {
+    "mac_agent_full": {
+      "status": "not run after default full-suite blocker"
+    },
+    "local_real_chrony_nts": {
+      "status": "skipped: Linux-only capability"
+    },
+    "hosted_linux": {
+      "run": "https://github.com/outpostos/OutpostNet/actions/runs/49128091909",
+      "http": "pass",
+      "agent": "pass",
+      "d10_fixed_batch": "pass",
+      "runners": [
+        "GitHub Actions 1000003125",
+        "GitHub Actions 1000003126"
+      ],
+      "labels": [
+        "ubuntu-latest"
+      ]
+    },
+    "mac_default": {
       "command": "go test -race -count=1 -p 1 -json ./...",
       "exit": 1,
       "elapsed_seconds": 1274.295585220214,
@@ -191,26 +210,11 @@
           "Test": "TestPeerBackloggedPagesWithSamePeerExchanges",
           "Elapsed": 45.72
         }
-      ]
-    },
-    "mac_agent_full": {
-      "status": "not run after full HTTP blocker"
-    },
-    "local_real_chrony_nts": {
-      "status": "skipped: Linux-only capability"
-    },
-    "hosted_linux": {
-      "run": "https://github.com/outpostos/OutpostNet/actions/runs/49128091909",
-      "http": "pass",
-      "agent": "pass",
-      "d10_fixed_batch": "pass",
-      "runners": [
-        "GitHub Actions 1000003125",
-        "GitHub Actions 1000003126"
       ],
-      "labels": [
-        "ubuntu-latest"
-      ]
+      "transport_selector": "unset: original in-memory matrix variants; agent and transport-specific tests still use their own real paths"
+    },
+    "mac_http_full": {
+      "status": "not run after default full-suite blocker"
     }
   }
 }

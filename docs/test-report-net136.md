@@ -66,9 +66,9 @@ logs and validation results are retained in [the evidence directory](artifacts/n
 | Format, build, vet | Pass |
 | Python tooling | 21 tests pass |
 | Linux amd64 cross-build; standalone agent build | Pass |
-| Full local HTTP race suite | Exit **1**, 24 passing / 2 failing test packages, 1,274.30 s |
+| Full local default race suite | Exit **1**, 24 passing / 2 failing test packages, 1,274.30 s |
 | Local timing | **INVALID**: load **8.30–248.72**, four CPUs |
-| Full local agent suite | Not started after the HTTP blocker |
+| Full local HTTP/agent selectors | Not started after the default-suite blocker |
 | Real chrony/NTS on Mac | Skipped: requires Linux |
 | Hosted Linux HTTP and agent, source `40bfda2` | **Pass**, including real chrony/NTS and the fixed D10 recovery batch |
 
@@ -84,7 +84,10 @@ python3 hack/local-test-gate.py --report "$TIMING_REPORT" --functional -- \
   go test -race -count=1 -p 1 -json ./...
 ```
 
-All tests ran; the complete HTTP record retains three failures:
+The transport selector was unset: matrix fixtures retain their original in-memory
+variants, while transport-specific and agent tests use their own real paths.
+This is the complete default `go test ./...` suite, not either explicit HTTP/agent
+qualification selector. Its record retains three failures:
 
 - `TestChronyCLIWatchAppliesPeerAndCertificateChangesAndRetries`: watch did not
   converge within its unchanged five-second fixture limit.
@@ -97,11 +100,11 @@ The remaining packages, including tunnel, peer, state, delivery and Service host
 pass. No full-run startup timeout was observed. The three failures are retained
 and are not waived or changed in this scope. A full local pass at **load < nproc**
 is **not qualified**, and NET-136 must not be considered fully accepted on the
-strength of this overloaded run. The full local agent selector remains unrun
+strength of this overloaded run. Both explicit local HTTP and agent selectors remain unrun
 following the blocker. No local gate was rerun to discard a failure.
 
 [Validation summary](artifacts/net136/validation.json),
-[per-second load samples](artifacts/net136/mac-http-timing.json), and the
-[complete sanitized HTTP JSON](artifacts/net136/mac-http.jsonl.gz) retain the
+[per-second load samples](artifacts/net136/mac-default-timing.json), and the
+[complete sanitized default-suite JSON](artifacts/net136/mac-default.jsonl.gz) retain the
 original results. [The manifest](artifacts/net136/manifest.json) records sizes
 and SHA-256 hashes. No e5box, VM or ARC access was used.
