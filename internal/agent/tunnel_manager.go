@@ -92,6 +92,22 @@ func (tm *TunnelManager) notifyLinks() {
 	}
 }
 
+// notifyPathUsable wakes the reconnect and initial-connect backoff of every
+// client after an external link or membership event, so a client whose own
+// dial path just recovered retries now instead of waiting up to
+// MaxReconnectDelay. Call this only for availability events, never from a
+// client's own OnStateChange: a failed attempt reports StateDisconnected, and
+// waking on that would reset the backoff on every failure and busy-loop.
+func (tm *TunnelManager) notifyPathUsable() {
+	tm.mu.Lock()
+	clients := make([]*tunnel.ManagedClient, 0, len(tm.clients))
+	clients = append(clients, tm.clients...)
+	tm.mu.Unlock()
+	for _, mc := range clients {
+		mc.NotifyPathUsable()
+	}
+}
+
 // PeerLinks returns the current client tunnels: peer-directory clients by
 // node_id, then static clients by region, each sorted.
 func (tm *TunnelManager) PeerLinks() []PeerLink {
@@ -250,12 +266,18 @@ func (tm *TunnelManager) startServer(ctx context.Context, tc agentconfig.TunnelC
 	}
 	keepAlive, idleTimeout := tm.tunnelLiveness()
 	srv := tunnel.NewServer(tunnel.ServerConfig{
-		ListenAddr:   tc.ListenAddr,
-		TLS:          tlsCfg,
-		Token:        tm.cfg.Auth.Token,
-		Identity:     tm.identity,
-		WrapStream:   tm.scheduleTunnel,
-		OnPeerChange: tm.notifyLinks,
+		ListenAddr: tc.ListenAddr,
+		TLS:        tlsCfg,
+		Token:      tm.cfg.Auth.Token,
+		Identity:   tm.identity,
+		WrapStream: tm.scheduleTunnel,
+		// OnPeerChange fires on authenticated accepted-link up/down events
+		// (never on our own dial state changes), so it is a valid wake for
+		// clients backing off an unreachable path.
+		OnPeerChange: func() {
+			tm.notifyLinks()
+			tm.notifyPathUsable()
+		},
 		// D10 must detect a silent agent death inside its 2s recovery budget.
 		KeepAlivePeriod: keepAlive,
 		MaxIdleTimeout:  idleTimeout,
@@ -541,10 +563,14 @@ func (tm *TunnelManager) AddOrUpdatePeerClient(ctx context.Context, nodeID, addr
 	if mc, ok := tm.clientsByNode[nodeID]; ok {
 		tm.mu.Unlock()
 		if mc.ServerAddr() == addr {
+			// Membership re-announced the same path: wake the client if it
+			// is backing off, since the path is reported usable again.
+			mc.NotifyPathUsable()
 			return nil
 		}
 		err := mc.UpdateServerAddr(ctx, addr)
 		tm.notifyLinks()
+		tm.notifyPathUsable()
 		return err
 	}
 
@@ -553,6 +579,7 @@ func (tm *TunnelManager) AddOrUpdatePeerClient(ctx context.Context, nodeID, addr
 	tm.clientsByNode[nodeID] = mc
 	tm.mu.Unlock()
 	tm.notifyLinks()
+	tm.notifyPathUsable()
 
 	if err := tm.connectPeerClient(ctx, mc); err != nil {
 		tm.logger.Warn("dynamic peer tunnel pending", "node_id", nodeID, "addr", addr, "error", err)

@@ -194,6 +194,89 @@ func TestTunnelManagerClientMode(t *testing.T) {
 	t.Log("cross-region echo through tunnel successful")
 }
 
+// newBackoffClient returns a ManagedClient whose initial connect fails fast
+// and then backs off for an hour, plus a channel that fires on every failed
+// attempt. It lets tests prove a path event interrupts that backoff.
+func newBackoffClient(t *testing.T) (*tunnel.ManagedClient, <-chan struct{}) {
+	t.Helper()
+	attempts := make(chan struct{}, 16)
+	mc := tunnel.NewManagedClient(tunnel.ManagedClientConfig{
+		ClientConfig:          tunnel.ClientConfig{ServerAddr: "invalid", Token: "test"},
+		InitialReconnectDelay: time.Hour,
+		MaxReconnectDelay:     time.Hour,
+		OnStateChange: func(s tunnel.ConnState) {
+			if s == tunnel.StateDisconnected {
+				select {
+				case attempts <- struct{}{}:
+				default:
+				}
+			}
+		},
+	}, nil)
+	t.Cleanup(func() { mc.Close() })
+	return mc, attempts
+}
+
+// waitAttempt fails the test if no failed attempt arrives within timeout.
+func waitAttempt(t *testing.T, attempts <-chan struct{}, timeout time.Duration, msg string) {
+	t.Helper()
+	select {
+	case <-attempts:
+	case <-time.After(timeout):
+		t.Fatal(msg)
+	}
+}
+
+func TestNotifyPathUsableWakesBackoff(t *testing.T) {
+	tm := NewTunnelManager(&agentconfig.Config{TLS: agentconfig.TLSConfig{Insecure: true}}, nil, nil)
+	mc, attempts := newBackoffClient(t)
+
+	tm.mu.Lock()
+	tm.clients = append(tm.clients, mc)
+	tm.mu.Unlock()
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go mc.ConnectUntilReady(ctx)
+
+	waitAttempt(t, attempts, 2*time.Second, "missing initial failed attempt")
+	// Hour-long backoff holds: nothing must retry without a path event.
+	select {
+	case <-attempts:
+		t.Fatal("retried before any path-usable notification")
+	case <-time.After(200 * time.Millisecond):
+	}
+	tm.notifyPathUsable()
+	waitAttempt(t, attempts, 2*time.Second, "path-usable notification did not interrupt backoff")
+}
+
+// A peer re-announced on the same address is a membership event that must wake
+// an existing client stuck in backoff.
+func TestPeerMembershipReannounceWakesBackoff(t *testing.T) {
+	tm := NewTunnelManager(&agentconfig.Config{TLS: agentconfig.TLSConfig{Insecure: true}}, nil, nil)
+	mc, attempts := newBackoffClient(t)
+
+	tm.mu.Lock()
+	tm.clients = append(tm.clients, mc)
+	tm.clientsByNode["node-b"] = mc
+	tm.mu.Unlock()
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	go mc.ConnectUntilReady(ctx)
+
+	waitAttempt(t, attempts, 2*time.Second, "missing initial failed attempt")
+	select {
+	case <-attempts:
+		t.Fatal("retried before membership re-announce")
+	case <-time.After(200 * time.Millisecond):
+	}
+	if err := tm.AddOrUpdatePeerClient(ctx, "node-b", mc.ServerAddr()); err != nil {
+		t.Fatalf("AddOrUpdatePeerClient: %v", err)
+	}
+	waitAttempt(t, attempts, 2*time.Second, "membership re-announce did not interrupt backoff")
+}
+
 func TestTunnelManagerStop(t *testing.T) {
 	echoLn := startTCPEchoServer(t)
 
