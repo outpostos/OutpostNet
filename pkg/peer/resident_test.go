@@ -220,10 +220,23 @@ func TestResidentReconcilePrunesDepartedPeers(t *testing.T) {
 	if got := tp.Samples(); len(got) != 1 || got[0].Peer != "b" {
 		t.Fatalf("known peer pruned: %+v", got)
 	}
-	// Departed from membership with no live session: prune it.
+	// Departed from membership with no live session: retained for the grace
+	// window so a flap keeps the not-ready sample and blocked dials wait.
+	tp.reconcile(map[string]PeerPath{})
+	if got := tp.Samples(); len(got) != 1 || got[0].Peer != "b" || got[0].Ready {
+		t.Fatalf("departed peer must be kept (not-ready) during grace: %+v", got)
+	}
+	// Re-added within the grace window: keep the same entry and counters.
+	tp.reconcile(map[string]PeerPath{"b": {Reachable: true}})
+	if got := tp.Samples(); len(got) != 1 || !tp.peers["b"].goneAt.IsZero() {
+		t.Fatalf("re-added peer not restored: %+v", got)
+	}
+	// Departed again and the grace window elapses with no re-add: prune it.
+	tp.reconcile(map[string]PeerPath{})
+	tp.peers["b"].goneAt = time.Now().Add(-residentDepartureGrace - time.Second)
 	tp.reconcile(map[string]PeerPath{})
 	if got := tp.Samples(); len(got) != 0 {
-		t.Fatalf("departed peer retained: %+v", got)
+		t.Fatalf("stale departed peer not pruned after grace: %+v", got)
 	}
 }
 
