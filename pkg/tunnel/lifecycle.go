@@ -270,7 +270,11 @@ func (mc *ManagedClient) ConnectUntilReady(ctx context.Context) {
 		case <-mc.closedCh:
 			return
 		case <-mc.pathChanged:
+			// Path became usable again: retry immediately with a fresh
+			// backoff instead of waiting out the old timer and then
+			// doubling it.
 			delay = mc.cfg.InitialReconnectDelay
+			continue
 		case <-time.After(delay):
 		}
 
