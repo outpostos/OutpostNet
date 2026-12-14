@@ -577,6 +577,15 @@ func (tm *TunnelManager) RemovePeerClient(nodeID string) {
 	if ok {
 		tm.notifyLinks()
 		_ = mc.GracefulShutdown(5 * time.Second)
+		// The dialed client is torn down and its streams cancelled, so drop the
+		// peer's per-service backlogs and counters. Otherwise every peer ever
+		// seen leaves scheduler maps that grow without bound.
+		tm.mu.Lock()
+		s := tm.egress
+		tm.mu.Unlock()
+		if s != nil {
+			s.RemovePeer(nodeID)
+		}
 	}
 }
 
