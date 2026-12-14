@@ -276,6 +276,57 @@ func TestManagedClientShutdownTimeout(t *testing.T) {
 	t.Logf("forced shutdown completed in %v", elapsed)
 }
 
+// TestManagedClientSetStateDropsNonTerminalAfterClose pins the guard that
+// connect and installConnection now route through. Once Close has run, a stale
+// Connecting/Connected emission must be dropped so an observer gating on the
+// callback stream cannot see a non-terminal state after Disconnected. The
+// terminal state itself stays deliverable so unwinding retry loops can report
+// it.
+func TestManagedClientSetStateDropsNonTerminalAfterClose(t *testing.T) {
+	var mu sync.Mutex
+	var got []ConnState
+	mc := NewManagedClient(ManagedClientConfig{
+		OnStateChange: func(s ConnState) {
+			mu.Lock()
+			got = append(got, s)
+			mu.Unlock()
+		},
+	}, nil)
+
+	if err := mc.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	delivered := func() int { mu.Lock(); defer mu.Unlock(); return len(got) }
+	base := delivered()
+
+	if mc.setState(StateConnecting) {
+		t.Error("setState(StateConnecting) applied after Close")
+	}
+	if mc.setState(StateConnected) {
+		t.Error("setState(StateConnected) applied after Close")
+	}
+	if st := mc.State(); st != StateDisconnected {
+		t.Errorf("state after suppressed transitions = %v, want disconnected", st)
+	}
+	if n := delivered(); n != base {
+		mu.Lock()
+		states := append([]ConnState(nil), got...)
+		mu.Unlock()
+		t.Errorf("non-terminal callbacks fired after Close: %v", states)
+	}
+
+	// The terminal state remains deliverable while retry loops unwind.
+	if !mc.setState(StateDisconnected) {
+		t.Error("setState(StateDisconnected) was dropped after Close")
+	}
+	mu.Lock()
+	last := got[len(got)-1]
+	mu.Unlock()
+	if last != StateDisconnected {
+		t.Errorf("last delivered state = %v, want disconnected", last)
+	}
+}
+
 func TestConnStateString(t *testing.T) {
 	tests := []struct {
 		state ConnState

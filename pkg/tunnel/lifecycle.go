@@ -113,17 +113,25 @@ func NewManagedClient(cfg ManagedClientConfig, logger *slog.Logger) *ManagedClie
 	}
 }
 
-func (mc *ManagedClient) setState(s ConnState) {
+// setState records s and delivers it to OnStateChange unless the client has
+// already been closed. Every transition must go through here so a concurrent
+// Close cannot be overtaken by a stale non-terminal callback: Close sets closed
+// under mc.mu, so a Connect/installConnection that loses the race is dropped
+// instead of emitting StateConnecting/StateConnected after StateDisconnected.
+// The callback runs after the lock is released because observers may call back
+// into the client (e.g. Close) from within it. Returns whether s was applied.
+func (mc *ManagedClient) setState(s ConnState) bool {
 	mc.mu.Lock()
 	if mc.closed && s != StateDisconnected {
 		mc.mu.Unlock()
-		return
+		return false
 	}
 	mc.state = s
 	mc.mu.Unlock()
 	if mc.cfg.OnStateChange != nil {
 		mc.cfg.OnStateChange(s)
 	}
+	return true
 }
 
 // ClientStatus is a read-only view of a ManagedClient for observers.
@@ -205,12 +213,9 @@ func (mc *ManagedClient) connect(ctx context.Context, dial func(context.Context,
 	// Publish cancellation before any callback, dial or authentication can block.
 	connectCtx, cancel := context.WithCancel(ctx)
 	mc.cancel = cancel
-	mc.state = StateConnecting
 	cfg := mc.cfg.ClientConfig
 	mc.mu.Unlock()
-	if mc.cfg.OnStateChange != nil {
-		mc.cfg.OnStateChange(StateConnecting)
-	}
+	mc.setState(StateConnecting)
 
 	conn, version, err := mc.dialCurrent(connectCtx, dial)
 	if err == nil && !mc.installConnection(connectCtx, conn, version) {
@@ -222,11 +227,8 @@ func (mc *ManagedClient) connect(ctx context.Context, dial func(context.Context,
 		mc.cancel = nil
 		mc.lastError = err.Error()
 		mc.lastErrorTime = time.Now()
-		mc.state = StateDisconnected
 		mc.mu.Unlock()
-		if mc.cfg.OnStateChange != nil {
-			mc.cfg.OnStateChange(StateDisconnected)
-		}
+		mc.setState(StateDisconnected)
 		return err
 	}
 	mc.logger.Info("managed client connected", "addr", cfg.ServerAddr)
@@ -245,13 +247,9 @@ func (mc *ManagedClient) installConnection(ctx context.Context, conn *quic.Conn,
 	}
 	mc.conn = conn
 	mc.connectedAt = time.Now()
-	mc.state = StateConnected
 	mc.mu.Unlock()
 	mc.serveReverseStreams(conn)
-	if mc.cfg.OnStateChange != nil {
-		mc.cfg.OnStateChange(StateConnected)
-	}
-	return true
+	return mc.setState(StateConnected)
 }
 
 // ConnectUntilReady retries the initial connection with the managed client's
