@@ -284,6 +284,24 @@ func (t *ResidentTransport) reconcile(known map[string]PeerPath) {
 		p.cancel = cancel
 		go t.connect(ctx, node, p, p.generation)
 	}
+	// A peer that departs membership is simply absent from known; without pruning
+	// its residentPeer and ConnectionSample are retained forever and keep inflating
+	// metric label cardinality. Drop entries no longer in known with no live
+	// session. An inbound-only peer keeps a live session and is retained until it
+	// closes. Signal first so any dial blocked on changed re-reads the map and fails.
+	for node, p := range t.peers {
+		if _, explicit := known[node]; explicit {
+			continue
+		}
+		if p.resident != nil && !p.resident.session.IsClosed() {
+			continue
+		}
+		if p.dialing {
+			continue
+		}
+		t.signal(p)
+		delete(t.peers, node)
+	}
 }
 func (t *ResidentTransport) connect(ctx context.Context, node string, p *residentPeer, generation uint64) {
 	start := time.Now()
