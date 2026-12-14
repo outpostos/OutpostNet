@@ -301,20 +301,24 @@ func (w *egressStream) Write(data []byte) (int, error) {
 		s.mu.Lock()
 		delete(s.busy, w.node)
 		k := egressKey{w.node, class}
-		v := s.stats[k]
-		v.Bytes += uint64(got)
-		if j.p1Backlogged {
-			v.BytesWhileP1Backlogged += uint64(got)
+		// A chunk still draining when a peering timeout triggers RemovePeer has
+		// no backlog entry any more. Do not resurrect counters for a peer that
+		// has left membership.
+		if service := s.services[egressServiceKey{k, w.source}]; service != nil {
+			v := s.stats[k]
+			v.Bytes += uint64(got)
+			if j.p1Backlogged {
+				v.BytesWhileP1Backlogged += uint64(got)
+			}
+			v.Chunks++
+			if err != nil {
+				v.Failures++
+			}
+			s.stats[k] = v
+			service.sample.BytesWhileEligible += uint64(got)
+			s.updateServiceBacklogs(time.Now())
+			s.updateP1Waits(time.Now(), s.eligibleP1())
 		}
-		v.Chunks++
-		if err != nil {
-			v.Failures++
-		}
-		s.stats[k] = v
-		service := s.services[egressServiceKey{k, w.source}]
-		service.sample.BytesWhileEligible += uint64(got)
-		s.updateServiceBacklogs(time.Now())
-		s.updateP1Waits(time.Now(), s.eligibleP1())
 		s.mu.Unlock()
 		s.signal()
 		written += got
@@ -675,6 +679,39 @@ func (s *Scheduler) release(j *writeJob) {
 	s.updateServiceBacklogs(time.Now())
 	s.updateP1Waits(time.Now(), s.eligibleP1())
 	s.mu.Unlock()
+	s.signal()
+}
+
+// RemovePeer drops every scheduler map entry owned by a peer that has left
+// membership. Without this the per-service backlogs, cumulative stats, queue
+// gauges and P2 clocks accumulate for every node ever seen, so updateServiceBacklogs
+// rescans historical peers on the hot path under mu. Call after the peer's
+// streams are closed (e.g. once its client has shut down) so a late write cannot
+// repopulate a pruned node. Cumulative counters for a returning peer restart, as
+// on a fresh process epoch; consumers seeing a counter reset is expected.
+func (s *Scheduler) RemovePeer(node string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	delete(s.queued, node)
+	delete(s.queuedHighWater, node)
+	delete(s.busy, node)
+	delete(s.p2Clocks, node)
+	delete(s.p1Waits, node)
+	for k := range s.queues {
+		if k.node == node {
+			delete(s.queues, k)
+		}
+	}
+	for k := range s.stats {
+		if k.node == node {
+			delete(s.stats, k)
+		}
+	}
+	for k := range s.services {
+		if k.node == node {
+			delete(s.services, k)
+		}
+	}
 	s.signal()
 }
 
