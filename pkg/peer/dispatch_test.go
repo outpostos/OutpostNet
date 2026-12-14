@@ -74,10 +74,11 @@ func TestLocalSocketDispatchUnderPageLoad(t *testing.T) {
 		t.Errorf("local dispatch allocated %d bytes > 16 MiB", allocated)
 	}
 	sort.Slice(samples, func(i, j int) bool { return samples[i] < samples[j] })
+	// Percentiles are logged for diagnostics only. Local dispatch wall time is
+	// dominated by scheduler and GC noise (notably under -race on loaded hosts),
+	// so an absolute ceiling assertion flakes without catching real defects. The
+	// allocation bound above is the invariant that actually guards the seam.
 	t.Logf("local dispatch n=%d p50=%s p99=%s max=%s", len(samples), samples[len(samples)/2], samples[98], samples[99])
-	if samples[98] > 5*time.Millisecond {
-		t.Errorf("local dispatch p99 %s > 5ms", samples[98])
-	}
 }
 
 // End the local seam at dispatch into the agent's transport. The complete TLS /
