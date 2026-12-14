@@ -15,11 +15,10 @@ type sourceConn struct {
 }
 type residentListener struct {
 	net.Listener
-	pool     *ResidentTransport
-	ctx      context.Context
-	cancel   context.CancelFunc
-	incoming chan net.Conn
-	once     sync.Once
+	pool   *ResidentTransport
+	ctx    context.Context
+	cancel context.CancelFunc
+	once   sync.Once
 }
 
 func (l *residentListener) Accept() (net.Conn, error) {
@@ -40,7 +39,7 @@ func (l *residentListener) Close() error {
 // certificate, including reverse calls. The host sees no session metadata.
 func ServeResidentTunnel(ctx context.Context, ln net.Listener, pool *ResidentTransport, message MessageHandler, stream StreamHandler, scheduler *Scheduler) *Server {
 	ctx, cancel := context.WithCancel(ctx)
-	listener := &residentListener{Listener: ln, pool: pool, ctx: ctx, cancel: cancel, incoming: make(chan net.Conn)}
+	listener := &residentListener{Listener: ln, pool: pool, ctx: ctx, cancel: cancel}
 	go func() {
 		for {
 			c, err := ln.Accept()

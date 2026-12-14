@@ -34,7 +34,15 @@ type residentPeer struct {
 	stats      ConnectionSample
 	path       PeerPath
 	generation uint64
+	goneAt     time.Time
 }
+
+// A peer absent from known is retained for this grace window before its
+// residentPeer is pruned. Membership flaps (remove then quickly re-add) must
+// keep the not-ready sample and let a blocked dial keep waiting, preserving the
+// NET-111 recovery contract; only a sustained departure frees the entry, its
+// ConnectionSample and the PeerConnectionTimes/PeerReconnects label cardinality.
+const residentDepartureGrace = 30 * time.Second
 
 // ResidentTransport owns one authenticated, multiplexed session per known,
 // reachable peer. Only its membership/link reconciler dials. Calls wait for a
@@ -283,6 +291,33 @@ func (t *ResidentTransport) reconcile(known map[string]PeerPath) {
 		ctx, cancel := context.WithTimeout(t.ctx, 2*time.Second)
 		p.cancel = cancel
 		go t.connect(ctx, node, p, p.generation)
+	}
+	// A peer that departs membership is simply absent from known. Retain it for a
+	// grace window first: a flap must keep the not-ready sample and let a blocked
+	// dial keep waiting (NET-111 recovery). Only a sustained absence with no live
+	// session is pruned, which is what bounds memory and metric label cardinality.
+	// An inbound-only peer keeps a live session and is retained until it closes.
+	for node, p := range t.peers {
+		if _, explicit := known[node]; explicit {
+			p.goneAt = time.Time{}
+			continue
+		}
+		if p.resident != nil && !p.resident.session.IsClosed() {
+			p.goneAt = time.Time{}
+			continue
+		}
+		if p.dialing {
+			continue
+		}
+		if p.goneAt.IsZero() {
+			p.goneAt = now
+			continue
+		}
+		if now.Sub(p.goneAt) < residentDepartureGrace {
+			continue
+		}
+		t.signal(p)
+		delete(t.peers, node)
 	}
 }
 func (t *ResidentTransport) connect(ctx context.Context, node string, p *residentPeer, generation uint64) {

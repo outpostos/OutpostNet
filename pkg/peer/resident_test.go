@@ -186,6 +186,60 @@ func TestResidentLifecycleAndReverseCalls(t *testing.T) {
 	t.Logf("NET-111 recovery %s", fmt.Sprintf(`{"setup_ns":%d,"recovery_ns":%d,"reconnects":%d}`, recovered.Setup, recovered.Recovery, recovered.Reconnects))
 }
 
+func TestResidentReconcilePrunesDepartedPeers(t *testing.T) {
+	ca, key, err := tlsutil.GenerateCA(time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	issuer, err := tls.X509KeyPair(ca, key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cert, keyBytes, err := tlsutil.IssueNode(issuer, "z", time.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	pair, err := tls.X509KeyPair(cert, keyBytes)
+	if err != nil {
+		t.Fatal(err)
+	}
+	id, err := tlsutil.NewIdentity(pair, ca, "z", nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Local identity "z" outranks "b", so the dialer role is skipped and no
+	// connection attempt is made; the test drives reconcile in isolation.
+	tp := &ResidentTransport{identity: id, peers: map[string]*residentPeer{}}
+
+	tp.reconcile(map[string]PeerPath{"b": {Reachable: true}})
+	if got := tp.Samples(); len(got) != 1 || got[0].Peer != "b" {
+		t.Fatalf("reachable peer not tracked: %+v", got)
+	}
+	// Still in membership: keep retaining it even while unreachable.
+	tp.reconcile(map[string]PeerPath{"b": {Reachable: false}})
+	if got := tp.Samples(); len(got) != 1 || got[0].Peer != "b" {
+		t.Fatalf("known peer pruned: %+v", got)
+	}
+	// Departed from membership with no live session: retained for the grace
+	// window so a flap keeps the not-ready sample and blocked dials wait.
+	tp.reconcile(map[string]PeerPath{})
+	if got := tp.Samples(); len(got) != 1 || got[0].Peer != "b" || got[0].Ready {
+		t.Fatalf("departed peer must be kept (not-ready) during grace: %+v", got)
+	}
+	// Re-added within the grace window: keep the same entry and counters.
+	tp.reconcile(map[string]PeerPath{"b": {Reachable: true}})
+	if got := tp.Samples(); len(got) != 1 || !tp.peers["b"].goneAt.IsZero() {
+		t.Fatalf("re-added peer not restored: %+v", got)
+	}
+	// Departed again and the grace window elapses with no re-add: prune it.
+	tp.reconcile(map[string]PeerPath{})
+	tp.peers["b"].goneAt = time.Now().Add(-residentDepartureGrace - time.Second)
+	tp.reconcile(map[string]PeerPath{})
+	if got := tp.Samples(); len(got) != 0 {
+		t.Fatalf("stale departed peer not pruned after grace: %+v", got)
+	}
+}
+
 // Six Mbit/s per direction, including resident TLS setup and keepalive bytes.
 // The real TCP socket remains the IO seam; only the physical serialization rate
 // is simulated. No failed connection attempt or timing sample is discarded.
